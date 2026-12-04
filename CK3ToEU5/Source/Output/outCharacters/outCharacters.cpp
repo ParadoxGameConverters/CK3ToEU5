@@ -45,7 +45,6 @@ void OUT::outCharacters(std::ostream& output,
 	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaCharacters,
 	 const std::vector<std::shared_ptr<EU5::Character>>& characters)
 {
-	output << commonItems::utf8BOM;
 	output << "character_db = {\n";
 	for (const auto& [key, block]: vanillaCharacters)
 		output << "\t" << block.toString(key) << "\n";
@@ -56,7 +55,6 @@ void OUT::outCharacters(std::ostream& output,
 
 void OUT::outDynasties(std::ostream& output, const std::vector<EU5::Dynasty>& dynasties)
 {
-	output << commonItems::utf8BOM;
 	output << "include = \"setup/1337/04_dynasties\"\n\n";
 	output << "dynasty_manager = {\n";
 	for (const auto& dynasty: dynasties)

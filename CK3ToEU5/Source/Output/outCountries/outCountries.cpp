@@ -97,7 +97,6 @@ void OUT::outCountrySetup(std::ostream& output, const EU5::Country& country)
 
 void OUT::outCountriesSetup(std::ostream& output, const std::map<std::string, std::shared_ptr<EU5::Country>>& countries, const std::string& currentAge)
 {
-	output << commonItems::utf8BOM;
 	output << "current_age = " << currentAge << "\n\n";
 	output << "countries = {\n";
 	output << "\tcountries = {\n";

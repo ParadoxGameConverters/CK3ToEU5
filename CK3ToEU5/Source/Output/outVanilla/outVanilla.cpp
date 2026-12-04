@@ -6,7 +6,6 @@
 
 void OUT::outVanillaCountryBlocks(std::ostream& output, const std::map<std::string, EU5::VanillaBlock>& vanillaBlocks)
 {
-	output << commonItems::utf8BOM;
 	output << "countries = {\n";
 	output << "\tcountries = {\n";
 	for (const auto& [tag, block]: vanillaBlocks)

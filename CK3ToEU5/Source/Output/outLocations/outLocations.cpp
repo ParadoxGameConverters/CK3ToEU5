@@ -9,7 +9,6 @@ void OUT::outPops(std::ostream& output,
 	 const std::map<std::string, EU5::VanillaBlock>& vanillaPops,
 	 const std::map<std::string, std::shared_ptr<EU5::Location>>& locations)
 {
-	output << commonItems::utf8BOM;
 	output << "locations = {\n";
 	for (const auto& [location, block]: vanillaPops)
 		output << block.toString(location) << "\n";
@@ -35,7 +34,6 @@ void OUT::outCitiesAndBuildings(std::ostream& output,
 	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaBuildings,
 	 const std::map<std::string, std::shared_ptr<EU5::Location>>& locations)
 {
-	output << commonItems::utf8BOM;
 	output << "locations = {\n";
 	for (const auto& [location, block]: vanillaLocationSetups)
 		output << "\t" << block.toString(location) << "\n";
@@ -68,7 +66,6 @@ void OUT::outCitiesAndBuildings(std::ostream& output,
 
 void OUT::outDevelopment(std::ostream& output, const std::vector<std::pair<std::string, std::string>>& developmentItems)
 {
-	output << commonItems::utf8BOM;
 	output << "development = {\n";
 	output << "# Vanilla's formula for the lay of the land, CK3's development for the places CK3 knew. All added together.\n";
 	for (const auto& [key, value]: developmentItems)
@@ -80,7 +77,6 @@ void OUT::outReligion(std::ostream& output,
 	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaBuildings,
 	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaReligions)
 {
-	output << commonItems::utf8BOM;
 	output << "building_manager = {\n";
 	for (const auto& [type, block]: vanillaBuildings)
 		output << "\t" << block.toString(type) << "\n";

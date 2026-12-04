@@ -6,7 +6,6 @@
 
 void OUT::outCoatsOfArms(std::ostream& output, const std::map<std::string, std::shared_ptr<EU5::Country>>& countries)
 {
-	output << commonItems::utf8BOM;
 	for (const auto& [tag, country]: countries)
 	{
 		if (!country->getDetails().coatOfArms)

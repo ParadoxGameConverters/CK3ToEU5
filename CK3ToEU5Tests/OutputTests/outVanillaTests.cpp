@@ -14,7 +14,6 @@ TEST(Output_VanillaTests, countryBlocksGoUnderTheDoubleCountriesBlock)
 	OUT::outVanillaCountryBlocks(output, personalities);
 
 	std::stringstream expected;
-	expected << commonItems::utf8BOM;
 	expected << "countries = {\n";
 	expected << "\tcountries = {\n";
 	expected << "\t\tMNG = {\n\tai_personality = ai_aggressive\n}\n";

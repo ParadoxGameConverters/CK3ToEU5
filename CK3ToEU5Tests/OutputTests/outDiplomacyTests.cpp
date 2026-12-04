@@ -15,7 +15,6 @@ TEST(Output_DiplomacyTests, agreementsFollowVanillasSurvivors)
 	OUT::outDiplomacy(output, vanillaRelations, agreements);
 
 	std::stringstream expected;
-	expected << commonItems::utf8BOM;
 	expected << "diplomacy_manager = {\n";
 	expected << "\trival = {\n\tfirst = AZT\n\tsecond = TLA\n}\n";
 	expected << "\tdependency = { first = FRA second = BRI subject_type = vassal start_date = 1300.1.1 }\n";

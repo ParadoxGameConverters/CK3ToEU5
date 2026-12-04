@@ -1,4 +1,7 @@
 #include "CommonFunctions.h"
+#include "outCharacters/outCharacters.h"
+#include "outCountries/outCountries.h"
+#include "outLocations/outLocations.h"
 #include "outMetadataFile/outMetadataFile.h"
 #include "outSetup/outSetup.h"
 #include "gtest/gtest.h"
@@ -60,4 +63,18 @@ TEST(Output_SetupTests, metadataNamesTheModAndTheGameVersion)
 
 	EXPECT_THAT(output.str(), testing::HasSubstr("\t\"name\": \"Converted - test\",\n"));
 	EXPECT_THAT(output.str(), testing::HasSubstr("\t\"supported_game_version\": \"1.4.*\",\n"));
+}
+
+TEST(Output_SetupTests, setupFilesCarryNoBOM)
+{
+	// EU5 reads the setup folder as one stream; a BOM in there is a stray token that wrecks the file it starts.
+	std::stringstream pops;
+	OUT::outPops(pops, {}, {});
+	std::stringstream countries;
+	OUT::outCountriesSetup(countries, {}, "age_1_traditions");
+	std::stringstream dynasties;
+	OUT::outDynasties(dynasties, {});
+
+	for (const auto& output: {pops.str(), countries.str(), dynasties.str()})
+		EXPECT_FALSE(output.starts_with(commonItems::utf8BOM)) << output.substr(0, 20);
 }

@@ -20,7 +20,6 @@ void OUT::outDiplomacy(std::ostream& output,
 	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaRelations,
 	 const std::vector<EU5::Agreement>& agreements)
 {
-	output << commonItems::utf8BOM;
 	output << "diplomacy_manager = {\n";
 	for (const auto& [type, block]: vanillaRelations)
 		output << "\t" << block.toString(type) << "\n";
@@ -64,7 +63,6 @@ void OUT::outInternationalOrganizations(std::ostream& output,
 	 const std::vector<EU5::VanillaBlock>& vanillaOrganizations,
 	 const std::vector<EU5::InternationalOrganization>& organizations)
 {
-	output << commonItems::utf8BOM;
 	output << "international_organization_manager = {\n";
 	for (const auto& block: vanillaOrganizations)
 		output << "\t" << block.toString("add_international_organization") << "\n";
@@ -75,7 +73,6 @@ void OUT::outInternationalOrganizations(std::ostream& output,
 
 void OUT::outVanillaManager(std::ostream& output, const std::string& managerName, const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaBlocks)
 {
-	output << commonItems::utf8BOM;
 	output << managerName << " = {\n";
 	for (const auto& [key, block]: vanillaBlocks)
 		output << "\t" << block.toString(key) << "\n";

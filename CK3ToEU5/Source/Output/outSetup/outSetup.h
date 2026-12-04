@@ -8,6 +8,10 @@
 /* Our bookmark and the plumbing of our setup folder. EU5 builds the start from main_menu/setup/<folder>/*.txt, as the bookmark
  * says; we bring our own folder and point our own bookmark at it. Files that only describe the map (roads, markets, institutions,
  * art...) simply include vanilla's, which is how Paradox's own test bookmark does it.
+ *
+ * Setup files carry no UTF-8 BOM. EU5 reads the setup folder as one stream, and a BOM in it is a stray token that wrecks the file
+ * it starts (character_db, dynasty_manager and the rest all gone, and vanilla characters with them). Vanilla's have none either.
+ * Everything under common/, setup/countries and localization does want one.
  */
 
 namespace OUT
