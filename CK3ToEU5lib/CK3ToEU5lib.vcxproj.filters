@@ -4,6 +4,54 @@
     <Filter Include="CK3World">
       <UniqueIdentifier>{2c4bd703-99af-3eaa-d708-0459293dfac0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="CK3World\CharacterManager">
+      <UniqueIdentifier>{40a6fe4e-f2e9-9bfc-8fcb-c67651a62931}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\CoatOfArmsManager">
+      <UniqueIdentifier>{7b9e96a0-7df4-69fb-f125-c0c1b0695b91}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\ConfederationManager">
+      <UniqueIdentifier>{c87e7505-21f2-c065-0882-bb4aa89cb43f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\CountyManager">
+      <UniqueIdentifier>{dd00f4af-ec9b-c691-0ea7-0872475c0dda}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\CultureManager">
+      <UniqueIdentifier>{28bcbab9-1096-bc0d-5e5f-3434104c9779}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\DynastyManager">
+      <UniqueIdentifier>{1abf80ad-b12f-4013-e2a5-e63d1f52d543}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\Loaders">
+      <UniqueIdentifier>{32f147e1-e2b3-5a35-3a9b-08cef52dabda}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\Loaders\CK3LocalizationLoader">
+      <UniqueIdentifier>{8c7a5829-ddca-2c17-391f-03eaadb71372}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\Loaders\CK3NamedColorLoader">
+      <UniqueIdentifier>{1e24e20c-130f-f0e9-1dfb-cb07ee9c1dd1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\Loaders\CK3TraitLoader">
+      <UniqueIdentifier>{aff9207f-c49b-c439-cac1-80d883f7a64a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\Loaders\HouseNameLoader">
+      <UniqueIdentifier>{1a0f8307-6f7f-d377-21f0-d559e9632e59}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\Loaders\LandedTitlesLoader">
+      <UniqueIdentifier>{48f6f1e5-153a-0349-e1d6-4323b685e358}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\ProvinceManager">
+      <UniqueIdentifier>{4f7919ee-00b7-4a50-05c9-44b42d068c70}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\ReligionManager">
+      <UniqueIdentifier>{a1ac5e41-76d4-37c0-ed84-087b57da8877}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\TitleManager">
+      <UniqueIdentifier>{baf2024c-ade0-e8a4-153d-4cd0d4c60476}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\VariableManager">
+      <UniqueIdentifier>{c2519e83-ba72-2b48-6398-32537ecfb035}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Configuration">
       <UniqueIdentifier>{fa9162c2-76b1-7422-6631-a5c9103f8cc6}</UniqueIdentifier>
     </Filter>
@@ -58,6 +106,18 @@
     <Filter Include="Helpers">
       <UniqueIdentifier>{f61d0e0e-e465-b97f-318d-baa43a968e5e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers">
+      <UniqueIdentifier>{0c3decfe-6f2b-6099-3f9e-580553c2bc67}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\IAmHreMapper">
+      <UniqueIdentifier>{b7c6a548-689e-ec3b-37b4-443540730197}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ShatterEmpiresMapper">
+      <UniqueIdentifier>{5f1c375c-b91a-07ee-3b1c-700dd9a7dcc7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\VassalSplitoffMapper">
+      <UniqueIdentifier>{667ffe4a-b115-8d30-0a70-1f2f32ab556d}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Output">
       <UniqueIdentifier>{691da59f-da30-f129-8f8a-854d100689bb}</UniqueIdentifier>
     </Filter>
@@ -85,6 +145,99 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\CK3ToEU5\Source\CK3ToEU5Converter.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CharacterDomain.cpp">
+      <Filter>CK3World\CharacterManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3Character.cpp">
+      <Filter>CK3World\CharacterManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3CharacterManager.cpp">
+      <Filter>CK3World\CharacterManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3CoatOfArms.cpp">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3CoatOfArmsManager.cpp">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3Emblem.cpp">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3EmblemInstance.cpp">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ConfederationManager\Confederation.cpp">
+      <Filter>CK3World\ConfederationManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ConfederationManager\ConfederationManager.cpp">
+      <Filter>CK3World\ConfederationManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CountyManager\CountyDetail.cpp">
+      <Filter>CK3World\CountyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CountyManager\CountyManager.cpp">
+      <Filter>CK3World\CountyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CultureManager\CK3Culture.cpp">
+      <Filter>CK3World\CultureManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CultureManager\CK3CultureManager.cpp">
+      <Filter>CK3World\CultureManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3Dynasty.cpp">
+      <Filter>CK3World\DynastyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3DynastyManager.cpp">
+      <Filter>CK3World\DynastyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3House.cpp">
+      <Filter>CK3World\DynastyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3LocalizationLoader\CK3LocalizationLoader.cpp">
+      <Filter>CK3World\Loaders\CK3LocalizationLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3NamedColorLoader\CK3NamedColorLoader.cpp">
+      <Filter>CK3World\Loaders\CK3NamedColorLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3TraitLoader\CK3TraitLoader.cpp">
+      <Filter>CK3World\Loaders\CK3TraitLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseNameLoader.cpp">
+      <Filter>CK3World\Loaders\HouseNameLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitle.cpp">
+      <Filter>CK3World\Loaders\LandedTitlesLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.cpp">
+      <Filter>CK3World\Loaders\LandedTitlesLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.cpp">
+      <Filter>CK3World\ProvinceManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3ProvinceManager.cpp">
+      <Filter>CK3World\ProvinceManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Faith.cpp">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Religion.cpp">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3ReligionManager.cpp">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Rite.cpp">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\TitleManager\Title.cpp">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\TitleManager\TitleManager.cpp">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3VariableManager.cpp">
+      <Filter>CK3World\VariableManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\World.cpp">
       <Filter>CK3World</Filter>
     </ClCompile>
@@ -160,6 +313,15 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\SuperRegion.cpp">
       <Filter>EU5World\RegionManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\IAmHreMapper\IAmHreMapper.cpp">
+      <Filter>Mappers\IAmHreMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ShatterEmpiresMapper\ShatterEmpiresMapper.cpp">
+      <Filter>Mappers\ShatterEmpiresMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\VassalSplitoffMapper\VassalSplitoffMapper.cpp">
+      <Filter>Mappers\VassalSplitoffMapper</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Output\outCharacters\outCharacters.cpp">
       <Filter>Output\outCharacters</Filter>
     </ClCompile>
@@ -187,6 +349,99 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\CK3ToEU5\Source\CK3ToEU5Converter.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CharacterDomain.h">
+      <Filter>CK3World\CharacterManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3Character.h">
+      <Filter>CK3World\CharacterManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3CharacterManager.h">
+      <Filter>CK3World\CharacterManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3CoatOfArms.h">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3CoatOfArmsManager.h">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3Emblem.h">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3EmblemInstance.h">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ConfederationManager\Confederation.h">
+      <Filter>CK3World\ConfederationManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ConfederationManager\ConfederationManager.h">
+      <Filter>CK3World\ConfederationManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CountyManager\CountyDetail.h">
+      <Filter>CK3World\CountyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CountyManager\CountyManager.h">
+      <Filter>CK3World\CountyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CultureManager\CK3Culture.h">
+      <Filter>CK3World\CultureManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CultureManager\CK3CultureManager.h">
+      <Filter>CK3World\CultureManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3Dynasty.h">
+      <Filter>CK3World\DynastyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3DynastyManager.h">
+      <Filter>CK3World\DynastyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3House.h">
+      <Filter>CK3World\DynastyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3LocalizationLoader\CK3LocalizationLoader.h">
+      <Filter>CK3World\Loaders\CK3LocalizationLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3NamedColorLoader\CK3NamedColorLoader.h">
+      <Filter>CK3World\Loaders\CK3NamedColorLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3TraitLoader\CK3TraitLoader.h">
+      <Filter>CK3World\Loaders\CK3TraitLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseNameLoader.h">
+      <Filter>CK3World\Loaders\HouseNameLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitle.h">
+      <Filter>CK3World\Loaders\LandedTitlesLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.h">
+      <Filter>CK3World\Loaders\LandedTitlesLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.h">
+      <Filter>CK3World\ProvinceManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3ProvinceManager.h">
+      <Filter>CK3World\ProvinceManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Faith.h">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Religion.h">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3ReligionManager.h">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Rite.h">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\TitleManager\Title.h">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\TitleManager\TitleManager.h">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3VariableManager.h">
+      <Filter>CK3World\VariableManager</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\World.h">
       <Filter>CK3World</Filter>
     </ClInclude>
@@ -279,6 +534,15 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Helpers\rakaly.h">
       <Filter>Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\IAmHreMapper\IAmHreMapper.h">
+      <Filter>Mappers\IAmHreMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ShatterEmpiresMapper\ShatterEmpiresMapper.h">
+      <Filter>Mappers\ShatterEmpiresMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\VassalSplitoffMapper\VassalSplitoffMapper.h">
+      <Filter>Mappers\VassalSplitoffMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Output\outCharacters\outCharacters.h">
       <Filter>Output\outCharacters</Filter>

@@ -1,6 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="CK3WorldTests">
+      <UniqueIdentifier>{e244c464-a75a-9159-4dea-c2a2eb2c30fc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3WorldTests\LoaderTests">
+      <UniqueIdentifier>{e3e5f0b7-fd22-8679-b3ce-1a4db459556e}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ConfigurationTests">
       <UniqueIdentifier>{6f5f65e4-b577-482a-a199-32c28463668a}</UniqueIdentifier>
     </Filter>
@@ -40,11 +46,50 @@
     <Filter Include="EU5WorldTests\RegionManagerTests">
       <UniqueIdentifier>{4a226ecc-21a7-ffce-3ee4-7b4679cd6822}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests">
+      <UniqueIdentifier>{5c9374e3-e3ab-d3ab-518e-abea3a56c22b}</UniqueIdentifier>
+    </Filter>
     <Filter Include="OutputTests">
       <UniqueIdentifier>{5f7ff61b-3b0f-15d9-96c6-8fd46f9d6619}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="CK3WorldTests\CK3CharacterTests.cpp">
+      <Filter>CK3WorldTests</Filter>
+    </ClCompile>
+    <ClCompile Include="CK3WorldTests\CK3CoatOfArmsTests.cpp">
+      <Filter>CK3WorldTests</Filter>
+    </ClCompile>
+    <ClCompile Include="CK3WorldTests\CK3ConfederationTests.cpp">
+      <Filter>CK3WorldTests</Filter>
+    </ClCompile>
+    <ClCompile Include="CK3WorldTests\CK3CultureTests.cpp">
+      <Filter>CK3WorldTests</Filter>
+    </ClCompile>
+    <ClCompile Include="CK3WorldTests\CK3DynastyTests.cpp">
+      <Filter>CK3WorldTests</Filter>
+    </ClCompile>
+    <ClCompile Include="CK3WorldTests\CK3ProvinceTests.cpp">
+      <Filter>CK3WorldTests</Filter>
+    </ClCompile>
+    <ClCompile Include="CK3WorldTests\CK3ReligionTests.cpp">
+      <Filter>CK3WorldTests</Filter>
+    </ClCompile>
+    <ClCompile Include="CK3WorldTests\CK3TitleManagerTests.cpp">
+      <Filter>CK3WorldTests</Filter>
+    </ClCompile>
+    <ClCompile Include="CK3WorldTests\CK3TitleProcessingTests.cpp">
+      <Filter>CK3WorldTests</Filter>
+    </ClCompile>
+    <ClCompile Include="CK3WorldTests\CK3TitleTests.cpp">
+      <Filter>CK3WorldTests</Filter>
+    </ClCompile>
+    <ClCompile Include="CK3WorldTests\LoaderTests\CK3InstallLoaderTests.cpp">
+      <Filter>CK3WorldTests\LoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="CK3WorldTests\LoaderTests\CK3LocalizationLoaderTests.cpp">
+      <Filter>CK3WorldTests\LoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp">
       <Filter>ConfigurationTests</Filter>
     </ClCompile>
@@ -110,6 +155,9 @@
     </ClCompile>
     <ClCompile Include="EU5WorldTests\RegionManagerTests\SuperRegionTests.cpp">
       <Filter>EU5WorldTests\RegionManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CK3SourceMapperTests.cpp">
+      <Filter>MapperTests</Filter>
     </ClCompile>
     <ClCompile Include="OutputTests\outCharactersTests.cpp">
       <Filter>OutputTests</Filter>

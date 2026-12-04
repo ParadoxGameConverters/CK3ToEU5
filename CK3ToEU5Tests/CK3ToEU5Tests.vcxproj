@@ -53,6 +53,18 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="CK3WorldTests\CK3CharacterTests.cpp" />
+    <ClCompile Include="CK3WorldTests\CK3CoatOfArmsTests.cpp" />
+    <ClCompile Include="CK3WorldTests\CK3ConfederationTests.cpp" />
+    <ClCompile Include="CK3WorldTests\CK3CultureTests.cpp" />
+    <ClCompile Include="CK3WorldTests\CK3DynastyTests.cpp" />
+    <ClCompile Include="CK3WorldTests\CK3ProvinceTests.cpp" />
+    <ClCompile Include="CK3WorldTests\CK3ReligionTests.cpp" />
+    <ClCompile Include="CK3WorldTests\CK3TitleManagerTests.cpp" />
+    <ClCompile Include="CK3WorldTests\CK3TitleProcessingTests.cpp" />
+    <ClCompile Include="CK3WorldTests\CK3TitleTests.cpp" />
+    <ClCompile Include="CK3WorldTests\LoaderTests\CK3InstallLoaderTests.cpp" />
+    <ClCompile Include="CK3WorldTests\LoaderTests\CK3LocalizationLoaderTests.cpp" />
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp" />
     <ClCompile Include="EU5WorldTests\DevelopmentManagerTests\DevelopmentManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\DiscoveryManagerTests\DiscoveryManagerTests.cpp" />
@@ -75,6 +87,7 @@
     <ClCompile Include="EU5WorldTests\RegionManagerTests\RegionManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\RegionManagerTests\RegionTests.cpp" />
     <ClCompile Include="EU5WorldTests\RegionManagerTests\SuperRegionTests.cpp" />
+    <ClCompile Include="MapperTests\CK3SourceMapperTests.cpp" />
     <ClCompile Include="OutputTests\outCharactersTests.cpp" />
     <ClCompile Include="OutputTests\outCountriesTests.cpp" />
     <ClCompile Include="OutputTests\outDiplomacyTests.cpp" />
@@ -88,8 +101,32 @@
     <CopyFileToFolders Include="TestFiles\ck3installation\binaries\ck3.exe">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/binaries</DestinationFolders>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\ck3installation\game\common\dynasty_houses\00_test_houses.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/game/common/dynasty_houses</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\ck3installation\game\common\landed_titles\00_test_titles.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/game/common/landed_titles</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\ck3installation\game\common\named_colors\00_test_colors.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/game/common/named_colors</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\ck3installation\game\common\traits\00_test_traits.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/game/common/traits</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\ck3installation\game\localization\english\replace\test_replace_l_english.yml">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/game/localization/english/replace</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\ck3installation\game\localization\english\test_l_english.yml">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/game/localization/english</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\ck3installation\game\localization\french\test_l_french.yml">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/game/localization/french</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\ck3installation\game\map_data\positions.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/game/map_data</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\ck3mods\rome\common\landed_titles\rome_titles.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3mods/rome/common/landed_titles</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu5installation\binaries\eu5.exe">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/binaries</DestinationFolders>
