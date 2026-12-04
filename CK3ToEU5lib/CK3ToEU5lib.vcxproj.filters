@@ -61,6 +61,9 @@
     <Filter Include="EU5World\CharacterManager">
       <UniqueIdentifier>{eeb371aa-022b-6edf-6d4e-217cf67c3bc8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5World\CoatOfArmsManager">
+      <UniqueIdentifier>{169fbec1-489e-a48c-118f-e82ee4620cba}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5World\CountryManager">
       <UniqueIdentifier>{7da41931-7db3-31e8-99de-91216a8914ab}</UniqueIdentifier>
     </Filter>
@@ -174,6 +177,9 @@
     </Filter>
     <Filter Include="Output\outCharacters">
       <UniqueIdentifier>{f2e1d835-2426-06ee-8b6f-29003132b97a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outCoatsOfArms">
+      <UniqueIdentifier>{7b151ffc-abdc-e699-53de-8ee247b60dd2}</UniqueIdentifier>
     </Filter>
     <Filter Include="Output\outCountries">
       <UniqueIdentifier>{f3c71918-6fd1-bbb5-1302-f5e3aa1c48c0}</UniqueIdentifier>
@@ -303,6 +309,9 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.cpp">
       <Filter>EU5World\CharacterManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.cpp">
+      <Filter>EU5World\CoatOfArmsManager</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.cpp">
       <Filter>EU5World\CountryManager</Filter>
@@ -481,6 +490,9 @@
     <ClCompile Include="..\CK3ToEU5\Source\Output\outCharacters\outCharacters.cpp">
       <Filter>Output\outCharacters</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outCoatsOfArms\outCoatsOfArms.cpp">
+      <Filter>Output\outCoatsOfArms</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Output\outCountries\outCountries.cpp">
       <Filter>Output\outCountries</Filter>
     </ClCompile>
@@ -615,6 +627,9 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\EU5Character.h">
       <Filter>EU5World\CharacterManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.h">
+      <Filter>EU5World\CoatOfArmsManager</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.h">
       <Filter>EU5World\CountryManager</Filter>
@@ -807,6 +822,9 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Output\outCharacters\outCharacters.h">
       <Filter>Output\outCharacters</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outCoatsOfArms\outCoatsOfArms.h">
+      <Filter>Output\outCoatsOfArms</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Output\outCountries\outCountries.h">
       <Filter>Output\outCountries</Filter>

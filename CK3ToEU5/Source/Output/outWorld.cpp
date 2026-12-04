@@ -3,6 +3,7 @@
 #include "Log.h"
 #include "OSCompatibilityLayer.h"
 #include "outCharacters/outCharacters.h"
+#include "outCoatsOfArms/outCoatsOfArms.h"
 #include "outCountries/outCountries.h"
 #include "outCultures/outCultures.h"
 #include "outDiplomacy/outDiplomacy.h"
@@ -59,6 +60,8 @@ void OUT::exportWorld(const Configuration& configuration, const EU5::World& worl
 	exportCountries(outputName, world.getCountries(), world.getCurrentAge());
 	Log(LogLevel::Progress) << "89 %";
 
+	Log(LogLevel::Info) << "<- Writing Coats of Arms";
+	exportCoatsOfArms(outputName, world.getCountries(), world.getCoatTexturesToCopy());
 	Log(LogLevel::Info) << "<- Writing Cultures";
 	exportCultures(outputName, world.getNewCultures());
 	Log(LogLevel::Info) << "<- Writing Characters and Dynasties";

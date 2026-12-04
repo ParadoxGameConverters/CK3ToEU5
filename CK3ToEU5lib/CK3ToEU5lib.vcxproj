@@ -42,6 +42,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\World.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Configuration\Configuration.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CultureManager\EU5CultureManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.cpp" />
@@ -101,6 +102,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\TraitMapper\TraitMapper.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\VassalSplitoffMapper\VassalSplitoffMapper.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Output\outCharacters\outCharacters.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outCoatsOfArms\outCoatsOfArms.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Output\outCountries\outCountries.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Output\outCultures\outCultures.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Output\outDiplomacy\outDiplomacy.cpp" />
@@ -148,6 +150,7 @@
     <ClInclude Include="..\CK3ToEU5\Source\Configuration\Configuration.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\EU5Character.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\EU5Country.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CultureManager\EU5CultureManager.h" />
@@ -212,6 +215,7 @@
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\TraitMapper\TraitMapper.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\VassalSplitoffMapper\VassalSplitoffMapper.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Output\outCharacters\outCharacters.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outCoatsOfArms\outCoatsOfArms.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Output\outCountries\outCountries.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Output\outCultures\outCultures.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Output\outDiplomacy\outDiplomacy.h" />

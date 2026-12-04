@@ -142,6 +142,8 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld)
 	characterManager
 		 .importRulers(countryManager.getCountries(), cultureManager, traitMapper, regionManager, localizationLoader, sourceWorld.getConversionDate(), startDate);
 
+	coatOfArmsManager.importCoats(countryManager.getCountries(), sourceWorld.getModFS(), eu5FS);
+
 	countries = countryManager.getCountries();
 	locations = locationManager.getLocations();
 	for (const auto& [key, texts]: countryManager.getLocalizations())

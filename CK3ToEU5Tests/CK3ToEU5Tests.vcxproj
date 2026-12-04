@@ -67,6 +67,7 @@
     <ClCompile Include="CK3WorldTests\LoaderTests\CK3LocalizationLoaderTests.cpp" />
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp" />
     <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\CoatOfArmsManagerTests\CoatOfArmsManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\CountryManagerTests\CountryManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\CultureManagerTests\CultureManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\DevelopmentManagerTests\DevelopmentManagerTests.cpp" />

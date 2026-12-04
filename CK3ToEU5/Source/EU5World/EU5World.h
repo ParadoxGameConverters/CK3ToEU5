@@ -4,6 +4,7 @@
 #include "CK3World/World.h"
 #include "CharacterManager/CharacterManager.h"
 #include "CharacterManager/EU5Character.h"
+#include "CoatOfArmsManager/CoatOfArmsManager.h"
 #include "Configuration.h"
 #include "CountryManager/CountryManager.h"
 #include "CountryManager/EU5Country.h"
@@ -50,6 +51,7 @@ class World
 	[[nodiscard]] const auto& getLocalizations() const { return localizations; }
 	[[nodiscard]] const auto& getVanillaSetup() const { return vanillaSetup; }
 	[[nodiscard]] const auto& getNewCultures() const { return cultureManager.getNewCultures(); }
+	[[nodiscard]] const auto& getCoatTexturesToCopy() const { return coatOfArmsManager.getTexturesToCopy(); }
 
   private:
 	void loadEU5Installation(const Configuration& configuration);
@@ -75,6 +77,7 @@ class World
 	LocationManager locationManager;
 	CultureManager cultureManager;
 	CharacterManager characterManager;
+	CoatOfArmsManager coatOfArmsManager;
 	DiplomacyManager diplomacyManager;
 
 	mappers::ProvinceMapper provinceMapper;

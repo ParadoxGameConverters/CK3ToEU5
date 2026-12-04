@@ -16,6 +16,9 @@
     <Filter Include="EU5WorldTests\CharacterManagerTests">
       <UniqueIdentifier>{1b62f816-1d20-e27b-eff1-c300fb1d04e0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5WorldTests\CoatOfArmsManagerTests">
+      <UniqueIdentifier>{0efab585-65b6-c1b5-c31a-f70277d19a25}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\CountryManagerTests">
       <UniqueIdentifier>{59c73e6f-220e-bde5-4240-1d4787000c36}</UniqueIdentifier>
     </Filter>
@@ -158,6 +161,9 @@
     </ClCompile>
     <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterManagerTests.cpp">
       <Filter>EU5WorldTests\CharacterManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\CoatOfArmsManagerTests\CoatOfArmsManagerTests.cpp">
+      <Filter>EU5WorldTests\CoatOfArmsManagerTests</Filter>
     </ClCompile>
     <ClCompile Include="EU5WorldTests\CountryManagerTests\CountryManagerTests.cpp">
       <Filter>EU5WorldTests\CountryManagerTests</Filter>
