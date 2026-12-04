@@ -1,0 +1,138 @@
+#include "TitleTagMapper/TitleTagMapper.h"
+#include "gtest/gtest.h"
+
+TEST(Mappers_TitleTagMapperTests, EmptyTitleGivesNothing)
+{
+	mappers::TitleTagMapper mapper;
+
+	EXPECT_FALSE(mapper.getTagForTitle(""));
+}
+
+TEST(Mappers_TitleTagMapperTests, TitleCanBeMatched)
+{
+	std::stringstream input;
+	input << "link = { ck3 = k_sweden eu5 = SWE }";
+	mappers::TitleTagMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_EQ("SWE", mapper.getTagForTitle("k_sweden"));
+}
+
+TEST(Mappers_TitleTagMapperTests, CapitalMatchGoesBeforeTitleMatch)
+{
+	std::stringstream input;
+	input << "link = { ck3 = k_rus eu5 = RUS }\n";
+	input << "link = { capitals = { moscow kolomna } eu5 = MOS }";
+	mappers::TitleTagMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_EQ("MOS", mapper.getTagForTitle("k_rus", "kolomna"));
+}
+
+TEST(Mappers_TitleTagMapperTests, CapitalMismatchFallsThroughToTitle)
+{
+	std::stringstream input;
+	input << "link = { capitals = { moscow } eu5 = MOS }\n";
+	input << "link = { ck3 = k_rus eu5 = RUS }";
+	mappers::TitleTagMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_EQ("RUS", mapper.getTagForTitle("k_rus", "novgorod"));
+}
+
+TEST(Mappers_TitleTagMapperTests, TitleKeepsItsTag)
+{
+	std::stringstream input;
+	input << "link = { ck3 = k_sweden eu5 = SWE }";
+	mappers::TitleTagMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_EQ("SWE", mapper.getTagForTitle("k_sweden"));
+	EXPECT_EQ("SWE", mapper.getTagForTitle("k_sweden", "moscow"));
+	EXPECT_EQ(1, mapper.getRegisteredTitleTags().size());
+}
+
+TEST(Mappers_TitleTagMapperTests, TakenTagMovesOnToTheNextLink)
+{
+	std::stringstream input;
+	input << "link = { ck3 = c_boulogne eu5 = BOU }\n";
+	input << "link = { ck3 = d_boulogne eu5 = BOU }\n";
+	input << "link = { ck3 = d_boulogne eu5 = BLG }";
+	mappers::TitleTagMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_EQ("BOU", mapper.getTagForTitle("c_boulogne"));
+	EXPECT_EQ("BLG", mapper.getTagForTitle("d_boulogne"));
+}
+
+TEST(Mappers_TitleTagMapperTests, TakenCapitalTagFallsThroughToTitle)
+{
+	std::stringstream input;
+	input << "link = { capitals = { moscow } eu5 = MOS }\n";
+	input << "link = { ck3 = k_rus eu5 = RUS }";
+	mappers::TitleTagMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_EQ("MOS", mapper.getTagForTitle("d_moskva", "moscow"));
+	EXPECT_EQ("RUS", mapper.getTagForTitle("k_rus", "moscow"));
+}
+
+TEST(Mappers_TitleTagMapperTests, UnmappedTitlesGetGeneratedTags)
+{
+	mappers::TitleTagMapper mapper;
+
+	EXPECT_EQ("Z00", mapper.getTagForTitle("d_one"));
+	EXPECT_EQ("Z01", mapper.getTagForTitle("d_two"));
+	EXPECT_EQ("Z00", mapper.getTagForTitle("d_one"));
+}
+
+TEST(Mappers_TitleTagMapperTests, TakenMappedTagGetsAGeneratedOne)
+{
+	std::stringstream input;
+	input << "link = { ck3 = c_boulogne eu5 = BOU }\n";
+	input << "link = { ck3 = d_boulogne eu5 = BOU }";
+	mappers::TitleTagMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_EQ("BOU", mapper.getTagForTitle("c_boulogne"));
+	EXPECT_EQ("Z00", mapper.getTagForTitle("d_boulogne"));
+}
+
+TEST(Mappers_TitleTagMapperTests, GeneratedTagsSkipReservedAndRegisteredTags)
+{
+	mappers::TitleTagMapper mapper;
+	mapper.registerReservedTags({"Z00", "Z02"});
+	mapper.registerTitle("k_manual", "Z03");
+
+	EXPECT_EQ("Z01", mapper.getTagForTitle("d_one"));
+	EXPECT_EQ("Z04", mapper.getTagForTitle("d_two"));
+	EXPECT_EQ("Z03", mapper.getTagForTitle("k_manual"));
+}
+
+TEST(Mappers_TitleTagMapperTests, GeneratedTagsRollOverDigitsLettersAndPrefix)
+{
+	mappers::TitleTagMapper mapper;
+	std::set<std::string> reserved;
+	for (const auto midfix: std::string("0123456789"))
+		for (const auto suffix: std::string("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"))
+			reserved.insert(std::string{'Z', midfix, suffix});
+	reserved.erase("Z0A");
+	reserved.erase("Z10");
+	mapper.registerReservedTags(reserved);
+
+	EXPECT_EQ("Z0A", mapper.getTagForTitle("d_one"));
+	EXPECT_EQ("Z10", mapper.getTagForTitle("d_two"));
+	EXPECT_EQ("Y00", mapper.getTagForTitle("d_three"));
+}
+
+TEST(Mappers_TitleTagMapperTests, LinksWithoutTagAreSkipped)
+{
+	std::stringstream input;
+	input << "link = { ck3 = k_sweden }\n";
+	input << "link = { ck3 = k_sweden eu5 = SWE }";
+	mappers::TitleTagMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_EQ(1, mapper.getMappings().size());
+	EXPECT_EQ("SWE", mapper.getTagForTitle("k_sweden"));
+}
