@@ -1,0 +1,153 @@
+#ifndef CONFIGURATION_H
+#define CONFIGURATION_H
+#include "ConverterVersion.h"
+#include "Parser.h"
+
+class Configuration: commonItems::parser
+{
+  public:
+	Configuration() = default;
+	explicit Configuration(const commonItems::ConverterVersion& converterVersion);
+	explicit Configuration(std::istream& theStream, const commonItems::ConverterVersion& converterVersion);
+
+	enum class STARTDATE
+	{
+		EU = 1,	  // EU5's own start, 1337.4.1.
+		CK = 2,	  // The date the CK3 save was made.
+		Manual = 3 // Whatever start_date.txt says.
+	};
+
+	enum class DEJURE
+	{
+		Enabled = 1, // Countries claim their de jure land.
+		Disabled = 2
+	};
+
+	enum class I_AM_HRE
+	{
+		HRE = 1,
+		Byzantium = 2,
+		Rome = 3,
+		Custom = 4, // As i_am_hre.txt says.
+		None = 5
+	};
+
+	enum class SHATTER_HRE_LEVEL
+	{
+		Duchy = 1,
+		Kingdom = 2
+	};
+
+	enum class SHATTER_EMPIRES
+	{
+		None = 1,
+		All = 2,
+		Custom = 3 // As shatter_empires.txt says.
+	};
+
+	enum class SHATTER_LEVEL
+	{
+		Duchy = 1,
+		Kingdom = 2
+	};
+
+	enum class CELESTIAL
+	{
+		Beijing = 1, // Without h_china, the Middle Kingdom goes to whoever holds Beijing,
+		Nanjing = 2, // or Nanjing,
+		Canton = 3,	 // or Canton,
+		Destroy = 4	 // or nobody at all.
+	};
+
+	enum class SPLITVASSALS
+	{
+		Yes = 1,
+		No = 2
+	};
+
+	enum class DEVELOPMENT
+	{
+		Import = 1, // CK3 holdings, buildings and county size say how developed a place is.
+		Vanilla = 2 // EU5 says it.
+	};
+
+	enum class MULTIPROVDEVTRANSFER
+	{
+		Default = 1, // Development comes from the biggest CK3 province in a mapping.
+		MP = 2		 // All CK3 provinces in a mapping chip in.
+	};
+
+	enum class SIBERIA
+	{
+		SmallSiberia = 1, // Small nomads and tribals in Siberia go.
+		ClearSiberia = 2, // All of them go.
+		LeaveSiberia = 3
+	};
+
+	enum class INSTITUTIONS
+	{
+		Historic = 1,
+		Dynamic = 2
+	};
+
+	enum class DYNASTICNAMES
+	{
+		Enabled = 1,
+		Disabled = 2
+	};
+
+	enum class TRIBALCONFEDERATIONS
+	{
+		Merge = 1, // Confederations become a single country.
+		Leave = 2
+	};
+
+	struct ConfigBlock
+	{
+		STARTDATE startDate = STARTDATE::EU;
+		DEJURE dejure = DEJURE::Enabled;
+		I_AM_HRE iAmHRE = I_AM_HRE::HRE;
+		SHATTER_HRE_LEVEL shatterHRELevel = SHATTER_HRE_LEVEL::Duchy;
+		SHATTER_EMPIRES shatterEmpires = SHATTER_EMPIRES::None;
+		SHATTER_LEVEL shatterLevel = SHATTER_LEVEL::Duchy;
+		CELESTIAL celestial = CELESTIAL::Beijing;
+		SPLITVASSALS splitVassals = SPLITVASSALS::Yes;
+		DEVELOPMENT development = DEVELOPMENT::Import;
+		MULTIPROVDEVTRANSFER multiProvinceDevelopmentTransfer = MULTIPROVDEVTRANSFER::Default;
+		SIBERIA siberia = SIBERIA::SmallSiberia;
+		INSTITUTIONS dynamicInstitutions = INSTITUTIONS::Historic;
+		DYNASTICNAMES dynasticNames = DYNASTICNAMES::Enabled;
+		TRIBALCONFEDERATIONS tribalConfederations = TRIBALCONFEDERATIONS::Merge;
+	} configBlock;
+
+	void setOutputName(const std::filesystem::path& name) { outputName = name; }
+
+	[[nodiscard]] const auto& getSaveGamePath() const { return SaveGamePath; }
+	[[nodiscard]] const auto& getCK3Path() const { return CK3Path; }
+	[[nodiscard]] const auto& getCK3DocPath() const { return CK3DocPath; }
+	[[nodiscard]] const auto& getEU5Path() const { return EU5Path; }
+	[[nodiscard]] const auto& getEU5DocPath() const { return EU5DocPath; }
+	[[nodiscard]] const auto& getOutputName() const { return outputName; }
+	[[nodiscard]] const auto& getCK3Version() const { return CK3Version; }
+	[[nodiscard]] const auto& getEU5Version() const { return EU5Version; }
+
+  private:
+	void registerKeys();
+	void verifyCK3Path();
+	void verifyEU5Path();
+	void setOutputName();
+	void verifyCK3Version(const commonItems::ConverterVersion& converterVersion);
+	void verifyEU5Version(const commonItems::ConverterVersion& converterVersion);
+
+	// options from configuration.txt
+	std::filesystem::path SaveGamePath;
+	std::filesystem::path CK3Path;
+	std::filesystem::path CK3DocPath;
+	std::filesystem::path EU5Path;
+	std::filesystem::path EU5DocPath;
+	std::filesystem::path outputName;
+	std::optional<GameVersion> CK3Version;
+	std::optional<GameVersion> EU5Version;
+};
+
+#endif // CONFIGURATION_H

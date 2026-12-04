@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="CK3World">
+      <UniqueIdentifier>{2c4bd703-99af-3eaa-d708-0459293dfac0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Configuration">
+      <UniqueIdentifier>{fa9162c2-76b1-7422-6631-a5c9103f8cc6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World">
+      <UniqueIdentifier>{28d6f7d2-afae-98b3-b7da-6795558072e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Helpers">
+      <UniqueIdentifier>{f61d0e0e-e465-b97f-318d-baa43a968e5e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output">
+      <UniqueIdentifier>{691da59f-da30-f129-8f8a-854d100689bb}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3ToEU5Converter.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\World.cpp">
+      <Filter>CK3World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Configuration\Configuration.cpp">
+      <Filter>Configuration</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\EU5World.cpp">
+      <Filter>EU5World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outWorld.cpp">
+      <Filter>Output</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3ToEU5Converter.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\World.h">
+      <Filter>CK3World</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Configuration\Configuration.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\EU5World.h">
+      <Filter>EU5World</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Helpers\rakaly.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outWorld.h">
+      <Filter>Output</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

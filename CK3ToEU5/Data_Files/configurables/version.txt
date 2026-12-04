@@ -1,0 +1,10 @@
+# Version info
+
+version = "0.0A"
+name = "Aardvark"
+source = "CK3"
+minSource = "1.21"
+maxSource = "1.21"
+target = "EU5"
+minTarget = "1.4"
+maxTarget = "1.4"

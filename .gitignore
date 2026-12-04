@@ -1,56 +1,27 @@
-# Prerequisites
-*.d
-
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
-
-*.wsp
-
-build/
-.vs/
+.vs
+packages
 Release/
 ReleaseIntermediate/
+Release-Linux/
+Release-Tests/
 Debug/
 DebugIntermediate/
+Debug-Tests/
+Analysis
+AnalysisIntermediate
+testResults
+*testResults*
+*.opensdf
+*.opendb
+*.sdf
+*.VC.db
+*.cppcheck
+CK3ToEU5/build
+CK3ToEU5/cmake_install.cmake
+.gitmodules
+tests.xml
+*bz2
+*DotSettings.user
 lib/
-/CK3toEU5.sln.DotSettings.user
-
-# Exceptions for rakaly
-
-!external/rakaly/rakaly.dll
-!external/rakaly/rakaly.dll.lib
-!external/rakaly/librakaly.so
-!external/rakaly/librakaly.dylib
-
-# Exception for exe files used in tests
-
-!data/test_files/test_folders/ck3_folder/binaries/ck3.exe
-!data/test_files/test_folders/eu5_folder/binaries/eu5.exe
-!data/test_files/test_folders/ck3_folder_with_version/binaries/ck3.exe
+build/
+/log.txt
