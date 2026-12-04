@@ -45,6 +45,7 @@ void OUT::outInternationalOrganization(std::ostream& output, const EU5::Internat
 	outList(output, "members", organization.members);
 	if (!organization.leader.empty())
 		output << "\t\tleader = " << organization.leader << "\n";
+	outList(output, "regions", organization.regions);
 	outList(output, "locations", organization.locations);
 	for (const auto& [role, tags]: organization.roles)
 		outList(output, role, tags);

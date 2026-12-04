@@ -11,6 +11,7 @@
 #include "Date.h"
 #include "DefaultMapParser/DefaultMapParser.h"
 #include "DevelopmentManager/DevelopmentManager.h"
+#include "DiplomacyManager/DiplomacyManager.h"
 #include "DiplomacyManager/EU5Agreement.h"
 #include "DiscoveryManager/DiscoveryManager.h"
 #include "EU5CultureLoader/CultureLoader.h"
@@ -71,6 +72,7 @@ class World
 	CountryManager countryManager;
 	LocationManager locationManager;
 	CharacterManager characterManager;
+	DiplomacyManager diplomacyManager;
 
 	mappers::ProvinceMapper provinceMapper;
 	mappers::TitleTagMapper titleTagMapper;

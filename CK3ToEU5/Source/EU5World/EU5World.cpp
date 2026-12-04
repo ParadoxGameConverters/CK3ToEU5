@@ -146,6 +146,12 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld)
 		localizations[key] = texts;
 	for (const auto& [key, texts]: characterManager.getLocalizations())
 		localizations[key] = texts;
+	diplomacyManager.importSubjects(countryManager.getCountries(), startDate);
+	diplomacyManager.importHRE(sourceWorld.getHRETitle(), countryManager.getCountries());
+	diplomacyManager.importCatholicChurch(countryManager.getCountries());
+	diplomacyManager.importMiddleKingdom(sourceWorld.getCelestialTitle(), countryManager.getCountries());
+	agreements = diplomacyManager.getAgreements();
+	internationalOrganizations = diplomacyManager.getInternationalOrganizations();
 	characters = characterManager.getCharacters();
 	dynasties = characterManager.getDynasties();
 

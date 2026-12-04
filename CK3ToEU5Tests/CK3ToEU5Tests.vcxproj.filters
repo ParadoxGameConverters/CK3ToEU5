@@ -22,6 +22,9 @@
     <Filter Include="EU5WorldTests\DevelopmentManagerTests">
       <UniqueIdentifier>{57978d67-d5b7-93aa-4e22-17d606bddbd3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5WorldTests\DiplomacyManagerTests">
+      <UniqueIdentifier>{ef875ef1-84e2-e2ea-8094-0ccb49f6ea81}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\DiscoveryManagerTests">
       <UniqueIdentifier>{7f839ebe-5e8f-dce0-41cd-a35715090e36}</UniqueIdentifier>
     </Filter>
@@ -158,6 +161,9 @@
     </ClCompile>
     <ClCompile Include="EU5WorldTests\DevelopmentManagerTests\DevelopmentManagerTests.cpp">
       <Filter>EU5WorldTests\DevelopmentManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\DiplomacyManagerTests\DiplomacyManagerTests.cpp">
+      <Filter>EU5WorldTests\DiplomacyManagerTests</Filter>
     </ClCompile>
     <ClCompile Include="EU5WorldTests\DiscoveryManagerTests\DiscoveryManagerTests.cpp">
       <Filter>EU5WorldTests\DiscoveryManagerTests</Filter>

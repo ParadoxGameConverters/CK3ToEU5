@@ -304,6 +304,9 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.cpp">
       <Filter>EU5World\DevelopmentManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\DiplomacyManager\DiplomacyManager.cpp">
+      <Filter>EU5World\DiplomacyManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.cpp">
       <Filter>EU5World\DiscoveryManager</Filter>
     </ClCompile>
@@ -609,6 +612,9 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.h">
       <Filter>EU5World\DevelopmentManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiplomacyManager\DiplomacyManager.h">
+      <Filter>EU5World\DiplomacyManager</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiplomacyManager\EU5Agreement.h">
       <Filter>EU5World\DiplomacyManager</Filter>
