@@ -4,7 +4,7 @@
 #include <filesystem>
 #include <set>
 
-// configurables/shatter_empires.txt: shatter_empires = { h_china e_mongol_empire }. Which empires (or hegemonies) break up when the configuration says
+// configurables/shatter_empires.txt: shatter_empires = { h_china e_mongolia ... }. Which empires (or hegemonies) break up when the configuration says
 // "Custom".
 namespace mappers
 {
