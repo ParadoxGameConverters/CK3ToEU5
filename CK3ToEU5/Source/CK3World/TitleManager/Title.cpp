@@ -131,6 +131,9 @@ void CK3::Title::registerNameKeys()
 	nameParser.registerKeyword("adj", [this](std::istream& theStream) {
 		adjective = cleanUpDisplayName(commonItems::getString(theStream));
 	});
+	nameParser.registerKeyword("specific_title_name", [this](std::istream& theStream) {
+		specificName = cleanUpDisplayName(commonItems::getString(theStream));
+	});
 	nameParser.registerKeyword("article", [this](std::istream& theStream) {
 		article = commonItems::getString(theStream);
 	});

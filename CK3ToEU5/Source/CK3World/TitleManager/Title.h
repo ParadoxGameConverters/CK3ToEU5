@@ -62,6 +62,8 @@ class Title: commonItems::parser
 	[[nodiscard]] const auto& getName() const { return name; }					 // e_hre. Never changes.
 	[[nodiscard]] const auto& getType() const { return type; }					 // title_type_default_static, title_type_mercenary_company...
 	[[nodiscard]] const auto& getDisplayName() const { return displayName; } // what the save called it, in the save's language.
+	// What CK3 shows for a clan's realm: Iljigin-Perm Mongols. Empty when the title has none.
+	[[nodiscard]] const auto& getSpecificName() const { return specificName; }
 	[[nodiscard]] const auto& getAdjective() const { return adjective; }
 	[[nodiscard]] const auto& getArticle() const { return article; }
 	[[nodiscard]] std::optional<std::string> getAlteredName() const; // the latest name from title history, if it differs from the key.
@@ -183,6 +185,7 @@ class Title: commonItems::parser
 	std::string adjective;
 	std::string article;
 	std::string alteredName;
+	std::string specificName;
 	date creationDate;
 	std::string historyGovernment;
 	std::set<std::string> laws;

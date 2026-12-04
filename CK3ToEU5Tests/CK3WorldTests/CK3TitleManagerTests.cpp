@@ -207,3 +207,24 @@ TEST(CK3World_TitleManagerTests, titlesAreLocalized)
 	// Renamed to another key: that key's localization.
 	EXPECT_EQ("Teste", world.titles.getTitle("k_rekeyed")->getLocalizedName("french"));
 }
+
+TEST(CK3World_TitleManagerTests, clanRealmsGoByTheirClanNotTheirPeople)
+{
+	const LinkedTitles world("1={ }",
+		 "1={ key=k_permia holder=1 title_name_data={ name=\"Permia\" adj=\"Permian\" specific_title_name=\"Iljigin-Perm Mongols\" "
+		 "title_history_names={ { date=1249.5.23 name=\"mongol_collective_noun\" } } } }"
+		 "2={ key=k_lithuania holder=1 title_name_data={ name=\"Lithuania\" specific_title_name=\"the Pechenegs\" "
+		 "title_history_names={ { date=1300.1.1 name=\"pecheneg_collective_noun\" } } } }"
+		 "3={ key=e_mongolia holder=1 title_name_data={ name=\"Mongolia\" specific_title_name=\"Great Mongolia\" } }");
+	std::stringstream locInput;
+	locInput << "l_english:\n mongol_collective_noun:0 \"Mongols\"\n pecheneg_collective_noun:0 \"Pechenegs\"\n e_mongolia:0 \"Mongolia\"\n";
+	CK3::LocalizationLoader loc;
+	loc.loadLocalizations(locInput);
+	world.titles.localizeTitles(loc);
+
+	EXPECT_EQ("Iljigin-Perm Mongols", world.titles.getTitle("k_permia")->getLocalizedName("english"));
+	EXPECT_EQ("Permian", world.titles.getTitle("k_permia")->getLocalizedAdjective("english"));
+	EXPECT_EQ("Pechenegs", world.titles.getTitle("k_lithuania")->getLocalizedName("english"));
+	// Not named after a people: the usual way.
+	EXPECT_EQ("Mongolia", world.titles.getTitle("e_mongolia")->getLocalizedName("english"));
+}

@@ -376,6 +376,19 @@ void CK3::TitleManager::localizeTitles(const LocalizationLoader& localizationLoa
 	auto counter = 0;
 	for (const auto& [titleName, title]: titles)
 	{
+		// A clan's realm goes by clan and people, Iljigin-Perm Mongols. Its history name is just mongol_collective_noun, and twenty
+		// realms called "Mongols" are no use to anyone.
+		if (const auto& altered = title->getAlteredName(); altered && altered->ends_with("_collective_noun") && !title->getSpecificName().empty())
+		{
+			auto specificName = title->getSpecificName();
+			if (specificName.starts_with("the "))
+				specificName = specificName.substr(4); // "the Pechenegs": the article is EU5's business.
+			title->setLocalizedNames({{"english", specificName}});
+			if (!title->getAdjective().empty())
+				title->setLocalizedAdjectives({{"english", title->getAdjective()}});
+			++counter;
+			continue;
+		}
 		const auto nameKey = title->getAlteredName().value_or(titleName);
 		if (const auto& names = localizationLoader.getLocalizedNames(nameKey); names)
 		{
