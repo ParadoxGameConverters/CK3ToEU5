@@ -734,6 +734,36 @@ void CK3::TitleManager::splitVassals(const double splitoffFactor)
 		}
 	}
 
+	liberateVassals(newIndeps);
+}
+
+void CK3::TitleManager::splitDukesAndUp()
+{
+	// Every duke, king or emperor directly under an independent ruler becomes a subject of his own. Their own vassals stay
+	// with them, so a duke under a king under an emperor ends up in the king's country, which is the emperor's subject.
+	std::map<std::string, std::shared_ptr<Title>> newIndeps;
+	for (const auto& title: independentTitles | std::views::values)
+	{
+		if (title->isThePope())
+			continue;
+		if (!title->getHolder() || title->getHolderGovernment() == "tribal_government")
+			continue; // Not splitting tribals.
+		for (const auto& vassal: title->getDFVassals() | std::views::values)
+		{
+			if (!vassal || !vassal->getHolder() || vassal->getLevel() < LEVEL::DUCHY || vassal->getLevel() >= title->getLevel())
+				continue;
+			if (vassal->getHolder()->getID() == title->getHolder()->getID())
+				continue; // Not splitting off our own land.
+			if (vassal->coalesceDFCounties().empty())
+				continue; // Nothing to rule.
+			newIndeps.emplace(vassal->getName(), vassal);
+		}
+	}
+	liberateVassals(newIndeps);
+}
+
+void CK3::TitleManager::liberateVassals(const std::map<std::string, std::shared_ptr<Title>>& newIndeps)
+{
 	for (const auto& [vassalName, vassal]: newIndeps)
 	{
 		const auto liege = vassal->getDFLiege();

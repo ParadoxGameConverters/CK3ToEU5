@@ -320,6 +320,35 @@ TEST(CK3World_TitleProcessingTests, lowSensitivityKeepsVassalsAndTribalsAreNever
 	EXPECT_THAT(tribal.independentNames(), testing::UnorderedElementsAre("k_realm"));
 }
 
+TEST(CK3World_TitleProcessingTests, dukesAndUpAreAllSplitOffButNotTheirOwnVassals)
+{
+	// An emperor with a king, a duke, his own duchy, an empty duchy and a count directly under him; a duke under the king.
+	ProcessedWorld world("1={ landed_data={ domain={ 1 } government=feudal_government } } 2={ } 3={ } 4={ } 5={ } 6={ }",
+		 "1={ key=e_big holder=1 }"
+		 "2={ key=k_vassal holder=2 de_facto_liege=1 } 3={ key=d_direct holder=3 de_facto_liege=1 } 4={ key=d_under_k holder=4 de_facto_liege=2 }"
+		 "5={ key=d_own holder=1 de_facto_liege=1 } 6={ key=d_empty holder=6 de_facto_liege=1 }"
+		 "11={ key=c_1 holder=2 de_facto_liege=2 } 12={ key=c_2 holder=4 de_facto_liege=4 } 13={ key=c_3 holder=3 de_facto_liege=3 }"
+		 "14={ key=c_4 holder=1 de_facto_liege=5 } 15={ key=c_5 holder=5 de_facto_liege=1 }",
+		 "",
+		 "");
+	world.titles.filterIndependentTitles();
+	world.titles.splitDukesAndUp();
+
+	EXPECT_THAT(world.independentNames(), testing::UnorderedElementsAre("e_big", "k_vassal", "d_direct"));
+	EXPECT_EQ("e_big", world.title("k_vassal")->getGeneratedLiege()->getName());
+	EXPECT_EQ("e_big", world.title("d_direct")->getGeneratedLiege()->getName());
+	EXPECT_EQ("k_vassal", world.title("d_under_k")->getDFLiege()->getName());
+	EXPECT_THAT(world.title("e_big")->getGeneratedVassals(), testing::UnorderedElementsAre(testing::Key("k_vassal"), testing::Key("d_direct")));
+
+	ProcessedWorld tribal("1={ landed_data={ domain={ 1 } government=tribal_government } } 2={ } 3={ } 4={ } 5={ } 6={ }",
+		 "1={ key=e_big holder=1 } 3={ key=d_direct holder=3 de_facto_liege=1 } 13={ key=c_3 holder=3 de_facto_liege=3 } 14={ key=c_4 holder=1 de_facto_liege=1 }",
+		 "",
+		 "");
+	tribal.titles.filterIndependentTitles();
+	tribal.titles.splitDukesAndUp();
+	EXPECT_THAT(tribal.independentNames(), testing::UnorderedElementsAre("e_big"));
+}
+
 TEST(CK3World_TitleProcessingTests, celestialEmpireIsHeldChina)
 {
 	ProcessedWorld held("1={ }", "1={ key=h_china holder=1 }", "", "");

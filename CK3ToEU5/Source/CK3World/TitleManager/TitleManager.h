@@ -57,6 +57,7 @@ class TitleManager: commonItems::parser
 	void flagCelestialEmpire();
 	void filterIndependentTitles();
 	void splitVassals(double splitoffFactor);
+	void splitDukesAndUp(); // instead of splitVassals
 	void gatherCourtierNames(const CharacterManager& characterManager) const;
 	void congregateDFCounties() const;
 	void congregateDJCounties() const;
@@ -72,6 +73,7 @@ class TitleManager: commonItems::parser
 	void transcribeDynamicRanks() const;
 	int shatterEmpire(const std::shared_ptr<Title>& empire, bool shatterKingdoms) const;
 	static void restoreDeJureTies(const std::map<long long, std::shared_ptr<Character>>& afflictedPeople);
+	void liberateVassals(const std::map<std::string, std::shared_ptr<Title>>& newIndeps);
 
 	parser titlesParser;
 	parser templatesParser;

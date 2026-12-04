@@ -184,12 +184,20 @@ option = {
 	radioSelector = {
 		radioOption = {
 			name = 1
-			displayName = YES1
+			displayName = SPLITV1
+			tooltip = SPLITV1TIP
 			default = true
 		}
 		radioOption = {
+			name = 3
+			displayName = SPLITV3
+			tooltip = SPLITV3TIP
+			default = false
+		}
+		radioOption = {
 			name = 2
-			displayName = NO
+			displayName = SPLITV2
+			tooltip = SPLITV2TIP
 			default = false
 		}
 	}

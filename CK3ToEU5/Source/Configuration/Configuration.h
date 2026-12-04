@@ -61,8 +61,9 @@ class Configuration: commonItems::parser
 
 	enum class SPLITVASSALS
 	{
-		Yes = 1,
-		No = 2
+		Mapper = 1,		// The big ones, by vassal_splitoff.txt.
+		No = 2,			// None; every realm is one country.
+		DukesAndUp = 3 // Every duke and above directly under an independent ruler.
 	};
 
 	enum class DEVELOPMENT
@@ -117,7 +118,7 @@ class Configuration: commonItems::parser
 		SHATTER_EMPIRES shatterEmpires = SHATTER_EMPIRES::None;
 		SHATTER_LEVEL shatterLevel = SHATTER_LEVEL::Duchy;
 		CELESTIAL celestial = CELESTIAL::Beijing;
-		SPLITVASSALS splitVassals = SPLITVASSALS::Yes;
+		SPLITVASSALS splitVassals = SPLITVASSALS::Mapper;
 		DEVELOPMENT development = DEVELOPMENT::Import;
 		MULTIPROVDEVTRANSFER multiProvinceDevelopmentTransfer = MULTIPROVDEVTRANSFER::Default;
 		SIBERIA siberia = SIBERIA::SmallSiberia;

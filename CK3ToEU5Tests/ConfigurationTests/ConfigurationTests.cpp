@@ -125,7 +125,7 @@ TEST(ConfigurationTests, OptionsDefaultToFronterDefaults)
 	EXPECT_EQ(Configuration::SHATTER_EMPIRES::None, configuration.configBlock.shatterEmpires);
 	EXPECT_EQ(Configuration::SHATTER_LEVEL::Duchy, configuration.configBlock.shatterLevel);
 	EXPECT_EQ(Configuration::CELESTIAL::Beijing, configuration.configBlock.celestial);
-	EXPECT_EQ(Configuration::SPLITVASSALS::Yes, configuration.configBlock.splitVassals);
+	EXPECT_EQ(Configuration::SPLITVASSALS::Mapper, configuration.configBlock.splitVassals);
 	EXPECT_EQ(Configuration::DEVELOPMENT::Import, configuration.configBlock.development);
 	EXPECT_EQ(Configuration::MULTIPROVDEVTRANSFER::Default, configuration.configBlock.multiProvinceDevelopmentTransfer);
 	EXPECT_EQ(Configuration::SIBERIA::SmallSiberia, configuration.configBlock.siberia);
@@ -197,4 +197,22 @@ TEST(ConfigurationTests, BrokenOptionsWarnAndKeepDefaults)
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Start date option 7 is unknown, defaulting to EU5 start date.)"));
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] HRE option rome is garbage, defaulting to e_hre.)"));
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Shatter empires option 0 is unknown, defaulting to none.)"));
+}
+
+TEST(ConfigurationTests, VassalsCanBeSplitDukesAndUpAndUnknownSplitsFallBackToTheMapper)
+{
+	const commonItems::ConverterVersion converterVersion;
+	std::stringstream dukesInput;
+	dukesInput << "CK3directory = \"TestFiles/ck3installation\"\n";
+	dukesInput << "EU5directory = \"TestFiles/eu5installation\"\n";
+	dukesInput << "split_vassals = \"3\"\n";
+	const auto dukes = Configuration(dukesInput, converterVersion);
+	EXPECT_EQ(Configuration::SPLITVASSALS::DukesAndUp, dukes.configBlock.splitVassals);
+
+	std::stringstream unknownInput;
+	unknownInput << "CK3directory = \"TestFiles/ck3installation\"\n";
+	unknownInput << "EU5directory = \"TestFiles/eu5installation\"\n";
+	unknownInput << "split_vassals = \"4\"\n";
+	const auto unknown = Configuration(unknownInput, converterVersion);
+	EXPECT_EQ(Configuration::SPLITVASSALS::Mapper, unknown.configBlock.splitVassals);
 }

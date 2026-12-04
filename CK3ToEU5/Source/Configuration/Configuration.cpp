@@ -180,7 +180,7 @@ void Configuration::registerKeys()
 		try
 		{
 			const auto splitVassals = std::stoi(splitVassalsString);
-			if (splitVassals >= static_cast<int>(SPLITVASSALS::Yes) && splitVassals <= static_cast<int>(SPLITVASSALS::No))
+			if (splitVassals >= static_cast<int>(SPLITVASSALS::Mapper) && splitVassals <= static_cast<int>(SPLITVASSALS::DukesAndUp))
 				configBlock.splitVassals = static_cast<SPLITVASSALS>(splitVassals);
 			else
 				Log(LogLevel::Warning) << "Split vassals option " << splitVassalsString << " is unknown, defaulting to splitting.";
