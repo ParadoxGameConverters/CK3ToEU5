@@ -1,0 +1,187 @@
+#include "VanillaSetupLoader/VanillaSetupLoader.h"
+#include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
+
+TEST(EU5World_VanillaSetupLoaderTests, countriesAreReadFromTheDoubleCountriesBlock)
+{
+	std::stringstream input;
+	input << "current_age = age_1_traditions\n";
+	input << "countries = {\n";
+	input << "\tcountries = {\n";
+	input << "\t\tSWE = { own_control_core = { stockholm } capital = stockholm }\n";
+	input << "\t\t#CTV = { # Order of Calatrava, commented out in vanilla\n";
+	input << "\t\t#}\n";
+	input << "\t\tNOR = { own_control_core = { oslo } }\n";
+	input << "\t\tBROKEN = none\n";
+	input << "\t}\n";
+	input << "}\n";
+	EU5::VanillaSetupLoader loader;
+	loader.loadCountries(input);
+
+	ASSERT_EQ(2, loader.getCountries().size());
+	EXPECT_EQ("stockholm", loader.getCountries().at("SWE").getCapital());
+	EXPECT_THAT(loader.getCountries().at("NOR").getLocations(), testing::ElementsAre("oslo"));
+}
+
+TEST(EU5World_VanillaSetupLoaderTests, charactersKeepTheirFileOrder)
+{
+	std::stringstream input;
+	input << "character_db = {\n";
+	input << "\tswe_birger_jarl = { tag = SWE }\n";
+	input << "\tswe_valdemar_birgersson = { father = swe_birger_jarl tag = SWE }\n"; // parents first, or EU5 crashes
+	input << "\tnor_hakan = { tag = NOR }\n";
+	input << "}\n";
+	EU5::VanillaSetupLoader loader;
+	loader.loadCharacters(input);
+
+	ASSERT_EQ(3, loader.getCharacters().size());
+	EXPECT_EQ("swe_birger_jarl", loader.getCharacters()[0].first);
+	EXPECT_EQ("swe_valdemar_birgersson", loader.getCharacters()[1].first);
+	EXPECT_EQ("swe_birger_jarl", loader.getCharacters()[1].second.getValue("father"));
+	EXPECT_EQ("nor_hakan", loader.getCharacters()[2].first);
+}
+
+TEST(EU5World_VanillaSetupLoaderTests, popsLocationsAndBuildingsCanBeLoaded)
+{
+	std::stringstream popInput;
+	popInput << "locations={\n";
+	popInput << "stockholm = {\n";
+	popInput << "\tdefine_pop = {\ttype = nobles\tsize = 0.031\tculture = swedish\treligion = catholic }\n";
+	popInput << "}\n";
+	popInput << "}\n";
+	std::stringstream cityInput;
+	cityInput << "locations={\n";
+	cityInput << "\tstockholm = { rank = town \t\ttown_setup = important_scandinavian_town }\n";
+	cityInput << "}\n";
+	cityInput << "building_manager = {\n";
+	cityInput << "\tcastle \t\t= { tag = SWE level = 1 location = stockholm }\n";
+	cityInput << "}\n";
+	EU5::VanillaSetupLoader loader;
+	loader.loadPops(popInput);
+	loader.loadCitiesAndBuildings(cityInput);
+
+	ASSERT_TRUE(loader.getPops().contains("stockholm"));
+	EXPECT_EQ(1, loader.getPops().at("stockholm").getItems().size());
+	ASSERT_TRUE(loader.getLocationSetups().contains("stockholm"));
+	EXPECT_EQ("town", loader.getLocationSetups().at("stockholm").getValue("rank"));
+	ASSERT_EQ(1, loader.getBuildings().size());
+	EXPECT_EQ("castle", loader.getBuildings()[0].first);
+	EXPECT_EQ("SWE", loader.getBuildings()[0].second.getValue("tag"));
+}
+
+TEST(EU5World_VanillaSetupLoaderTests, diplomacyOrganizationsColoniesAndArmiesCanBeLoaded)
+{
+	std::stringstream diplomacyInput;
+	diplomacyInput << "diplomacy_manager = {\n";
+	diplomacyInput << "\t#scripted_oneway = { first = ENG second = SBL type = guarantee }\n";
+	diplomacyInput << "\tdependency = { first = ENG second = WLS subject_type = dominion start_date = 1283.1.1 }\n";
+	diplomacyInput << "}\n";
+	std::stringstream organizationInput;
+	organizationInput << "international_organization_manager = {\n";
+	organizationInput << "\tadd_international_organization = { type = hre members = { UBV HAB } leader = UBV }\n";
+	organizationInput << "}\n";
+	std::stringstream colonyInput;
+	colonyInput << "colony_manager={ vasterbotten_province = { tag = SWE category = exclusive } }\n";
+	std::stringstream armyInput;
+	armyInput << "unit_manager = { army = { country = VEN location = chioggia } levy = { country = VER area = veneto_area } }\n";
+	EU5::VanillaSetupLoader loader;
+	loader.loadDiplomacy(diplomacyInput);
+	loader.loadInternationalOrganizations(organizationInput);
+	loader.loadColonies(colonyInput);
+	loader.loadArmies(armyInput);
+
+	ASSERT_EQ(1, loader.getDiplomacy().size());
+	EXPECT_EQ("dependency", loader.getDiplomacy()[0].first);
+	EXPECT_EQ("WLS", loader.getDiplomacy()[0].second.getValue("second"));
+	ASSERT_EQ(1, loader.getInternationalOrganizations().size());
+	EXPECT_EQ("hre", loader.getInternationalOrganizations()[0].getValue("type"));
+	ASSERT_EQ(1, loader.getColonies().size());
+	EXPECT_EQ("vasterbotten_province", loader.getColonies()[0].first);
+	ASSERT_EQ(2, loader.getArmies().size());
+	EXPECT_EQ("levy", loader.getArmies()[1].first);
+}
+
+TEST(EU5World_VanillaSetupLoaderTests, missingSetupFolderWarnsButDoesNotThrow)
+{
+	const auto modFS = commonItems::ModFilesystem("TestFiles/eu5installation/game", {});
+	EU5::VanillaSetupLoader loader;
+
+	std::stringstream log;
+	auto* const stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	loader.loadVanillaSetup(modFS, "main_menu/setup/nonexistent");
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_TRUE(loader.getCountries().empty());
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] There is no main_menu/setup/nonexistent/10_countries.txt."));
+}
+
+TEST(EU5World_VanillaSetupLoaderTests, filterCutsCK3LandsAndEverythingThatBelongedToTheGoneCountries)
+{
+	EU5::VanillaSetupLoader loader;
+	std::stringstream countryInput;
+	countryInput << "countries = { countries = {\n";
+	countryInput << "\tSWE = { own_control_core = { stockholm } }\n";									  // all of it in CK3's map
+	countryInput << "\tAZT = { own_control_core = { tenochtitlan } capital = tenochtitlan }\n"; // none of it
+	countryInput << "\tNOR = { own_control_core = { oslo vardo } capital = oslo }\n";			  // some of it
+	countryInput << "\tFRA = { own_control_core = { la_reunion } }\n";								  // a CK3 realm takes this tag
+	countryInput << "} }\n";
+	loader.loadCountries(countryInput);
+
+	std::stringstream characterInput;
+	characterInput << "character_db = {\n";
+	characterInput << "\tswe_birger = { tag = SWE }\n";
+	characterInput << "\tazt_acamapichtli = { tag = AZT spouse = swe_birger }\n"; // an unlikely marriage, cut
+	characterInput << "\tnor_hakan = { tag = NOR }\n";
+	characterInput << "\tfra_philip = { tag = FRA }\n";
+	characterInput << "}\n";
+	loader.loadCharacters(characterInput);
+
+	std::stringstream popInput;
+	popInput << "locations = { stockholm = { define_pop = { type = peasants size = 1 } } vardo = { define_pop = { type = peasants size = 1 } } }\n";
+	loader.loadPops(popInput);
+
+	std::stringstream cityInput;
+	cityInput << "building_manager = {\n";
+	cityInput << "\tcastle = { tag = NOR level = 1 location = oslo }\n";		// NOR stays, Oslo doesn't
+	cityInput << "\tstockade = { tag = NOR level = 1 location = vardo }\n"; // both stay
+	cityInput << "}\n";
+	loader.loadCitiesAndBuildings(cityInput);
+
+	std::stringstream diplomacyInput;
+	diplomacyInput << "diplomacy_manager = {\n";
+	diplomacyInput << "\tdependency = { first = NOR second = SWE subject_type = vassal }\n";
+	diplomacyInput << "\trival = { first = NOR second = AZT }\n";
+	diplomacyInput << "}\n";
+	loader.loadDiplomacy(diplomacyInput);
+
+	std::stringstream organizationInput;
+	organizationInput << "international_organization_manager = {\n";
+	organizationInput << "\tadd_international_organization = { type = hre members = { SWE NOR } leader = SWE }\n";
+	organizationInput << "\tadd_international_organization = { type = aztec_league members = { AZT NOR } leader = AZT }\n";
+	organizationInput << "}\n";
+	loader.loadInternationalOrganizations(organizationInput);
+
+	const auto& keptTags = loader.filterSetup({"stockholm", "oslo"}, {"FRA"});
+
+	EXPECT_THAT(keptTags, testing::UnorderedElementsAre("AZT", "NOR"));
+	EXPECT_THAT(loader.getCountries().at("NOR").getLocations(), testing::ElementsAre("vardo"));
+	EXPECT_EQ("vardo", loader.getCountries().at("NOR").getCapital());
+
+	ASSERT_EQ(2, loader.getCharacters().size());
+	EXPECT_EQ("azt_acamapichtli", loader.getCharacters()[0].first);
+	EXPECT_FALSE(loader.getCharacters()[0].second.getValue("spouse"));
+	EXPECT_EQ("nor_hakan", loader.getCharacters()[1].first);
+
+	EXPECT_FALSE(loader.getPops().contains("stockholm"));
+	EXPECT_TRUE(loader.getPops().contains("vardo"));
+
+	ASSERT_EQ(1, loader.getBuildings().size());
+	EXPECT_EQ("stockade", loader.getBuildings()[0].first);
+
+	ASSERT_EQ(1, loader.getDiplomacy().size());
+	EXPECT_EQ("rival", loader.getDiplomacy()[0].first);
+
+	ASSERT_EQ(1, loader.getInternationalOrganizations().size());
+	EXPECT_EQ("aztec_league", loader.getInternationalOrganizations()[0].getValue("type"));
+}
