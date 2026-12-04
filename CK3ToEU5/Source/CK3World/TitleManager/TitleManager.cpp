@@ -393,10 +393,14 @@ void CK3::TitleManager::localizeTitles(const LocalizationLoader& localizationLoa
 		if (const auto& names = localizationLoader.getLocalizedNames(nameKey); names)
 		{
 			title->setLocalizedNames(*names);
-			if (const auto& adjectives = localizationLoader.getLocalizedNames(nameKey + "_adj"); adjectives)
-				title->setLocalizedAdjectives(*adjectives);
-			else if (!title->getAdjective().empty())
-				title->setLocalizedAdjectives({{"english", title->getAdjective()}});
+			auto adjectives = localizationLoader.getLocalizedNames(nameKey + "_adj").value_or(std::map<std::string, std::string>{});
+			if (adjectives.empty() && !title->getAdjective().empty())
+				adjectives.emplace("english", title->getAdjective());
+			// CK3 calls a title with no adjective in some language by its name there. Russian alone has e_kambuja_adj, and a
+			// Cyrillic "Kambujask Empire" is no English.
+			for (const auto& [language, name]: *names)
+				adjectives.emplace(language, name);
+			title->setLocalizedAdjectives(adjectives);
 			++counter;
 			continue;
 		}
@@ -408,10 +412,12 @@ void CK3::TitleManager::localizeTitles(const LocalizationLoader& localizationLoa
 			title->setLocalizedNames(*names);
 		else
 			continue;
+		auto adjectives = localizationLoader.getLocalizedNames(titleName + "_adj").value_or(std::map<std::string, std::string>{});
 		if (!title->getAdjective().empty())
-			title->setLocalizedAdjectives({{"english", title->getAdjective()}});
-		else if (const auto& adjectives = localizationLoader.getLocalizedNames(titleName + "_adj"); adjectives)
-			title->setLocalizedAdjectives(*adjectives);
+			adjectives = {{"english", title->getAdjective()}};
+		for (const auto& [language, name]: title->getLocalizedNames())
+			adjectives.emplace(language, name);
+		title->setLocalizedAdjectives(adjectives);
 		++counter;
 	}
 	Log(LogLevel::Info) << "<> " << counter << " titles localized.";

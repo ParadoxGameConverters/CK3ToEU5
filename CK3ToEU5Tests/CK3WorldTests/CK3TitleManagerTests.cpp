@@ -208,6 +208,23 @@ TEST(CK3World_TitleManagerTests, titlesAreLocalized)
 	EXPECT_EQ("Teste", world.titles.getTitle("k_rekeyed")->getLocalizedName("french"));
 }
 
+TEST(CK3World_TitleManagerTests, aTitleWithNoAdjectiveInSomeLanguageIsCalledByItsNameThere)
+{
+	const LinkedTitles world("1={ }", "1={ key=e_kambuja holder=1 }");
+	std::stringstream englishInput;
+	englishInput << "l_english:\n e_kambuja:0 \"Kambuja\"\n";
+	std::stringstream russianInput;
+	russianInput << "l_russian:\n e_kambuja:0 \"Kambuja-ru\"\n e_kambuja_adj:0 \"Kambujask\"\n";
+	CK3::LocalizationLoader loc;
+	loc.loadLocalizations(englishInput);
+	loc.loadLocalizations(russianInput);
+	world.titles.localizeTitles(loc);
+
+	const auto& kambuja = world.titles.getTitle("e_kambuja");
+	EXPECT_EQ("Kambuja", kambuja->getLocalizedAdjective("english"));
+	EXPECT_EQ("Kambujask", kambuja->getLocalizedAdjective("russian"));
+}
+
 TEST(CK3World_TitleManagerTests, clanRealmsGoByTheirClanNotTheirPeople)
 {
 	const LinkedTitles world("1={ }",
