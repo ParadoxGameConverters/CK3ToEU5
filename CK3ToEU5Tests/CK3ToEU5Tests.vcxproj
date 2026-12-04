@@ -87,7 +87,22 @@
     <ClCompile Include="EU5WorldTests\RegionManagerTests\RegionManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\RegionManagerTests\RegionTests.cpp" />
     <ClCompile Include="EU5WorldTests\RegionManagerTests\SuperRegionTests.cpp" />
+    <ClCompile Include="MapperTests\BuildingMapperTests\BuildingMapperTests.cpp" />
     <ClCompile Include="MapperTests\CK3SourceMapperTests.cpp" />
+    <ClCompile Include="MapperTests\CountryRankMapperTests\CountryRankMapperTests.cpp" />
+    <ClCompile Include="MapperTests\CultureMapperTests\CultureMapperTests.cpp" />
+    <ClCompile Include="MapperTests\DevWeightsMapperTests\DevWeightsMapperTests.cpp" />
+    <ClCompile Include="MapperTests\GovernmentMapperTests\GovernmentMapperTests.cpp" />
+    <ClCompile Include="MapperTests\HeritageMapperTests\HeritageMapperTests.cpp" />
+    <ClCompile Include="MapperTests\LanguageMapperTests\LanguageMapperTests.cpp" />
+    <ClCompile Include="MapperTests\LocationRankMapperTests\LocationRankMapperTests.cpp" />
+    <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMapperTests.cpp" />
+    <ClCompile Include="MapperTests\ReligionGroupMapperTests\ReligionGroupMapperTests.cpp" />
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionMapperTests.cpp" />
+    <ClCompile Include="MapperTests\StartDateMapperTests\StartDateMapperTests.cpp" />
+    <ClCompile Include="MapperTests\SuccessionMapperTests\SuccessionMapperTests.cpp" />
+    <ClCompile Include="MapperTests\TitleTagMapperTests\TitleTagMapperTests.cpp" />
+    <ClCompile Include="MapperTests\TraitMapperTests\TraitMapperTests.cpp" />
     <ClCompile Include="OutputTests\outCharactersTests.cpp" />
     <ClCompile Include="OutputTests\outCountriesTests.cpp" />
     <ClCompile Include="OutputTests\outDiplomacyTests.cpp" />
@@ -127,6 +142,12 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\ck3mods\rome\common\landed_titles\rome_titles.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3mods/rome/common/landed_titles</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\province_mappings.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\configurables\TestMod_province_mappings.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/configurables</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\eu5installation\binaries\eu5.exe">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/eu5installation/binaries</DestinationFolders>

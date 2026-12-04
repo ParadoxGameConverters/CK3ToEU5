@@ -49,6 +49,51 @@
     <Filter Include="MapperTests">
       <UniqueIdentifier>{5c9374e3-e3ab-d3ab-518e-abea3a56c22b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\BuildingMapperTests">
+      <UniqueIdentifier>{178e8f72-df52-70fd-8bad-14b995321907}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\CountryRankMapperTests">
+      <UniqueIdentifier>{8b9a9942-01e1-4ee0-d650-7224832e5343}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\CultureMapperTests">
+      <UniqueIdentifier>{ee559fa7-08c4-9ec8-3ec9-f004644761ce}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\DevWeightsMapperTests">
+      <UniqueIdentifier>{1d3ae86b-8bd2-681f-4a58-69f026bc77f4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\GovernmentMapperTests">
+      <UniqueIdentifier>{a6f73edd-49e8-e8b9-f2fe-cd7656058c06}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\HeritageMapperTests">
+      <UniqueIdentifier>{7d6eb929-8b76-a51d-c43a-b52e7ea2f61d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\LanguageMapperTests">
+      <UniqueIdentifier>{f914370e-4819-3c59-65d5-06d5b13c3538}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\LocationRankMapperTests">
+      <UniqueIdentifier>{fcba2369-21ea-960e-eaa6-7337e590e8ad}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\ProvinceMapperTests">
+      <UniqueIdentifier>{bc750260-6349-0470-63de-60a773d27545}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\ReligionGroupMapperTests">
+      <UniqueIdentifier>{48c97f62-4792-a2ba-00fb-bceccc40be46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\ReligionMapperTests">
+      <UniqueIdentifier>{e0eef156-cb8c-7efd-d0ab-fc62747dcb48}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\StartDateMapperTests">
+      <UniqueIdentifier>{e7af452d-95f3-7172-d881-248a360e93c5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\SuccessionMapperTests">
+      <UniqueIdentifier>{ee3f757f-54c9-c6f6-6ead-c65d11bae469}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\TitleTagMapperTests">
+      <UniqueIdentifier>{c92f1f11-2d6c-9029-66b3-36b73981340d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="MapperTests\TraitMapperTests">
+      <UniqueIdentifier>{c85c10b4-6ef2-d53a-0540-65b9ef717c9e}</UniqueIdentifier>
+    </Filter>
     <Filter Include="OutputTests">
       <UniqueIdentifier>{5f7ff61b-3b0f-15d9-96c6-8fd46f9d6619}</UniqueIdentifier>
     </Filter>
@@ -156,8 +201,53 @@
     <ClCompile Include="EU5WorldTests\RegionManagerTests\SuperRegionTests.cpp">
       <Filter>EU5WorldTests\RegionManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="MapperTests\BuildingMapperTests\BuildingMapperTests.cpp">
+      <Filter>MapperTests\BuildingMapperTests</Filter>
+    </ClCompile>
     <ClCompile Include="MapperTests\CK3SourceMapperTests.cpp">
       <Filter>MapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CountryRankMapperTests\CountryRankMapperTests.cpp">
+      <Filter>MapperTests\CountryRankMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CultureMapperTests\CultureMapperTests.cpp">
+      <Filter>MapperTests\CultureMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\DevWeightsMapperTests\DevWeightsMapperTests.cpp">
+      <Filter>MapperTests\DevWeightsMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\GovernmentMapperTests\GovernmentMapperTests.cpp">
+      <Filter>MapperTests\GovernmentMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\HeritageMapperTests\HeritageMapperTests.cpp">
+      <Filter>MapperTests\HeritageMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\LanguageMapperTests\LanguageMapperTests.cpp">
+      <Filter>MapperTests\LanguageMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\LocationRankMapperTests\LocationRankMapperTests.cpp">
+      <Filter>MapperTests\LocationRankMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMapperTests.cpp">
+      <Filter>MapperTests\ProvinceMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ReligionGroupMapperTests\ReligionGroupMapperTests.cpp">
+      <Filter>MapperTests\ReligionGroupMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ReligionMapperTests\ReligionMapperTests.cpp">
+      <Filter>MapperTests\ReligionMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\StartDateMapperTests\StartDateMapperTests.cpp">
+      <Filter>MapperTests\StartDateMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\SuccessionMapperTests\SuccessionMapperTests.cpp">
+      <Filter>MapperTests\SuccessionMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\TitleTagMapperTests\TitleTagMapperTests.cpp">
+      <Filter>MapperTests\TitleTagMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\TraitMapperTests\TraitMapperTests.cpp">
+      <Filter>MapperTests\TraitMapperTests</Filter>
     </ClCompile>
     <ClCompile Include="OutputTests\outCharactersTests.cpp">
       <Filter>OutputTests</Filter>

@@ -109,11 +109,56 @@
     <Filter Include="Mappers">
       <UniqueIdentifier>{0c3decfe-6f2b-6099-3f9e-580553c2bc67}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\BuildingMapper">
+      <UniqueIdentifier>{533cc1a5-7744-8ba3-2c68-f6eae8b56884}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CountryRankMapper">
+      <UniqueIdentifier>{74024e38-0336-3285-caf5-0547e9b141ad}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CultureMapper">
+      <UniqueIdentifier>{16aef298-cddb-7c28-287c-537589ea9511}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\DevWeightsMapper">
+      <UniqueIdentifier>{bd02c7c4-2c06-91f6-fa70-52f5ff7ad74a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\GovernmentMapper">
+      <UniqueIdentifier>{4ef24de3-30f3-606a-4821-294b0f896aaa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\HeritageMapper">
+      <UniqueIdentifier>{201b4c9d-e9df-6ef0-7a2e-6e7709d3ff08}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\IAmHreMapper">
       <UniqueIdentifier>{b7c6a548-689e-ec3b-37b4-443540730197}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\LanguageMapper">
+      <UniqueIdentifier>{250f0f61-f46a-6295-9111-00f29ef32cce}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\LocationRankMapper">
+      <UniqueIdentifier>{b12a171e-1b77-75c5-cb0e-e602595a0f42}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ProvinceMapper">
+      <UniqueIdentifier>{340c0a22-2f96-8640-9652-d67d506c3791}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ReligionGroupMapper">
+      <UniqueIdentifier>{fae0cf48-8f3e-7050-6dc1-667e461f43d4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ReligionMapper">
+      <UniqueIdentifier>{a65b3ef8-b675-ec2b-9911-c49912f414d4}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\ShatterEmpiresMapper">
       <UniqueIdentifier>{5f1c375c-b91a-07ee-3b1c-700dd9a7dcc7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\StartDateMapper">
+      <UniqueIdentifier>{65c4dcb4-4b9d-d488-370d-55cc9e75c1df}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\SuccessionMapper">
+      <UniqueIdentifier>{c3265b07-1813-7353-f1b0-4a3f1975520a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\TitleTagMapper">
+      <UniqueIdentifier>{cbc1a36f-0cc1-e1c3-5e02-8bd30b342e3a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\TraitMapper">
+      <UniqueIdentifier>{ed454a45-b674-f6cc-cb29-d4866fd6f9b7}</UniqueIdentifier>
     </Filter>
     <Filter Include="Mappers\VassalSplitoffMapper">
       <UniqueIdentifier>{667ffe4a-b115-8d30-0a70-1f2f32ab556d}</UniqueIdentifier>
@@ -313,11 +358,92 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\SuperRegion.cpp">
       <Filter>EU5World\RegionManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.cpp">
+      <Filter>Mappers\BuildingMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapping.cpp">
+      <Filter>Mappers\BuildingMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.cpp">
+      <Filter>Mappers\CountryRankMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMapper.cpp">
+      <Filter>Mappers\CultureMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMappingRule.cpp">
+      <Filter>Mappers\CultureMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\DevWeightsMapper\DevWeightsMapper.cpp">
+      <Filter>Mappers\DevWeightsMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\GovernmentMapper\GovernmentMapper.cpp">
+      <Filter>Mappers\GovernmentMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\GovernmentMapper\GovernmentMapping.cpp">
+      <Filter>Mappers\GovernmentMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\HeritageMapper\HeritageMapper.cpp">
+      <Filter>Mappers\HeritageMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\HeritageMapper\HeritageMapping.cpp">
+      <Filter>Mappers\HeritageMapper</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\IAmHreMapper\IAmHreMapper.cpp">
       <Filter>Mappers\IAmHreMapper</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapper.cpp">
+      <Filter>Mappers\LanguageMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapping.cpp">
+      <Filter>Mappers\LanguageMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapper.cpp">
+      <Filter>Mappers\LocationRankMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapping.cpp">
+      <Filter>Mappers\LocationRankMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapper.cpp">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapping.cpp">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.cpp">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapper.cpp">
+      <Filter>Mappers\ReligionGroupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapping.cpp">
+      <Filter>Mappers\ReligionGroupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapper.cpp">
+      <Filter>Mappers\ReligionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapping.cpp">
+      <Filter>Mappers\ReligionMapper</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ShatterEmpiresMapper\ShatterEmpiresMapper.cpp">
       <Filter>Mappers\ShatterEmpiresMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\StartDateMapper\StartDateMapper.cpp">
+      <Filter>Mappers\StartDateMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\SuccessionMapper\SuccessionMapper.cpp">
+      <Filter>Mappers\SuccessionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\SuccessionMapper\SuccessionMapping.cpp">
+      <Filter>Mappers\SuccessionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\TitleTagMapper\TitleTagMapper.cpp">
+      <Filter>Mappers\TitleTagMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\TitleTagMapper\TitleTagMapping.cpp">
+      <Filter>Mappers\TitleTagMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\TraitMapper\TraitMapper.cpp">
+      <Filter>Mappers\TraitMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\VassalSplitoffMapper\VassalSplitoffMapper.cpp">
       <Filter>Mappers\VassalSplitoffMapper</Filter>
@@ -535,11 +661,92 @@
     <ClInclude Include="..\CK3ToEU5\Source\Helpers\rakaly.h">
       <Filter>Helpers</Filter>
     </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.h">
+      <Filter>Mappers\BuildingMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapping.h">
+      <Filter>Mappers\BuildingMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.h">
+      <Filter>Mappers\CountryRankMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMapper.h">
+      <Filter>Mappers\CultureMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMappingRule.h">
+      <Filter>Mappers\CultureMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\DevWeightsMapper\DevWeightsMapper.h">
+      <Filter>Mappers\DevWeightsMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\GovernmentMapper\GovernmentMapper.h">
+      <Filter>Mappers\GovernmentMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\GovernmentMapper\GovernmentMapping.h">
+      <Filter>Mappers\GovernmentMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\HeritageMapper\HeritageMapper.h">
+      <Filter>Mappers\HeritageMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\HeritageMapper\HeritageMapping.h">
+      <Filter>Mappers\HeritageMapper</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\IAmHreMapper\IAmHreMapper.h">
       <Filter>Mappers\IAmHreMapper</Filter>
     </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapper.h">
+      <Filter>Mappers\LanguageMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapping.h">
+      <Filter>Mappers\LanguageMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapper.h">
+      <Filter>Mappers\LocationRankMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapping.h">
+      <Filter>Mappers\LocationRankMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapper.h">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapping.h">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.h">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapper.h">
+      <Filter>Mappers\ReligionGroupMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapping.h">
+      <Filter>Mappers\ReligionGroupMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapper.h">
+      <Filter>Mappers\ReligionMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapping.h">
+      <Filter>Mappers\ReligionMapper</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ShatterEmpiresMapper\ShatterEmpiresMapper.h">
       <Filter>Mappers\ShatterEmpiresMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\StartDateMapper\StartDateMapper.h">
+      <Filter>Mappers\StartDateMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\SuccessionMapper\SuccessionMapper.h">
+      <Filter>Mappers\SuccessionMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\SuccessionMapper\SuccessionMapping.h">
+      <Filter>Mappers\SuccessionMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\TitleTagMapper\TitleTagMapper.h">
+      <Filter>Mappers\TitleTagMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\TitleTagMapper\TitleTagMapping.h">
+      <Filter>Mappers\TitleTagMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\TraitMapper\TraitMapper.h">
+      <Filter>Mappers\TraitMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\VassalSplitoffMapper\VassalSplitoffMapper.h">
       <Filter>Mappers\VassalSplitoffMapper</Filter>
