@@ -4,10 +4,85 @@
     <Filter Include="ConfigurationTests">
       <UniqueIdentifier>{6f5f65e4-b577-482a-a199-32c28463668a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5WorldTests">
+      <UniqueIdentifier>{75157446-a0a8-4665-7f0b-361d1f436259}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests">
+      <UniqueIdentifier>{208a2b5f-2e86-7041-0f4c-b41a168b25a5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests">
+      <UniqueIdentifier>{e6791ab5-b924-e2f1-2df9-9f87e89fd32a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\DefaultMapParserTests">
+      <UniqueIdentifier>{5a11ab3c-064c-1a89-67da-e86941662682}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\EU5CultureLoaderTests">
+      <UniqueIdentifier>{6c367615-711e-f379-e1d4-ff7b803598f1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\EU5LocalizationLoaderTests">
+      <UniqueIdentifier>{3d563509-02db-5ba6-8bdc-924737cd5560}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\EU5NamedColorLoaderTests">
+      <UniqueIdentifier>{a31fd5e5-e23a-057f-a61e-01ee3fa71f74}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\EU5ReligionLoaderTests">
+      <UniqueIdentifier>{6b4c94e2-6410-f3ef-461a-2d06afa81b3c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\RegionManagerTests">
+      <UniqueIdentifier>{4a226ecc-21a7-ffce-3ee4-7b4679cd6822}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp">
       <Filter>ConfigurationTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests\CountrySetupLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\CountrySetupLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests\CountrySetupTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\CountrySetupLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\DefaultMapParserTests\DefaultMapParserTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\DefaultMapParserTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\EU5CultureLoaderTests\CultureLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\EU5CultureLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\EU5CultureLoaderTests\CultureParserTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\EU5CultureLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\EU5CultureLoaderTests\LanguageParserTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\EU5CultureLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\EU5LocalizationLoaderTests\EU5LocalizationLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\EU5LocalizationLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\EU5NamedColorLoaderTests\NamedColorLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\EU5NamedColorLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\EU5ReligionLoaderTests\ReligionEntryTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\EU5ReligionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\EU5ReligionLoaderTests\ReligionLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\EU5ReligionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\RegionManagerTests\AreaTests.cpp">
+      <Filter>EU5WorldTests\RegionManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\RegionManagerTests\ContinentTests.cpp">
+      <Filter>EU5WorldTests\RegionManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\RegionManagerTests\ProvinceTests.cpp">
+      <Filter>EU5WorldTests\RegionManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\RegionManagerTests\RegionManagerTests.cpp">
+      <Filter>EU5WorldTests\RegionManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\RegionManagerTests\RegionTests.cpp">
+      <Filter>EU5WorldTests\RegionManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\RegionManagerTests\SuperRegionTests.cpp">
+      <Filter>EU5WorldTests\RegionManagerTests</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

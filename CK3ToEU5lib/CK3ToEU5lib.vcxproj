@@ -11,6 +11,22 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\World.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Configuration\Configuration.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\EU5World.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetupLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\DefaultMapParser\DefaultMapParser.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureParser.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\LanguageParser.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5LocalizationLoader\EU5LocalizationLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5NamedColorLoader\NamedColorLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionEntry.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Area.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Continent.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Province.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Region.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\RegionManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\SuperRegion.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Output\outWorld.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -18,6 +34,23 @@
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\World.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Configuration\Configuration.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\EU5World.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetupLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\DefaultMapParser\DefaultMapParser.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureParser.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\LanguageParser.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5LocalizationLoader\EU5LocalizationLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5NamedColorLoader\NamedColorLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\Religion.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionEntry.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Area.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Continent.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Province.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Region.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\RegionManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\SuperRegion.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Helpers\rakaly.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Output\outWorld.h" />
   </ItemGroup>
