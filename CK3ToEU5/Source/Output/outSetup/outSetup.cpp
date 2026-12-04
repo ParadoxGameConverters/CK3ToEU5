@@ -7,12 +7,7 @@
 namespace
 {
 // Whatever goes into a file nothing of vanilla's survives in. Each manager must still be there, empty.
-const std::map<std::string, std::string> emptyManagers{{"04_religious_orders", "religious_order_manager = {\n}\n"},
-	 {"16_wars", "war_manager = {\n}\n"},
-	 {"18_opinions", "diplomacy_manager = {\n}\n"},
-	 {"20_rivals", "diplomacy_manager = {\n}\n"},
-	 {"25_area_preferences", "countries = {\n\tcountries = {\n\t}\n}\n"},
-	 {"26_ai_personalities", "countries = {\n\tcountries = {\n\t}\n}\n"}};
+const std::map<std::string, std::string> emptyManagers{{"04_religious_orders", "religious_order_manager = {\n}\n"}};
 } // namespace
 
 void OUT::outBookmark(std::ostream& output, const date& startDate)
@@ -49,7 +44,7 @@ void OUT::outIncludeFile(std::ostream& output, const std::string& fileStem)
 
 void OUT::outEmptyFile(std::ostream& output, const std::string& fileStem)
 {
-	output << "# Everything vanilla had in here belonged to countries that are no more.\n";
+	output << "# Nothing of vanilla's in here: religious orders come with their religions, and we don't carry those over yet.\n";
 	if (const auto& managerItr = emptyManagers.find(fileStem); managerItr != emptyManagers.end())
 		output << managerItr->second;
 }
@@ -68,8 +63,7 @@ void OUT::exportBookmark(const std::filesystem::path& outputName, const date& st
 void OUT::exportPassThroughSetupFiles(const std::filesystem::path& outputName, const bool vanillaDevelopment)
 {
 	const auto setupPath = std::filesystem::path("main_menu/setup") / setupFolderName;
-	for (const auto& fileStem:
-		 {"02_core", "03_markets", "08_institutions", "09_roads", "11_art", "19_diseases", "21_locations", "22_situations", "24_town_rights"})
+	for (const auto& fileStem: {"02_core", "03_markets", "08_institutions", "09_roads", "19_diseases", "21_locations", "22_situations", "24_town_rights"})
 	{
 		auto output = openOutputFile(outputName, setupPath / (std::string(fileStem) + ".txt"));
 		outIncludeFile(output, fileStem);

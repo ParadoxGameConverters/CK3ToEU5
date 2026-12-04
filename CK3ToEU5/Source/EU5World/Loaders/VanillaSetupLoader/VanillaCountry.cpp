@@ -1,6 +1,7 @@
 #include "VanillaCountry.h"
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
+#include <algorithm>
 #include <ranges>
 #include <sstream>
 
@@ -80,4 +81,11 @@ void EU5::VanillaCountry::removeLocations(const std::set<std::string>& theLocati
 				break;
 			}
 	}
+}
+
+bool EU5::VanillaCountry::hasOwnedLocations() const
+{
+	return std::ranges::any_of(locationLists, [](const auto& list) {
+		return (list.first.starts_with("own") || list.first == "add_pops_from_locations") && !list.second.empty();
+	});
 }

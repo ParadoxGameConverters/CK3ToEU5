@@ -13,6 +13,8 @@ void OUT::outPops(std::ostream& output,
 	output << "locations = {\n";
 	for (const auto& [location, block]: vanillaPops)
 		output << block.toString(location) << "\n";
+	const auto oldFlags = output.flags();
+	const auto oldPrecision = output.precision();
 	output << std::fixed << std::setprecision(3);
 	for (const auto& [name, location]: locations)
 	{
@@ -24,7 +26,8 @@ void OUT::outPops(std::ostream& output,
 		output << "}\n";
 	}
 	output << "}\n";
-	output << std::defaultfloat;
+	output.flags(oldFlags);
+	output.precision(oldPrecision);
 }
 
 void OUT::outCitiesAndBuildings(std::ostream& output,
@@ -73,12 +76,18 @@ void OUT::outDevelopment(std::ostream& output, const std::vector<std::pair<std::
 	output << "}\n";
 }
 
-void OUT::outReligiousBuildings(std::ostream& output, const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaBuildings)
+void OUT::outReligion(std::ostream& output,
+	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaBuildings,
+	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaReligions)
 {
 	output << commonItems::utf8BOM;
 	output << "building_manager = {\n";
 	for (const auto& [type, block]: vanillaBuildings)
 		output << "\t" << block.toString(type) << "\n";
+	output << "}\n";
+	output << "religion_manager = {\n";
+	for (const auto& [religion, block]: vanillaReligions)
+		output << "\t" << block.toString(religion) << "\n";
 	output << "}\n";
 }
 
@@ -87,6 +96,7 @@ void OUT::exportLocations(const std::filesystem::path& outputName,
 	 const std::map<std::string, EU5::VanillaBlock>& vanillaLocationSetups,
 	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaBuildings,
 	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaReligiousBuildings,
+	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaReligions,
 	 const std::map<std::string, std::shared_ptr<EU5::Location>>& locations,
 	 const std::optional<std::vector<std::pair<std::string, std::string>>>& developmentItems)
 {
@@ -101,7 +111,7 @@ void OUT::exportLocations(const std::filesystem::path& outputName,
 	cities.close();
 
 	auto religion = openOutputFile(outputName, setupPath / "13_religion.txt");
-	outReligiousBuildings(religion, vanillaReligiousBuildings);
+	outReligion(religion, vanillaReligiousBuildings, vanillaReligions);
 	religion.close();
 
 	if (developmentItems)

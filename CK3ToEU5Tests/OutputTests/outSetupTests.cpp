@@ -47,19 +47,16 @@ TEST(Output_SetupTests, passThroughFilesIncludeVanilla)
 
 TEST(Output_SetupTests, emptyFilesKeepTheirManager)
 {
-	std::stringstream wars;
-	std::stringstream preferences;
-	OUT::outEmptyFile(wars, "16_wars");
-	OUT::outEmptyFile(preferences, "25_area_preferences");
+	std::stringstream orders;
+	OUT::outEmptyFile(orders, "04_religious_orders");
 
-	EXPECT_THAT(wars.str(), testing::HasSubstr("war_manager = {\n}\n"));
-	EXPECT_THAT(preferences.str(), testing::HasSubstr("countries = {\n\tcountries = {\n\t}\n}\n"));
+	EXPECT_THAT(orders.str(), testing::HasSubstr("religious_order_manager = {\n}\n"));
 }
 
 TEST(Output_SetupTests, metadataNamesTheModAndTheGameVersion)
 {
 	std::stringstream output;
-	OUT::outMetadataFile(output, "test");
+	OUT::outMetadataFile(output, "test", "1.4");
 
 	EXPECT_THAT(output.str(), testing::HasSubstr("\t\"name\": \"Converted - test\",\n"));
 	EXPECT_THAT(output.str(), testing::HasSubstr("\t\"supported_game_version\": \"1.4.*\",\n"));

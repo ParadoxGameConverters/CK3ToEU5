@@ -17,9 +17,11 @@ EU5::World::World(const Configuration& configuration, const CK3::World& sourceWo
 
 	assignDiscovery(convertedLocations, configuration.configBlock.discoveredBy);
 	importVanillaWorld(convertedLocations, reservedTags);
+	currentAge = ageLoader.getAgeForDate(startDate);
+	Log(LogLevel::Info) << "<> The world starts on " << startDate << ", in " << currentAge << ".";
 	Log(LogLevel::Progress) << "75 %";
 
-	Log(LogLevel::Info) << "*** Goodbye, EU5, and enjoy the Age of Traditions. ***";
+	Log(LogLevel::Info) << "*** Goodbye, EU5, and enjoy the ages to come. ***";
 	Log(LogLevel::Progress) << "76 %";
 }
 
@@ -36,6 +38,7 @@ void EU5::World::loadEU5Installation(const Configuration& configuration)
 	religionLoader.loadReligions(eu5FS, namedColorLoader.getColorFactory());
 	countrySetupLoader.loadCountrySetups(eu5FS, namedColorLoader.getColorFactory());
 	localizationLoader.loadLocalizations(eu5FS);
+	ageLoader.loadAges(eu5FS);
 	vanillaSetup.loadVanillaSetup(eu5FS);
 	developmentManager.loadVanillaFormula(vanillaSetup.getDevelopment());
 	discoveryManager.loadVanillaDiscovery(vanillaSetup.getCountries()); // before CK3 cuts into them

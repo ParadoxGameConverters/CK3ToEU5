@@ -44,6 +44,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\EU5World.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetupLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\DefaultMapParser\DefaultMapParser.cpp" />
@@ -101,6 +102,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\Output\outLocations\outLocations.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Output\outMetadataFile\outMetadataFile.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Output\outSetup\outSetup.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outVanilla\outVanilla.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Output\outWorld.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -145,6 +147,7 @@
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\Discovery.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\EU5World.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetupLoader.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\DefaultMapParser\DefaultMapParser.h" />
@@ -205,6 +208,7 @@
     <ClInclude Include="..\CK3ToEU5\Source\Output\outLocations\outLocations.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Output\outMetadataFile\outMetadataFile.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Output\outSetup\outSetup.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outVanilla\outVanilla.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Output\outWorld.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

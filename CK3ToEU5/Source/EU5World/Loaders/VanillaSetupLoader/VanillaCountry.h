@@ -25,11 +25,12 @@ class VanillaCountry: commonItems::parser
 	[[nodiscard]] const auto& getRuler() const { return ruler; }
 	[[nodiscard]] const auto& getDiscovery() const { return discovery; } // expl_ templates and discovered_ lists; they stay in items too.
 	[[nodiscard]] std::set<std::string> getLocations() const;				// Every location in any of the ownership lists.
-	[[nodiscard]] bool isLocationList(const std::string& key) const { return locationListKeys.contains(key); }
 
 	// Drops these locations from all ownership lists and the capital, if it was among them.
 	void removeLocations(const std::set<std::string>& theLocations);
 	[[nodiscard]] bool hasLocations() const { return !getLocations().empty(); }
+	// Land of its own: the own_ lists, and add_pops_from_locations for pop countries. Merely controlled or claimed land doesn't count.
+	[[nodiscard]] bool hasOwnedLocations() const;
 	// The lists, as the country now stands. Key -> locations.
 	[[nodiscard]] const auto& getLocationLists() const { return locationLists; }
 

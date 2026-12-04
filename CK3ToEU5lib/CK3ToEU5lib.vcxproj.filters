@@ -76,6 +76,9 @@
     <Filter Include="EU5World\Loaders">
       <UniqueIdentifier>{66a3658d-5b97-120d-184a-29419ba3028b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5World\Loaders\AgeLoader">
+      <UniqueIdentifier>{4c69fdf6-2540-014d-4e64-a3ecf294b15f}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5World\Loaders\CountrySetupLoader">
       <UniqueIdentifier>{e51d2e8f-ab10-91e0-8689-881ddebbf3be}</UniqueIdentifier>
     </Filter>
@@ -187,6 +190,9 @@
     <Filter Include="Output\outSetup">
       <UniqueIdentifier>{3bbfab2d-b9e7-606a-b8c1-62b60f61eb18}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Output\outVanilla">
+      <UniqueIdentifier>{0a2f7072-bb89-95a1-888e-bf0d6004f614}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\CK3ToEU5\Source\CK3ToEU5Converter.cpp" />
@@ -297,6 +303,9 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\EU5World.cpp">
       <Filter>EU5World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.cpp">
+      <Filter>EU5World\Loaders\AgeLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.cpp">
       <Filter>EU5World\Loaders\CountrySetupLoader</Filter>
@@ -469,6 +478,9 @@
     <ClCompile Include="..\CK3ToEU5\Source\Output\outSetup\outSetup.cpp">
       <Filter>Output\outSetup</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outVanilla\outVanilla.cpp">
+      <Filter>Output\outVanilla</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Output\outWorld.cpp">
       <Filter>Output</Filter>
     </ClCompile>
@@ -594,6 +606,9 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\EU5World.h">
       <Filter>EU5World</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.h">
+      <Filter>EU5World\Loaders\AgeLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.h">
       <Filter>EU5World\Loaders\CountrySetupLoader</Filter>
@@ -774,6 +789,9 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Output\outSetup\outSetup.h">
       <Filter>Output\outSetup</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outVanilla\outVanilla.h">
+      <Filter>Output\outVanilla</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Output\outWorld.h">
       <Filter>Output</Filter>

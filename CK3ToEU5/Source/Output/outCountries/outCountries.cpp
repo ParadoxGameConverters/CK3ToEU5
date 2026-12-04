@@ -95,10 +95,10 @@ void OUT::outCountrySetup(std::ostream& output, const EU5::Country& country)
 	output << "\t\t}\n";
 }
 
-void OUT::outCountriesSetup(std::ostream& output, const std::map<std::string, std::shared_ptr<EU5::Country>>& countries)
+void OUT::outCountriesSetup(std::ostream& output, const std::map<std::string, std::shared_ptr<EU5::Country>>& countries, const std::string& currentAge)
 {
 	output << commonItems::utf8BOM;
-	output << "current_age = age_1_traditions\n\n";
+	output << "current_age = " << currentAge << "\n\n";
 	output << "countries = {\n";
 	output << "\tcountries = {\n";
 	for (const auto& country: countries | std::views::values)
@@ -124,10 +124,12 @@ void OUT::outCountryDefinition(std::ostream& output, const EU5::Country& country
 	output << "}\n";
 }
 
-void OUT::exportCountries(const std::filesystem::path& outputName, const std::map<std::string, std::shared_ptr<EU5::Country>>& countries)
+void OUT::exportCountries(const std::filesystem::path& outputName,
+	 const std::map<std::string, std::shared_ptr<EU5::Country>>& countries,
+	 const std::string& currentAge)
 {
 	auto setup = openOutputFile(outputName, std::filesystem::path("main_menu/setup") / setupFolderName / "10_countries.txt");
-	outCountriesSetup(setup, countries);
+	outCountriesSetup(setup, countries, currentAge);
 	setup.close();
 
 	auto definitions = openOutputFile(outputName, "in_game/setup/countries/zz_ck3toeu5_countries.txt");

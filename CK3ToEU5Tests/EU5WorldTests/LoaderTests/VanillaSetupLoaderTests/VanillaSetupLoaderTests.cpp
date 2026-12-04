@@ -186,3 +186,131 @@ TEST(EU5World_VanillaSetupLoaderTests, filterCutsCK3LandsAndEverythingThatBelong
 	ASSERT_EQ(1, loader.getInternationalOrganizations().size());
 	EXPECT_EQ("aztec_league", loader.getInternationalOrganizations()[0].getValue("type"));
 }
+
+TEST(EU5World_VanillaSetupLoaderTests, rulersFromGoneCountriesStayAndServeWhoeverNeedsThem)
+{
+	EU5::VanillaSetupLoader loader;
+	std::stringstream countryInput;
+	countryInput << "countries = { countries = {\n";
+	countryInput << "\tSWE = { own_control_core = { stockholm } government = { ruler = swe_magnus } }\n"; // all of it in CK3's map
+	countryInput << "\tGRL = { own_control_core = { gardr } government = { ruler = swe_magnus ruler_term = { character = nor_hakan } } }\n";
+	countryInput << "} }\n";
+	loader.loadCountries(countryInput);
+
+	std::stringstream characterInput;
+	characterInput << "character_db = {\n";
+	characterInput << "\tswe_erik = { tag = SWE }\n";							 // nobody needs him
+	characterInput << "\tswe_magnus = { tag = SWE father = swe_erik }\n"; // Greenland needs him
+	characterInput << "\tnor_hakan = { tag = NOR }\n";							 // and his predecessor, from a country that never was
+	characterInput << "}\n";
+	loader.loadCharacters(characterInput);
+
+	loader.filterSetup({"stockholm"}, {});
+
+	ASSERT_EQ(2, loader.getCharacters().size());
+	EXPECT_EQ("swe_magnus", loader.getCharacters()[0].first);
+	EXPECT_EQ("GRL", loader.getCharacters()[0].second.getValue("tag"));
+	EXPECT_FALSE(loader.getCharacters()[0].second.getValue("father"));
+	EXPECT_EQ("nor_hakan", loader.getCharacters()[1].first);
+	EXPECT_EQ("GRL", loader.getCharacters()[1].second.getValue("tag"));
+}
+
+TEST(EU5World_VanillaSetupLoaderTests, controlledOrClaimedLandDoesNotKeepACountryAlive)
+{
+	EU5::VanillaSetupLoader loader;
+	std::stringstream countryInput;
+	countryInput << "countries = { countries = {\n";
+	countryInput << "\tKHI = { own_control_core = { khiva } our_cores_conquered_by_others = { merv } capital = khiva }\n";
+	countryInput << "\tPOP = { type = pop add_pops_from_locations = { merv } }\n"; // pop countries own through their pops
+	countryInput << "} }\n";
+	loader.loadCountries(countryInput);
+
+	const auto& keptTags = loader.filterSetup({"khiva"}, {});
+
+	EXPECT_THAT(keptTags, testing::ElementsAre("POP"));
+}
+
+TEST(EU5World_VanillaSetupLoaderTests, warsOpinionsRivalsAndPreferencesFollowTheirCountries)
+{
+	EU5::VanillaSetupLoader loader;
+	std::stringstream countryInput;
+	countryInput << "countries = { countries = {\n";
+	countryInput << "\tSWE = { own_control_core = { stockholm } }\n";
+	countryInput << "\tAZT = { own_control_core = { tenochtitlan } }\n";
+	countryInput << "\tTLA = { own_control_core = { tlaxcala } }\n";
+	countryInput << "} }\n";
+	loader.loadCountries(countryInput);
+
+	std::stringstream warInput;
+	warInput << "war_manager = {\n";
+	warInput << "\twar = { attacker = { country = AZT } defender = { country = TLA } }\n";
+	warInput << "\twar = { war_name = { first = { name = \"SWE\" } } attacker = { country = SWE } defender = { country = TLA } }\n";
+	warInput << "}\n";
+	loader.loadWars(warInput);
+	std::stringstream opinionInput;
+	opinionInput << "diplomacy_manager = { opinion = { first = AZT second = TLA type = opinion_angry } opinion = { first = SWE second = AZT } }\n";
+	loader.loadOpinions(opinionInput);
+	std::stringstream rivalInput;
+	rivalInput << "diplomacy_manager = { rival = { first = TLA second = AZT } rival = { first = TLA second = SWE } }\n";
+	loader.loadRivals(rivalInput);
+	std::stringstream preferenceInput;
+	preferenceInput << "countries = { countries = { SWE = { area_preferences = { sweden_colonize_finland } } AZT = { area_preferences = { a } } } }\n";
+	loader.loadAreaPreferences(preferenceInput);
+	std::stringstream personalityInput;
+	personalityInput << "countries = { countries = { SWE = { ai_personality = ai_aggressive } TLA = { ai_personality = ai_defensive } } }\n";
+	loader.loadAIPersonalities(personalityInput);
+
+	loader.filterSetup({"stockholm"}, {});
+
+	ASSERT_EQ(1, loader.getWars().size());
+	EXPECT_EQ("AZT", loader.getWars()[0].second.findValuesDeep({"country"})[0]);
+	ASSERT_EQ(1, loader.getOpinions().size());
+	EXPECT_EQ("AZT", loader.getOpinions()[0].second.getValue("first"));
+	ASSERT_EQ(1, loader.getRivals().size());
+	EXPECT_EQ("AZT", loader.getRivals()[0].second.getValue("second"));
+	EXPECT_THAT(loader.getAreaPreferences(), testing::ElementsAre(testing::Key("AZT")));
+	EXPECT_THAT(loader.getAIPersonalities(), testing::ElementsAre(testing::Key("TLA")));
+}
+
+TEST(EU5World_VanillaSetupLoaderTests, artStaysButVanishedArtistsAndSaintsGo)
+{
+	EU5::VanillaSetupLoader loader;
+	std::stringstream countryInput;
+	countryInput << "countries = { countries = {\n";
+	countryInput << "\tENG = { own_control_core = { london } }\n";
+	countryInput << "\tETH = { own_control_core = { lalibela } }\n";
+	countryInput << "} }\n";
+	loader.loadCountries(countryInput);
+
+	std::stringstream characterInput;
+	characterInput << "character_db = { eng_edward = { tag = ENG } eth_lalibela = { tag = ETH } eng_painter = { tag = ENG } }\n";
+	loader.loadCharacters(characterInput);
+
+	std::stringstream artInput;
+	artInput << "work_of_art_manager = {\n";
+	artInput << "\tpainting = { artist = eng_painter location = london key = a_painting }\n";
+	artInput << "\tmonument = { location = lalibela key = a_church }\n";
+	artInput << "}\n";
+	loader.loadArt(artInput);
+
+	std::stringstream religionInput;
+	religionInput << "building_manager = { seat_of_cardinal = { tag = ETH location = lalibela } }\n";
+	religionInput << "religion_manager = {\n";
+	religionInput << "\tcatholic = { timed_modifier = { modifier = \"limited_indulgences_religion\" } saint = { character = eng_edward country = ENG } }\n";
+	religionInput << "\tcoptic = { saint = { character = eth_lalibela country = ETH } }\n";
+	religionInput << "}\n";
+	loader.loadReligiousBuildings(religionInput);
+
+	loader.filterSetup({"london"}, {});
+
+	ASSERT_EQ(2, loader.getArt().size());
+	EXPECT_FALSE(loader.getArt()[0].second.getValue("artist")); // the painting stays in London, but whoever painted it is no more
+	EXPECT_EQ("london", loader.getArt()[0].second.getValue("location"));
+
+	ASSERT_EQ(1, loader.getReligiousBuildings().size());
+	ASSERT_EQ(2, loader.getReligions().size());
+	EXPECT_EQ("catholic", loader.getReligions()[0].first);
+	EXPECT_TRUE(loader.getReligions()[0].second.hasItem("timed_modifier"));
+	EXPECT_FALSE(loader.getReligions()[0].second.hasItem("saint"));
+	EXPECT_TRUE(loader.getReligions()[1].second.hasItem("saint"));
+}

@@ -11,7 +11,7 @@
  * Siberia and Oceania it does not. There, vanilla stays as it is, so we load the vanilla setup, cut out every location CK3 takes
  * over, and write back what's left together with what we converted.
  *
- * Files that only talk about locations (markets, roads, institutions, art, diseases...) we don't load at all: our setup includes
+ * Files that only talk about locations (markets, roads, institutions, diseases...) we don't load at all: our setup includes
  * them as they are. Files that talk about countries and characters we load here, so we can drop what belongs to countries that
  * are gone.
  */
@@ -36,6 +36,12 @@ class VanillaSetupLoader
 	void loadArmies(std::istream& theStream);
 	void loadReligiousBuildings(std::istream& theStream);
 	void loadDevelopment(std::istream& theStream);
+	void loadArt(std::istream& theStream);
+	void loadWars(std::istream& theStream);
+	void loadOpinions(std::istream& theStream);
+	void loadRivals(std::istream& theStream);
+	void loadAreaPreferences(std::istream& theStream);
+	void loadAIPersonalities(std::istream& theStream);
 
 	[[nodiscard]] const auto& getCountries() const { return countries; }
 	[[nodiscard]] auto& getCountries() { return countries; }
@@ -43,12 +49,19 @@ class VanillaSetupLoader
 	[[nodiscard]] const auto& getPops() const { return pops; }										// location -> define_pop block
 	[[nodiscard]] const auto& getLocationSetups() const { return locationSetups; }			// location -> rank, town_setup, prosperity
 	[[nodiscard]] const auto& getBuildings() const { return buildings; }							// building type -> { tag level location }
-	[[nodiscard]] const auto& getReligiousBuildings() const { return religiousBuildings; } // seats of cardinals and such
+	[[nodiscard]] const auto& getReligiousBuildings() const { return religiousBuildings; } // building_manager: seats of cardinals and such
 	[[nodiscard]] const auto& getDiplomacy() const { return diplomacy; }							// dependency/opinion/rival... -> { first second ... }
 	[[nodiscard]] const auto& getInternationalOrganizations() const { return internationalOrganizations; }
 	[[nodiscard]] const auto& getColonies() const { return colonies; }		 // province -> { tag category reason }
 	[[nodiscard]] const auto& getArmies() const { return armies; }				 // army/levy/navy -> { country location ... }
 	[[nodiscard]] const auto& getDevelopment() const { return development; } // the development = { ... } formula
+	[[nodiscard]] const auto& getReligions() const { return religions; }		 // religion -> { timed_modifier saint ... }
+	[[nodiscard]] const auto& getArt() const { return art; }						 // painting/regalia... -> { location artist ... }
+	[[nodiscard]] const auto& getWars() const { return wars; }
+	[[nodiscard]] const auto& getOpinions() const { return opinions; }
+	[[nodiscard]] const auto& getRivals() const { return rivals; }
+	[[nodiscard]] const auto& getAreaPreferences() const { return areaPreferences; } // tag -> { area_preferences = { ... } }
+	[[nodiscard]] const auto& getAIPersonalities() const { return aiPersonalities; } // tag -> { ai_personality = ... }
 
 	// Cuts out every location CK3 took over and every country that is gone with them, or whose tag we reuse for a CK3 realm. Then
 	// everything that talks about those countries: their characters, buildings, relations, organizations, armies. What is left is
@@ -56,6 +69,8 @@ class VanillaSetupLoader
 	std::set<std::string> filterSetup(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags);
 
   private:
+	void filterCharacters(const std::set<std::string>& keptTags);
+
 	void loadFile(const commonItems::ModFilesystem& modFS,
 		 const std::string& setupFolder,
 		 const std::string& fileName,
@@ -72,6 +87,13 @@ class VanillaSetupLoader
 	std::vector<std::pair<std::string, VanillaBlock>> colonies;
 	std::vector<std::pair<std::string, VanillaBlock>> armies;
 	VanillaBlock development;
+	std::vector<std::pair<std::string, VanillaBlock>> religions;
+	std::vector<std::pair<std::string, VanillaBlock>> art;
+	std::vector<std::pair<std::string, VanillaBlock>> wars;
+	std::vector<std::pair<std::string, VanillaBlock>> opinions;
+	std::vector<std::pair<std::string, VanillaBlock>> rivals;
+	std::map<std::string, VanillaBlock> areaPreferences;
+	std::map<std::string, VanillaBlock> aiPersonalities;
 };
 } // namespace EU5
 

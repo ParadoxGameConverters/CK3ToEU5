@@ -1,5 +1,6 @@
 #ifndef EU5_WORLD_H
 #define EU5_WORLD_H
+#include "AgeLoader/AgeLoader.h"
 #include "CK3World/World.h"
 #include "CharacterManager/EU5Character.h"
 #include "Configuration.h"
@@ -32,6 +33,7 @@ class World
 
 	[[nodiscard]] const auto& getStartDate() const { return startDate; }
 	[[nodiscard]] const auto& getPlayerTag() const { return playerTag; }
+	[[nodiscard]] const auto& getCurrentAge() const { return currentAge; }
 	[[nodiscard]] const auto& getCountries() const { return countries; }
 	[[nodiscard]] const auto& getLocations() const { return locations; }
 	[[nodiscard]] const auto& getCharacters() const { return characters; }
@@ -55,12 +57,14 @@ class World
 	ReligionLoader religionLoader;
 	CountrySetupLoader countrySetupLoader;
 	EU5LocalizationLoader localizationLoader;
+	AgeLoader ageLoader;
 	VanillaSetupLoader vanillaSetup;
 	DevelopmentManager developmentManager;
 	DiscoveryManager discoveryManager;
 
 	date startDate = date("1337.4.1");
 	std::string playerTag;
+	std::string currentAge = "age_1_traditions";
 	std::map<std::string, std::shared_ptr<Country>> countries;
 	std::map<std::string, std::shared_ptr<Location>> locations;
 	std::vector<std::shared_ptr<Character>> characters; // parents before children

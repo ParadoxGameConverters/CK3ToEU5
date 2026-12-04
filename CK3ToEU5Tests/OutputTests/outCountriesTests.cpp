@@ -96,11 +96,11 @@ TEST(Output_CountriesTests, landlessConvertedCountriesStayOffTheMap)
 	countries.emplace("C00", std::make_shared<EU5::Country>("C00")); // a titular kingdom
 
 	std::stringstream output;
-	OUT::outCountriesSetup(output, countries);
+	OUT::outCountriesSetup(output, countries, "age_3_discovery");
 
 	EXPECT_THAT(output.str(), testing::HasSubstr("\t\tFRA = {\n"));
 	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr("C00")));
-	EXPECT_THAT(output.str(), testing::HasSubstr("current_age = age_1_traditions\n"));
+	EXPECT_THAT(output.str(), testing::HasSubstr("current_age = age_3_discovery\n"));
 }
 
 TEST(Output_CountriesTests, definitionReplacesVanillasWithOurColorCultureAndReligion)

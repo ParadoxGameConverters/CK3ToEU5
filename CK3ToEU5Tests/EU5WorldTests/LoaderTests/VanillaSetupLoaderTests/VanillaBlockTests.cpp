@@ -56,3 +56,31 @@ TEST(EU5World_VanillaBlockTests, blockWritesBackAsItWasRead)
 
 	EXPECT_EQ("swe_magnus = {\n\tfirst_name = { name = name_magnus }\n\ttag = SWE\n}", block.toString("swe_magnus"));
 }
+
+TEST(EU5World_VanillaBlockTests, valuesCanBeFoundHoweverDeepTheyAre)
+{
+	std::stringstream input;
+	input << "type = monarchy ruler = swe_magnus ruler_term = { character = nor_hakan start_date = 1299.11.1 } own_control_core = { a b }";
+	const EU5::VanillaBlock block(input);
+
+	EXPECT_THAT(block.findValuesDeep({"ruler", "character"}), testing::ElementsAre("swe_magnus", "nor_hakan"));
+}
+
+TEST(EU5World_VanillaBlockTests, valuesCanBeSetAndItemsRemoved)
+{
+	std::stringstream input;
+	input << "tag = SWE saint = { character = a } saint = { character = b }";
+	EU5::VanillaBlock block(input);
+
+	block.setValue("tag", "GRL");
+	block.setValue("culture", "norse");
+	block.removeItemsIf([](const std::string& key, const EU5::VanillaBlock& item) {
+		return key == "saint" && item.getValue("character") == "a";
+	});
+
+	EXPECT_EQ("GRL", block.getValue("tag"));
+	EXPECT_EQ("norse", block.getValue("culture"));
+	EXPECT_THAT(block.getValues("tag"), testing::ElementsAre("GRL"));
+	ASSERT_EQ(3, block.getItems().size());
+	EXPECT_EQ("saint", block.getItems()[1].first);
+}

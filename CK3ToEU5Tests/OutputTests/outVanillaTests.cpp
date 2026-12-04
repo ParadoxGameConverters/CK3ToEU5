@@ -1,0 +1,40 @@
+#include "CommonFunctions.h"
+#include "outLocations/outLocations.h"
+#include "outVanilla/outVanilla.h"
+#include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
+
+TEST(Output_VanillaTests, countryBlocksGoUnderTheDoubleCountriesBlock)
+{
+	std::stringstream input;
+	input << "ai_personality = ai_aggressive";
+	const std::map<std::string, EU5::VanillaBlock> personalities{{"MNG", EU5::VanillaBlock(input)}};
+
+	std::stringstream output;
+	OUT::outVanillaCountryBlocks(output, personalities);
+
+	std::stringstream expected;
+	expected << commonItems::utf8BOM;
+	expected << "countries = {\n";
+	expected << "\tcountries = {\n";
+	expected << "\t\tMNG = {\n\tai_personality = ai_aggressive\n}\n";
+	expected << "\t}\n";
+	expected << "}\n";
+	EXPECT_EQ(expected.str(), output.str());
+}
+
+TEST(Output_VanillaTests, religionFileHasBothSeatsAndReligions)
+{
+	std::stringstream seatInput;
+	seatInput << "tag = ETH location = lalibela";
+	std::stringstream religionInput;
+	religionInput << "saint = { character = eth_lalibela country = ETH }";
+	const std::vector<std::pair<std::string, EU5::VanillaBlock>> seats{{"seat_of_cardinal", EU5::VanillaBlock(seatInput)}};
+	const std::vector<std::pair<std::string, EU5::VanillaBlock>> religions{{"coptic", EU5::VanillaBlock(religionInput)}};
+
+	std::stringstream output;
+	OUT::outReligion(output, seats, religions);
+
+	EXPECT_THAT(output.str(), testing::HasSubstr("building_manager = {\n\tseat_of_cardinal = {\n\ttag = ETH\n\tlocation = lalibela\n}\n}\n"));
+	EXPECT_THAT(output.str(), testing::HasSubstr("religion_manager = {\n\tcoptic = {\n\tsaint = { character = eth_lalibela country = ETH }\n}\n}\n"));
+}

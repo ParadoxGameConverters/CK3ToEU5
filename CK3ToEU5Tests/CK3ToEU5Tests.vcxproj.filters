@@ -22,6 +22,9 @@
     <Filter Include="EU5WorldTests\LoaderTests">
       <UniqueIdentifier>{208a2b5f-2e86-7041-0f4c-b41a168b25a5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\AgeLoaderTests">
+      <UniqueIdentifier>{20588583-c83b-df59-9820-0975135961c0}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests">
       <UniqueIdentifier>{e6791ab5-b924-e2f1-2df9-9f87e89fd32a}</UniqueIdentifier>
     </Filter>
@@ -144,6 +147,9 @@
     <ClCompile Include="EU5WorldTests\DiscoveryManagerTests\DiscoveryManagerTests.cpp">
       <Filter>EU5WorldTests\DiscoveryManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\AgeLoaderTests\AgeLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\AgeLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests\CountrySetupLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\CountrySetupLoaderTests</Filter>
     </ClCompile>
@@ -262,6 +268,9 @@
       <Filter>OutputTests</Filter>
     </ClCompile>
     <ClCompile Include="OutputTests\outSetupTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outVanillaTests.cpp">
       <Filter>OutputTests</Filter>
     </ClCompile>
   </ItemGroup>

@@ -33,6 +33,19 @@ void parseManager(std::istream& theStream, const std::string& managerKey, const 
 	});
 }
 
+// countries = { countries = { SWE = { ... } } }. Yes, twice.
+void parseCountries(std::istream& theStream, const EntryHandler& handler)
+{
+	parseManager(theStream, "countries", [&handler](const std::string& key, std::istream& outerStream) {
+		if (key != "countries")
+		{
+			commonItems::ignoreItem(key, outerStream);
+			return;
+		}
+		parseEntries(outerStream, handler);
+	});
+}
+
 std::optional<EU5::VanillaBlock> readBlock(const std::string& what, const std::string& key, std::istream& theStream)
 {
 	EU5::VanillaBlock block(theStream);
@@ -58,6 +71,12 @@ void EU5::VanillaSetupLoader::loadVanillaSetup(const commonItems::ModFilesystem&
 	loadFile(modFS, setupFolder, "23_colonies.txt", &VanillaSetupLoader::loadColonies);
 	loadFile(modFS, setupFolder, "27_armies.txt", &VanillaSetupLoader::loadArmies);
 	loadFile(modFS, setupFolder, "14_development.txt", &VanillaSetupLoader::loadDevelopment);
+	loadFile(modFS, setupFolder, "11_art.txt", &VanillaSetupLoader::loadArt);
+	loadFile(modFS, setupFolder, "16_wars.txt", &VanillaSetupLoader::loadWars);
+	loadFile(modFS, setupFolder, "18_opinions.txt", &VanillaSetupLoader::loadOpinions);
+	loadFile(modFS, setupFolder, "20_rivals.txt", &VanillaSetupLoader::loadRivals);
+	loadFile(modFS, setupFolder, "25_area_preferences.txt", &VanillaSetupLoader::loadAreaPreferences);
+	loadFile(modFS, setupFolder, "26_ai_personalities.txt", &VanillaSetupLoader::loadAIPersonalities);
 
 	Log(LogLevel::Info) << "<> Vanilla setup has " << countries.size() << " countries, " << characters.size() << " characters, " << pops.size()
 							  << " populated locations, " << buildings.size() << " buildings, " << diplomacy.size() << " diplomatic relations and "
@@ -87,22 +106,14 @@ void EU5::VanillaSetupLoader::loadFile(const commonItems::ModFilesystem& modFS,
 
 void EU5::VanillaSetupLoader::loadCountries(std::istream& theStream)
 {
-	// countries = { countries = { SWE = { ... } } }. Yes, twice.
-	parseManager(theStream, "countries", [this](const std::string& key, std::istream& outerStream) {
-		if (key != "countries")
+	parseCountries(theStream, [this](const std::string& tag, std::istream& countryStream) {
+		VanillaCountry country(countryStream);
+		if (country.foundScalar())
 		{
-			commonItems::ignoreItem(key, outerStream);
+			Log(LogLevel::Warning) << "Vanilla country " << tag << " is not a block (" << *country.getScalar() << "). Ignoring.";
 			return;
 		}
-		parseEntries(outerStream, [this](const std::string& tag, std::istream& countryStream) {
-			VanillaCountry country(countryStream);
-			if (country.foundScalar())
-			{
-				Log(LogLevel::Warning) << "Vanilla country " << tag << " is not a block (" << *country.getScalar() << "). Ignoring.";
-				return;
-			}
-			countries[tag] = country;
-		});
+		countries[tag] = country;
 	});
 }
 
@@ -142,9 +153,20 @@ void EU5::VanillaSetupLoader::loadCitiesAndBuildings(std::istream& theStream)
 
 void EU5::VanillaSetupLoader::loadReligiousBuildings(std::istream& theStream)
 {
-	parseManager(theStream, "building_manager", [this](const std::string& buildingType, std::istream& buildingStream) {
-		if (const auto& block = readBlock("building", buildingType, buildingStream); block)
-			religiousBuildings.emplace_back(buildingType, *block);
+	// building_manager has the seats of cardinals, religion_manager the timed modifiers and saints of each religion.
+	parseEntries(theStream, [this](const std::string& key, std::istream& managerStream) {
+		if (key == "building_manager")
+			parseEntries(managerStream, [this](const std::string& buildingType, std::istream& buildingStream) {
+				if (const auto& block = readBlock("building", buildingType, buildingStream); block)
+					religiousBuildings.emplace_back(buildingType, *block);
+			});
+		else if (key == "religion_manager")
+			parseEntries(managerStream, [this](const std::string& religion, std::istream& religionStream) {
+				if (const auto& block = readBlock("religion", religion, religionStream); block)
+					religions.emplace_back(religion, *block);
+			});
+		else
+			commonItems::ignoreItem(key, managerStream);
 	});
 }
 
@@ -174,6 +196,8 @@ void EU5::VanillaSetupLoader::loadColonies(std::istream& theStream)
 
 void EU5::VanillaSetupLoader::loadArmies(std::istream& theStream)
 {
+	// Only the units. 27_armies also has siege_manager and the sieged locations; the one vanilla siege is at Tlemcen, which is in
+	// CK3's map, so whatever CK3 says goes there instead.
 	parseManager(theStream, "unit_manager", [this](const std::string& unitType, std::istream& unitStream) {
 		if (const auto& block = readBlock("unit", unitType, unitStream); block)
 			armies.emplace_back(unitType, *block);
@@ -184,14 +208,15 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 {
 	Log(LogLevel::Info) << "-> Cutting CK3's lands out of the vanilla setup.";
 
-	// Countries first. Whoever had land and has nothing left outside CK3's map is gone, and so is whoever's tag a CK3 realm takes.
+	// Countries first. Whoever owned land and owns nothing outside CK3's map is gone, and so is whoever's tag a CK3 realm takes.
+	// Land merely controlled or claimed doesn't keep a country alive.
 	std::set<std::string> keptTags;
 	for (auto countryItr = countries.begin(); countryItr != countries.end();)
 	{
 		auto& [tag, country] = *countryItr;
-		const auto hadLocations = country.hasLocations(); // Some never had any: mercenaries, banks and such. Those stay.
+		const auto hadLand = country.hasOwnedLocations(); // Some never had any: mercenaries, banks and such. Those stay.
 		country.removeLocations(convertedLocations);
-		if (reservedTags.contains(tag) || (hadLocations && !country.hasLocations()))
+		if (reservedTags.contains(tag) || (hadLand && !country.hasOwnedLocations()))
 			countryItr = countries.erase(countryItr);
 		else
 		{
@@ -199,21 +224,9 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 			++countryItr;
 		}
 	}
-
-	// Characters follow their countries. The dead go with them too; family ties into the void we cut.
-	std::set<std::string> droppedCharacters;
-	std::erase_if(characters, [&keptTags, &droppedCharacters](const auto& character) {
-		const auto& tag = character.second.getValue("tag");
-		if (tag && keptTags.contains(*tag))
-			return false;
-		droppedCharacters.emplace(character.first);
-		return true;
-	});
-	for (auto& character: characters | std::views::values)
-		for (const auto& relation: {"father", "mother", "spouse"})
-			for (const auto& relative: character.getValues(relation))
-				if (droppedCharacters.contains(relative))
-					character.removeItemsWithValue(relation, relative);
+	const auto isKept = [&keptTags](const std::optional<std::string>& tag) {
+		return tag && keptTags.contains(*tag);
+	};
 
 	// Locations CK3 took over get their pops and towns from CK3.
 	std::erase_if(pops, [&convertedLocations](const auto& pop) {
@@ -224,9 +237,8 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 	});
 
 	// Buildings, colonies and armies need both their country and their place.
-	const auto belongsToKept = [&keptTags, &convertedLocations](const VanillaBlock& block, const std::string& tagKey) {
-		const auto& tag = block.getValue(tagKey);
-		if (!tag || !keptTags.contains(*tag))
+	const auto belongsToKept = [&isKept, &convertedLocations](const VanillaBlock& block, const std::string& tagKey) {
+		if (!isKept(block.getValue(tagKey)))
 			return false;
 		const auto& location = block.getValue("location");
 		return !location || !convertedLocations.contains(*location);
@@ -244,34 +256,102 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 		return !belongsToKept(army.second, "country");
 	});
 
-	// Relations need both sides.
-	std::erase_if(diplomacy, [&keptTags](const auto& relation) {
-		const auto& first = relation.second.getValue("first");
-		const auto& second = relation.second.getValue("second");
-		return !first || !second || !keptTags.contains(*first) || !keptTags.contains(*second);
+	// Relations, opinions and rivalries need both sides. Wars need everyone who fights in them.
+	const auto bothSidesKept = [&isKept](const auto& relation) {
+		return isKept(relation.second.getValue("first")) && isKept(relation.second.getValue("second"));
+	};
+	std::erase_if(diplomacy, std::not_fn(bothSidesKept));
+	std::erase_if(opinions, std::not_fn(bothSidesKept));
+	std::erase_if(rivals, std::not_fn(bothSidesKept));
+	std::erase_if(wars, [&keptTags](const auto& war) {
+		return std::ranges::any_of(war.second.findValuesDeep({"country"}), [&keptTags](const std::string& participant) {
+			return !keptTags.contains(participant);
+		});
+	});
+	std::erase_if(areaPreferences, [&keptTags](const auto& preference) {
+		return !keptTags.contains(preference.first);
+	});
+	std::erase_if(aiPersonalities, [&keptTags](const auto& personality) {
+		return !keptTags.contains(personality.first);
 	});
 
 	// Organizations we keep only if all of their members and their leader are still around. Half an organization is worse than none,
 	// and the ones that matter in CK3's lands (HRE, the Church, the Middle Kingdom) we build ourselves anyway.
 	std::erase_if(internationalOrganizations, [&keptTags](const VanillaBlock& organization) {
-		std::set<std::string> members;
+		auto members = organization.findValuesDeep({"leader"});
 		for (const auto& [key, raw]: organization.getItems())
 			if (key == "members")
 			{
 				std::stringstream membersStream(raw);
 				for (const auto& member: commonItems::getStrings(membersStream))
-					members.emplace(member);
+					members.emplace_back(member);
 			}
-		if (const auto& leader = organization.getValue("leader"); leader)
-			members.emplace(*leader);
 		return std::ranges::any_of(members, [&keptTags](const std::string& member) {
 			return !keptTags.contains(member);
 		});
 	});
 
+	filterCharacters(keptTags);
+
 	Log(LogLevel::Info) << "<> " << countries.size() << " vanilla countries, " << characters.size() << " characters, " << pops.size()
 							  << " populated locations and " << internationalOrganizations.size() << " international organizations remain outside CK3's map.";
 	return keptTags;
+}
+
+void EU5::VanillaSetupLoader::filterCharacters(const std::set<std::string>& keptTags)
+{
+	// Who of the survivors needs whom? A ruler from a dynasty whose homeland CK3 took (Magnus of Sweden ruling Greenland) stays,
+	// and serves the country that needs him. So do the leaders of surviving armies.
+	std::map<std::string, std::string> neededBy; // character -> tag
+	const std::set<std::string> characterKeys{"ruler", "heir", "consort", "regent", "character"};
+	for (const auto& [tag, country]: countries)
+		for (const auto& character: VanillaBlock::findValuesDeep(country.getItems(), characterKeys))
+			neededBy.emplace(character, tag);
+	for (const auto& army: armies | std::views::values)
+		if (const auto& country = army.getValue("country"); country)
+			for (const auto& leader: army.findValuesDeep({"leader"}))
+				neededBy.emplace(leader, *country);
+	for (const auto& organization: internationalOrganizations)
+		if (const auto& leader = organization.getValue("leader"); leader)
+			for (const auto& character: organization.findValuesDeep(characterKeys))
+				neededBy.emplace(character, *leader);
+
+	std::set<std::string> droppedCharacters;
+	std::erase_if(characters, [&keptTags, &neededBy, &droppedCharacters](auto& character) {
+		const auto& tag = character.second.getValue("tag");
+		if (tag && keptTags.contains(*tag))
+			return false;
+		if (const auto& needed = neededBy.find(character.first); needed != neededBy.end())
+		{
+			character.second.setValue("tag", needed->second);
+			return false;
+		}
+		droppedCharacters.emplace(character.first);
+		return true;
+	});
+
+	// Family ties into the void we cut.
+	for (auto& character: characters | std::views::values)
+		for (const auto& relation: {"father", "mother", "spouse"})
+			for (const auto& relative: character.getValues(relation))
+				if (droppedCharacters.contains(relative))
+					character.removeItemsWithValue(relation, relative);
+
+	// Art stays where it is, but an artist who is gone can't have made it for anyone.
+	for (auto& work: art | std::views::values)
+		for (const auto& artist: work.getValues("artist"))
+			if (droppedCharacters.contains(artist))
+				work.removeItemsWithValue("artist", artist);
+
+	// Saints need both their person and the country that venerates them. The religions' timed modifiers stay as they are.
+	for (auto& religion: religions | std::views::values)
+		religion.removeItemsIf([&keptTags, &droppedCharacters](const std::string& key, const VanillaBlock& saint) {
+			if (key != "saint")
+				return false;
+			const auto& character = saint.getValue("character");
+			const auto& country = saint.getValue("country");
+			return !character || droppedCharacters.contains(*character) || !country || !keptTags.contains(*country);
+		});
 }
 
 void EU5::VanillaSetupLoader::loadDevelopment(std::istream& theStream)
@@ -284,5 +364,53 @@ void EU5::VanillaSetupLoader::loadDevelopment(std::istream& theStream)
 		}
 		if (const auto& block = readBlock("development", key, developmentStream); block)
 			development = *block;
+	});
+}
+
+void EU5::VanillaSetupLoader::loadArt(std::istream& theStream)
+{
+	parseManager(theStream, "work_of_art_manager", [this](const std::string& artType, std::istream& artStream) {
+		if (const auto& block = readBlock("work of art", artType, artStream); block)
+			art.emplace_back(artType, *block);
+	});
+}
+
+void EU5::VanillaSetupLoader::loadWars(std::istream& theStream)
+{
+	parseManager(theStream, "war_manager", [this](const std::string& warType, std::istream& warStream) {
+		if (const auto& block = readBlock("war", warType, warStream); block)
+			wars.emplace_back(warType, *block);
+	});
+}
+
+void EU5::VanillaSetupLoader::loadOpinions(std::istream& theStream)
+{
+	parseManager(theStream, "diplomacy_manager", [this](const std::string& opinionType, std::istream& opinionStream) {
+		if (const auto& block = readBlock("opinion", opinionType, opinionStream); block)
+			opinions.emplace_back(opinionType, *block);
+	});
+}
+
+void EU5::VanillaSetupLoader::loadRivals(std::istream& theStream)
+{
+	parseManager(theStream, "diplomacy_manager", [this](const std::string& rivalType, std::istream& rivalStream) {
+		if (const auto& block = readBlock("rivalry", rivalType, rivalStream); block)
+			rivals.emplace_back(rivalType, *block);
+	});
+}
+
+void EU5::VanillaSetupLoader::loadAreaPreferences(std::istream& theStream)
+{
+	parseCountries(theStream, [this](const std::string& tag, std::istream& preferenceStream) {
+		if (const auto& block = readBlock("area preferences for", tag, preferenceStream); block)
+			areaPreferences[tag] = *block;
+	});
+}
+
+void EU5::VanillaSetupLoader::loadAIPersonalities(std::istream& theStream)
+{
+	parseCountries(theStream, [this](const std::string& tag, std::istream& personalityStream) {
+		if (const auto& block = readBlock("AI personality for", tag, personalityStream); block)
+			aiPersonalities[tag] = *block;
 	});
 }

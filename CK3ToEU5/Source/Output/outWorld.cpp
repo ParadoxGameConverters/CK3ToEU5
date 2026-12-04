@@ -10,6 +10,7 @@
 #include "outLocations/outLocations.h"
 #include "outMetadataFile/outMetadataFile.h"
 #include "outSetup/outSetup.h"
+#include "outVanilla/outVanilla.h"
 #include <filesystem>
 #include <stdexcept>
 
@@ -43,7 +44,7 @@ void OUT::exportWorld(const Configuration& configuration, const EU5::World& worl
 	Log(LogLevel::Progress) << "83 %";
 
 	Log(LogLevel::Info) << "<- Crafting .metadata File";
-	exportMetadataFile(outputName);
+	exportMetadataFile(outputName, converterVersion.getMaxTarget().toShortString());
 	exportVersion(outputName, converterVersion);
 	Log(LogLevel::Progress) << "84 %";
 
@@ -54,7 +55,7 @@ void OUT::exportWorld(const Configuration& configuration, const EU5::World& worl
 	Log(LogLevel::Progress) << "86 %";
 
 	Log(LogLevel::Info) << "<- Writing Countries";
-	exportCountries(outputName, world.getCountries());
+	exportCountries(outputName, world.getCountries(), world.getCurrentAge());
 	Log(LogLevel::Progress) << "89 %";
 
 	Log(LogLevel::Info) << "<- Writing Characters and Dynasties";
@@ -67,6 +68,7 @@ void OUT::exportWorld(const Configuration& configuration, const EU5::World& worl
 		 vanilla.getLocationSetups(),
 		 vanilla.getBuildings(),
 		 vanilla.getReligiousBuildings(),
+		 vanilla.getReligions(),
 		 world.getLocations(),
 		 developmentManager.isVanilla() ? std::nullopt : std::make_optional(developmentManager.getFormula()));
 	Log(LogLevel::Progress) << "95 %";
@@ -79,6 +81,8 @@ void OUT::exportWorld(const Configuration& configuration, const EU5::World& worl
 		 world.getInternationalOrganizations(),
 		 vanilla.getColonies(),
 		 vanilla.getArmies());
+	Log(LogLevel::Info) << "<- Writing What Vanilla Keeps";
+	exportVanillaSurvivors(outputName, vanilla);
 	Log(LogLevel::Progress) << "97 %";
 
 	Log(LogLevel::Info) << "<- Writing Localizations";
