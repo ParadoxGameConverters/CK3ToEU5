@@ -1,0 +1,5 @@
+colors = {
+	ck3_red = rgb { 200 0 0 }
+	ck3_blue = hsv { 0.6 0.8 0.5 }
+	broken_color = whatever
+}

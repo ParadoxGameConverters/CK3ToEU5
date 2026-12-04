@@ -247,6 +247,9 @@ std::string CK3::Title::cleanUpDisplayName(const std::string& theName)
 			start = displayName.find('\x15');
 		}
 	}
+	// Whatever trails the last block is ours too. CK3ToEU4 dropped it.
+	if (!silence)
+		newName += displayName;
 	return newName;
 }
 
