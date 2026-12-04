@@ -42,6 +42,7 @@ void EU5::World::loadEU5Installation(const Configuration& configuration)
 	countrySetupLoader.loadCountrySetups(eu5FS, namedColorLoader.getColorFactory());
 	localizationLoader.loadLocalizations(eu5FS);
 	ageLoader.loadAges(eu5FS);
+	buildingTypeLoader.loadBuildingTypes(eu5FS);
 	vanillaSetup.loadVanillaSetup(eu5FS);
 	developmentManager.loadVanillaFormula(vanillaSetup.getDevelopment());
 	discoveryManager.loadVanillaDiscovery(vanillaSetup.getCountries()); // before CK3 cuts into them
@@ -137,7 +138,7 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld)
 	locationManager.importPops(vanillaSetup.getPops(), cultureManager, regionManager);
 	countryManager.convertCountries(locationManager, countryRankMapper, governmentMapper, successionMapper, cultureManager, regionManager);
 	locationManager.importTowns(vanillaSetup.getLocationSetups(), locationRankMapper, countryManager.getCapitals());
-	locationManager.importBuildings(buildingMapper);
+	locationManager.importBuildings(buildingMapper, buildingTypeLoader);
 	locationManager.importDevelopment(devWeightsMapper, developmentManager, regionManager);
 	characterManager
 		 .importRulers(countryManager.getCountries(), cultureManager, traitMapper, regionManager, localizationLoader, sourceWorld.getConversionDate(), startDate);

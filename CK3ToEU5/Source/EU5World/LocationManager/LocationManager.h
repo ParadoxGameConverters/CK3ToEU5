@@ -1,6 +1,7 @@
 #ifndef EU5_LOCATION_MANAGER_H
 #define EU5_LOCATION_MANAGER_H
 #include "BuildingMapper/BuildingMapper.h"
+#include "BuildingTypeLoader/BuildingTypeLoader.h"
 #include "CultureManager/EU5CultureManager.h"
 #include "DefaultMapParser/DefaultMapParser.h"
 #include "DevWeightsMapper/DevWeightsMapper.h"
@@ -51,7 +52,7 @@ class LocationManager
 	void importTowns(const std::map<std::string, VanillaBlock>& vanillaLocationSetups,
 		 const mappers::LocationRankMapper& locationRankMapper,
 		 const std::set<std::string>& capitals);
-	void importBuildings(const mappers::BuildingMapper& buildingMapper);
+	void importBuildings(const mappers::BuildingMapper& buildingMapper, const BuildingTypeLoader& buildingTypes);
 	void importDevelopment(const mappers::DevWeightsMapper& devWeightsMapper, DevelopmentManager& developmentManager, const RegionManager& regionManager);
 
 	[[nodiscard]] const auto& getLocations() const { return locations; }

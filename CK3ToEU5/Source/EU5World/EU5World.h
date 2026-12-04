@@ -1,6 +1,7 @@
 #ifndef EU5_WORLD_H
 #define EU5_WORLD_H
 #include "AgeLoader/AgeLoader.h"
+#include "BuildingTypeLoader/BuildingTypeLoader.h"
 #include "CK3World/World.h"
 #include "CharacterManager/CharacterManager.h"
 #include "CharacterManager/EU5Character.h"
@@ -70,6 +71,7 @@ class World
 	CountrySetupLoader countrySetupLoader;
 	EU5LocalizationLoader localizationLoader;
 	AgeLoader ageLoader;
+	BuildingTypeLoader buildingTypeLoader;
 	VanillaSetupLoader vanillaSetup;
 	DevelopmentManager developmentManager;
 	DiscoveryManager discoveryManager;

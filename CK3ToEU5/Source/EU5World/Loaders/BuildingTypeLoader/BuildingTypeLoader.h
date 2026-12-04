@@ -1,0 +1,33 @@
+#ifndef EU5_BUILDING_TYPE_LOADER_H
+#define EU5_BUILDING_TYPE_LOADER_H
+#include "ModLoader/ModFilesystem.h"
+#include "Parser.h"
+#include <map>
+#include <set>
+#include <string>
+
+/* Where EU5 lets a building stand, from in_game/common/building_types. A building says rural_settlement, town, city (and
+ * megalopolis) = yes or no. Only a "no" forbids: vanilla's own setup puts cathedrals, which say only city = yes, in towns and
+ * countryside alike, and the game takes it. A village_granary (town = no, city = no) in a town it does not.
+ */
+
+namespace EU5
+{
+class BuildingTypeLoader: commonItems::parser
+{
+  public:
+	void loadBuildingTypes(const commonItems::ModFilesystem& modFS);
+	void loadBuildingTypes(std::istream& theStream);
+
+	// rank as a location has it: rural_settlement, town, city. A building EU5 doesn't know may stand nowhere.
+	[[nodiscard]] bool isAllowed(const std::string& building, const std::string& rank) const;
+	[[nodiscard]] const auto& getForbiddenRanks() const { return forbiddenRanks; }
+
+  private:
+	void registerKeys();
+
+	std::map<std::string, std::set<std::string>> forbiddenRanks; // building -> ranks it says no to
+};
+} // namespace EU5
+
+#endif // EU5_BUILDING_TYPE_LOADER_H

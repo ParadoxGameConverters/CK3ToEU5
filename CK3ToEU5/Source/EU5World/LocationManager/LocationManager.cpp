@@ -262,13 +262,14 @@ void EU5::LocationManager::importTowns(const std::map<std::string, VanillaBlock>
 	Log(LogLevel::Info) << "<> " << ranks.size() << " towns and cities, where vanilla had " << vanillaTowns << " towns and " << vanillaCities << " cities.";
 }
 
-void EU5::LocationManager::importBuildings(const mappers::BuildingMapper& buildingMapper)
+void EU5::LocationManager::importBuildings(const mappers::BuildingMapper& buildingMapper, const BuildingTypeLoader& buildingTypes)
 {
 	Log(LogLevel::Info) << "-> Rebuilding what CK3 built.";
 	// Vanilla sets up a couple of buildings per town and nothing in the countryside. Every CK3 barony has half a dozen; brought over
 	// whole, they would bankrupt every realm in upkeep. So: towns and cities only, and only what CK3 built the most of.
 	constexpr size_t maxBuildings = 3;
 	auto count = 0;
+	auto misplaced = 0;
 	for (const auto& [name, location]: locations)
 	{
 		if (location->getRank().empty() || location->getRank() == "rural_settlement")
@@ -282,13 +283,17 @@ void EU5::LocationManager::importBuildings(const mappers::BuildingMapper& buildi
 				if (const auto& eu5Building = buildingMapper.getEU5Building(ck3Building))
 					built[*eu5Building] = std::max(built[*eu5Building], CK3::Province::getBuildingLevel(ck3Building));
 		}
+		// A granary feeds villages; in a town EU5 won't have it. Whatever can't stand here makes room for what can.
+		misplaced += static_cast<int>(std::erase_if(built, [&buildingTypes, &location](const auto& building) {
+			return !buildingTypes.isAllowed(building.first, location->getRank());
+		}));
 		for (const auto& building: pickBuildings(built, maxBuildings))
 		{
 			location->addBuilding(Building{building, 1});
 			++count;
 		}
 	}
-	Log(LogLevel::Info) << "<> " << count << " buildings stand.";
+	Log(LogLevel::Info) << "<> " << count << " buildings stand. " << misplaced << " would not stand where CK3 had them.";
 }
 
 std::vector<std::string> EU5::LocationManager::pickBuildings(const std::map<std::string, int>& built, const size_t maxBuildings)
