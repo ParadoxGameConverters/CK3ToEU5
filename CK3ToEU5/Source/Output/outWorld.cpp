@@ -49,7 +49,8 @@ void OUT::exportWorld(const Configuration& configuration, const EU5::World& worl
 
 	Log(LogLevel::Info) << "<- Writing Bookmark";
 	exportBookmark(outputName, world.getStartDate(), world.getPlayerTag());
-	exportPassThroughSetupFiles(outputName, !world.getDevelopmentItems());
+	const auto& developmentManager = world.getDevelopmentManager();
+	exportPassThroughSetupFiles(outputName, developmentManager.isVanilla());
 	Log(LogLevel::Progress) << "86 %";
 
 	Log(LogLevel::Info) << "<- Writing Countries";
@@ -67,7 +68,7 @@ void OUT::exportWorld(const Configuration& configuration, const EU5::World& worl
 		 vanilla.getBuildings(),
 		 vanilla.getReligiousBuildings(),
 		 world.getLocations(),
-		 world.getDevelopmentItems());
+		 developmentManager.isVanilla() ? std::nullopt : std::make_optional(developmentManager.getFormula()));
 	Log(LogLevel::Progress) << "95 %";
 
 	Log(LogLevel::Info) << "<- Writing Diplomacy";

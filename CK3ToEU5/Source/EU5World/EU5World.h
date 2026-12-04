@@ -7,6 +7,7 @@
 #include "CountrySetupLoader/CountrySetupLoader.h"
 #include "Date.h"
 #include "DefaultMapParser/DefaultMapParser.h"
+#include "DevelopmentManager/DevelopmentManager.h"
 #include "DiplomacyManager/EU5Agreement.h"
 #include "EU5CultureLoader/CultureLoader.h"
 #include "EU5LocalizationLoader/EU5LocalizationLoader.h"
@@ -36,7 +37,7 @@ class World
 	[[nodiscard]] const auto& getDynasties() const { return dynasties; }
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }
 	[[nodiscard]] const auto& getInternationalOrganizations() const { return internationalOrganizations; }
-	[[nodiscard]] const auto& getDevelopmentItems() const { return developmentItems; }
+	[[nodiscard]] const auto& getDevelopmentManager() const { return developmentManager; }
 	[[nodiscard]] const auto& getLocalizations() const { return localizations; }
 	[[nodiscard]] const auto& getVanillaSetup() const { return vanillaSetup; }
 
@@ -53,6 +54,7 @@ class World
 	CountrySetupLoader countrySetupLoader;
 	EU5LocalizationLoader localizationLoader;
 	VanillaSetupLoader vanillaSetup;
+	DevelopmentManager developmentManager;
 
 	date startDate = date("1337.4.1");
 	std::string playerTag;
@@ -62,8 +64,7 @@ class World
 	std::vector<Dynasty> dynasties;
 	std::vector<Agreement> agreements;
 	std::vector<InternationalOrganization> internationalOrganizations;
-	std::optional<std::vector<std::pair<std::string, std::string>>> developmentItems; // none: vanilla's
-	std::map<std::string, std::map<std::string, std::string>> localizations;			 // key -> language -> text
+	std::map<std::string, std::map<std::string, std::string>> localizations; // key -> language -> text
 };
 } // namespace EU5
 

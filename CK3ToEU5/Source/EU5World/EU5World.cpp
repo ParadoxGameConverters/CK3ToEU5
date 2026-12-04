@@ -36,6 +36,7 @@ void EU5::World::loadEU5Installation(const Configuration& configuration)
 	countrySetupLoader.loadCountrySetups(eu5FS, namedColorLoader.getColorFactory());
 	localizationLoader.loadLocalizations(eu5FS);
 	vanillaSetup.loadVanillaSetup(eu5FS);
+	developmentManager.loadVanillaFormula(vanillaSetup.getDevelopment());
 }
 
 void EU5::World::importVanillaWorld(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags)
