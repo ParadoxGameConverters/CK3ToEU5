@@ -345,6 +345,31 @@ option = { #Tribal confederations
 	}
 }
 option = {
+	name = cultures
+	displayName = CULTURES
+	tooltip = CULTURESTIP
+	radioSelector = {
+		radioOption = {
+			name = 1
+			displayName = CULTURES1
+			tooltip = CULTURES1TIP
+			default = true
+		}
+		radioOption = {
+			name = 2
+			displayName = CULTURES2
+			tooltip = CULTURES2TIP
+			default = false
+		}
+		radioOption = {
+			name = 3
+			displayName = CULTURES3
+			tooltip = CULTURES3TIP
+			default = false
+		}
+	}
+}
+option = {
 	name = output_name
 	displayName = MODNAME
 	tooltip = MODNAMETIP

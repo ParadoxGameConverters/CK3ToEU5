@@ -8,12 +8,12 @@ EU5::World::World(const Configuration& configuration, const CK3::World& sourceWo
 	Log(LogLevel::Progress) << "45 %";
 
 	loadEU5Installation(configuration);
-	loadMappers(sourceWorld);
+	loadMappers(sourceWorld, configuration.configBlock.cultures);
 	setStartDate(configuration, sourceWorld);
 	Log(LogLevel::Progress) << "55 %";
 
 	// Here CK3's realms become countries, its baronies locations. What they take, vanilla loses.
-	convertCK3World(sourceWorld);
+	convertCK3World(sourceWorld, configuration.configBlock.cultures);
 	const auto& convertedLocations = locationManager.getLocationNames();
 	const auto& reservedTags = countryManager.getTags();
 	Log(LogLevel::Progress) << "70 %";
@@ -77,7 +77,7 @@ void EU5::World::assignDiscovery(const std::set<std::string>& convertedLocations
 	Log(LogLevel::Info) << "<> CK3's map spans " << discoveryManager.getCK3Regions().size() << " EU5 regions.";
 }
 
-void EU5::World::loadMappers(const CK3::World& sourceWorld)
+void EU5::World::loadMappers(const CK3::World& sourceWorld, const Configuration::CULTURES cultures)
 {
 	Log(LogLevel::Info) << "-> Loading the mappings.";
 	provinceMapper.loadProvinceMappings(mappers::ProvinceMapper::getMappingsFileForMods("configurables", sourceWorld.getMods()));
@@ -86,7 +86,8 @@ void EU5::World::loadMappers(const CK3::World& sourceWorld)
 	governmentMapper.loadMappingRules("configurables/government_map.txt");
 	successionMapper.loadMappingRules("configurables/succession_map.txt");
 	mappers::CultureMapper cultureMapper;
-	cultureMapper.loadMappingRules("configurables/culture_map.txt");
+	// Vanilla cultures still need a map for the rulers and their courts; they are CK3 people.
+	cultureMapper.loadMappingRules(cultures == Configuration::CULTURES::Regional ? "configurables/culture_map_regional.txt" : "configurables/culture_map.txt");
 	mappers::ReligionMapper religionMapper;
 	religionMapper.loadMappingRules("configurables/religion_map.txt");
 	mappers::LanguageMapper languageMapper;
@@ -130,12 +131,12 @@ void EU5::World::setStartDate(const Configuration& configuration, const CK3::Wor
 	}
 }
 
-void EU5::World::convertCK3World(const CK3::World& sourceWorld)
+void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configuration::CULTURES cultures)
 {
 	countryManager.importCK3Realms(sourceWorld.getIndependentTitles(), titleTagMapper, provinceMapper);
 	locationManager.assignLocations(countryManager.getCountries(), provinceMapper, regionManager, defaultMapParser);
 	countryManager.dropLandless();
-	locationManager.importPops(vanillaSetup.getPops(), cultureManager, regionManager);
+	locationManager.importPops(vanillaSetup.getPops(), cultureManager, regionManager, cultures == Configuration::CULTURES::Vanilla);
 	countryManager.convertCountries(locationManager, countryRankMapper, governmentMapper, successionMapper, cultureManager, regionManager);
 	locationManager.importTowns(vanillaSetup.getLocationSetups(), locationRankMapper, countryManager.getCapitals());
 	locationManager.importBuildings(buildingMapper, buildingTypeLoader);

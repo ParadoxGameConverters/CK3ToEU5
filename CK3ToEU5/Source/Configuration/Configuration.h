@@ -109,6 +109,13 @@ class Configuration: commonItems::parser
 		Leave = 2
 	};
 
+	enum class CULTURES
+	{
+		OneToOne = 1, // culture_map.txt: a CK3 culture is the same EU5 culture everywhere.
+		Regional = 2, // culture_map_regional.txt: split by area as EU5's 1337 setup has it.
+		Vanilla = 3	  // Pops keep vanilla's cultures and religions.
+	};
+
 	struct ConfigBlock
 	{
 		STARTDATE startDate = STARTDATE::EU;
@@ -126,6 +133,7 @@ class Configuration: commonItems::parser
 		DYNASTICNAMES dynasticNames = DYNASTICNAMES::Enabled;
 		DISCOVEREDBY discoveredBy = DISCOVEREDBY::Vanilla;
 		TRIBALCONFEDERATIONS tribalConfederations = TRIBALCONFEDERATIONS::Merge;
+		CULTURES cultures = CULTURES::OneToOne;
 	} configBlock;
 
 	void setOutputName(const std::filesystem::path& name) { outputName = name; }

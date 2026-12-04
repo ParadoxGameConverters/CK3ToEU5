@@ -163,7 +163,8 @@ std::vector<EU5::Pop> EU5::LocationManager::convertPops(const VanillaBlock& vani
 
 void EU5::LocationManager::importPops(const std::map<std::string, VanillaBlock>& vanillaPops,
 	 CultureManager& cultureManager,
-	 const RegionManager& regionManager)
+	 const RegionManager& regionManager,
+	 const bool keepVanillaPeoples)
 {
 	Log(LogLevel::Info) << "-> Moving CK3's peoples in.";
 	auto empty = 0;
@@ -180,7 +181,7 @@ void EU5::LocationManager::importPops(const std::map<std::string, VanillaBlock>&
 		// Whatever we can't tell, vanilla's people keep.
 		std::string religion;
 		std::string culture;
-		if (const auto& county = getSourceCounty(name); county && county->getCountyDetail())
+		if (const auto& county = getSourceCounty(name); !keepVanillaPeoples && county && county->getCountyDetail())
 		{
 			const auto& detail = county->getCountyDetail();
 			if (const auto& rite = detail->getRite(); rite && rite->getFaith())

@@ -49,7 +49,11 @@ class LocationManager
 		 const mappers::ProvinceMapper& provinceMapper,
 		 const RegionManager& regionManager,
 		 const DefaultMapParser& defaultMap);
-	void importPops(const std::map<std::string, VanillaBlock>& vanillaPops, CultureManager& cultureManager, const RegionManager& regionManager);
+	// With keepVanillaPeoples, the pops keep vanilla's cultures and religions; otherwise CK3's counties decide.
+	void importPops(const std::map<std::string, VanillaBlock>& vanillaPops,
+		 CultureManager& cultureManager,
+		 const RegionManager& regionManager,
+		 bool keepVanillaPeoples = false);
 	void importTowns(const std::map<std::string, VanillaBlock>& vanillaLocationSetups,
 		 const mappers::LocationRankMapper& locationRankMapper,
 		 const std::set<std::string>& capitals);

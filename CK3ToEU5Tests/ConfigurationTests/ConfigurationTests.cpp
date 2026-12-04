@@ -133,6 +133,7 @@ TEST(ConfigurationTests, OptionsDefaultToFronterDefaults)
 	EXPECT_EQ(Configuration::DYNASTICNAMES::Enabled, configuration.configBlock.dynasticNames);
 	EXPECT_EQ(Configuration::DISCOVEREDBY::Vanilla, configuration.configBlock.discoveredBy);
 	EXPECT_EQ(Configuration::TRIBALCONFEDERATIONS::Merge, configuration.configBlock.tribalConfederations);
+	EXPECT_EQ(Configuration::CULTURES::OneToOne, configuration.configBlock.cultures);
 }
 
 TEST(ConfigurationTests, OptionsCanBeSet)
@@ -155,6 +156,7 @@ TEST(ConfigurationTests, OptionsCanBeSet)
 	configurationInput << "dynasticNames = \"2\"\n";
 	configurationInput << "discoveredBy = \"2\"\n";
 	configurationInput << "tribalConfederations = \"2\"\n";
+	configurationInput << "cultures = \"3\"\n";
 	const commonItems::ConverterVersion converterVersion;
 	const auto configuration = Configuration(configurationInput, converterVersion);
 
@@ -173,6 +175,7 @@ TEST(ConfigurationTests, OptionsCanBeSet)
 	EXPECT_EQ(Configuration::DYNASTICNAMES::Disabled, configuration.configBlock.dynasticNames);
 	EXPECT_EQ(Configuration::DISCOVEREDBY::Dynamic, configuration.configBlock.discoveredBy);
 	EXPECT_EQ(Configuration::TRIBALCONFEDERATIONS::Leave, configuration.configBlock.tribalConfederations);
+	EXPECT_EQ(Configuration::CULTURES::Vanilla, configuration.configBlock.cultures);
 }
 
 TEST(ConfigurationTests, BrokenOptionsWarnAndKeepDefaults)

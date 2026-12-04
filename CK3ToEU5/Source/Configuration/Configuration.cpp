@@ -306,6 +306,22 @@ void Configuration::registerKeys()
 		}
 		Log(LogLevel::Info) << "Tribal confederations: " << static_cast<int>(configBlock.tribalConfederations);
 	});
+	registerKeyword("cultures", [this](std::istream& theStream) {
+		const auto culturesString = commonItems::getString(theStream);
+		try
+		{
+			const auto cultures = std::stoi(culturesString);
+			if (cultures >= static_cast<int>(CULTURES::OneToOne) && cultures <= static_cast<int>(CULTURES::Vanilla))
+				configBlock.cultures = static_cast<CULTURES>(cultures);
+			else
+				Log(LogLevel::Warning) << "Cultures option " << culturesString << " is unknown, defaulting to one to one.";
+		}
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "Cultures option " << culturesString << " is garbage, defaulting to one to one.";
+		}
+		Log(LogLevel::Info) << "Cultures: " << static_cast<int>(configBlock.cultures);
+	});
 	registerKeyword("output_name", [this](std::istream& theStream) {
 		outputName = commonItems::getString(theStream);
 		Log(LogLevel::Info) << "Output Name: " << outputName.string();
