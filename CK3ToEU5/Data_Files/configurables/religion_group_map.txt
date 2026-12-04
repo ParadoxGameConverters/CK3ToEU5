@@ -1,0 +1,49 @@
+# CK3 religions and religion families -> EU5 religion groups, for generated (dynamic) religions.
+#
+# Usage:
+# link = { eu5 = <EU5 religion_group> ck3 = <CK3 religion (religion_types key) or religion family (religion_family_types key)> [ck3 = ...] }
+# Multiple ck3 entries are allowed, a single eu5 per link.
+#
+# Example: link = { eu5 = christian ck3 = christianity_religion }
+#
+# A CK3 faith that religion_map.txt doesn't map (a reformed/custom faith, a heresy EU5 doesn't know, a mod faith) becomes its own EU5
+# religion, and it goes into the EU5 religion group found here. The mapper tries the faith's CK3 religion first, then its religion
+# family, so the specific religions are listed above the family fallbacks at the bottom.
+#
+# Lines marked "# CHECK:" are guesses Ivo should look at.
+
+# Abrahamic (rf_abrahamic)
+link = { eu5 = christian ck3 = christianity_religion }
+link = { eu5 = muslim ck3 = islam_religion }
+link = { eu5 = israelite_group ck3 = judaism_religion }
+link = { eu5 = manichaean_group ck3 = dualism_religion } # Manichaeans, Mandaeans and Gnostics. CHECK: mandaean faiths would sit better in mandean_group.
+link = { eu5 = yazidi_group ck3 = yazidi_religion }
+
+# Eastern (rf_eastern)
+link = { eu5 = buddhist ck3 = buddhism_religion }
+link = { eu5 = dharmic ck3 = hinduism_religion ck3 = jainism_religion }
+link = { eu5 = zoroastrian_group ck3 = zoroastrianism_religion }
+
+# Sinitic (rf_sinitic)
+link = { eu5 = buddhist ck3 = confucianism_religion ck3 = taoism_religion } # EU5 puts sanjiao (Three Teachings) in the buddhist group.
+
+# Pagan (rf_pagan) - Europe
+link = { eu5 = folk_european_group ck3 = germanic_religion ck3 = baltic_religion ck3 = slavic_religion ck3 = hellenism_religion ck3 = basque_religion ck3 = magyar_religion ck3 = finno_ugric_religion ck3 = siberian_religion }
+link = { eu5 = folk_asian_group ck3 = tengrism_religion } # EU5's tengri and shamanism live in the Asian folk group.
+
+# Pagan - Africa
+link = { eu5 = folk_african_group ck3 = akom_religion ck3 = west_african_religion ck3 = west_african_bori_religion ck3 = west_african_orisha_religion ck3 = west_african_roog_religion ck3 = waaqism_religion ck3 = kushitism_religion ck3 = north_african_religion }
+
+# Pagan - Asia
+link = { eu5 = folk_asian_group ck3 = bon_religion ck3 = shintoism_religion } # CHECK: EU5 has bon and shinto in buddhist; a reformed Bon/Shinto faith may be better off there.
+link = { eu5 = folk_asian_group ck3 = bimoism_religion ck3 = dab_qhuas_religion ck3 = moism_religion ck3 = qiangic_religion ck3 = tani_religion ck3 = mundhum_religion ck3 = biliku_religion ck3 = shamanism_religion ck3 = muism_religion ck3 = kamuyism_religion ck3 = utaki_religion ck3 = zunism_religion }
+link = { eu5 = folk_se_asian_group ck3 = satsana_phi_religion ck3 = dayawism_religion ck3 = aluk_religion ck3 = tolotang_religion ck3 = kaharingan_religion ck3 = hantuism_religion }
+
+# Pagan - catch-all for CK3's generic pagan religion
+link = { eu5 = folk_european_group ck3 = paganism_religion } # CHECK: CK3's generic "pagan" faith; Europe is the likeliest place to meet it.
+
+# Family fallbacks (mod religions)
+link = { eu5 = christian ck3 = rf_abrahamic } # CHECK: an unknown Abrahamic religion; christian is the biggest group, but it is a guess.
+link = { eu5 = dharmic ck3 = rf_eastern }
+link = { eu5 = buddhist ck3 = rf_sinitic }
+link = { eu5 = folk_asian_group ck3 = rf_pagan } # CHECK: unknown pagans; EU5 has no generic pagan group.
