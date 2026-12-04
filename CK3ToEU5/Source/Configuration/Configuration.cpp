@@ -274,6 +274,22 @@ void Configuration::registerKeys()
 		}
 		Log(LogLevel::Info) << "Dynastic names: " << static_cast<int>(configBlock.dynasticNames);
 	});
+	registerKeyword("discoveredBy", [this](std::istream& theStream) {
+		const auto discoveredByString = commonItems::getString(theStream);
+		try
+		{
+			const auto discoveredBy = std::stoi(discoveredByString);
+			if (discoveredBy >= static_cast<int>(DISCOVEREDBY::Vanilla) && discoveredBy <= static_cast<int>(DISCOVEREDBY::Dynamic))
+				configBlock.discoveredBy = static_cast<DISCOVEREDBY>(discoveredBy);
+			else
+				Log(LogLevel::Warning) << "Discovered by option " << discoveredByString << " is unknown, defaulting to vanilla.";
+		}
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "Discovered by option " << discoveredByString << " is garbage, defaulting to vanilla.";
+		}
+		Log(LogLevel::Info) << "Discovered by: " << static_cast<int>(configBlock.discoveredBy);
+	});
 	registerKeyword("tribalConfederations", [this](std::istream& theStream) {
 		const auto tribalConfederationsString = commonItems::getString(theStream);
 		try

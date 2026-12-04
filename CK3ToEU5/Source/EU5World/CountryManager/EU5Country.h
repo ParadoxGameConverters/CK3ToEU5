@@ -1,6 +1,7 @@
 #ifndef EU5_COUNTRY_H
 #define EU5_COUNTRY_H
 #include "Color.h"
+#include "DiscoveryManager/Discovery.h"
 #include "VanillaSetupLoader/VanillaCountry.h"
 #include <map>
 #include <memory>
@@ -32,7 +33,7 @@ struct CountryDetails
 	std::string heirSelection;
 	std::set<std::string> reforms;
 	std::map<std::string, std::string> laws; // law -> policy
-	std::vector<std::string> includes;		  // setup/templates, e.g. catholic_monarchy, expl_western_europe
+	std::vector<std::string> includes;		  // setup/templates, e.g. catholic_monarchy. Exploration templates live in discovery.
 	std::string ruler;							  // character keys from our 05_characters
 	std::string heir;
 	std::string consort;
@@ -41,6 +42,7 @@ struct CountryDetails
 	std::string courtLanguage;
 	std::string liturgicalLanguage;
 	int startingTechnologyLevel = 3;
+	Discovery discovery;
 
 	std::map<std::string, std::string> names;		  // language -> name
 	std::map<std::string, std::string> adjectives; // language -> adjective

@@ -96,6 +96,12 @@ class Configuration: commonItems::parser
 		Disabled = 2
 	};
 
+	enum class DISCOVEREDBY
+	{
+		Vanilla = 1, // What vanilla knew, inherited by whoever took the capital.
+		Dynamic = 2	 // Everyone in CK3's scope knows all of it.
+	};
+
 	enum class TRIBALCONFEDERATIONS
 	{
 		Merge = 1, // Confederations become a single country.
@@ -117,6 +123,7 @@ class Configuration: commonItems::parser
 		SIBERIA siberia = SIBERIA::SmallSiberia;
 		INSTITUTIONS dynamicInstitutions = INSTITUTIONS::Historic;
 		DYNASTICNAMES dynasticNames = DYNASTICNAMES::Enabled;
+		DISCOVEREDBY discoveredBy = DISCOVEREDBY::Vanilla;
 		TRIBALCONFEDERATIONS tribalConfederations = TRIBALCONFEDERATIONS::Merge;
 	} configBlock;
 

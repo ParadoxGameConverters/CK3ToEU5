@@ -55,6 +55,7 @@
   <ItemGroup>
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp" />
     <ClCompile Include="EU5WorldTests\DevelopmentManagerTests\DevelopmentManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\DiscoveryManagerTests\DiscoveryManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests\CountrySetupLoaderTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests\CountrySetupTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\DefaultMapParserTests\DefaultMapParserTests.cpp" />

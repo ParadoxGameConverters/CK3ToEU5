@@ -298,6 +298,25 @@ option = { #Dynastic names
 		}
 	}
 }
+option = { #Who has discovered the lands CK3 knew
+	name = discoveredBy
+	displayName = DISCOVEREDBY
+	tooltip = DISCOVEREDBYTIP
+	radioSelector = {
+		radioOption = {
+			name = 1
+			displayName = DISCOVEREDBY1
+			tooltip = DISCOVEREDBY1TIP
+			default = true
+		}
+		radioOption = {
+			name = 2
+			displayName = DISCOVEREDBY2
+			tooltip = DISCOVEREDBY2TIP
+			default = false
+		}
+	}
+}
 option = { #Tribal confederations
 	name = tribalConfederations
 	displayName = TRIBALCONFEDERATIONS

@@ -9,6 +9,7 @@
 #include "DefaultMapParser/DefaultMapParser.h"
 #include "DevelopmentManager/DevelopmentManager.h"
 #include "DiplomacyManager/EU5Agreement.h"
+#include "DiscoveryManager/DiscoveryManager.h"
 #include "EU5CultureLoader/CultureLoader.h"
 #include "EU5LocalizationLoader/EU5LocalizationLoader.h"
 #include "EU5NamedColorLoader/NamedColorLoader.h"
@@ -44,6 +45,7 @@ class World
   private:
 	void loadEU5Installation(const Configuration& configuration);
 	void importVanillaWorld(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags);
+	void assignDiscovery(const std::set<std::string>& convertedLocations, Configuration::DISCOVEREDBY discoveredBy);
 
 	commonItems::ModFilesystem eu5FS;
 	RegionManager regionManager;
@@ -55,6 +57,7 @@ class World
 	EU5LocalizationLoader localizationLoader;
 	VanillaSetupLoader vanillaSetup;
 	DevelopmentManager developmentManager;
+	DiscoveryManager discoveryManager;
 
 	date startDate = date("1337.4.1");
 	std::string playerTag;

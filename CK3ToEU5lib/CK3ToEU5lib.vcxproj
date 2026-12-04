@@ -11,6 +11,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\World.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Configuration\Configuration.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\EU5World.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetupLoader.cpp" />
@@ -49,6 +50,8 @@
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\EU5Country.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiplomacyManager\EU5Agreement.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\Discovery.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\EU5World.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetupLoader.h" />

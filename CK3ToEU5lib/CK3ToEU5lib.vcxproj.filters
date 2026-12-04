@@ -22,6 +22,9 @@
     <Filter Include="EU5World\DiplomacyManager">
       <UniqueIdentifier>{279881c9-a10f-147d-0c92-a3fb6cefb5ec}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5World\DiscoveryManager">
+      <UniqueIdentifier>{d8866ee6-b895-bb83-6b3c-51fc52832afa}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5World\Loaders">
       <UniqueIdentifier>{66a3658d-5b97-120d-184a-29419ba3028b}</UniqueIdentifier>
     </Filter>
@@ -90,6 +93,9 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.cpp">
       <Filter>EU5World\DevelopmentManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.cpp">
+      <Filter>EU5World\DiscoveryManager</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\EU5World.cpp">
       <Filter>EU5World</Filter>
@@ -198,6 +204,12 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiplomacyManager\EU5Agreement.h">
       <Filter>EU5World\DiplomacyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\Discovery.h">
+      <Filter>EU5World\DiscoveryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.h">
+      <Filter>EU5World\DiscoveryManager</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\EU5World.h">
       <Filter>EU5World</Filter>

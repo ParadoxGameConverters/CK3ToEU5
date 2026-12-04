@@ -131,6 +131,7 @@ TEST(ConfigurationTests, OptionsDefaultToFronterDefaults)
 	EXPECT_EQ(Configuration::SIBERIA::SmallSiberia, configuration.configBlock.siberia);
 	EXPECT_EQ(Configuration::INSTITUTIONS::Historic, configuration.configBlock.dynamicInstitutions);
 	EXPECT_EQ(Configuration::DYNASTICNAMES::Enabled, configuration.configBlock.dynasticNames);
+	EXPECT_EQ(Configuration::DISCOVEREDBY::Vanilla, configuration.configBlock.discoveredBy);
 	EXPECT_EQ(Configuration::TRIBALCONFEDERATIONS::Merge, configuration.configBlock.tribalConfederations);
 }
 
@@ -152,6 +153,7 @@ TEST(ConfigurationTests, OptionsCanBeSet)
 	configurationInput << "siberia = \"3\"\n";
 	configurationInput << "dynamicInstitutions = \"2\"\n";
 	configurationInput << "dynasticNames = \"2\"\n";
+	configurationInput << "discoveredBy = \"2\"\n";
 	configurationInput << "tribalConfederations = \"2\"\n";
 	const commonItems::ConverterVersion converterVersion;
 	const auto configuration = Configuration(configurationInput, converterVersion);
@@ -169,6 +171,7 @@ TEST(ConfigurationTests, OptionsCanBeSet)
 	EXPECT_EQ(Configuration::SIBERIA::LeaveSiberia, configuration.configBlock.siberia);
 	EXPECT_EQ(Configuration::INSTITUTIONS::Dynamic, configuration.configBlock.dynamicInstitutions);
 	EXPECT_EQ(Configuration::DYNASTICNAMES::Disabled, configuration.configBlock.dynasticNames);
+	EXPECT_EQ(Configuration::DISCOVEREDBY::Dynamic, configuration.configBlock.discoveredBy);
 	EXPECT_EQ(Configuration::TRIBALCONFEDERATIONS::Leave, configuration.configBlock.tribalConfederations);
 }
 

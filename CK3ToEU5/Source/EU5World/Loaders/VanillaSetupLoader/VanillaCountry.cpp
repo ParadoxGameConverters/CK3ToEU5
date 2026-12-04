@@ -38,6 +38,18 @@ void EU5::VanillaCountry::registerKeys()
 			governmentParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 			governmentParser.parseStream(governmentStream);
 		}
+		else if (key == "include")
+		{
+			std::stringstream valueStream(raw);
+			if (const auto& templateName = commonItems::getString(valueStream); templateName.starts_with("expl_"))
+				discovery.templates.emplace(templateName);
+		}
+		else if (key.starts_with("discovered_"))
+		{
+			std::stringstream listStream(raw);
+			for (const auto& name: commonItems::getStrings(listStream))
+				discovery.lists[key].emplace(name);
+		}
 		items.emplace_back(key, raw);
 	});
 }

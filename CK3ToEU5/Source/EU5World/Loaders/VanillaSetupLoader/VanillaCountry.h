@@ -1,5 +1,6 @@
 #ifndef EU5_VANILLA_COUNTRY_H
 #define EU5_VANILLA_COUNTRY_H
+#include "DiscoveryManager/Discovery.h"
 #include "Parser.h"
 #include <set>
 #include <vector>
@@ -22,7 +23,8 @@ class VanillaCountry: commonItems::parser
 	[[nodiscard]] const auto& getItems() const { return items; } // key -> "= value" or "= { ... }", in file order, duplicates and all.
 	[[nodiscard]] const auto& getCapital() const { return capital; }
 	[[nodiscard]] const auto& getRuler() const { return ruler; }
-	[[nodiscard]] std::set<std::string> getLocations() const; // Every location in any of the ownership lists.
+	[[nodiscard]] const auto& getDiscovery() const { return discovery; } // expl_ templates and discovered_ lists; they stay in items too.
+	[[nodiscard]] std::set<std::string> getLocations() const;				// Every location in any of the ownership lists.
 	[[nodiscard]] bool isLocationList(const std::string& key) const { return locationListKeys.contains(key); }
 
 	// Drops these locations from all ownership lists and the capital, if it was among them.
@@ -38,6 +40,7 @@ class VanillaCountry: commonItems::parser
 	std::vector<std::pair<std::string, std::vector<std::string>>> locationLists; // own_control_core = { ... } and friends, in file order.
 	std::string capital;
 	std::string ruler;
+	Discovery discovery;
 
 	static inline const std::set<std::string> locationListKeys{"own_control_core",
 		 "own_control_integrated",

@@ -46,6 +46,25 @@ TEST(Output_CountriesTests, convertedCountryIsWrittenWithGovernmentAndTemplates)
 	EXPECT_EQ(expected.str(), output.str());
 }
 
+TEST(Output_CountriesTests, discoveryIsWrittenAfterTheTemplates)
+{
+	EU5::Country country("FRA");
+	country.setLocations({"paris"});
+	auto& details = country.getDetails();
+	details.includes = {"catholic_monarchy"};
+	details.discovery.templates = {"expl_western_europe"};
+	details.discovery.lists = {{"discovered_regions", {"france_region", "italy_region"}}, {"discovered_areas", {"north_sea_area"}}};
+
+	std::stringstream output;
+	OUT::outCountrySetup(output, country);
+
+	EXPECT_THAT(output.str(),
+		 testing::HasSubstr("\t\t\tinclude = \"catholic_monarchy\"\n"
+								  "\t\t\tinclude = \"expl_western_europe\"\n"
+								  "\t\t\tdiscovered_areas = { north_sea_area }\n"
+								  "\t\t\tdiscovered_regions = { france_region italy_region }\n"));
+}
+
 TEST(Output_CountriesTests, vanillaCountryIsWrittenAsItWasMinusWhatCK3Took)
 {
 	std::stringstream input;

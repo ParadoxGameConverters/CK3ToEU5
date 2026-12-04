@@ -15,6 +15,7 @@ EU5::World::World(const Configuration& configuration, const CK3::World& sourceWo
 	std::set<std::string> reservedTags;
 	Log(LogLevel::Progress) << "70 %";
 
+	assignDiscovery(convertedLocations, configuration.configBlock.discoveredBy);
 	importVanillaWorld(convertedLocations, reservedTags);
 	Log(LogLevel::Progress) << "75 %";
 
@@ -37,6 +38,7 @@ void EU5::World::loadEU5Installation(const Configuration& configuration)
 	localizationLoader.loadLocalizations(eu5FS);
 	vanillaSetup.loadVanillaSetup(eu5FS);
 	developmentManager.loadVanillaFormula(vanillaSetup.getDevelopment());
+	discoveryManager.loadVanillaDiscovery(vanillaSetup.getCountries()); // before CK3 cuts into them
 }
 
 void EU5::World::importVanillaWorld(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags)
@@ -53,4 +55,17 @@ void EU5::World::importVanillaWorld(const std::set<std::string>& convertedLocati
 		countries.emplace(tag, country);
 	}
 	Log(LogLevel::Info) << "<> " << keptTags.size() << " vanilla countries stand outside CK3's map.";
+}
+
+void EU5::World::assignDiscovery(const std::set<std::string>& convertedLocations, const Configuration::DISCOVEREDBY discoveredBy)
+{
+	Log(LogLevel::Info) << "-> Sharing out what the world knew.";
+	discoveryManager.loadCK3Map(convertedLocations, regionManager);
+	for (const auto& country: countries | std::views::values)
+	{
+		if (country->isVanilla())
+			continue; // They know what they always knew.
+		country->getDetails().discovery = discoveryManager.getDiscovery(country->getLocations(), country->getDetails().capital, discoveredBy);
+	}
+	Log(LogLevel::Info) << "<> CK3's map spans " << discoveryManager.getCK3Regions().size() << " EU5 regions.";
 }

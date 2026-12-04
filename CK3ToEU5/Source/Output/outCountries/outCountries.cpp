@@ -44,6 +44,10 @@ void outConvertedCountry(std::ostream& output, const EU5::Country& country)
 	// Templates first, so that whatever we know better below overrides them.
 	for (const auto& include: details.includes)
 		output << "\t\t\tinclude = \"" << include << "\"\n";
+	for (const auto& exploration: details.discovery.templates)
+		output << "\t\t\tinclude = \"" << exploration << "\"\n";
+	for (const auto& [key, names]: details.discovery.lists)
+		outList(output, key, names, "\t\t\t");
 
 	output << "\t\t\tgovernment = {\n";
 	if (!details.governmentType.empty())
