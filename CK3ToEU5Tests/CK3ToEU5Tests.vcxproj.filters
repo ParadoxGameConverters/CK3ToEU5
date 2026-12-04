@@ -28,8 +28,14 @@
     <Filter Include="EU5WorldTests\LoaderTests\EU5ReligionLoaderTests">
       <UniqueIdentifier>{6b4c94e2-6410-f3ef-461a-2d06afa81b3c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests">
+      <UniqueIdentifier>{fcff9e92-c1d1-9e77-ed73-808b076dd2eb}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\RegionManagerTests">
       <UniqueIdentifier>{4a226ecc-21a7-ffce-3ee4-7b4679cd6822}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="OutputTests">
+      <UniqueIdentifier>{5f7ff61b-3b0f-15d9-96c6-8fd46f9d6619}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -66,6 +72,15 @@
     <ClCompile Include="EU5WorldTests\LoaderTests\EU5ReligionLoaderTests\ReligionLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\EU5ReligionLoaderTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests\VanillaBlockTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\VanillaSetupLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests\VanillaCountryTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\VanillaSetupLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests\VanillaSetupLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\VanillaSetupLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="EU5WorldTests\RegionManagerTests\AreaTests.cpp">
       <Filter>EU5WorldTests\RegionManagerTests</Filter>
     </ClCompile>
@@ -83,6 +98,21 @@
     </ClCompile>
     <ClCompile Include="EU5WorldTests\RegionManagerTests\SuperRegionTests.cpp">
       <Filter>EU5WorldTests\RegionManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outCharactersTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outCountriesTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outDiplomacyTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outLocationsTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outSetupTests.cpp">
+      <Filter>OutputTests</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

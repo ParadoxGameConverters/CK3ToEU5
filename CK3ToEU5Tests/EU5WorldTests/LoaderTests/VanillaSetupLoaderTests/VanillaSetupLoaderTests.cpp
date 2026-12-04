@@ -125,6 +125,7 @@ TEST(EU5World_VanillaSetupLoaderTests, filterCutsCK3LandsAndEverythingThatBelong
 	countryInput << "\tAZT = { own_control_core = { tenochtitlan } capital = tenochtitlan }\n"; // none of it
 	countryInput << "\tNOR = { own_control_core = { oslo vardo } capital = oslo }\n";			  // some of it
 	countryInput << "\tFRA = { own_control_core = { la_reunion } }\n";								  // a CK3 realm takes this tag
+	countryInput << "\tMRC = { type = army capital = milan }\n";										  // never had land, stays
 	countryInput << "} }\n";
 	loader.loadCountries(countryInput);
 
@@ -164,7 +165,7 @@ TEST(EU5World_VanillaSetupLoaderTests, filterCutsCK3LandsAndEverythingThatBelong
 
 	const auto& keptTags = loader.filterSetup({"stockholm", "oslo"}, {"FRA"});
 
-	EXPECT_THAT(keptTags, testing::UnorderedElementsAre("AZT", "NOR"));
+	EXPECT_THAT(keptTags, testing::UnorderedElementsAre("AZT", "MRC", "NOR"));
 	EXPECT_THAT(loader.getCountries().at("NOR").getLocations(), testing::ElementsAre("vardo"));
 	EXPECT_EQ("vardo", loader.getCountries().at("NOR").getCapital());
 

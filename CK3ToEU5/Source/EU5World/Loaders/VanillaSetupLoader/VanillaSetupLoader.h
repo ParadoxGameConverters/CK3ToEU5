@@ -35,6 +35,7 @@ class VanillaSetupLoader
 	void loadColonies(std::istream& theStream);
 	void loadArmies(std::istream& theStream);
 	void loadReligiousBuildings(std::istream& theStream);
+	void loadDevelopment(std::istream& theStream);
 
 	[[nodiscard]] const auto& getCountries() const { return countries; }
 	[[nodiscard]] auto& getCountries() { return countries; }
@@ -45,8 +46,9 @@ class VanillaSetupLoader
 	[[nodiscard]] const auto& getReligiousBuildings() const { return religiousBuildings; } // seats of cardinals and such
 	[[nodiscard]] const auto& getDiplomacy() const { return diplomacy; }							// dependency/opinion/rival... -> { first second ... }
 	[[nodiscard]] const auto& getInternationalOrganizations() const { return internationalOrganizations; }
-	[[nodiscard]] const auto& getColonies() const { return colonies; } // province -> { tag category reason }
-	[[nodiscard]] const auto& getArmies() const { return armies; }		 // army/levy/navy -> { country location ... }
+	[[nodiscard]] const auto& getColonies() const { return colonies; }		 // province -> { tag category reason }
+	[[nodiscard]] const auto& getArmies() const { return armies; }				 // army/levy/navy -> { country location ... }
+	[[nodiscard]] const auto& getDevelopment() const { return development; } // the development = { ... } formula
 
 	// Cuts out every location CK3 took over and every country that is gone with them, or whose tag we reuse for a CK3 realm. Then
 	// everything that talks about those countries: their characters, buildings, relations, organizations, armies. What is left is
@@ -69,6 +71,7 @@ class VanillaSetupLoader
 	std::vector<VanillaBlock> internationalOrganizations;
 	std::vector<std::pair<std::string, VanillaBlock>> colonies;
 	std::vector<std::pair<std::string, VanillaBlock>> armies;
+	VanillaBlock development;
 };
 } // namespace EU5
 

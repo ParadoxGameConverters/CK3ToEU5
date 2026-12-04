@@ -1,0 +1,70 @@
+#include "CommonFunctions.h"
+#include "outDiplomacy/outDiplomacy.h"
+#include "outLocalizations/outLocalizations.h"
+#include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
+
+TEST(Output_DiplomacyTests, agreementsFollowVanillasSurvivors)
+{
+	std::stringstream vanillaInput;
+	vanillaInput << "first = AZT second = TLA";
+	const std::vector<std::pair<std::string, EU5::VanillaBlock>> vanillaRelations{{"rival", EU5::VanillaBlock(vanillaInput)}};
+	const std::vector<EU5::Agreement> agreements{{"dependency", "FRA", "BRI", "vassal", date("1300.1.1")}, {"dependency", "FRA", "NRM", "", std::nullopt}};
+
+	std::stringstream output;
+	OUT::outDiplomacy(output, vanillaRelations, agreements);
+
+	std::stringstream expected;
+	expected << commonItems::utf8BOM;
+	expected << "diplomacy_manager = {\n";
+	expected << "\trival = {\n\tfirst = AZT\n\tsecond = TLA\n}\n";
+	expected << "\tdependency = { first = FRA second = BRI subject_type = vassal start_date = 1300.1.1 }\n";
+	expected << "\tdependency = { first = FRA second = NRM }\n";
+	expected << "}\n";
+	EXPECT_EQ(expected.str(), output.str());
+}
+
+TEST(Output_DiplomacyTests, organizationIsWrittenWithRolesLawsAndVariables)
+{
+	EU5::InternationalOrganization hre;
+	hre.type = "hre";
+	hre.creationDate = date("962.2.2");
+	hre.members = {"BOH", "SAX"};
+	hre.leader = "BOH";
+	hre.locations = {"prague", "dresden"};
+	hre.roles = {{"emperor", {"BOH"}}, {"elector", {"BOH", "SAX"}}};
+	hre.laws = {"hre_religion_catholic"};
+	hre.variables = {{"imperial_authority", "5"}};
+
+	std::stringstream output;
+	OUT::outInternationalOrganization(output, hre);
+
+	std::stringstream expected;
+	expected << "\tadd_international_organization = {\n";
+	expected << "\t\ttype = hre\n";
+	expected << "\t\tcreation_date = 962.2.2\n";
+	expected << "\t\tmembers = { BOH SAX }\n";
+	expected << "\t\tleader = BOH\n";
+	expected << "\t\tlocations = { prague dresden }\n";
+	expected << "\t\temperor = { BOH }\n";
+	expected << "\t\telector = { BOH SAX }\n";
+	expected << "\t\tlaws = { hre_religion_catholic }\n";
+	expected << "\t\tvariables = {\n";
+	expected << "\t\t\timperial_authority = 5\n";
+	expected << "\t\t}\n";
+	expected << "\t}\n";
+	EXPECT_EQ(expected.str(), output.str());
+}
+
+TEST(Output_LocalizationsTests, missingLanguagesFallBackToEnglishAndQuotesAreEscaped)
+{
+	const OUT::Localizations localizations{{"FRA", {{"english", "France"}, {"french", "Royaume de \"France\""}}}, {"FRA_ADJ", {{"german", "Französisch"}}}};
+
+	std::stringstream french;
+	std::stringstream russian;
+	OUT::outLocalizations(french, "french", localizations);
+	OUT::outLocalizations(russian, "russian", localizations);
+
+	EXPECT_EQ(std::string(commonItems::utf8BOM) + "l_french:\n FRA: \"Royaume de \\\"France\\\"\"\n FRA_ADJ: \"Französisch\"\n", french.str());
+	EXPECT_EQ(std::string(commonItems::utf8BOM) + "l_russian:\n FRA: \"France\"\n FRA_ADJ: \"Französisch\"\n", russian.str());
+}

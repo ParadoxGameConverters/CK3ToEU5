@@ -21,18 +21,32 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5NamedColorLoader\NamedColorLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionEntry.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaBlock.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaCountry.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaSetupLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\LocationManager\EU5Location.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Area.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Continent.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Province.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Region.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\RegionManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\SuperRegion.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outCharacters\outCharacters.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outCountries\outCountries.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outDiplomacy\outDiplomacy.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outLocalizations\outLocalizations.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outLocations\outLocations.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outMetadataFile\outMetadataFile.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outSetup\outSetup.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Output\outWorld.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\CK3ToEU5\Source\CK3ToEU5Converter.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\World.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Configuration\Configuration.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\EU5Character.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\EU5Country.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiplomacyManager\EU5Agreement.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\EU5World.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetupLoader.h" />
@@ -45,6 +59,10 @@
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\Religion.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionEntry.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaBlock.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaCountry.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaSetupLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\LocationManager\EU5Location.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Area.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Continent.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Province.h" />
@@ -52,6 +70,14 @@
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\RegionManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\SuperRegion.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Helpers\rakaly.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outCharacters\outCharacters.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outCountries\outCountries.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outDiplomacy\outDiplomacy.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outFile.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outLocalizations\outLocalizations.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outLocations\outLocations.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outMetadataFile\outMetadataFile.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outSetup\outSetup.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Output\outWorld.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

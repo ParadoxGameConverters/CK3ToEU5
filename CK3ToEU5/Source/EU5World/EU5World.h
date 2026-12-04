@@ -1,7 +1,25 @@
 #ifndef EU5_WORLD_H
 #define EU5_WORLD_H
 #include "CK3World/World.h"
+#include "CharacterManager/EU5Character.h"
 #include "Configuration.h"
+#include "CountryManager/EU5Country.h"
+#include "CountrySetupLoader/CountrySetupLoader.h"
+#include "Date.h"
+#include "DefaultMapParser/DefaultMapParser.h"
+#include "DiplomacyManager/EU5Agreement.h"
+#include "EU5CultureLoader/CultureLoader.h"
+#include "EU5LocalizationLoader/EU5LocalizationLoader.h"
+#include "EU5NamedColorLoader/NamedColorLoader.h"
+#include "EU5ReligionLoader/ReligionLoader.h"
+#include "LocationManager/EU5Location.h"
+#include "ModLoader/ModFilesystem.h"
+#include "RegionManager/RegionManager.h"
+#include "VanillaSetupLoader/VanillaSetupLoader.h"
+
+/* The EU5 side. We load what EU5 has (map, cultures, religions, tags, the vanilla 1337 setup), then build countries, locations,
+ * characters and relations from the CK3 world on top of it. What CK3's map doesn't cover stays vanilla.
+ */
 
 namespace EU5
 {
@@ -9,6 +27,43 @@ class World
 {
   public:
 	World(const Configuration& configuration, const CK3::World& sourceWorld);
+
+	[[nodiscard]] const auto& getStartDate() const { return startDate; }
+	[[nodiscard]] const auto& getPlayerTag() const { return playerTag; }
+	[[nodiscard]] const auto& getCountries() const { return countries; }
+	[[nodiscard]] const auto& getLocations() const { return locations; }
+	[[nodiscard]] const auto& getCharacters() const { return characters; }
+	[[nodiscard]] const auto& getDynasties() const { return dynasties; }
+	[[nodiscard]] const auto& getAgreements() const { return agreements; }
+	[[nodiscard]] const auto& getInternationalOrganizations() const { return internationalOrganizations; }
+	[[nodiscard]] const auto& getDevelopmentItems() const { return developmentItems; }
+	[[nodiscard]] const auto& getLocalizations() const { return localizations; }
+	[[nodiscard]] const auto& getVanillaSetup() const { return vanillaSetup; }
+
+  private:
+	void loadEU5Installation(const Configuration& configuration);
+	void importVanillaWorld(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags);
+
+	commonItems::ModFilesystem eu5FS;
+	RegionManager regionManager;
+	DefaultMapParser defaultMapParser;
+	NamedColorLoader namedColorLoader;
+	CultureLoader cultureLoader;
+	ReligionLoader religionLoader;
+	CountrySetupLoader countrySetupLoader;
+	EU5LocalizationLoader localizationLoader;
+	VanillaSetupLoader vanillaSetup;
+
+	date startDate = date("1337.4.1");
+	std::string playerTag;
+	std::map<std::string, std::shared_ptr<Country>> countries;
+	std::map<std::string, std::shared_ptr<Location>> locations;
+	std::vector<std::shared_ptr<Character>> characters; // parents before children
+	std::vector<Dynasty> dynasties;
+	std::vector<Agreement> agreements;
+	std::vector<InternationalOrganization> internationalOrganizations;
+	std::optional<std::vector<std::pair<std::string, std::string>>> developmentItems; // none: vanilla's
+	std::map<std::string, std::map<std::string, std::string>> localizations;			 // key -> language -> text
 };
 } // namespace EU5
 

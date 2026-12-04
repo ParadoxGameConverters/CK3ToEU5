@@ -1,0 +1,105 @@
+#include "CommonFunctions.h"
+#include "outCountries/outCountries.h"
+#include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
+
+TEST(Output_CountriesTests, convertedCountryIsWrittenWithGovernmentAndTemplates)
+{
+	EU5::Country country("FRA");
+	country.setLocations({"paris", "orleans"});
+	auto& details = country.getDetails();
+	details.capital = "paris";
+	details.rank = "rank_kingdom";
+	details.includes = {"catholic_monarchy"};
+	details.governmentType = "monarchy";
+	details.heirSelection = "salic_law";
+	details.ruler = "ck3_1234";
+	details.reforms = {"french_feudal_nobility"};
+	details.laws = {{"medieval_levy_law", "noble_levies"}};
+	details.acceptedCultures = {"picard"};
+	details.courtLanguage = "french_language";
+
+	std::stringstream output;
+	OUT::outCountrySetup(output, country);
+
+	std::stringstream expected;
+	expected << "\t\tFRA = {\n";
+	expected << "\t\t\town_control_core = { orleans paris }\n";
+	expected << "\t\t\tcapital = paris\n";
+	expected << "\t\t\tcountry_rank = rank_kingdom\n";
+	expected << "\t\t\tstarting_technology_level = 3\n";
+	expected << "\t\t\tinclude = \"catholic_monarchy\"\n";
+	expected << "\t\t\tgovernment = {\n";
+	expected << "\t\t\t\ttype = monarchy\n";
+	expected << "\t\t\t\their_selection = salic_law\n";
+	expected << "\t\t\t\truler = ck3_1234\n";
+	expected << "\t\t\t\treforms = {\n";
+	expected << "\t\t\t\t\tfrench_feudal_nobility\n";
+	expected << "\t\t\t\t}\n";
+	expected << "\t\t\t\tlaws = {\n";
+	expected << "\t\t\t\t\tmedieval_levy_law = noble_levies\n";
+	expected << "\t\t\t\t}\n";
+	expected << "\t\t\t}\n";
+	expected << "\t\t\taccepted_cultures = { picard }\n";
+	expected << "\t\t\tcourt_language = french_language\n";
+	expected << "\t\t}\n";
+	EXPECT_EQ(expected.str(), output.str());
+}
+
+TEST(Output_CountriesTests, vanillaCountryIsWrittenAsItWasMinusWhatCK3Took)
+{
+	std::stringstream input;
+	input << "own_control_core = { stockholm norrtalje }\n";
+	input << "include = \"catholic_monarchy\"\n";
+	input << "capital = stockholm\n";
+	EU5::VanillaCountry vanillaCountry(input);
+	vanillaCountry.removeLocations({"stockholm"});
+	EU5::Country country("SWE");
+	country.setVanillaCountry(vanillaCountry);
+
+	std::stringstream output;
+	OUT::outCountrySetup(output, country);
+
+	std::stringstream expected;
+	expected << "\t\tSWE = {\n";
+	expected << "\t\t\town_control_core = { norrtalje }\n";
+	expected << "\t\t\tinclude = \"catholic_monarchy\"\n";
+	expected << "\t\t\tcapital = norrtalje\n";
+	expected << "\t\t}\n";
+	EXPECT_EQ(expected.str(), output.str());
+}
+
+TEST(Output_CountriesTests, landlessConvertedCountriesStayOffTheMap)
+{
+	std::map<std::string, std::shared_ptr<EU5::Country>> countries;
+	countries.emplace("FRA", std::make_shared<EU5::Country>("FRA"));
+	countries.at("FRA")->setLocations({"paris"});
+	countries.emplace("C00", std::make_shared<EU5::Country>("C00")); // a titular kingdom
+
+	std::stringstream output;
+	OUT::outCountriesSetup(output, countries);
+
+	EXPECT_THAT(output.str(), testing::HasSubstr("\t\tFRA = {\n"));
+	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr("C00")));
+	EXPECT_THAT(output.str(), testing::HasSubstr("current_age = age_1_traditions\n"));
+}
+
+TEST(Output_CountriesTests, definitionReplacesVanillasWithOurColorCultureAndReligion)
+{
+	EU5::Country country("FRA");
+	auto& details = country.getDetails();
+	details.color = commonItems::Color(std::array{10, 20, 30});
+	details.culture = "norse_culture";
+	details.religion = "tengri";
+
+	std::stringstream output;
+	OUT::outCountryDefinition(output, country);
+
+	std::stringstream expected;
+	expected << "REPLACE_OR_CREATE:FRA = {\n";
+	expected << "\tcolor = rgb { 10 20 30 }\n";
+	expected << "\tculture_definition = norse_culture\n";
+	expected << "\treligion_definition = tengri\n";
+	expected << "}\n";
+	EXPECT_EQ(expected.str(), output.str());
+}

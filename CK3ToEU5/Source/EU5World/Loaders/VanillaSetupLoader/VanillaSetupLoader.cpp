@@ -57,6 +57,7 @@ void EU5::VanillaSetupLoader::loadVanillaSetup(const commonItems::ModFilesystem&
 	loadFile(modFS, setupFolder, "15_international_organizations.txt", &VanillaSetupLoader::loadInternationalOrganizations);
 	loadFile(modFS, setupFolder, "23_colonies.txt", &VanillaSetupLoader::loadColonies);
 	loadFile(modFS, setupFolder, "27_armies.txt", &VanillaSetupLoader::loadArmies);
+	loadFile(modFS, setupFolder, "14_development.txt", &VanillaSetupLoader::loadDevelopment);
 
 	Log(LogLevel::Info) << "<> Vanilla setup has " << countries.size() << " countries, " << characters.size() << " characters, " << pops.size()
 							  << " populated locations, " << buildings.size() << " buildings, " << diplomacy.size() << " diplomatic relations and "
@@ -183,13 +184,14 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 {
 	Log(LogLevel::Info) << "-> Cutting CK3's lands out of the vanilla setup.";
 
-	// Countries first. Whoever has nothing left outside CK3's map is gone, and so is whoever's tag a CK3 realm takes.
+	// Countries first. Whoever had land and has nothing left outside CK3's map is gone, and so is whoever's tag a CK3 realm takes.
 	std::set<std::string> keptTags;
 	for (auto countryItr = countries.begin(); countryItr != countries.end();)
 	{
 		auto& [tag, country] = *countryItr;
+		const auto hadLocations = country.hasLocations(); // Some never had any: mercenaries, banks and such. Those stay.
 		country.removeLocations(convertedLocations);
-		if (reservedTags.contains(tag) || !country.hasLocations())
+		if (reservedTags.contains(tag) || (hadLocations && !country.hasLocations()))
 			countryItr = countries.erase(countryItr);
 		else
 		{
@@ -262,8 +264,6 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 			}
 		if (const auto& leader = organization.getValue("leader"); leader)
 			members.emplace(*leader);
-		if (members.empty())
-			return true;
 		return std::ranges::any_of(members, [&keptTags](const std::string& member) {
 			return !keptTags.contains(member);
 		});
@@ -272,4 +272,17 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 	Log(LogLevel::Info) << "<> " << countries.size() << " vanilla countries, " << characters.size() << " characters, " << pops.size()
 							  << " populated locations and " << internationalOrganizations.size() << " international organizations remain outside CK3's map.";
 	return keptTags;
+}
+
+void EU5::VanillaSetupLoader::loadDevelopment(std::istream& theStream)
+{
+	parseEntries(theStream, [this](const std::string& key, std::istream& developmentStream) {
+		if (key != "development")
+		{
+			commonItems::ignoreItem(key, developmentStream);
+			return;
+		}
+		if (const auto& block = readBlock("development", key, developmentStream); block)
+			development = *block;
+	});
 }

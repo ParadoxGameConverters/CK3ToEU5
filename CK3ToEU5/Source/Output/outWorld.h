@@ -6,9 +6,8 @@
 
 namespace OUT
 {
-
 void exportWorld(const Configuration& configuration, const EU5::World& world, const commonItems::ConverterVersion& converterVersion);
-
+void exportVersion(const std::filesystem::path& outputName, const commonItems::ConverterVersion& converterVersion);
 } // namespace OUT
 
 #endif // OUT_WORLD_H
