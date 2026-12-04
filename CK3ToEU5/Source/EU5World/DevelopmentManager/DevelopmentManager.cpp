@@ -1,7 +1,7 @@
 #include "DevelopmentManager.h"
 #include "Log.h"
 #include <cmath>
-#include <format>
+#include <sstream>
 
 void EU5::DevelopmentManager::loadVanillaFormula(const VanillaBlock& formula)
 {
@@ -36,17 +36,20 @@ double EU5::DevelopmentManager::getTerm(const std::string& key) const
 	return 0.0;
 }
 
+double EU5::DevelopmentManager::getParentsDevelopment(const std::string& location, const RegionManager& regionManager) const
+{
+	const auto& locationParents = regionManager.getLocationParents();
+	const auto& parents = locationParents.find(location);
+	if (parents == locationParents.end())
+		return 0.0;
+	return getTerm(parents->second.region) + getTerm(parents->second.area) + getTerm(parents->second.province);
+}
+
 double EU5::DevelopmentManager::getGeographicDevelopment(const std::string& location, const RegionManager& regionManager) const
 {
-	double development = 0.0;
-	for (const auto& parent:
-		 {regionManager.getParentRegionName(location), regionManager.getParentAreaName(location), regionManager.getParentProvinceName(location)})
-		if (parent)
-			development += getTerm(*parent);
-
 	if (const auto& ours = locationTerms.find(location); ours != locationTerms.end())
-		return development + ours->second;
-	return development + getTerm(location);
+		return getParentsDevelopment(location, regionManager) + ours->second;
+	return getParentsDevelopment(location, regionManager) + getTerm(location);
 }
 
 void EU5::DevelopmentManager::setGeographicDevelopment(const std::string& location, const double geographicDevelopment, const RegionManager& regionManager)
@@ -56,14 +59,7 @@ void EU5::DevelopmentManager::setGeographicDevelopment(const std::string& locati
 		Log(LogLevel::Warning) << "Cannot set development for " << location << ", it is not on EU5's map.";
 		return;
 	}
-
-	double parents = 0.0;
-	for (const auto& parent:
-		 {regionManager.getParentRegionName(location), regionManager.getParentAreaName(location), regionManager.getParentProvinceName(location)})
-		if (parent)
-			parents += getTerm(*parent);
-
-	locationTerms[location] = geographicDevelopment - parents;
+	locationTerms[location] = geographicDevelopment - getParentsDevelopment(location, regionManager);
 }
 
 std::vector<std::pair<std::string, std::string>> EU5::DevelopmentManager::getFormula() const
@@ -78,11 +74,9 @@ std::vector<std::pair<std::string, std::string>> EU5::DevelopmentManager::getFor
 		const auto rounded = std::round(term * 100.0) / 100.0;
 		if (rounded == 0.0)
 			continue;
-		auto text = std::format("{:.2f}", rounded);
-		text.erase(text.find_last_not_of('0') + 1);
-		if (text.back() == '.')
-			text.pop_back();
-		formula.emplace_back(location, text);
+		std::stringstream text; // 9.5, not 9.500000
+		text << rounded;
+		formula.emplace_back(location, text.str());
 	}
 	return formula;
 }

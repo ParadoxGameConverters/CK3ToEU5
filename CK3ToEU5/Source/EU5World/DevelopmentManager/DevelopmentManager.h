@@ -33,6 +33,7 @@ class DevelopmentManager
 
   private:
 	[[nodiscard]] double getTerm(const std::string& key) const;
+	[[nodiscard]] double getParentsDevelopment(const std::string& location, const RegionManager& regionManager) const; // region + area + province
 
 	std::vector<std::pair<std::string, std::string>> vanillaTerms; // key -> value, as written
 	std::map<std::string, double> vanillaValues;							// the same, as numbers
