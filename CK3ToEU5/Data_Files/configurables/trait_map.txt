@@ -1,0 +1,94 @@
+# CK3 traits -> EU5 character traits.
+#
+# Usage:
+# <EU5 trait category> = {
+#	<EU5 trait> = { <CK3 trait> = <weight> <CK3 trait> = <weight> ... }
+# }
+#
+# - Categories: ruler (personalities, in_game/common/traits/00_ruler.txt), general (01_general.txt), health (08_health.txt).
+# - For every EU5 trait we add up the weights of the CK3 traits the character has. Traits that score above 0 are candidates,
+#   highest first (ties alphabetically). The converter asks for as many as the category allows: 2 ruler traits like
+#   CK3ToEU4's personalities, 1 general trait for commanders, and every health trait that scores.
+# - A weight of -99 vetoes the trait (a chaste fertile, a sadistic kind-hearted).
+# - EU5 traits have their own allow triggers (adm > 33 for just, government type for righteous ...). The game drops what doesn't fit.
+#
+# Example: ruler = { just = { just = 3 pensive = 1 arbitrary = -99 } }
+#   A just ruler scores 3, a just and pensive one 4, an arbitrary one never gets it.
+#
+# Ported from CK3ToEU4's ruler_personalities.txt. EU5 dropped fertile/infertile/navigator personalities and added worldly,
+# well_advised and incorruptible. CK3 1.21 lifestyle traits are lifestyle_* now (no more mystic_1, hunter_2 ...).
+
+ruler = {
+	just = { pensive = 1 just = 3 generous = 2 content = 1 arbitrary = -99 }
+	righteous = { honest = 3 humble = 2 just = 1 education_republican_knowledge_1 = 1 education_republican_knowledge_2 = 3 education_republican_knowledge_3 = 9 education_republican_knowledge_4 = 18 education_republican_knowledge_5 = 27 deceitful = -99 }
+	tolerant = { temperate = 3 trusting = 1 patient = 1 zealous = -99 }
+	free_thinker = { lifestyle_mystic = 5 cynical = 3 intellect_good_3 = 3 intellect_good_2 = 2 intellect_good_1 = 2 shrewd = 2 eccentric = 1 }
+	calm = { pensive = 1 patient = 3 shy = 2 content = 1 calm = 3 impatient = -99 }
+	zealot = { theologian = 5 zealous = 3 holy_warrior = 3 humble = 2 extolled = 2 faith_warrior = 1 cynical = -99 }
+	pious = { theologian = 5 humble = 3 generous = 2 zealous = 1 devoted = 3 cynical = -99 }
+	lawgiver = { diligent = 3 just = 1 administrator = 2 }
+	midas_touched = { education_stewardship_5 = 7 education_stewardship_4 = 5 education_stewardship_3 = 3 greedy = 2 avaricious = 3 lifestyle_merchant = 3 }
+	architectural_visionary = { architect = 5 diligent = 2 }
+	scholar = { lifestyle_scholar = 5 lifestyle_physician = 5 erudite = 4 shy = 2 humble = 1 confucian_education = 3 }
+	careful = { shy = 3 temperate = 2 patient = 1 cautious_leader = 2 }
+	entrepreneur = { whole_of_body = 5 diligent = 2 greedy = 1 lifestyle_merchant = 2 }
+	industrious = { administrator = 5 diligent = 2 stubborn = 2 }
+	expansionist = { ambitious = 3 greedy = 2 conqueror = 3 }
+	worldly = { lifestyle_traveler = 5 lifestyle_wayfarer = 4 lifestyle_voyager = 4 adventurer = 2 pilgrim = 2 hajjaj = 2 curious = 2 } # CHECK: new in EU5
+	well_connected = { education_diplomacy_5 = 4 education_diplomacy_4 = 3 education_diplomacy_3 = 2 gregarious = 2 arrogant = 1 diplomat = 3 }
+	well_advised = { family_first = 3 trusting = 2 humble = 1 overseer = 2 } # CHECK: new in EU5
+	incorruptible = { honest = 3 just = 2 temperate = 1 deceitful = -99 greedy = -99 } # CHECK: new in EU5
+	secretive = { education_intrigue_5 = 5 education_intrigue_4 = 4 education_intrigue_3 = 3 deceitful = 3 callous = 2 cynical = 1 honest = -99 contrite = -99 }
+	intricate_web_weaver = { education_intrigue_5 = 4 education_intrigue_4 = 3 education_intrigue_3 = 4 schemer = 5 paranoid = 3 deceitful = 2 }
+	benevolent = { compassionate = 3 generous = 2 content = 1 sadistic = -99 }
+	charismatic_negotiator = { education_diplomacy_5 = 4 education_diplomacy_4 = 3 education_diplomacy_3 = 4 lifestyle_reveler = 5 gregarious = 2 compassionate = 1 just = 1 beauty_good_1 = 1 beauty_good_2 = 1 beauty_good_3 = 1 bossy = 1 charming = 2 }
+	silver_tongue = { education_diplomacy_5 = 4 education_diplomacy_4 = 3 education_diplomacy_3 = 2 seducer = 5 deceitful = 3 }
+	bold_fighter = { gallant = 5 impatient = 3 brave = 2 strong = 1 physique_good_1 = 1 physique_good_2 = 1 physique_good_3 = 1 lifestyle_blademaster = 3 }
+	tactical_genius = { strategist = 5 education_martial_5 = 4 education_martial_4 = 3 education_martial_3 = 3 patient = 3 sadistic = 2 intellect_good_3 = 2 intellect_good_1 = 1 shrewd = 1 }
+	fierce_negotiator = { gregarious = 3 brave = 2 stubborn = 1 }
+	conqueror = { ambitious = 3 stubborn = 2 sadistic = 1 conqueror = 5 greatest_of_khans = 5 chakravarti = 5 crusader_king = 3 }
+	strict = { education_martial_5 = 3 education_martial_4 = 2 education_martial_3 = 3 unyielding_defender = 3 just = 3 zealous = 2 paranoid = 1 }
+	inspiring_leader = { lifestyle_hunter = 5 strong = 1 physique_good_1 = 1 physique_good_2 = 1 physique_good_3 = 1 brave = 1 }
+	martial_educator = { logistician = 3 education_martial_5 = 3 education_martial_4 = 2 education_martial_3 = 2 patient = 2 stubborn = 1 }
+	kind_hearted = { bossy = 1 compassionate = 3 trusting = 2 generous = 1 forgiving = 2 sadistic = -99 }
+	embezzler = { decadent = 5 greedy = 3 lazy = 2 callous = 1 profligate = 2 generous = -99 }
+	sinner = { possessed_genetic = 3 cynical = 2 cannibal = 3 gluttonous = 1 lustful = 1 deviant = 2 }
+	greedy = { greedy = 3 gluttonous = 2 arbitrary = 1 avaricious = 2 generous = -99 }
+	obsessive_perfectionist = { charming = 1 callous = 3 arrogant = 2 stubborn = 1 }
+	drunkard = { drunkard = 5 hashishiyah = 5 gluttonous = 3 comfort_eater = 1 }
+	babbling_buffoon = { possessed_genetic = 3 lunatic_genetic = 2 intellect_bad_1 = 2 intellect_bad_2 = 2 intellect_bad_3 = 3 arbitrary = 1 lisping = 1 stuttering = 1 }
+	cruel = { curious = 1 sadistic = 3 impatient = 2 cannibal = 2 arbitrary = 1 torturer = 3 wrathful = 2 education_martial_prowess_1 = 1 compassionate = -99 }
+	naive = { pensive = 1 trusting = 2 honest = 1 compassionate = 1 education_diplomacy_1 = 1 intellect_bad_3 = 4 intellect_bad_1 = 1 intellect_bad_2 = 1 }
+	loose_lips = { honest = 2 arbitrary = 1 possessed_genetic = 4 education_intrigue_1 = 1 }
+	malevolent = { callous = 3 sadistic = 2 paranoid = 1 vengeful = 2 compassionate = -99 }
+	craven = { craven = 3 shy = 2 lazy = 1 weak = 1 physique_bad_3 = 1 pensive = 1 brave = -99 }
+}
+
+general = {
+	strategist = { strategist = 5 education_martial_5 = 2 }
+	offensive_planner = { aggressive_attacker = 5 reckless = 2 }
+	defensive_planner = { unyielding_defender = 5 cautious_leader = 2 }
+	siege_specialist = { military_engineer = 5 }
+	glory_seeker = { gallant = 3 reckless = 3 ambitious = 1 }
+	born_to_the_saddle = { open_terrain_expert = 4 lifestyle_hunter = 1 nomadic_philosophy = 3 } # CHECK
+	ruthless = { reaver = 4 sadistic = 2 despoiler_of_byzantium = 3 }
+	hardy_warrior = { winter_soldier = 4 rough_terrain_expert = 3 forest_fighter = 2 desert_warrior = 2 jungle_stalker = 2 berserker = 3 shieldmaiden = 3 }
+	master_of_arms = { education_martial_prowess_4 = 4 education_martial_prowess_3 = 2 lifestyle_blademaster = 3 }
+	goal_oriented = { organizer = 4 flexible_leader = 3 forder = 1 logistician = 2 }
+	military_theorist = { education_martial_5 = 3 education_martial_4 = 2 logistician = 1 }
+	battlefield_medic = { lifestyle_physician = 4 }
+}
+
+health = {
+	one_eyed = { one_eyed = 1 }
+	maimed = { maimed = 1 one_legged = 1 }
+	disfigured = { disfigured = 1 }
+	scarred = { scarred = 1 }
+	eunuch = { eunuch_1 = 1 beardless_eunuch = 1 }
+	sickly = { sickly = 1 infirm = 1 }
+	hunchback = { hunchbacked = 1 }
+	smallpox_trait = { smallpox = 1 }
+	bubonic_plague_trait = { bubonic_plague = 1 }
+	healthy = { whole_of_body = 1 athletic = 1 }
+	blind = { blind = 1 }
+}

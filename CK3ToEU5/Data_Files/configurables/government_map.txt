@@ -1,0 +1,61 @@
+# CK3 governments -> EU5 government types, reforms and heir selection.
+#
+# Usage:
+# link = { eu5 = <EU5 government_type> ck3 = <CK3 government> [ck3 = ...] [ck3title = <CK3 title>] [reform = <EU5 government_reform>] [reform = ...] [heir_selection = <EU5 heir_selection>] }
+#
+# - eu5: in_game/common/government_types (monarchy, republic, theocracy, steppe_horde, tribe). Single per link.
+# - reform: in_game/common/government_reforms, any number. Most EU5 reforms have potential/allow triggers (culture, religion, region);
+#   the game drops a reform that doesn't fit, so only generic ones are listed for whole governments.
+# - heir_selection: in_game/common/heir_selections. Optional. A CK3 succession law (succession_map.txt) wins over this default.
+# - ck3title links are for that one title and are checked first, before any government link. A ck3title link may leave out ck3.
+# - Otherwise first match wins.
+#
+# Example: link = { eu5 = republic ck3 = merchant_government reform = merchant_republic heir_selection = oligarchic_elective }
+#
+# Defaults come from what EU5's own 1337 setup uses: monarchies cognatic_primogeniture, tribes and hordes tribal_oldest_male,
+# republics oligarchic_elective. Lines marked "# CHECK:" are guesses Ivo should look at.
+
+# Targeted: titles first
+link = { ck3title = k_papal_state eu5 = theocracy heir_selection = papal_election }
+link = { ck3title = d_knights_templar eu5 = theocracy heir_selection = grandmaster_elective }
+link = { ck3title = d_teutonic_order eu5 = theocracy heir_selection = grandmaster_elective }
+link = { ck3title = k_teutonic_order eu5 = theocracy heir_selection = grandmaster_elective } # not in vanilla 1.21, kept for mods
+link = { ck3title = k_livonian_order eu5 = theocracy heir_selection = grandmaster_elective } # not in vanilla 1.21, kept for mods
+link = { ck3title = d_knights_hospitaler eu5 = theocracy heir_selection = grandmaster_elective } # pre-1.21 name (title_conversion.lookup)
+link = { ck3title = d_knights_hospitaller eu5 = theocracy heir_selection = grandmaster_elective }
+link = { ck3title = d_knights_santiago eu5 = theocracy heir_selection = grandmaster_elective }
+link = { ck3title = d_knights_calatrava eu5 = theocracy heir_selection = grandmaster_elective }
+link = { ck3title = d_holy_sepulchre eu5 = theocracy heir_selection = grandmaster_elective }
+link = { ck3title = e_japan eu5 = monarchy reform = shogunate } # CHECK: EU5 shogunate wants a Japanese culture group
+
+# Feudal and administrative
+link = { eu5 = monarchy ck3 = feudal_government ck3 = clan_government ck3 = wanua_government heir_selection = cognatic_primogeniture reform = feudal_nobility }
+link = { eu5 = monarchy ck3 = administrative_government heir_selection = cognatic_primogeniture } # Byzantine-style themes are BYZ-only in EU5 (theme_system)
+link = { eu5 = monarchy ck3 = celestial_government ck3 = meritocratic_government ck3 = steppe_admin_government heir_selection = cognatic_primogeniture reform = three_departments_system } # CHECK: EU5 wants Chinese language family
+link = { eu5 = monarchy ck3 = japan_administrative_government heir_selection = cognatic_primogeniture reform = japanese_imperial_family } # CHECK
+link = { eu5 = monarchy ck3 = japan_feudal_government heir_selection = cognatic_primogeniture reform = daimyo }
+link = { eu5 = monarchy ck3 = mandala_government heir_selection = cognatic_primogeniture reform = mandala_system }
+link = { eu5 = monarchy ck3 = landless_adventurer_government heir_selection = cognatic_primogeniture } # Should a landless adventurer ever own land at conversion, it's a petty king.
+
+# Republics
+link = { eu5 = republic ck3 = merchant_government reform = merchant_republic heir_selection = oligarchic_elective }
+link = { eu5 = republic ck3 = republic_government heir_selection = oligarchic_elective }
+link = { eu5 = republic ck3 = mercenary_government heir_selection = oligarchic_elective } # CHECK: a mercenary company with land, condottieri republic
+
+# Theocracies. CK3 1.21 split ecclesiastical (prince-bishops) from theocracy (temple holders) and the holy orders.
+link = { eu5 = theocracy ck3 = theocracy_government heir_selection = theocratic_elective }
+link = { eu5 = theocracy ck3 = ecclesiastical_government reform = prince_bishopric_reform heir_selection = bishopric_elective }
+link = { eu5 = theocracy ck3 = holy_order_government heir_selection = grandmaster_elective }
+link = { eu5 = theocracy ck3 = monastic_holy_order_government reform = abbey_reform heir_selection = abbot_elective }
+
+# Tribes and nomads
+link = { eu5 = steppe_horde ck3 = nomad_government ck3 = nomadic_government heir_selection = tribal_oldest_male }
+link = { eu5 = tribe ck3 = herder_government heir_selection = tribal_oldest_male }
+link = { eu5 = tribe ck3 = tribal_government heir_selection = tribal_oldest_male }
+
+# Older CK3, ImperatorToCK3 and mods (not in vanilla 1.21, kept for chained and modded saves)
+link = { eu5 = monarchy ck3 = caliphate_government ck3 = legion_government ck3 = roman_government ck3 = muslim_government ck3 = imperial_cult_government ck3 = imperial_government ck3 = autocratic_government ck3 = prefeudal_government ck3 = gupta_government ck3 = eranshar_government ck3 = gubernatorial_government ck3 = bureaucratic_government ck3 = chinese_government heir_selection = cognatic_primogeniture }
+link = { eu5 = theocracy ck3 = holy_order_government_2 ck3 = holy_order_county_government ck3 = eremitic_government heir_selection = theocratic_elective }
+link = { eu5 = republic ck3 = city_state_government ck3 = trade_city_state_government heir_selection = oligarchic_elective }
+link = { eu5 = tribe ck3 = subroman_government ck3 = high_tribal_government ck3 = gana_sangha_government ck3 = anarchist_government heir_selection = tribal_oldest_male }
+link = { eu5 = steppe_horde ck3 = ulus_government heir_selection = tribal_oldest_male }

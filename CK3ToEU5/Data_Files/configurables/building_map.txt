@@ -1,0 +1,94 @@
+# CK3 buildings -> EU5 building types.
+#
+# Usage:
+# link = { eu5 = <EU5 building_type> ck3 = <CK3 building family or pattern> [ck3 = ...] [min_level = <CK3 level>] }
+#
+# - CK3 buildings are named by family, without their level: castle_training_grounds_3 is castle_training_grounds, level 3.
+#   A name may use * as a wildcard (*_mines catches all named mines). The level suffix is cut off before matching.
+# - min_level: the link only matches CK3 buildings of at least that level. Lower levels fall through to the next links.
+# - Lines are checked top to bottom and the first match wins, so exceptions go above broad patterns.
+# - Whatever matches nothing doesn't convert. Same for buildings mapped to "none": they are listed so nobody wonders.
+# - Every EU5 building has its own rules on where it may stand (rural_settlement/town/city, coast, religion, max_levels in
+#   in_game/common/building_types). The converter is expected to respect those and the max level; this file only says what a
+#   CK3 building would like to become.
+#
+# Example: link = { eu5 = castle ck3 = walls min_level = 3 }
+#   CK3 walls level 3 and up become an EU5 castle; walls 1-2 fall through to the next walls link (if any).
+#
+# CK3 1.21 builds in districts; prosperity replaced development. Buildings now matter more for what a place was, so we're generous
+# with economic buildings and stingy with forts: EU5 1337 has a handful of castles per kingdom, CK3 has walls everywhere.
+# Lines marked "# CHECK:" are judgement calls worth a second look.
+
+# Holdings themselves. Every barony has one, so they convert into location ranks (location_rank_map.txt), not buildings.
+link = { eu5 = none ck3 = castle ck3 = city ck3 = temple ck3 = tribe ck3 = temple_citadel ck3 = castello ck3 = nomadic_camp ck3 = herder_camp }
+
+# Fortifications
+link = { eu5 = fortress ck3 = theodosian_walls ck3 = aurelian_walls ck3 = walls_of_genoa ck3 = visby_ringmur ck3 = walls_of_benin ck3 = city_wall_of_toledo ck3 = york_walls ck3 = kano_walls }
+link = { eu5 = castle ck3 = castle_citadel ck3 = citadel_of_aleppo ck3 = alamut_castle ck3 = assassin_castle ck3 = the_tower_of_london ck3 = hotin_fort ck3 = kassiopi_castle ck3 = patras_castle ck3 = visegrad_castle ck3 = trosky_castle ck3 = gongsanseong_fortress ck3 = alcazar_of_segovia ck3 = falak_ol_aflak_citadel ck3 = jaisalmer_fort ck3 = ark_of_bukhara ck3 = citadel_thang_long ck3 = citadel_linan ck3 = kyz_kala }
+link = { eu5 = castle ck3 = walls ck3 = outer_walls ck3 = regimental_fort min_level = 3 } # CHECK: threshold
+link = { eu5 = city_walls ck3 = outer_walls ck3 = ramparts ck3 = bulwarks_and_gun_loops ck3 = pb_walls }
+link = { eu5 = stockade ck3 = walls_01_tribal ck3 = palisaded_villages ck3 = idjang_forts ck3 = fortified_holds ck3 = fortified_compounds ck3 = walled_compound ck3 = jungle_fort ck3 = pb_border_forts ck3 = border_bulwarks ck3 = marcher_garrisons ck3 = regimental_fort }
+link = { eu5 = none ck3 = walls ck3 = moats ck3 = gatehouses ck3 = watchtowers ck3 = scout_camps ck3 = wall_wardens_offices ck3 = castle_garrison ck3 = the_great_wall* ck3 = hadrians_wall ck3 = offas_dyke ck3 = danevirke ck3 = great_wall_of_gorgan ck3 = roman_wall_of_lugo }
+
+# Military
+link = { eu5 = barracks ck3 = castle_training_grounds ck3 = militia_camps ck3 = mustering_grounds ck3 = militia_musterhouses ck3 = village_militia ck3 = celestial_great_barracks ck3 = warrior_households ck3 = armed_clans ck3 = chiefly_armsmen ck3 = manor_retinue_barrack ck3 = pb_military ck3 = pb_tribal_military ck3 = tribe_warriors_compound }
+link = { eu5 = training_fields ck3 = archery_ranges ck3 = enclosed_lists ck3 = jousting_lists ck3 = cavalry_stables ck3 = horse_archer_paddocks ck3 = heavy_cavalry_compound ck3 = knights_stables ck3 = royal_knights_hall ck3 = elephantry_barracks ck3 = camelry_compound ck3 = military_elephant_compound ck3 = martial_festivals ck3 = martial_cloisters ck3 = military_academy ck3 = siegecraft_academies ck3 = hall_of_heroes }
+link = { eu5 = armory ck3 = armorer ck3 = royal_armory ck3 = weapon_armor_smith ck3 = gunsmiths ck3 = powder_mills ck3 = siege_works ck3 = bowyers_workshop ck3 = keen_weapons ck3 = war_storage ck3 = harness_forge ck3 = bladesmiths_of_toledo ck3 = artillery_works }
+link = { eu5 = sergeantry ck3 = oath_warriors_building ck3 = march ck3 = military_duchy_building } # CHECK: ducal military buildings
+link = { eu5 = horse_breeders ck3 = horse_grazing ck3 = horses_resource_building ck3 = warhorse_training ck3 = horse_studfarm }
+
+# Religion
+link = { eu5 = cathedral ck3 = great_project_cathedral ck3 = holy_site_cathedral ck3 = holy_site_*_cathedral ck3 = holy_site_st_peters_basilica ck3 = holy_site_basilica_santiago ck3 = pam_palais_de_papes ck3 = pam_lateran_basilica ck3 = pam_reims_cathedral ck3 = notre_dame ck3 = hagia_sophia ck3 = holy_wisdom ck3 = lund_cathedral ck3 = wawel_cathedral ck3 = duomo_florence ck3 = etchmiadzin_cathedral ck3 = republic_basilica }
+link = { eu5 = madrasa ck3 = holy_site_*mosque* ck3 = al_azhar_university ck3 = al_qarawiyyin_university ck3 = sankore_university ck3 = ribat }
+link = { eu5 = monastery ck3 = cluny_abbey ck3 = pam_abbey_of_st_gall ck3 = monastic_grange ck3 = scriptorium ck3 = religious_school ck3 = temple_viharas ck3 = dharma_halls ck3 = shaolin_monastery ck3 = mount_athos ck3 = meteora ck3 = sumela_monastery ck3 = saint_catherine ck3 = jvari_monastery ck3 = hosios_loukas ck3 = tiantai_monasteries ck3 = kofuku_ji ck3 = enryaku_ji }
+link = { eu5 = temple ck3 = holy_site_* ck3 = temple_sanctuary ck3 = temple_citadel_shrine ck3 = sacred_grove ck3 = sacred_pool ck3 = sacred_forge ck3 = water_temples ck3 = sacred_steles ck3 = legendary_shrine ck3 = pb_temple ck3 = pb_religious_community ck3 = patron_saint_sanctuary }
+link = { eu5 = parish_church ck3 = temple_* ck3 = city_local_shrine ck3 = royal_chapel ck3 = family_chapels ck3 = belltower ck3 = minaret ck3 = sacristy ck3 = processions ck3 = church_treasury ck3 = clerical_housing ck3 = spiritual_endowment ck3 = ecclesiastical_courts ck3 = confraternity_hall ck3 = ceremony_office ck3 = cemeteries ck3 = donation_store }
+link = { eu5 = local_shrine ck3 = megalith ck3 = great_megalith ck3 = tribe_sacred_grove ck3 = burial_site ck3 = charnel_grounds ck3 = tower_of_silence ck3 = funerary_complexes ck3 = stonehenge }
+
+# Learning and care
+link = { eu5 = university ck3 = generic_university ck3 = *_university ck3 = *_academy ck3 = house_of_wisdom ck3 = scholarly_guilds ck3 = reckoning_school }
+link = { eu5 = library ck3 = city_archive ck3 = royal_palace_library ck3 = temple_archives ck3 = writing_offices ck3 = printing_press ck3 = family_lineage_archive ck3 = college_of_arms ck3 = garden_calligraphy_houses ck3 = examination_hall }
+link = { eu5 = hospital ck3 = hospitals ck3 = local_hospital ck3 = guild_hospitals ck3 = republic_civic_hospital ck3 = infirmary ck3 = military_infirmaries ck3 = temple_hospices ck3 = charities ck3 = guild_charities ck3 = almonry_general }
+
+# Government
+link = { eu5 = royal_court ck3 = pb_royal_palace ck3 = royal_great_hall ck3 = royal_inner_court ck3 = heian_palace ck3 = forbidden_city ck3 = kaifeng_palace ck3 = palace_of_aachen ck3 = palace_of_ctesiphon ck3 = alhambra ck3 = aljaferia_palace ck3 = wilwatikta_palace ck3 = ghana_palace ck3 = despot_palace ck3 = administrative_palace ck3 = mandala_capital } # CHECK: capital-only in EU5
+link = { eu5 = counting_house ck3 = bureaucratic_mint ck3 = mint ck3 = exchequer ck3 = minting_court ck3 = republic_debt_office ck3 = trade_counting_house ck3 = trade_treasury ck3 = moneychangers ck3 = pb_bureaucratic ck3 = diwan_al_zimam ck3 = salt_taxation_office ck3 = garbler_office ck3 = census_register ck3 = survey_office }
+link = { eu5 = bailiff ck3 = local_bailiffs ck3 = bailiwick ck3 = manor_reeves_office ck3 = village_council ck3 = court_of_law ck3 = guild_court_of_law ck3 = notary ck3 = guild_notary ck3 = capital_magistracy ck3 = city_magistrate ck3 = governance_district ck3 = courts_of_commons ck3 = town_liberties_court ck3 = feodarys_circuit }
+link = { eu5 = toll_castle ck3 = toll_gates ck3 = customs_house ck3 = staple_court ck3 = admiralty_court ck3 = maritime_court }
+link = { eu5 = noble_villa ck3 = manor_* ck3 = pb_manor_houses ck3 = noble_townhouses ck3 = noble_hunting_lodges ck3 = leisure_palace ck3 = royal_garden ck3 = reception_rooms ck3 = reception_suites ck3 = banquet_hall ck3 = ducal_residence ck3 = ducal_chase ck3 = royal_forest }
+
+# Ports
+link = { eu5 = shipyard ck3 = shipyards ck3 = drassanes ck3 = kora_kora_yards ck3 = trade_shipyard }
+link = { eu5 = dock ck3 = pb_port ck3 = victualing_quarter ck3 = victualing_depots ck3 = sailors_taverns ck3 = swahili_port_* ck3 = hakata_port ck3 = byeokran_port ck3 = quarry_port }
+link = { eu5 = wharf ck3 = wharf }
+
+# Trade
+link = { eu5 = entrepot ck3 = pb_entrepot ck3 = entrepot_* ck3 = staple_district ck3 = foreign_trade_quarter ck3 = hanseatic_kontor ck3 = quanzhou_seaport ck3 = fanfang_guangzhou }
+link = { eu5 = trading_hub ck3 = *_bazaar ck3 = lhasa_market ck3 = changan_market ck3 = dunhuang_market ck3 = grain_exchange ck3 = wholesale_market } # CHECK: big named markets only, plain markets go to marketplace below
+link = { eu5 = caravanserai ck3 = caravanserai ck3 = travellers_inns ck3 = roadside_inns ck3 = hostelry ck3 = merchant_lodging_houses ck3 = trade_lodgings }
+link = { eu5 = marketplace ck3 = city_town_market ck3 = day_market ck3 = livestock_market ck3 = fabric_market ck3 = high_street_market ck3 = market_court ck3 = market_fairs ck3 = bartering_markets ck3 = traders_meet ck3 = pb_market ck3 = pb_trade_office ck3 = trade_* ck3 = guild_feast_hall }
+link = { eu5 = merchants_quarters ck3 = burgage_plots ck3 = suburb ck3 = borghi ck3 = pb_urban_housing ck3 = pb_patrician ck3 = patrician_audience_halls ck3 = foreigners_quarter ck3 = civic_projects ck3 = republic_* ck3 = pb_republic_city_hall ck3 = city_council_hall }
+link = { eu5 = guild_hall ck3 = guild_hall ck3 = pb_guild ck3 = guild_* ck3 = *_guild ck3 = tinkerers_shops ck3 = tribe_craftsmens_lodge }
+
+# Land and resources
+link = { eu5 = fishing_village ck3 = fishing_villages ck3 = fish_* ck3 = netmakers ck3 = fishermans_levy ck3 = pearl_fishery ck3 = murex_fisheries ck3 = garum_vats ck3 = walrus_hunting_camp }
+link = { eu5 = sheep_farms ck3 = sheep_pastures ck3 = wool_* ck3 = textiles_wool_building ck3 = fulling_mill ck3 = rug_weaving }
+link = { eu5 = forest_village ck3 = minor_forestry ck3 = forestry_resource_building ck3 = firewood_collection ck3 = communal_woodland ck3 = hunting_lodges ck3 = hunters_lodges ck3 = hunter_lodgings ck3 = village_hunter ck3 = trappers ck3 = trackers_lodge ck3 = furs_* ck3 = foraging_storage }
+link = { eu5 = charcoal_maker ck3 = charcoal_production ck3 = fuel_charcoal_burners ck3 = tea_charcoal_burners }
+link = { eu5 = tar_kiln ck3 = hemp_naval_supplies ck3 = naphta_pit }
+link = { eu5 = stone_quarry ck3 = stone_* ck3 = millstone_workshop ck3 = whetstone_workshop ck3 = grindstone_maker ck3 = mortar_workshop }
+link = { eu5 = salt_collector ck3 = salt_* ck3 = pan_smith }
+link = { eu5 = bog_iron_smelter ck3 = iron_freeminers ck3 = forges_and_bloomeries ck3 = blast_furnace ck3 = wind_furnace }
+link = { eu5 = local_smelters ck3 = *_freeminers ck3 = *_mines ck3 = mine_tier ck3 = small_mining_pit ck3 = pit_mining ck3 = minor_*_mine ck3 = mining_office }
+link = { eu5 = fruit_orchard ck3 = fruit_* ck3 = olive_* ck3 = oil_resource_building ck3 = small_winery ck3 = wine_* ck3 = beam_press ck3 = cider_brewery ck3 = drying_terraces }
+link = { eu5 = fiber_crops_farm ck3 = minor_cotton_fields ck3 = cotton_resource_building ck3 = local_flax ck3 = flax_resource_building ck3 = local_hemp ck3 = hemp_resource_building ck3 = minor_silk_plantation ck3 = silk_resource_building }
+link = { eu5 = irrigation_systems ck3 = irrigation_network ck3 = qanat_system ck3 = monsoon_water_management ck3 = water_management ck3 = kairouan_basins ck3 = terrace_gardens }
+link = { eu5 = windmill ck3 = communal_mill ck3 = *_mill ck3 = fine_flour_mills }
+link = { eu5 = village_granary ck3 = village_granaries ck3 = cereal_stockpile ck3 = grain_stores ck3 = millet_granaries ck3 = fodder_stores ck3 = storehouses ck3 = castle_larder }
+link = { eu5 = granary ck3 = state_granary ck3 = trade_granary }
+link = { eu5 = farming_village ck3 = farming_fields ck3 = minor_grain_farms ck3 = grain_resource_building ck3 = double_cropping ck3 = millet_fields ck3 = millet_resource_building ck3 = small_rice_paddies ck3 = rice_resource_building ck3 = communal_farming ck3 = communal_plantations ck3 = small_sugar_plantations ck3 = sugar_resource_building ck3 = tea_gardens ck3 = tea_resource_building ck3 = spice_gardens ck3 = spices_resource_building ck3 = herb_gardens ck3 = beehives ck3 = honey_resource_building ck3 = harvest_levy ck3 = growers_levy ck3 = plantation_levy ck3 = pb_villages ck3 = seasonal_labor_shared ck3 = workers_camps }
+link = { eu5 = market_village ck3 = cattle_resource_building ck3 = minor_grazing ck3 = pastures ck3 = meadowlands_pastures ck3 = village_butcher ck3 = village_weaver ck3 = blacksmiths_forge ck3 = communal_wells ck3 = turbary_common }
+link = { eu5 = mason ck3 = stone_masons ck3 = guild_builders ck3 = stone_statue_workshop }
+
+# Everything else (workshops, luxury crafts, entertainment, wonders without an EU5 twin, legendary buildings, wanua barter) doesn't convert.
+link = { eu5 = none ck3 = * }

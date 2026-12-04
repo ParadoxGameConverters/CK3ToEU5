@@ -1,0 +1,16 @@
+# This file is used for the MANUAL start date option - you have to enable it in converter options.
+#
+# Usage:
+# year = <year>
+# month = <month>
+# day = <day>
+#
+# Hard limits are EU5's own START_DATE and END_DATE (loading_screen/common/defines/00_defines.txt): 1337.4.1 - 1836.12.31.
+# Anything outside these, or a date that doesn't exist, falls back to 1337.4.1.
+# EU5's ages begin in 1337, so an earlier start would leave the game without an age; that's why there's no going back further.
+
+year = 1444
+month = 11
+day = 11
+
+# Please keep in mind PDX games don't know of leap years (February is always 28 days), and don't try to do 31st of April.

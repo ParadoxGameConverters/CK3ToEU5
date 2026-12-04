@@ -1,0 +1,24 @@
+# This file defines how CK3 holdings, buildings and province size are weighted into EU5 location development.
+#
+# Usage: three numbers.
+# dev_from_holding = <development a barony gets for existing>
+# dev_from_size = <development per CK3 province size level above 1>
+# dev_from_building = <development per building level in the barony>
+#
+# Formula per barony: dev_from_holding + (province_size_level - 1) * dev_from_size + (sum of building levels) * dev_from_building
+# The converter spreads a barony's development over the EU5 locations it maps to.
+#
+# EU5 1.4 has a single development value per location. Its own 1337 setup (main_menu/setup/1337/14_development.txt) builds it from
+# rules: base -2, region +0..30 (Italy 25, France 20, East China 30, Siberia 0), plus coast, river, road, town/city and terrain.
+# A typical European location lands around 15-30, a city 30-40. The defaults below aim at that for a fairly built-up CK3 1.21 game.
+#
+# CK3 1.21 replaced county development with prosperity, which swings with devastation, so it doesn't count.
+# CK3ToEU4's building_focus.txt (which EU4 development a building feeds) has no EU5 counterpart: EU5 has one development value.
+#
+# Example: a castle barony on a size 2 province with 15 building levels: 8 + 1 * 4 + 15 * 0.5 = 19.5
+
+dev_from_holding = 8
+dev_from_size = 4
+dev_from_building = 0.5
+
+# If the world seems underdeveloped, raise dev_from_building to 0.75 or 1. If everything looks like Italy, lower dev_from_holding.
