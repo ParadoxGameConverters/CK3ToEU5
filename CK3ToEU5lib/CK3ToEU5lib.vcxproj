@@ -30,6 +30,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseNameLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitle.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameListLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3ProvinceManager.cpp" />
@@ -140,6 +141,7 @@
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseNameLoader.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitle.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameListLoader.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3ProvinceManager.h" />

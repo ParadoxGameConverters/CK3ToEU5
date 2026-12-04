@@ -1,5 +1,7 @@
 #include "outCultures/outCultures.h"
 #include "gtest/gtest.h"
+#include <algorithm>
+#include <gmock/gmock-matchers.h>
 
 TEST(Output_CulturesTests, newCultureIsWrittenWhole)
 {
@@ -24,4 +26,28 @@ TEST(Output_CulturesTests, newCultureIsWrittenWhole)
 	expected << "\t}\n";
 	expected << "}\n";
 	EXPECT_EQ(expected.str(), output.str());
+}
+
+TEST(Output_CulturesTests, aLanguageIsWrittenWholeWithItsNewDialects)
+{
+	std::stringstream withDialects("= { family = romance_language_family male_names = { name_john } dialects = { picard_dialect = { } } }");
+	const EU5::VanillaBlock french(withDialects);
+	std::stringstream withoutDialects("= { family = turkic_language_family }");
+	const EU5::VanillaBlock turkic(withoutDialects);
+	const EU5::NewDialect walloon{"ck3_walloon_dialect", "french_language", {"Baudouin", "Jean Pierre"}, {"Ide"}};
+
+	std::stringstream frenchOutput;
+	OUT::outLanguage(frenchOutput, "french_language", french, {walloon});
+	const auto& text = frenchOutput.str();
+	EXPECT_THAT(text, testing::StartsWith("REPLACE_OR_CREATE:french_language = {\n\tfamily = romance_language_family\n"));
+	EXPECT_THAT(text, testing::HasSubstr("name_john"));
+	EXPECT_THAT(text, testing::HasSubstr("picard_dialect"));
+	EXPECT_THAT(text, testing::HasSubstr("\t\tck3_walloon_dialect = {\n\t\t\tmale_names = { Baudouin \"Jean Pierre\" }\n\t\t\tfemale_names = { Ide }\n\t\t}\n"));
+	EXPECT_EQ(std::ranges::count(text, '{'), std::ranges::count(text, '}'));
+	EXPECT_EQ(text.find("dialects"), text.rfind("dialects")); // One dialects block.
+
+	std::stringstream turkicOutput;
+	OUT::outLanguage(turkicOutput, "turkic_language", turkic, {walloon});
+	EXPECT_THAT(turkicOutput.str(), testing::HasSubstr("\tfamily = turkic_language_family\n\tdialects = {\n\t\tck3_walloon_dialect = {\n"));
+	EXPECT_THAT(turkicOutput.str(), testing::EndsWith("\t\t}\n\t}\n}\n"));
 }

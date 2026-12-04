@@ -54,6 +54,8 @@ class World
 	[[nodiscard]] const auto& getLocalizations() const { return localizations; }
 	[[nodiscard]] const auto& getVanillaSetup() const { return vanillaSetup; }
 	[[nodiscard]] const auto& getNewCultures() const { return cultureManager.getNewCultures(); }
+	[[nodiscard]] const auto& getNewDialects() const { return cultureManager.getNewDialects(); }
+	[[nodiscard]] const auto& getLanguageBlocks() const { return cultureLoader.getLanguageBlocks(); }
 	[[nodiscard]] const auto& getCoatTexturesToCopy() const { return coatOfArmsManager.getTexturesToCopy(); }
 
   private:

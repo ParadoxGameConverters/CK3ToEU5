@@ -91,13 +91,18 @@ void EU5::CultureLoader::registerKeys(const commonItems::Color::Factory& colorFa
 	});
 
 	languagesParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& languageName, std::istream& theStream) {
-		const LanguageParser newLanguage(theStream, colorFactory);
+		// Kept whole too: giving a language new dialects means writing all of it out again.
+		const auto raw = commonItems::stringOfItem(theStream).getString();
+		std::stringstream languageStream(raw);
+		const LanguageParser newLanguage(languageStream, colorFactory);
 		if (newLanguage.foundScalar())
 		{
 			Log(LogLevel::Warning) << "Language " << languageName << " is not a block (" << *newLanguage.getScalar() << "). Ignoring.";
 			return;
 		}
 		languages[languageName] = newLanguage;
+		std::stringstream blockStream(raw);
+		languageBlocks[languageName] = VanillaBlock(blockStream);
 		for (const auto& dialectName: newLanguage.getDialects() | std::views::keys)
 			dialectLanguages[dialectName] = languageName;
 	});

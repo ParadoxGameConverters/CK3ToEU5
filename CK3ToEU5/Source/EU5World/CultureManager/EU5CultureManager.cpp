@@ -20,6 +20,15 @@ void EU5::CultureManager::loadMappers(const mappers::CultureMapper& theCultureMa
 void EU5::CultureManager::loadEU5Cultures(const CultureLoader& cultureLoader)
 {
 	eu5Cultures = cultureLoader.getCultures();
+	dialectLanguages = cultureLoader.getDialectLanguages();
+}
+
+void EU5::CultureManager::loadNameLists(const CK3::NameListLoader& nameListLoader)
+{
+	nameLists.clear();
+	for (const auto& [name, nameList]: nameListLoader.getNameLists())
+		nameLists.emplace(name, nameList);
+	nameLocalizations = nameListLoader.getNameLocalizations();
 }
 
 std::optional<std::string> EU5::CultureManager::matchReligion(const CK3::Faith& faith)
@@ -131,6 +140,8 @@ std::optional<std::string> EU5::CultureManager::createCulture(const CK3::Culture
 	if (newCulture.names.empty())
 		newCulture.names.emplace("english", culture.getName());
 
+	makeDialect(culture, newCulture);
+
 	Log(LogLevel::Info) << "<> CK3 culture " << culture.getName() << " becomes " << newCulture.key << " (" << newCulture.language
 							  << (parent ? ", like " + *parent : std::string()) << ").";
 	createdCultures.emplace(culture.getID(), newCulture.key);
@@ -142,6 +153,48 @@ std::map<std::string, std::map<std::string, std::string>> EU5::CultureManager::g
 {
 	std::map<std::string, std::map<std::string, std::string>> localizations;
 	for (const auto& culture: newCultures)
+	{
 		localizations.emplace(culture.key, culture.names);
+		if (culture.language == culture.key + "_dialect")
+			localizations.emplace(culture.language, culture.names); // A dialect is named for its people.
+	}
+
+	// EU5 shows a name as it is unless it is a localization key. Those CK3 names that read as written need nothing;
+	// GO_dke must become Gödke.
+	for (const auto& dialect: newDialects)
+		for (const auto& names: {dialect.maleNames, dialect.femaleNames})
+			for (const auto& name: names)
+				if (const auto& locItr = nameLocalizations.find(name); locItr != nameLocalizations.end())
+					if (std::ranges::any_of(locItr->second | std::views::values, [&name](const std::string& text) {
+							 return text != name;
+						 }))
+						localizations.emplace(name, locItr->second);
 	return localizations;
+}
+
+void EU5::CultureManager::makeDialect(const CK3::Culture& culture, NewCulture& newCulture)
+{
+	NewDialect dialect;
+	for (const auto& listName: culture.getNameLists())
+	{
+		const auto& listItr = nameLists.find(listName);
+		if (listItr == nameLists.end())
+			continue;
+		for (const auto& name: listItr->second.maleNames)
+			if (std::ranges::find(dialect.maleNames, name) == dialect.maleNames.end())
+				dialect.maleNames.emplace_back(name);
+		for (const auto& name: listItr->second.femaleNames)
+			if (std::ranges::find(dialect.femaleNames, name) == dialect.femaleNames.end())
+				dialect.femaleNames.emplace_back(name);
+	}
+	if (dialect.maleNames.empty() || dialect.femaleNames.empty())
+		return; // Half a name list would leave half the children nameless. The language's names will do.
+
+	// A dialect of a dialect is not a thing; we go next to the dialect instead.
+	dialect.language = newCulture.language;
+	if (const auto& languageItr = dialectLanguages.find(newCulture.language); languageItr != dialectLanguages.end())
+		dialect.language = languageItr->second;
+	dialect.key = newCulture.key + "_dialect";
+	newCulture.language = dialect.key;
+	newDialects.emplace_back(dialect);
 }

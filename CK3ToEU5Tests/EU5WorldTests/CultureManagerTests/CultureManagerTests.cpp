@@ -1,3 +1,4 @@
+#include "CK3LocalizationLoader/CK3LocalizationLoader.h"
 #include "CultureManager/CK3Culture.h"
 #include "CultureManager/EU5CultureManager.h"
 #include "ReligionManager/CK3Faith.h"
@@ -122,4 +123,46 @@ TEST(EU5World_CultureManagerTests, aFaithWithNoMappedRelativesHasNoReligion)
 	const CK3::Faith loner(input, 30, commonItems::Color::Factory());
 
 	EXPECT_FALSE(manager.matchReligion(loner));
+}
+
+TEST(EU5World_CultureManagerTests, aNewCultureWithCK3NamesSpeaksItsOwnDialect)
+{
+	auto manager = prepareManager();
+	std::stringstream names("name_list_walloon = { male_names = { Baudouin GO_dke } female_names = { Ide } }");
+	CK3::NameListLoader nameListLoader;
+	nameListLoader.loadNameLists(names);
+	std::stringstream locInput("l_english:\n GO_dke:0 \"Godke\"\n Ide:0 \"Ide\"\n");
+	CK3::LocalizationLoader localizationLoader;
+	localizationLoader.loadLocalizations(locInput);
+	nameListLoader.localizeNames(localizationLoader);
+	manager.loadNameLists(nameListLoader);
+
+	const auto& french = makeCulture("culture_template=french name=french", 1);
+	const auto& walloon = makeCulture("name=\"Walloon\" language=language_oil heritage=heritage_frankish name_list=name_list_walloon", 2);
+	walloon->setParents({french});
+	walloon->setLocalizedNames({{"english", "Walloon"}});
+	EXPECT_EQ("ck3_walloon", manager.matchCulture(*walloon, "catholic", {}, "FRA"));
+
+	ASSERT_EQ(1, manager.getNewDialects().size());
+	const auto& dialect = manager.getNewDialects()[0];
+	EXPECT_EQ("ck3_walloon_dialect", dialect.key);
+	EXPECT_EQ("french_language", dialect.language);
+	EXPECT_THAT(dialect.maleNames, testing::ElementsAre("Baudouin", "GO_dke"));
+	EXPECT_THAT(dialect.femaleNames, testing::ElementsAre("Ide"));
+	EXPECT_EQ("ck3_walloon_dialect", manager.getNewCultures()[0].language);
+
+	const auto& localizations = manager.getLocalizations();
+	EXPECT_EQ("Walloon", localizations.at("ck3_walloon_dialect").at("english"));
+	EXPECT_EQ("Godke", localizations.at("GO_dke").at("english"));
+	EXPECT_FALSE(localizations.contains("Ide")); // It reads as written.
+}
+
+TEST(EU5World_CultureManagerTests, aNewCultureWithoutCK3NamesKeepsItsLanguage)
+{
+	auto manager = prepareManager();
+	const auto& khazar = makeCulture("culture_template=khazar name=khazar language=language_turkic heritage=heritage_turkic name_list=name_list_unknown", 3);
+
+	EXPECT_EQ("ck3_khazar", manager.matchCulture(*khazar, "tengri", {}, "KHZ"));
+	EXPECT_TRUE(manager.getNewDialects().empty());
+	EXPECT_EQ("turkic_language", manager.getNewCultures()[0].language);
 }

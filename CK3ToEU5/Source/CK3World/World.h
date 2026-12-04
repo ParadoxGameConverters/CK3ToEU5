@@ -18,6 +18,7 @@
 #include "MilitaryManager/MilitaryManager.h"
 #include "ModLoader/ModFilesystem.h"
 #include "ModLoader/ModLoader.h"
+#include "NameListLoader/NameListLoader.h"
 #include "Parser.h"
 #include "ProvinceManager/CK3ProvinceManager.h"
 #include "ReligionManager/CK3ReligionManager.h"
@@ -66,6 +67,7 @@ class World: commonItems::parser
 	[[nodiscard]] const auto& getNamedColorLoader() const { return namedColorLoader; }
 	[[nodiscard]] const auto& getTraitLoader() const { return traitLoader; }
 	[[nodiscard]] const auto& getHouseNameLoader() const { return houseNameLoader; }
+	[[nodiscard]] const auto& getNameListLoader() const { return nameListLoader; }
 
   private:
 	struct saveData
@@ -101,6 +103,7 @@ class World: commonItems::parser
 	LandedTitlesLoader landedTitlesLoader;
 	TraitLoader traitLoader;
 	HouseNameLoader houseNameLoader;
+	NameListLoader nameListLoader;
 	LocalizationLoader localizationLoader;
 
 	TitleManager titleManager;

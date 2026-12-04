@@ -165,6 +165,9 @@
     <ClCompile Include="CK3WorldTests\LoaderTests\CK3LocalizationLoaderTests.cpp">
       <Filter>CK3WorldTests\LoaderTests</Filter>
     </ClCompile>
+    <ClCompile Include="CK3WorldTests\LoaderTests\CK3NameListLoaderTests.cpp">
+      <Filter>CK3WorldTests\LoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp">
       <Filter>ConfigurationTests</Filter>
     </ClCompile>

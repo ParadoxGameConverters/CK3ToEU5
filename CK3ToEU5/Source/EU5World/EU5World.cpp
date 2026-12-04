@@ -96,6 +96,7 @@ void EU5::World::loadMappers(const CK3::World& sourceWorld, const Configuration:
 	heritageMapper.loadMappingRules("configurables/cultureGroups_map.txt");
 	cultureManager.loadMappers(cultureMapper, religionMapper, languageMapper, heritageMapper);
 	cultureManager.loadEU5Cultures(cultureLoader);
+	cultureManager.loadNameLists(sourceWorld.getNameListLoader());
 	locationRankMapper.loadMappingRules("configurables/location_rank_map.txt");
 	buildingMapper.loadMappingRules("configurables/building_map.txt");
 	devWeightsMapper.loadMappingRules("configurables/dev_weights.txt");

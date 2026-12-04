@@ -4,6 +4,7 @@
 #include "LanguageParser.h"
 #include "ModLoader/ModFilesystem.h"
 #include "Parser.h"
+#include "VanillaSetupLoader/VanillaBlock.h"
 #include <memory>
 #include <vector>
 
@@ -35,6 +36,8 @@ class CultureLoader: commonItems::parser
 	[[nodiscard]] const auto& getCultures() const { return cultures; }
 	[[nodiscard]] const auto& getCultureGroupNames() const { return cultureGroupNames; }
 	[[nodiscard]] const auto& getLanguages() const { return languages; }
+	[[nodiscard]] const auto& getLanguageBlocks() const { return languageBlocks; }	  // language -> its definition, verbatim
+	[[nodiscard]] const auto& getDialectLanguages() const { return dialectLanguages; } // dialect -> language
 	[[nodiscard]] const auto& getLanguageFamilies() const { return languageFamilies; }
 
 	[[nodiscard]] bool containsCulture(const std::string& culture) const { return cultures.contains(culture); }
@@ -64,6 +67,7 @@ class CultureLoader: commonItems::parser
 	std::map<std::string, CultureParser> cultures;
 	std::set<std::string> cultureGroupNames;
 	std::map<std::string, LanguageParser> languages;
+	std::map<std::string, VanillaBlock> languageBlocks;
 	std::map<std::string, std::string> dialectLanguages;								// dialect -> language
 	std::map<std::string, std::optional<commonItems::Color>> languageFamilies; // family -> color, if any
 	std::map<std::string, std::string> nativeCultures;									// location -> culture living there at game start

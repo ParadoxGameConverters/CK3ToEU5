@@ -40,6 +40,9 @@
     <Filter Include="CK3World\Loaders\LandedTitlesLoader">
       <UniqueIdentifier>{48f6f1e5-153a-0349-e1d6-4323b685e358}</UniqueIdentifier>
     </Filter>
+    <Filter Include="CK3World\Loaders\NameListLoader">
+      <UniqueIdentifier>{7c00ad17-82bf-9d17-f590-b2c1a4677835}</UniqueIdentifier>
+    </Filter>
     <Filter Include="CK3World\MilitaryManager">
       <UniqueIdentifier>{0e14005f-e070-0ec1-07aa-3838921282ab}</UniqueIdentifier>
     </Filter>
@@ -282,6 +285,9 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.cpp">
       <Filter>CK3World\Loaders\LandedTitlesLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameListLoader.cpp">
+      <Filter>CK3World\Loaders\NameListLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.cpp">
       <Filter>CK3World\MilitaryManager</Filter>
@@ -606,6 +612,9 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.h">
       <Filter>CK3World\Loaders\LandedTitlesLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameListLoader.h">
+      <Filter>CK3World\Loaders\NameListLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.h">
       <Filter>CK3World\MilitaryManager</Filter>

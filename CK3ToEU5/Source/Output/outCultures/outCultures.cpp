@@ -1,5 +1,6 @@
 #include "outCultures.h"
 #include "CommonFunctions.h"
+#include "Log.h"
 #include "outFile.h"
 
 void OUT::outCulture(std::ostream& output, const EU5::NewCulture& culture)
@@ -28,5 +29,81 @@ void OUT::exportCultures(const std::filesystem::path& outputName, const std::vec
 	output << commonItems::utf8BOM;
 	for (const auto& culture: cultures)
 		outCulture(output, culture);
+	output.close();
+}
+
+namespace
+{
+void outNames(std::ostream& output, const std::string& key, const std::vector<std::string>& names)
+{
+	output << "\t\t\t" << key << " = {";
+	for (const auto& name: names)
+	{
+		if (name.find_first_of(" \t'") != std::string::npos)
+			output << " \"" << name << "\"";
+		else
+			output << " " << name;
+	}
+	output << " }\n";
+}
+} // namespace
+
+void OUT::outDialect(std::ostream& output, const EU5::NewDialect& dialect)
+{
+	output << "\t\t" << dialect.key << " = {\n";
+	outNames(output, "male_names", dialect.maleNames);
+	outNames(output, "female_names", dialect.femaleNames);
+	output << "\t\t}\n";
+}
+
+void OUT::outLanguage(std::ostream& output, const std::string& language, const EU5::VanillaBlock& definition, const std::vector<EU5::NewDialect>& dialects)
+{
+	output << "REPLACE_OR_CREATE:" << language << " = {\n";
+	auto dialectsWritten = false;
+	for (const auto& [key, raw]: definition.getItems())
+	{
+		if (key != "dialects" || dialectsWritten)
+		{
+			output << "\t" << key << " " << raw << "\n";
+			continue;
+		}
+		// Vanilla's dialects, then ours, inside the one block.
+		const auto closing = raw.find_last_of('}');
+		output << "\t" << key << " " << (closing == std::string::npos ? raw : raw.substr(0, closing)) << "\n";
+		for (const auto& dialect: dialects)
+			outDialect(output, dialect);
+		output << "\t}\n";
+		dialectsWritten = true;
+	}
+	if (!dialectsWritten)
+	{
+		output << "\tdialects = {\n";
+		for (const auto& dialect: dialects)
+			outDialect(output, dialect);
+		output << "\t}\n";
+	}
+	output << "}\n";
+}
+
+void OUT::exportLanguages(const std::filesystem::path& outputName,
+	 const std::map<std::string, EU5::VanillaBlock>& languageDefinitions,
+	 const std::vector<EU5::NewDialect>& dialects)
+{
+	std::map<std::string, std::vector<EU5::NewDialect>> dialectsByLanguage;
+	for (const auto& dialect: dialects)
+		dialectsByLanguage[dialect.language].emplace_back(dialect);
+
+	auto output = openOutputFile(outputName, "in_game/common/languages/ck3toeu5_languages.txt");
+	output << commonItems::utf8BOM;
+	for (const auto& [language, languageDialects]: dialectsByLanguage)
+	{
+		const auto& definitionItr = languageDefinitions.find(language);
+		if (definitionItr == languageDefinitions.end())
+		{
+			Log(LogLevel::Warning) << "Language " << language << " is nowhere to be found, so its " << languageDialects.size() << " new dialects can't join it.";
+			continue;
+		}
+		outLanguage(output, language, definitionItr->second, languageDialects);
+	}
 	output.close();
 }
