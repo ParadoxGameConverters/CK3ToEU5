@@ -1,5 +1,6 @@
 #ifndef OUT_DIPLOMACY_H
 #define OUT_DIPLOMACY_H
+#include "ArmyManager/ArmyManager.h"
 #include "DiplomacyManager/EU5Agreement.h"
 #include "VanillaSetupLoader/VanillaBlock.h"
 #include <filesystem>
@@ -17,8 +18,10 @@ void outInternationalOrganization(std::ostream& output, const EU5::International
 void outInternationalOrganizations(std::ostream& output,
 	 const std::vector<EU5::VanillaBlock>& vanillaOrganizations,
 	 const std::vector<EU5::InternationalOrganization>& organizations);
-// 23_colonies.txt and 27_armies.txt: vanilla's survivors. CK3 armies don't come along, as in CK3ToEU4.
+// 23_colonies.txt: vanilla's survivors.
 void outVanillaManager(std::ostream& output, const std::string& managerName, const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaBlocks);
+// 27_armies.txt: vanilla's survivors and the armies of those at war in CK3.
+void outArmies(std::ostream& output, const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaArmies, const std::vector<EU5::Army>& armies);
 
 void exportDiplomacy(const std::filesystem::path& outputName,
 	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaRelations,
@@ -26,7 +29,8 @@ void exportDiplomacy(const std::filesystem::path& outputName,
 	 const std::vector<EU5::VanillaBlock>& vanillaOrganizations,
 	 const std::vector<EU5::InternationalOrganization>& organizations,
 	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaColonies,
-	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaArmies);
+	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaArmies,
+	 const std::vector<EU5::Army>& armies);
 } // namespace OUT
 
 #endif // OUT_DIPLOMACY_H

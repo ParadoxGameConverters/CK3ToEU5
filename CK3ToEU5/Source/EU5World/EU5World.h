@@ -1,6 +1,7 @@
 #ifndef EU5_WORLD_H
 #define EU5_WORLD_H
 #include "AgeLoader/AgeLoader.h"
+#include "ArmyManager/ArmyManager.h"
 #include "BuildingTypeLoader/BuildingTypeLoader.h"
 #include "CK3World/World.h"
 #include "CharacterManager/CharacterManager.h"
@@ -47,6 +48,7 @@ class World
 	[[nodiscard]] const auto& getCharacters() const { return characters; }
 	[[nodiscard]] const auto& getDynasties() const { return dynasties; }
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }
+	[[nodiscard]] const auto& getArmies() const { return armyManager.getArmies(); }
 	[[nodiscard]] const auto& getInternationalOrganizations() const { return internationalOrganizations; }
 	[[nodiscard]] const auto& getDevelopmentManager() const { return developmentManager; }
 	[[nodiscard]] const auto& getLocalizations() const { return localizations; }
@@ -81,6 +83,7 @@ class World
 	CharacterManager characterManager;
 	CoatOfArmsManager coatOfArmsManager;
 	DiplomacyManager diplomacyManager;
+	ArmyManager armyManager;
 
 	mappers::ProvinceMapper provinceMapper;
 	mappers::TitleTagMapper titleTagMapper;

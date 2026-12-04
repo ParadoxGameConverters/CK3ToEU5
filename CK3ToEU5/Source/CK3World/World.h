@@ -15,6 +15,7 @@
 #include "GameVersion.h"
 #include "HouseNameLoader/HouseNameLoader.h"
 #include "LandedTitlesLoader/LandedTitlesLoader.h"
+#include "MilitaryManager/MilitaryManager.h"
 #include "ModLoader/ModFilesystem.h"
 #include "ModLoader/ModLoader.h"
 #include "Parser.h"
@@ -58,6 +59,7 @@ class World: commonItems::parser
 	[[nodiscard]] const auto& getCoatOfArmsManager() const { return coatOfArmsManager; }
 	[[nodiscard]] const auto& getConfederationManager() const { return confederationManager; }
 	[[nodiscard]] const auto& getVariableManager() const { return variableManager; }
+	[[nodiscard]] const auto& getMilitaryManager() const { return militaryManager; }
 
 	[[nodiscard]] const auto& getLocalizationLoader() const { return localizationLoader; }
 	[[nodiscard]] const auto& getLandedTitlesLoader() const { return landedTitlesLoader; }
@@ -111,6 +113,7 @@ class World: commonItems::parser
 	CoatOfArmsManager coatOfArmsManager;
 	ConfederationManager confederationManager;
 	VariableManager variableManager;
+	MilitaryManager militaryManager;
 };
 } // namespace CK3
 

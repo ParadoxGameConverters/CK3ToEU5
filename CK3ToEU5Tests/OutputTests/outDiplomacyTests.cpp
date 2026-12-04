@@ -67,3 +67,28 @@ TEST(Output_LocalizationsTests, missingLanguagesFallBackToEnglishAndQuotesAreEsc
 	EXPECT_EQ(std::string(commonItems::utf8BOM) + "l_french:\n FRA: \"Royaume de \\\"France\\\"\"\n FRA_ADJ: \"Französisch\"\n", french.str());
 	EXPECT_EQ(std::string(commonItems::utf8BOM) + "l_russian:\n FRA: \"France\"\n FRA_ADJ: \"Französisch\"\n", russian.str());
 }
+
+TEST(Output_DiplomacyTests, armiesFollowVanillasSurvivors)
+{
+	std::stringstream vanillaInput;
+	vanillaInput << "country = MOR location = taourirt";
+	const std::vector<std::pair<std::string, EU5::VanillaBlock>> vanillaArmies{{"army", EU5::VanillaBlock(vanillaInput)}};
+	const std::vector<EU5::Army> armies{{"FRA", "paris", "a_footmen", 2}};
+
+	std::stringstream output;
+	OUT::outArmies(output, vanillaArmies, armies);
+
+	std::stringstream expected;
+	expected << "unit_manager = {\n";
+	expected << "\tarmy = {\n\tcountry = MOR\n\tlocation = taourirt\n}\n";
+	expected << "\tarmy = {\n";
+	expected << "\t\tcountry = FRA\n";
+	expected << "\t\tlocation = paris\n";
+	expected << "\t\tsub_units = {\n";
+	expected << "\t\t\ta_footmen = { strength = 1 }\n";
+	expected << "\t\t\ta_footmen = { strength = 1 }\n";
+	expected << "\t\t}\n";
+	expected << "\t}\n";
+	expected << "}\n";
+	EXPECT_EQ(expected.str(), output.str());
+}

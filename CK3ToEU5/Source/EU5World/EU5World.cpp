@@ -159,6 +159,7 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld)
 	diplomacyManager.importMiddleKingdom(sourceWorld.getCelestialTitle(), countryManager.getCountries());
 	agreements = diplomacyManager.getAgreements();
 	internationalOrganizations = diplomacyManager.getInternationalOrganizations();
+	armyManager.importArmies(countryManager.getCountries(), sourceWorld.getMilitaryManager());
 	characters = characterManager.getCharacters();
 	dynasties = characterManager.getDynasties();
 

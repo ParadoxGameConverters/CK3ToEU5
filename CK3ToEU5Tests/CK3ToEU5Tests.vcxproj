@@ -58,6 +58,7 @@
     <ClCompile Include="CK3WorldTests\CK3ConfederationTests.cpp" />
     <ClCompile Include="CK3WorldTests\CK3CultureTests.cpp" />
     <ClCompile Include="CK3WorldTests\CK3DynastyTests.cpp" />
+    <ClCompile Include="CK3WorldTests\CK3MilitaryTests.cpp" />
     <ClCompile Include="CK3WorldTests\CK3ProvinceTests.cpp" />
     <ClCompile Include="CK3WorldTests\CK3ReligionTests.cpp" />
     <ClCompile Include="CK3WorldTests\CK3TitleManagerTests.cpp" />
@@ -66,6 +67,7 @@
     <ClCompile Include="CK3WorldTests\LoaderTests\CK3InstallLoaderTests.cpp" />
     <ClCompile Include="CK3WorldTests\LoaderTests\CK3LocalizationLoaderTests.cpp" />
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp" />
+    <ClCompile Include="EU5WorldTests\ArmyManagerTests\ArmyManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\CoatOfArmsManagerTests\CoatOfArmsManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\CountryManagerTests\CountryManagerTests.cpp" />

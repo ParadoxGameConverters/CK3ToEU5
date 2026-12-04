@@ -13,6 +13,9 @@
     <Filter Include="EU5WorldTests">
       <UniqueIdentifier>{75157446-a0a8-4665-7f0b-361d1f436259}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5WorldTests\ArmyManagerTests">
+      <UniqueIdentifier>{7512b2df-07a8-490d-83d1-ec92270a25a8}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\CharacterManagerTests">
       <UniqueIdentifier>{1b62f816-1d20-e27b-eff1-c300fb1d04e0}</UniqueIdentifier>
     </Filter>
@@ -138,6 +141,9 @@
     <ClCompile Include="CK3WorldTests\CK3DynastyTests.cpp">
       <Filter>CK3WorldTests</Filter>
     </ClCompile>
+    <ClCompile Include="CK3WorldTests\CK3MilitaryTests.cpp">
+      <Filter>CK3WorldTests</Filter>
+    </ClCompile>
     <ClCompile Include="CK3WorldTests\CK3ProvinceTests.cpp">
       <Filter>CK3WorldTests</Filter>
     </ClCompile>
@@ -161,6 +167,9 @@
     </ClCompile>
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp">
       <Filter>ConfigurationTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\ArmyManagerTests\ArmyManagerTests.cpp">
+      <Filter>EU5WorldTests\ArmyManagerTests</Filter>
     </ClCompile>
     <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterManagerTests.cpp">
       <Filter>EU5WorldTests\CharacterManagerTests</Filter>

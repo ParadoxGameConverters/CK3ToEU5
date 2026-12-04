@@ -40,6 +40,9 @@
     <Filter Include="CK3World\Loaders\LandedTitlesLoader">
       <UniqueIdentifier>{48f6f1e5-153a-0349-e1d6-4323b685e358}</UniqueIdentifier>
     </Filter>
+    <Filter Include="CK3World\MilitaryManager">
+      <UniqueIdentifier>{0e14005f-e070-0ec1-07aa-3838921282ab}</UniqueIdentifier>
+    </Filter>
     <Filter Include="CK3World\ProvinceManager">
       <UniqueIdentifier>{4f7919ee-00b7-4a50-05c9-44b42d068c70}</UniqueIdentifier>
     </Filter>
@@ -57,6 +60,9 @@
     </Filter>
     <Filter Include="EU5World">
       <UniqueIdentifier>{28d6f7d2-afae-98b3-b7da-6795558072e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\ArmyManager">
+      <UniqueIdentifier>{53247828-cee7-b935-9130-9efe1f80eaf1}</UniqueIdentifier>
     </Filter>
     <Filter Include="EU5World\CharacterManager">
       <UniqueIdentifier>{eeb371aa-022b-6edf-6d4e-217cf67c3bc8}</UniqueIdentifier>
@@ -277,6 +283,9 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.cpp">
       <Filter>CK3World\Loaders\LandedTitlesLoader</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.cpp">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.cpp">
       <Filter>CK3World\ProvinceManager</Filter>
     </ClCompile>
@@ -309,6 +318,9 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Configuration\Configuration.cpp">
       <Filter>Configuration</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\ArmyManager\ArmyManager.cpp">
+      <Filter>EU5World\ArmyManager</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.cpp">
       <Filter>EU5World\CharacterManager</Filter>
@@ -595,6 +607,9 @@
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.h">
       <Filter>CK3World\Loaders\LandedTitlesLoader</Filter>
     </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.h">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.h">
       <Filter>CK3World\ProvinceManager</Filter>
     </ClInclude>
@@ -627,6 +642,9 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Configuration\Configuration.h">
       <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\ArmyManager\ArmyManager.h">
+      <Filter>EU5World\ArmyManager</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.h">
       <Filter>EU5World\CharacterManager</Filter>

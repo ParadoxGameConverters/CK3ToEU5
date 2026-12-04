@@ -79,13 +79,33 @@ void OUT::outVanillaManager(std::ostream& output, const std::string& managerName
 	output << "}\n";
 }
 
+void OUT::outArmies(std::ostream& output, const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaArmies, const std::vector<EU5::Army>& armies)
+{
+	output << "unit_manager = {\n";
+	for (const auto& [key, block]: vanillaArmies)
+		output << "\t" << block.toString(key) << "\n";
+	for (const auto& army: armies)
+	{
+		output << "\tarmy = {\n";
+		output << "\t\tcountry = " << army.tag << "\n";
+		output << "\t\tlocation = " << army.location << "\n";
+		output << "\t\tsub_units = {\n";
+		for (auto subunit = 0; subunit < army.subunits; ++subunit)
+			output << "\t\t\t" << army.unitType << " = { strength = 1 }\n";
+		output << "\t\t}\n";
+		output << "\t}\n";
+	}
+	output << "}\n";
+}
+
 void OUT::exportDiplomacy(const std::filesystem::path& outputName,
 	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaRelations,
 	 const std::vector<EU5::Agreement>& agreements,
 	 const std::vector<EU5::VanillaBlock>& vanillaOrganizations,
 	 const std::vector<EU5::InternationalOrganization>& organizations,
 	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaColonies,
-	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaArmies)
+	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaArmies,
+	 const std::vector<EU5::Army>& armies)
 {
 	const auto setupPath = std::filesystem::path("main_menu/setup") / setupFolderName;
 
@@ -101,7 +121,7 @@ void OUT::exportDiplomacy(const std::filesystem::path& outputName,
 	outVanillaManager(colonies, "colony_manager", vanillaColonies);
 	colonies.close();
 
-	auto armies = openOutputFile(outputName, setupPath / "27_armies.txt");
-	outVanillaManager(armies, "unit_manager", vanillaArmies);
-	armies.close();
+	auto armiesOutput = openOutputFile(outputName, setupPath / "27_armies.txt");
+	outArmies(armiesOutput, vanillaArmies, armies);
+	armiesOutput.close();
 }

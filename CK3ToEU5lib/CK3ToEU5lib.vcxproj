@@ -30,6 +30,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseNameLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitle.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3ProvinceManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Faith.cpp" />
@@ -41,6 +42,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3VariableManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\World.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Configuration\Configuration.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\ArmyManager\ArmyManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.cpp" />
@@ -138,6 +140,7 @@
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseNameLoader.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitle.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3ProvinceManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Faith.h" />
@@ -149,6 +152,7 @@
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3VariableManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\World.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Configuration\Configuration.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\ArmyManager\ArmyManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\EU5Character.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.h" />

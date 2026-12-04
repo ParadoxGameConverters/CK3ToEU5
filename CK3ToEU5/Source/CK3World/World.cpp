@@ -312,6 +312,18 @@ void CK3::World::registerKeys()
 		confederationManager.loadConfederations(theStream, colorFactory);
 		Log(LogLevel::Info) << "<> Loaded " << confederationManager.getConfederations().size() << " confederations.";
 	});
+	registerKeyword("units", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "-> Loading units.";
+		militaryManager.loadUnits(theStream);
+	});
+	registerKeyword("armies", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "-> Loading armies.";
+		militaryManager.loadArmies(theStream);
+	});
+	registerKeyword("wars", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "-> Loading wars.";
+		militaryManager.loadWars(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
