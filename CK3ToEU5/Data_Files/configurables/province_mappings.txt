@@ -431,7 +431,7 @@
 	triangulation_pair = { srcX = 1949 srcY = 1114 dstX = 8548 dstY = 1594 }
 	link = { comment = "Triangulation" }
 	link = { comment = "Manual" }
-	link = { ck3 = 9848 eu5 = siraya eu5 = tsou } # TAIWAN_KAOHSIUNG -> Siraya, Tsou
+	link = { ck3 = 9848 eu5 = siraya eu5 = tsou eu5 = ishbukun } # TAIWAN_KAOHSIUNG -> Siraya, Tsou [1.4 fill: ishbukun under CK3 impassable_mountains PLACEHOLDER_REGION_SOUTHEAST_COAST, joined to neighbour]
 	link = { ck3 = 10465 eu5 = amis } # TAIWAN_NEW_2 -> Amis
 	link = { ck3 = 11005 eu5 = kandong eu5 = tagudin } # PHI_KANDONG -> Kandong, Tagudin
 	link = { ck3 = 12847 eu5 = trangan eu5 = kobroor } # TRANGAN -> Trangan, Kobroor
@@ -700,7 +700,7 @@
 	link = { ck3 = 4314 eu5 = chalus } # SHALUSH -> Chalus
 	link = { ck3 = 4325 eu5 = zanjan } # ZANJAN -> Zanjan
 	link = { ck3 = 4324 eu5 = abhar } # ABHAR -> Abhar
-	link = { ck3 = 4323 eu5 = qazvin } # QAZVIN -> Qazvin
+	link = { ck3 = 4323 eu5 = qazvin eu5 = takestan } # QAZVIN -> Qazvin [1.4 fill: takestan overlaps CK3 QAZVIN]
 	link = { ck3 = 4111 eu5 = saveh } # SAWA -> Saveh
 	link = { ck3 = 4109 eu5 = qom } # QOM -> Qom
 	link = { ck3 = 4319 eu5 = rey } # RAYY -> Rey
@@ -845,7 +845,7 @@
 	link = { ck3 = 3475 eu5 = rohtak } # ROHTAK -> Rohtak
 	link = { ck3 = 1365 eu5 = delhi } # INDRAPRASTHA -> Delhi
 	link = { ck3 = 1338 eu5 = multan } # MULTAN -> Multan
-	link = { ck3 = 1178 eu5 = karur_punjab } # KARUR -> Karur
+	link = { ck3 = 1178 eu5 = karur_punjab eu5 = kot_marot } # KARUR -> Karur [1.4 fill: kot_marot overlaps CK3 KARUR]
 	link = { ck3 = 1337 eu5 = uch } # UCH -> Uch
 	link = { ck3 = 1175 eu5 = aror } # AROR -> Aror
 	link = { ck3 = 4014 eu5 = farhadgerd } # FARHAJIRD -> Farhadgerd
@@ -977,7 +977,7 @@
 	link = { ck3 = 2077 eu5 = vesoul } # VESOUL -> Vesoul
 	link = { ck3 = 2709 ck3 = 13342 eu5 = nancy } # NANCY, SAINT_NICOLAS_DE_PORT -> Nancy
 	link = { ck3 = 2388 eu5 = bar_le_duc } # BAR -> Bar-le-Duc
-	link = { ck3 = 2074 eu5 = pontarlier } # PONTARLIER -> Pontarlier
+	link = { ck3 = 2074 eu5 = pontarlier eu5 = yverdon_les_bains } # PONTARLIER -> Pontarlier [1.4 fill: yverdon_les_bains overlaps CK3 PONTARLIER]
 	link = { ck3 = 2460 eu5 = neuchatel } # NEUCHATEL -> Neuchatel
 	link = { ck3 = 2459 eu5 = ornans } # ORNANS -> Ornans
 	link = { ck3 = 478 eu5 = monemvasia eu5 = kythira } # MONEMVASIA -> Monemvasia, Kythira
@@ -1107,7 +1107,7 @@
 	link = { ck3 = 7123 eu5 = sighnaq } # SIGHNAQ -> Sighnaq
 	link = { ck3 = 7136 eu5 = shymkent eu5 = arsubaniket } # CHIMKENT -> Shymkent, Arsubaniket
 	link = { ck3 = 1431 eu5 = otrar } # OTRAR -> Otrar
-	link = { ck3 = 7153 eu5 = barskoon } # BARSKHAN -> Barskoon
+	link = { ck3 = 7153 eu5 = barskoon eu5 = chon_naryn } # BARSKHAN -> Barskoon [1.4 fill: chon_naryn under CK3 impassable_mountains TIANSHAN, joined to neighbour]
 	link = { ck3 = 4438 eu5 = akhsikath } # AKHSIKATH -> Akhsikath
 	link = { ck3 = 4437 eu5 = kasan } # KASAN -> Kasan
 	link = { ck3 = 7152 eu5 = naryn } # NARIN -> Naryn
@@ -1168,7 +1168,7 @@
 	link = { ck3 = 5872 eu5 = sosva } # SOSVA -> Sosva
 	link = { ck3 = 898 eu5 = tobolsk } # TOBOL -> Tobolsk
 	link = { ck3 = 5441 eu5 = lysva } # LYSVA -> Lysva
-	link = { ck3 = 5871 eu5 = pelym eu5 = ponil } # PELYM -> Pelym, Ponil
+	link = { ck3 = 5871 eu5 = pelym eu5 = ponil eu5 = ivdel } # PELYM -> Pelym, Ponil [1.4 fill: ivdel under CK3 impassable_mountains Northern Urals, joined to neighbour]
 	link = { ck3 = 5492 eu5 = zlatoust } # ZLATOUST -> Zlatoust
 	link = { ck3 = 5415 eu5 = buzuluk } # BUZULUK -> Buzuluk
 	link = { ck3 = 5419 eu5 = menzelinsk } # MENZELINSK -> Menzelinsk
@@ -1181,7 +1181,7 @@
 	link = { ck3 = 588 eu5 = yoshkar_ola } # YOSHKAR-OLA -> Yoshkar Ola
 	link = { ck3 = 5250 eu5 = manturovo } # MANTUROVO -> Manturovo
 	link = { ck3 = 5473 eu5 = vetluga } # VETLUGA -> Vetluga
-	link = { ck3 = 5474 eu5 = vokhma eu5 = pyshchug eu5 = nikolsk eu5 = krasavino } # VOKHMA -> Vokhma, Pyshchug, Nikolsk, Krasavino
+	link = { ck3 = 5474 eu5 = vokhma eu5 = pyshchug eu5 = nikolsk eu5 = krasavino eu5 = kichmengsky_gorodok } # VOKHMA -> Vokhma, Pyshchug, Nikolsk, Krasavino [1.4 fill: kichmengsky_gorodok under CK3 impassable_mountains Siberian Wastes, joined to neighbour]
 	link = { ck3 = 5350 eu5 = voronezh } # VORONEZH -> Voronezh
 	link = { ck3 = 5232 eu5 = yelets } # YELETS -> Yelets
 	link = { ck3 = 5231 eu5 = tula_russia eu5 = bogoroditsk eu5 = volkona eu5 = tarusa } # TULA -> Tula, Bogoroditsk, Volkona, Tarusa
@@ -1244,7 +1244,7 @@
 	link = { ck3 = 5138 eu5 = staraya_ladoga } # LADOGA -> Ladoga
 	link = { ck3 = 170 eu5 = neva } # NOTEBORG -> Neva
 	link = { ck3 = 168 eu5 = koporye eu5 = martyshkino } # KOPORYE -> Kopor'ye, Martyshkino
-	link = { ck3 = 167 eu5 = yama eu5 = ivangorod } # YAMA -> Yama, Ivangorod
+	link = { ck3 = 167 eu5 = yama eu5 = ivangorod eu5 = soikino } # YAMA -> Yama, Ivangorod [1.4 fill: soikino overlaps CK3 YAMA]
 	link = { ck3 = 5149 eu5 = gdov eu5 = kobyle } # GDOV -> Gdov, Kobyl'e
 	link = { ck3 = 92 eu5 = hapsal } # HAPSAL -> Hapsal
 	link = { ck3 = 91 eu5 = kaina } # HIIUMAA -> Kaina
@@ -1422,7 +1422,7 @@
 	link = { ck3 = 6063 ck3 = 6091 eu5 = el_bahnasa } # AL-BAHNASA, AL-HARRA -> Al-Bahnasa
 	link = { ck3 = 6089 eu5 = bahariyya } # AL-BAHRIYA -> Al-Ba0ariyya
 	link = { ck3 = 6088 ck3 = 6090 eu5 = qasr_farafra } # AL-FARAFRA, BAWITI -> Qa0r al-Farafira
-	link = { ck3 = 6083 ck3 = 6085 ck3 = 6086 ck3 = 6084 eu5 = kharga } # KHARGA, MUT, TUNAYDA, BARIS -> Kharga
+	link = { ck3 = 6083 ck3 = 6085 ck3 = 6086 ck3 = 6084 eu5 = kharga eu5 = baris } # KHARGA, MUT, TUNAYDA, BARIS -> Kharga [1.4 fill: baris under CK3 impassable_mountains WAHAT-DESERT-SOUTH, joined to neighbour]
 	link = { ck3 = 6087 eu5 = el_qasr } # AL-QASR-DAKHLA -> Al-Qa0r
 	link = { ck3 = 6060 ck3 = 6061 ck3 = 6059 eu5 = faiyum } # AL-FAYYUM, IQNA, TIRSA -> Al-Fayyum
 	link = { ck3 = 6057 eu5 = giza } # GIZEH -> Giza
@@ -1556,7 +1556,7 @@
 	link = { ck3 = 12792 ck3 = 12793 eu5 = zanzibar } # UNGUJA_UKUU, TUMBATU -> Zanzibar
 	link = { ck3 = 8460 eu5 = barawa eu5 = haranka } # BARAAWE -> Barawa, Haranka
 	link = { ck3 = 12771 eu5 = kismayo } # KISMAYO -> Kismayo
-	link = { ck3 = 8466 eu5 = hobyo eu5 = garacad } # HOBYO -> Hobyo, Garacad
+	link = { ck3 = 8466 eu5 = hobyo eu5 = garacad eu5 = harardhere } # HOBYO -> Hobyo, Garacad [1.4 fill: harardhere overlaps CK3 HOBYO]
 	link = { ck3 = 8509 eu5 = barbacadle } # BARBACADLE -> Barbacadle
 	link = { ck3 = 8432 eu5 = ras_hafun } # RAS_HAFUN -> Ras Hafun
 	link = { ck3 = 1310 eu5 = qulensya } # QUALNSIYAH -> Qulensya
@@ -1566,7 +1566,7 @@
 	link = { ck3 = 8110 eu5 = igbo_ukwu } # IGBO-UKWU -> Igbo Ukwu
 	link = { ck3 = 6533 eu5 = kwararafa } # KWARARAFA -> Kwararafa
 	link = { ck3 = 6523 eu5 = wukari } # WUKARI -> Wukari
-	link = { ck3 = 8117 eu5 = calabar } # CALABAR -> Calabar
+	link = { ck3 = 8117 eu5 = calabar eu5 = rio_del_rey } # CALABAR -> Calabar [1.4 fill: rio_del_rey overlaps CK3 CALABAR]
 	link = { ck3 = 8271 eu5 = bissagos } # BIJAGOS -> Bissagos
 	link = { ck3 = 6752 eu5 = kita } # KITA -> Kita
 	link = { ck3 = 6636 eu5 = kolokani } # KOLOKANI -> Kolokani
@@ -1604,7 +1604,7 @@
 	link = { ck3 = 1817 eu5 = riano } # RIANO -> Riano
 	link = { ck3 = 1906 eu5 = burgos } # BURGOS -> Burgos
 	link = { ck3 = 1810 eu5 = logrono eu5 = arnedo } # LOGRONO -> Logrono, Arnedo
-	link = { ck3 = 1890 eu5 = ejea_de_los_caballeros } # TARAZONA -> Ejea de los Caballeros
+	link = { ck3 = 1890 eu5 = ejea_de_los_caballeros eu5 = agreda } # TARAZONA -> Ejea de los Caballeros [1.4 fill: agreda overlaps CK3 TARAZONA]
 	link = { ck3 = 1902 eu5 = tarazona } # TUDELA -> Tarazona
 	link = { ck3 = 1801 eu5 = llanes eu5 = cangas } # SANTIALLANA -> Llanes, Cangas
 	link = { ck3 = 1802 eu5 = santander eu5 = laredo eu5 = san_vicente_barquera } # SANTANDER -> Santander, Laredo, San Vicente de la Barquera
@@ -1727,7 +1727,7 @@
 	link = { ck3 = 8072 ck3 = 8071 eu5 = benin } # BENIN-CITY, BENIN -> Benin
 	link = { ck3 = 8074 eu5 = owo } # OWO -> 0`gh0`
 	link = { ck3 = 6688 eu5 = say } # SAY -> Say
-	link = { ck3 = 6684 eu5 = bura } # BURA -> Bura
+	link = { ck3 = 6684 eu5 = bura eu5 = anzourou } # BURA -> Bura [1.4 fill: anzourou overlaps CK3 BURA]
 	link = { ck3 = 6577 eu5 = gao } # GAO -> Gao
 	link = { ck3 = 6572 ck3 = 6573 ck3 = 6574 eu5 = kukiya } # KUKIYA, TANDO_HUSUBIYA, KAMGALA -> Kukiya
 	link = { ck3 = 6568 eu5 = dosso } # DOSSO -> Dosso
@@ -1781,7 +1781,7 @@
 	link = { ck3 = 4736 eu5 = todgha } # TUDGHA -> Todgha
 	link = { ck3 = 4737 eu5 = sijilmasa } # SIJILMASA -> Sijilmasa
 	link = { ck3 = 4750 eu5 = ain_sefra eu5 = el_abiodh_sidi_cheikh eu5 = brezina } # AINSEFRA -> Ain Sefra, El Abiodh Sidi Cheikh, Brezina
-	link = { ck3 = 4749 eu5 = figuig } # FIGUIG -> Figuig
+	link = { ck3 = 4749 eu5 = figuig eu5 = bechar } # FIGUIG -> Figuig [1.4 fill: bechar under CK3 impassable_mountains ERG_TOUATI, joined to neighbour]
 	link = { ck3 = 1968 eu5 = segura_de_la_sierra } # SEGURA -> Segura de la Sierra
 	link = { ck3 = 1940 eu5 = albacete } # ALBACETE -> Albacete
 	link = { ck3 = 1855 eu5 = valencia } # VALENCIA -> Valencia
@@ -2306,7 +2306,7 @@
 	link = { ck3 = 3738 eu5 = kalavryta } # KALAVRYTA -> Kalavryta
 	link = { ck3 = 3801 eu5 = vostitsa } # VOSTITSA -> Vostitsa
 	link = { ck3 = 481 eu5 = corinth eu5 = xylokastro } # CORINTH -> Korinthos, Xylokastro
-	link = { ck3 = 3799 eu5 = damala } # DAMALA -> Damala
+	link = { ck3 = 3799 eu5 = damala eu5 = ermioni } # DAMALA -> Damala [1.4 fill: ermioni overlaps CK3 DAMALA]
 	link = { ck3 = 3701 eu5 = vonitsa eu5 = leukas } # VONITSA -> Vonitsa, Leukas
 	link = { ck3 = 473 eu5 = arta } # ARTA -> Arta
 	link = { ck3 = 3708 eu5 = ioannina } # IOANINNA -> Ioannina
@@ -2621,7 +2621,7 @@
 	link = { ck3 = 2079 eu5 = toul } # TOUL -> Toul
 	link = { ck3 = 8718 eu5 = briancon } # BRIANCON -> Briancon
 	link = { ck3 = 2471 eu5 = novara } # NOVARA -> Novara
-	link = { ck3 = 2038 eu5 = martigny } # MARTIGNY -> Martigny
+	link = { ck3 = 2038 eu5 = martigny eu5 = montreux eu5 = saanen eu5 = sion } # MARTIGNY -> Martigny [1.4 fill: montreux overlaps CK3 MARTIGNY; saanen overlaps CK3 MARTIGNY; sion under CK3 impassable_mountains ALPS 3, joined to neighbour]
 	link = { ck3 = 2289 eu5 = clermont } # CLERMONT_SUR_AILLER -> Clermont
 	link = { ck3 = 2226 eu5 = rodez } # RODEZ -> Rodez
 	link = { ck3 = 2221 eu5 = mende } # MENDE -> Mende
@@ -2998,13 +2998,13 @@
 	link = { ck3 = 3 eu5 = hvolsvollur } # STOKKSEYRI -> Hvolsvollur
 	link = { ck3 = 1 eu5 = isafjordur } # VESTFIRDIR -> Isafjor0ur
 	link = { ck3 = 2 eu5 = reikjavik eu5 = keflavik eu5 = thingvellir eu5 = skalholt eu5 = selfoss eu5 = borgarnes } # REYKJAVIK -> Reikjavik, Keflavik, Thingvellir, Skalholt, Selfoss, Borgarnes
-	link = { ck3 = 6472 ck3 = 6473 ck3 = 6474 eu5 = smara eu5 = laayoune } # MANY-TO-MANY: ZAMMOUR, BIR_UM-GHREIN, TIRIS -> Smara, Laayoune
+	link = { ck3 = 6472 ck3 = 6473 ck3 = 6474 eu5 = smara eu5 = laayoune eu5 = bojador } # MANY-TO-MANY: ZAMMOUR, BIR_UM-GHREIN, TIRIS -> Smara, Laayoune [1.4 fill: bojador under CK3 impassable_mountains TIRIS_DESERT, joined to neighbour]
 	link = { ck3 = 6456 eu5 = dirkou } # DIRKU -> Dirkou
 	link = { ck3 = 6109 eu5 = el_qoseir } # QUSAYR -> Al-Qu0ayr
 	link = { comment = "Automapped" }
 	link = { autogenerated = yes ck3 = 9267 eu5 = zhokha } # PAGA -> Zhokha
 	link = { autogenerated = yes ck3 = 9506 eu5 = zag_suujiyn_gobi eu5 = banzart_khairkhan } # HEICHENG -> Zag Suujiyn Gobi, Banzart Khairkhan
-	link = { autogenerated = yes ck3 = 5868 ck3 = 5869 eu5 = yevra } # ARANT, KANDISKAYA -> Yevra
+	link = { autogenerated = yes ck3 = 5868 ck3 = 5869 eu5 = yevra eu5 = konda } # ARANT, KANDISKAYA -> Yevra [1.4 fill: konda overlaps CK3 ARANT]
 	link = { autogenerated = yes ck3 = 9828 eu5 = wulong } # PENGSHUI -> Wulong
 	link = { autogenerated = yes ck3 = 4478 ck3 = 4479 eu5 = wadh } # WAD, QUSDAR -> Wadh
 	link = { autogenerated = yes ck3 = 1870 eu5 = vielha } # VIELHA -> Vielha
@@ -3046,7 +3046,7 @@
 	link = { autogenerated = yes ck3 = 9079 eu5 = dolpo } # MANTHANG -> Dolpo
 	link = { autogenerated = yes ck3 = 2789 eu5 = disentis eu5 = mesocco } # VARES -> Disentis, Mesocco
 	link = { autogenerated = yes ck3 = 6374 eu5 = deraheib } # NAQIS-NORTH -> Deraheib
-	link = { autogenerated = yes ck3 = 12805 eu5 = deloraine eu5 = maasai } # KIRINYAGA -> Deloraine, Maasai
+	link = { autogenerated = yes ck3 = 12805 eu5 = deloraine eu5 = maasai eu5 = omotik } # KIRINYAGA -> Deloraine, Maasai [1.4 fill: omotik under CK3 impassable_mountains , joined to neighbour]
 	link = { autogenerated = yes ck3 = 6335 ck3 = 6332 ck3 = 6333 ck3 = 6331 ck3 = 6329 ck3 = 6330 eu5 = daw_sud } # SERRA, KOROSKO, SHEIKH_DAWUD, SAYALA, QURTA, IKHMINDI -> Daw
 	link = { autogenerated = yes ck3 = 9043 eu5 = cozha } # BAIRAB -> Cozha
 	link = { autogenerated = yes ck3 = 9287 ck3 = 9286 eu5 = chumdo } # BANBAR, QUNDO -> Chumdo
@@ -3119,9 +3119,9 @@
 	link = { autogenerated = yes ck3 = 8597 eu5 = indian_coast52 } # Godavari River -> Godavari Delta
 	link = { autogenerated = yes ck3 = 8595 eu5 = indian_coast46 } # Kaveri River -> Kollidam Mouth
 	link = { autogenerated = yes ck3 = 8593 eu5 = indian_coast15 } # Tapti River -> Gulf of Khambhat
-	link = { autogenerated = yes ck3 = 8518 eu5 = omo eu5 = konso } # LOWER_OMO -> Omo, Konso
+	link = { autogenerated = yes ck3 = 8518 eu5 = omo eu5 = konso eu5 = daasanach eu5 = kangen } # LOWER_OMO -> Omo, Konso [1.4 fill: daasanach under CK3 impassable_mountains CHALBI_DESERT, joined to neighbour; kangen overlaps CK3 LOWER_OMO]
 	link = { autogenerated = yes ck3 = 8507 eu5 = qardho } # DHUUDO -> Qardho
-	link = { autogenerated = yes ck3 = 8500 eu5 = degehabur } # FAFAN-SOUTH -> Degehabur
+	link = { autogenerated = yes ck3 = 8500 eu5 = degehabur eu5 = geledi } # FAFAN-SOUTH -> Degehabur [1.4 fill: geledi under CK3 impassable_mountains OGADEN_DESERT, joined to neighbour]
 	link = { autogenerated = yes ck3 = 8499 eu5 = kelafo } # GODE -> Kelafo
 	link = { autogenerated = yes ck3 = 8489 eu5 = rendille } # MARSABIT -> Rendille
 	link = { autogenerated = yes ck3 = 8461 eu5 = jilib } # MARKA -> Jilib
@@ -3149,10 +3149,10 @@
 	link = { autogenerated = yes ck3 = 7795 eu5 = madgaon eu5 = karwar } # HINAWR -> Madgaon, Karwar
 	link = { autogenerated = yes ck3 = 7792 eu5 = sangamesvara } # CHIPLUN -> Sangamesvara
 	link = { autogenerated = yes ck3 = 7751 eu5 = chuva } # KHEREEOI -> Chuva
-	link = { autogenerated = yes ck3 = 7738 eu5 = taseyevo } # SHISHINA -> Taseyevo
-	link = { autogenerated = yes ck3 = 7725 eu5 = icheda } # KHILGAZAR -> Icheda
+	link = { autogenerated = yes ck3 = 7738 eu5 = taseyevo eu5 = chunoyar } # SHISHINA -> Taseyevo [1.4 fill: chunoyar under CK3 impassable_mountains Siberian Wastes, joined to neighbour]
+	link = { autogenerated = yes ck3 = 7725 eu5 = icheda eu5 = reka_tuba } # KHILGAZAR -> Icheda [1.4 fill: reka_tuba under CK3 impassable_mountains Siberian Wastes, joined to neighbour]
 	link = { autogenerated = yes ck3 = 7726 ck3 = 7732 ck3 = 7770 eu5 = ust_kut } # KHULDURSGAL, LENA, GATSUURGAZAR -> Ust-Kut
-	link = { autogenerated = yes ck3 = 7719 eu5 = bur_nepa eu5 = chambeta } # CHUYA -> Bur, Chambeta
+	link = { autogenerated = yes ck3 = 7719 eu5 = bur_nepa eu5 = chambeta eu5 = ika_nepa eu5 = sekili } # CHUYA -> Bur, Chambeta [1.4 fill: ika_nepa under CK3 impassable_mountains , joined to neighbour; sekili under CK3 impassable_mountains Siberian Wastes, joined to neighbour]
 	link = { autogenerated = yes ck3 = 7712 ck3 = 7715 ck3 = 7709 eu5 = kutima } # VITIMKHAD, CHUULUNURUU, GANTS_KHONDII -> Kutima
 	link = { autogenerated = yes ck3 = 7710 ck3 = 7716 eu5 = nikolsky_pogost } # MAMAKHONDII, CHONOSHUD -> Nikolsky Pogost
 	link = { autogenerated = yes ck3 = 7703 ck3 = 7706 eu5 = bayangol } # VITIMKAN, JERGIN -> Baian gol
@@ -3174,7 +3174,6 @@
 	link = { ck3 = 7364 eu5 = kargasok } # GULYUS -> Kargasok
 	link = { ck3 = 7366 eu5 = kolpashevo } # SAYAK -> Kolpashevo
 	link = { ck3 = 7368 eu5 = vasyugan eu5 = upper_ob } # VASYUGAN -> Vasyugan, Upper Ob
-	link = { autogenerated = yes eu5 = melnikovo } # NOTHING -> Melnikovo
 	link = { autogenerated = yes ck3 = 7363 ck3 = 7365 eu5 = kargat } # TARTAS_SIB, OM -> Kargat
 	link = { autogenerated = yes ck3 = 7334 eu5 = takhir } # AK-TAYLAK -> Takhir
 	link = { autogenerated = yes ck3 = 7316 eu5 = mukur } # TARGYL -> Mukur
@@ -3195,7 +3194,7 @@
 	link = { autogenerated = yes ck3 = 7023 ck3 = 7357 eu5 = kokshetau } # KAK, JANGYZTAU -> Kokshetau
 	link = { autogenerated = yes ck3 = 7020 eu5 = tarankol } # VARGASHI -> Tarankol
 	link = { autogenerated = yes ck3 = 7019 ck3 = 7058 eu5 = staroye } # UKTUZ, SHCHUCHYE -> Staroye
-	link = { autogenerated = yes ck3 = 7007 ck3 = 7009 ck3 = 7001 eu5 = shish } # BERISIY, YORGAET, BARDAK -> Shish
+	link = { autogenerated = yes ck3 = 7007 ck3 = 7009 ck3 = 7001 eu5 = shish eu5 = synya } # BERISIY, YORGAET, BARDAK -> Shish [1.4 fill: synya overlaps CK3 BERISIY, CHECK: no mapped neighbours]
 	link = { autogenerated = yes ck3 = 6942 eu5 = yendi } # YENDI -> Yendi
 	link = { autogenerated = yes ck3 = 6898 eu5 = kadugli } # SHATT -> Kadugli
 	link = { autogenerated = yes ck3 = 6896 ck3 = 6428 eu5 = wadi_el_melik } # UPPER_MILK, BIR_EL-KAI -> Wadi al-Malik
@@ -3203,8 +3202,8 @@
 	link = { autogenerated = yes ck3 = 6892 eu5 = kabsoru } # QIMR -> Kabsoru
 	link = { autogenerated = yes ck3 = 689 eu5 = humber_estuary } # Humber River -> $humber_estuary_SHORT$ Estuary
 	link = { autogenerated = yes ck3 = 6881 eu5 = zankor } # EN-NAHUD -> Zankor
-	link = { autogenerated = yes ck3 = 6872 eu5 = ed_daein } # KUNDI -> Ed Daein
-	link = { autogenerated = yes ck3 = 6871 eu5 = nyala } # DAR_WONA -> Nyala
+	link = { autogenerated = yes ck3 = 6872 eu5 = ed_daein eu5 = shakka } # KUNDI -> Ed Daein [1.4 fill: shakka under CK3 impassable_mountains Central Africa, joined to neighbour]
+	link = { autogenerated = yes ck3 = 6871 eu5 = nyala eu5 = tiwal } # DAR_WONA -> Nyala [1.4 fill: tiwal under CK3 impassable_mountains Central Africa, joined to neighbour]
 	link = { autogenerated = yes ck3 = 6860 ck3 = 6861 eu5 = am_dam } # GOZ_BEIDA, DAR_SILA -> Am Dam
 	link = { autogenerated = yes ck3 = 6857 ck3 = 6858 eu5 = bahr_salamat } # DAR_RASHID, IRO -> Bahr Salamat
 	link = { autogenerated = yes ck3 = 6843 ck3 = 6844 ck3 = 6847 eu5 = tele_nugar } # SARWA, MELFI_SAO, LAIRI -> Tele-Nugar
@@ -3221,7 +3220,7 @@
 	link = { autogenerated = yes ck3 = 6535 ck3 = 6527 eu5 = garun_gabas } # GABAS, KATAGUM -> Garun Gabas
 	link = { autogenerated = yes ck3 = 6531 eu5 = gwaram } # JOS -> Gwaram
 	link = { autogenerated = yes ck3 = 6458 ck3 = 6657 eu5 = agadem } # DIBELA, KAWAR_ROAD -> Agadem
-	link = { autogenerated = yes ck3 = 6431 eu5 = kaka } # TAGALI_SOUTH -> Kaka
+	link = { autogenerated = yes ck3 = 6431 eu5 = kaka eu5 = fashoda } # TAGALI_SOUTH -> Kaka [1.4 fill: fashoda under CK3 impassable_mountains Central Africa, joined to neighbour]
 	link = { autogenerated = yes ck3 = 6406 eu5 = branko } # BASHARGA -> Branko
 	link = { autogenerated = yes ck3 = 6405 eu5 = el_eleila } # EL-ELEILA -> El-Eleila
 	link = { autogenerated = yes ck3 = 6390 eu5 = al_jeblien } # SHAHEINAB -> Al-Jeblien
@@ -3337,7 +3336,7 @@
 	link = { autogenerated = yes ck3 = 2689 eu5 = solingen } # SAYN -> Solingen
 	link = { autogenerated = yes ck3 = 2643 eu5 = piazza } # LENTINI -> Piazza
 	link = { autogenerated = yes ck3 = 2611 eu5 = santangelo eu5 = campagna } # AMALFI -> Sant'Angelo dei Lombardi, Campagna
-	link = { autogenerated = yes ck3 = 259 eu5 = eidfjord } # VOSS -> Eidfjord
+	link = { autogenerated = yes ck3 = 259 eu5 = eidfjord eu5 = numedal } # VOSS -> Eidfjord [1.4 fill: numedal under CK3 impassable_mountains NORWEGIAN MOUNTAINS, joined to neighbour]
 	link = { autogenerated = yes ck3 = 2583 eu5 = fabriano } # CAGLI -> Fabriano
 	link = { autogenerated = yes ck3 = 258 eu5 = voss } # NORTHRIHORDALANDI -> Voss
 	link = { autogenerated = yes ck3 = 2569 eu5 = pitigliano } # ORBETELLO -> Pitigliano
@@ -3403,8 +3402,8 @@
 	link = { autogenerated = yes ck3 = 12471 eu5 = imilen } # FIC_EMAN_IMELEN -> Imilen
 	link = { autogenerated = yes ck3 = 12460 ck3 = 12461 ck3 = 12462 eu5 = nurgan } # EMAN_NURGAN, FIC_EMAN_CHLYA, FIC_EMAN_OREL -> Nurgan
 	link = { autogenerated = yes ck3 = 12455 eu5 = datta } # FIC_EMAN_SENKELE -> Datta
-	link = { autogenerated = yes ck3 = 12437 eu5 = nioman eu5 = zhanhe } # FIC_EMAN_NIMEN -> Nioman, Zhanhe
-	link = { autogenerated = yes ck3 = 12432 eu5 = urgal eu5 = suluk eu5 = upper_nioman } # FIC_EMAN_BIRIGUGDA -> Urgal, Suluk, Upper Nioman
+	link = { autogenerated = yes ck3 = 12437 eu5 = nioman eu5 = zhanhe eu5 = tehcha } # FIC_EMAN_NIMEN -> Nioman, Zhanhe [1.4 fill: tehcha under CK3 impassable_mountains , joined to neighbour]
+	link = { autogenerated = yes ck3 = 12432 eu5 = urgal eu5 = suluk eu5 = upper_nioman eu5 = olongki } # FIC_EMAN_BIRIGUGDA -> Urgal, Suluk, Upper Nioman [1.4 fill: olongki under CK3 impassable_mountains , joined to neighbour]
 	link = { autogenerated = yes ck3 = 12426 eu5 = xiabancheng } # CIRLZJ_CHENGDE -> Xiabancheng
 	link = { autogenerated = yes ck3 = 12422 eu5 = qiantun } # CIRLZJ_QINHUANGDAO -> Qiantun
 	link = { autogenerated = yes ck3 = 12412 eu5 = ulanchab eu5 = khobootsar } # GOUPO -> Ulanchab, Khoboo Tsar
@@ -3437,7 +3436,7 @@
 	link = { autogenerated = yes ck3 = 11626 eu5 = khalkh } # FIC_MONG_KHALKAGOL -> Khalkh
 	link = { autogenerated = yes ck3 = 11616 eu5 = yimin } # FIC_MONG_HAILARGOL -> Yimin
 	link = { autogenerated = yes ck3 = 11608 ck3 = 11618 eu5 = hasar } # FIC_MONG_HURAALIN, FIC_MONG_NYURGOL -> Hasar
-	link = { autogenerated = yes ck3 = 11603 eu5 = unda eu5 = kara_shilka eu5 = kuenga } # FIC_MONG_GASUNUR -> Unda, Kara, Kuenga
+	link = { autogenerated = yes ck3 = 11603 eu5 = unda eu5 = kara_shilka eu5 = kuenga eu5 = nibuchu } # FIC_MONG_GASUNUR -> Unda, Kara, Kuenga [1.4 fill: nibuchu under CK3 impassable_mountains IMPASSABLE Mongolian wasteland 3, joined to neighbour]
 	link = { autogenerated = yes ck3 = 116 eu5 = skuodas } # DUVZARE -> Skuodas
 	link = { autogenerated = yes ck3 = 11595 ck3 = 11602 eu5 = boorj } # FIC_MONG_KHILTSAIZ, FIC_MONG_SHANKORTSOL -> Boorj
 	link = { autogenerated = yes ck3 = 11576 eu5 = sorin_nuur } # FIC_MONG_NANCHEZI -> Sorin Nuur
@@ -3872,7 +3871,7 @@
 	link = { autogenerated = yes ck3 = 4382 ck3 = 4380 eu5 = vakhs } # VASHJIRD, MUNK -> Vakhs
 	link = { autogenerated = yes ck3 = 11897 ck3 = 11896 ck3 = 11900 eu5 = vaka } # FIC_EMAN_ZHONGANYUAN, FIC_EMAN_ALIMENYANG, FIC_EMAN_QINGSHANCUN -> Vaka
 	link = { autogenerated = yes ck3 = 5875 ck3 = 5876 eu5 = vagay } # ALYMKA, CHALBYCH -> Vagay
-	link = { autogenerated = yes ck3 = 5847 eu5 = vaga eu5 = navolok eu5 = shalakusha } # OUS_VAGA -> Vaga, Navolok, Shalakusha
+	link = { autogenerated = yes ck3 = 5847 eu5 = vaga eu5 = navolok eu5 = shalakusha eu5 = konyovo } # OUS_VAGA -> Vaga, Navolok, Shalakusha [1.4 fill: konyovo under CK3 impassable_mountains Velsk wasteland, joined to neighbour]
 	link = { autogenerated = yes ck3 = 7437 ck3 = 7435 eu5 = uzhur } # YOGORAN, PERASKU -> Uzhur
 	link = { autogenerated = yes ck3 = 11575 ck3 = 11574 ck3 = 11703 eu5 = uzemchin } # FIC_MONG_KHARULAGAI, FIC_MONG_CHEZIER, FIC_LIAO_ULANULAGAI -> Uzemchin
 	link = { autogenerated = yes ck3 = 4529 ck3 = 4531 ck3 = 7088 ck3 = 4533 ck3 = 631 ck3 = 627 eu5 = uzboy } # IGDY, DEKCHA, OGLAMYCH, NEBIT_DAG, YANGADZHA, KYZYL-SU -> Uzboy
@@ -3890,13 +3889,13 @@
 	link = { autogenerated = yes ck3 = 5420 eu5 = ust_katav } # SIUN -> Ust-Katav
 	link = { autogenerated = yes ck3 = 7399 ck3 = 7398 ck3 = 7403 eu5 = ust_kalmanka } # GORKOALEI, BARNAII, POPERECH -> Ust'-Kalmanka
 	link = { autogenerated = yes ck3 = 7421 ck3 = 7419 ck3 = 7418 ck3 = 7420 eu5 = ust_kabyrza } # KONDOMA, KYIN, MUS_TAGH, KARA_CHUMYCH -> Ust'-Kabyrza
-	link = { autogenerated = yes ck3 = 7005 ck3 = 7004 ck3 = 7002 ck3 = 7003 ck3 = 5899 ck3 = 7000 eu5 = ust_ishim } # SELINGA, LINIEK, KOSHLEY_VOSH, ULUSKATE, KARYMKARY, DEMIIANKA -> Ust-Ishim
+	link = { autogenerated = yes ck3 = 7005 ck3 = 7004 ck3 = 7002 ck3 = 7003 ck3 = 5899 ck3 = 7000 eu5 = ust_ishim eu5 = belogorye eu5 = sukhorukova } # SELINGA, LINIEK, KOSHLEY_VOSH, ULUSKATE, KARYMKARY, DEMIIANKA -> Ust-Ishim [1.4 fill: belogorye overlaps CK3 KARYMKARY, CHECK: no mapped neighbours; sukhorukova overlaps CK3 KARYMKARY, CHECK: no mapped neighbours]
 	link = { autogenerated = yes ck3 = 7699 ck3 = 1460 eu5 = ust_barguzin } # KOTOKEL, KHILEM_KHAMAR -> Bargajanai Adag
-	link = { autogenerated = yes ck3 = 612 eu5 = usolye eu5 = yusva eu5 = kelich eu5 = kosa_perm eu5 = gayny } # KAI -> Usolye, Yusva, Kelich, Kosa, Gayny
+	link = { autogenerated = yes ck3 = 612 eu5 = usolye eu5 = yusva eu5 = kelich eu5 = kosa_perm eu5 = gayny eu5 = kirs } # KAI -> Usolye, Yusva, Kelich, Kosa, Gayny [1.4 fill: kirs under CK3 impassable_mountains Siberian Wastes, joined to neighbour]
 	link = { autogenerated = yes ck3 = 7066 ck3 = 7065 eu5 = ushkan } # AZGYL, QOSHAGYL -> Ushkan
 	link = { autogenerated = yes ck3 = 12467 ck3 = 12478 eu5 = uschu } # FIC_EMAN_KERIN, FIC_EMAN_TUDALI -> Uschu
 	link = { autogenerated = yes ck3 = 12787 eu5 = usambara eu5 = zigula } # KWA_MGOGO -> Usambara, Zigula
-	link = { autogenerated = yes ck3 = 12469 eu5 = usalgin eu5 = tugur } # FIC_EMAN_TUGUR -> Usalgin, Tugur
+	link = { autogenerated = yes ck3 = 12469 eu5 = usalgin eu5 = tugur eu5 = torom } # FIC_EMAN_TUGUR -> Usalgin, Tugur [1.4 fill: torom under CK3 impassable_mountains , joined to neighbour]
 	link = { autogenerated = yes ck3 = 5543 ck3 = 5542 eu5 = usak } # BAGIS, AKRAINOS -> Usak
 	link = { autogenerated = yes ck3 = 10525 eu5 = usa } # USA -> Usa
 	link = { autogenerated = yes ck3 = 10799 eu5 = uryuu eu5 = nakakamikawa } # CUP_PET -> Uryu, Nakakamikawa
@@ -3915,7 +3914,7 @@
 	link = { autogenerated = yes ck3 = 306 ck3 = 8726 eu5 = uppvidinge } # UPPVIDINGE, TORSAS -> Uppvidinge
 	link = { autogenerated = yes ck3 = 7853 eu5 = uppinangady } # KUDALA -> Uppinangady
 	link = { autogenerated = yes ck3 = 11553 ck3 = 11550 ck3 = 11551 eu5 = upper_ulz } # FIC_MONG_CHULEREG, FIC_MONG_ORGILALKHAM, FIC_MONG_PALJIGOL -> Upper Ulz
-	link = { autogenerated = yes ck3 = 11604 eu5 = lower_gazimur } # FIC_MONG_SHILKAGOL -> Lower Gazimur
+	link = { autogenerated = yes ck3 = 11604 eu5 = lower_gazimur eu5 = silkari } # FIC_MONG_SHILKAGOL -> Lower Gazimur [1.4 fill: silkari overlaps CK3 FIC_MONG_SHILKAGOL]
 	link = { autogenerated = yes ck3 = 11601 eu5 = upper_gazimur } # FIC_MONG_GASIMUR -> Upper Gazimur
 	link = { autogenerated = yes ck3 = 9115 ck3 = 9130 eu5 = upardang } # HETAUDA, KIRTIPUR -> Upardang
 	link = { autogenerated = yes ck3 = 589 eu5 = unzha eu5 = varnavino } # URZEN -> Unzha, Varnavino
@@ -3950,11 +3949,11 @@
 	link = { autogenerated = yes ck3 = 9995 eu5 = uian } # GORYEO_GYEONGSANG_GUEMJU -> Uian
 	link = { autogenerated = yes ck3 = 420 eu5 = uhtuo } # MAANSELKA -> Uhtuo
 	link = { autogenerated = yes ck3 = 11580 ck3 = 11579 eu5 = uguumur } # FIC_MONG_KHANABARUUN, FIC_MONG_KURUMNUUR -> Uguumur Tsuvraa Uul
-	link = { autogenerated = yes ck3 = 8088 eu5 = ughoton eu5 = uvwie } # BENIN_MARSHES -> Ughoton, Uvwie
+	link = { autogenerated = yes ck3 = 8088 eu5 = ughoton eu5 = uvwie eu5 = forcados } # BENIN_MARSHES -> Ughoton, Uvwie [1.4 fill: forcados under CK3 sea_zones sea_gulf_guinea, joined to neighbour]
 	link = { autogenerated = yes ck3 = 7896 eu5 = udgir } # QANDHAR -> Udgir
 	link = { autogenerated = yes ck3 = 2761 ck3 = 2773 eu5 = uberlingen } # HEILIGENBERG, GRUNNINGEN -> Uberlingen
 	link = { autogenerated = yes ck3 = 6449 eu5 = ubari } # GERMA -> Ubari
-	link = { autogenerated = yes ck3 = 7445 ck3 = 7447 eu5 = tyukhtet } # KELJIGA, JORUGUL -> Tyukhtet
+	link = { autogenerated = yes ck3 = 7445 ck3 = 7447 eu5 = tyukhtet eu5 = bakhtinsky eu5 = ust_ozernoye } # KELJIGA, JORUGUL -> Tyukhtet [1.4 fill: bakhtinsky overlaps CK3 JORUGUL, CHECK: no mapped neighbours; ust_ozernoye overlaps CK3 KELJIGA]
 	link = { autogenerated = yes ck3 = 8646 eu5 = tyrrhenian_sea1 eu5 = tyrrhenian_sea2 } # Tyrrhenian Sea -> Tyrrhenian Sea, Tyrrhenian Sea
 	link = { autogenerated = yes ck3 = 239 eu5 = tynset } # NORTHRI_EYSTRIDALI -> Tynset
 	link = { autogenerated = yes ck3 = 1491 eu5 = tuzkan_lake } # TRANSOXIANA LAKES -> Tuzkan Lake
@@ -3968,7 +3967,7 @@
 	link = { autogenerated = yes ck3 = 5735 eu5 = tutak } # SEVUKI -> Tutak
 	link = { autogenerated = yes ck3 = 4011 eu5 = tus } # MAIHANA -> Tus
 	link = { autogenerated = yes ck3 = 7596 ck3 = 7601 eu5 = turuum } # UVS_NUUR, BAYAN_UVS -> Turuum
-	link = { autogenerated = yes ck3 = 5867 ck3 = 5866 ck3 = 5897 ck3 = 5878 ck3 = 5898 eu5 = turtas } # KARI_POSPAT_VOSH, BELOGORYE, NIZYANI, TOPAR_VOSH, ATLYM -> Turtas
+	link = { autogenerated = yes ck3 = 5867 ck3 = 5866 ck3 = 5897 ck3 = 5878 ck3 = 5898 eu5 = turtas eu5 = beryozovo eu5 = kaltysyany eu5 = kartauzh eu5 = karymkary eu5 = obdorsk eu5 = sumgut_vosh eu5 = vezhakary } # KARI_POSPAT_VOSH, BELOGORYE, NIZYANI, TOPAR_VOSH, ATLYM -> Turtas [1.4 fill: beryozovo overlaps CK3 ATLYM, CHECK: no mapped neighbours; kaltysyany overlaps CK3 KARI_POSPAT_VOSH, CHECK: no mapped neighbours; kartauzh overlaps CK3 TOPAR_VOSH, CHECK: no mapped neighbours; karymkary overlaps CK3 NIZYANI, CHECK: no mapped neighbours; obdorsk overlaps CK3 TOPAR_VOSH, CHECK: no mapped neighbours; sumgut_vosh overlaps CK3 ATLYM, CHECK: no mapped neighbours; vezhakary overlaps CK3 ATLYM, CHECK: no mapped neighbours]
 	link = { autogenerated = yes ck3 = 5498 eu5 = turki eu5 = uvarovo } # REPNOYE -> Turki, Uvarovo
 	link = { autogenerated = yes ck3 = 7255 ck3 = 7254 ck3 = 7100 ck3 = 7256 ck3 = 7261 eu5 = turgay } # KYZYL_YAR, TIBIS_SOR, IRGIS, TUMAR, CHUMKAR_KIA -> Turgay
 	link = { autogenerated = yes ck3 = 3814 eu5 = turciansky_svaty_martin } # TUROC -> Turciansky Svaty Martin
@@ -4037,7 +4036,6 @@
 	link = { autogenerated = yes ck3 = 5586 eu5 = tosya } # KANDARA -> Tosya
 	link = { autogenerated = yes ck3 = 9910 eu5 = tosan } # GORYEO_SEOHAE_SINEUN -> Tosan
 	link = { autogenerated = yes ck3 = 3147 ck3 = 3142 ck3 = 3139 eu5 = torzym } # RZEPIN, ODERFRANKFURT, GUBIN -> Torzym
-	link = { autogenerated = yes ck3 = 6 eu5 = torshavn } # TORSHAVN -> Torshavn
 	link = { autogenerated = yes ck3 = 1895 eu5 = toro } # TORO -> Toro
 	link = { autogenerated = yes ck3 = 286 eu5 = tonsberg } # TUNSBERG -> Tonsberg
 	link = { autogenerated = yes ck3 = 12517 ck3 = 12516 eu5 = tonle_sap_lake } # Tonle Sap River, Tonle Sap River -> Tonle Sap Lake
@@ -4068,7 +4066,7 @@
 	link = { autogenerated = yes ck3 = 4754 eu5 = tolga eu5 = ouled_djellal } # WAGHLANAT -> Tolga, Ouled Djellal
 	link = { autogenerated = yes ck3 = 1432 eu5 = tolekskoe eu5 = gulshara } # SYMBYL -> Tolekskoe, Gulshara
 	link = { autogenerated = yes ck3 = 7317 eu5 = tokrau } # KARA_URUNKAY -> Tokrau
-	link = { autogenerated = yes ck3 = 7717 eu5 = makarikha } # KARAOI -> Makarixa
+	link = { autogenerated = yes ck3 = 7717 eu5 = makarikha eu5 = dyrashnichikha eu5 = ichera } # KARAOI -> Makarixa [1.4 fill: dyrashnichikha under CK3 impassable_mountains , joined to neighbour; ichera under CK3 impassable_mountains , joined to neighbour]
 	link = { autogenerated = yes ck3 = 7718 eu5 = tokma } # ALSHOLOI -> Tokma
 	link = { autogenerated = yes ck3 = 7201 ck3 = 7203 ck3 = 7204 eu5 = tokkuztara } # TEKES, KASH, MUSARI -> Tokkuztara
 	link = { autogenerated = yes ck3 = 9071 ck3 = 9055 ck3 = 9070 eu5 = tokchen } # ARGOGCO, KYUNGLUNG, CUONACO -> Tokchen
@@ -4096,7 +4094,7 @@
 	link = { autogenerated = yes ck3 = 9707 ck3 = 8935 eu5 = tianchang } # YONGYANG, LIUHE -> Tianchang
 	link = { autogenerated = yes ck3 = 10963 ck3 = 10945 eu5 = thung_yang } # SAWANGKABURI, MUANG_THONG -> Thung Yang
 	link = { autogenerated = yes ck3 = 10966 eu5 = thoulakhom eu5 = phonsavan } # VANG_VIENG -> Thoulakhom, Phonsavan
-	link = { autogenerated = yes ck3 = 826 eu5 = thoubal eu5 = imphal } # MANIPUR -> Thoubal, Imphal
+	link = { autogenerated = yes ck3 = 826 eu5 = thoubal eu5 = imphal eu5 = falam } # MANIPUR -> Thoubal, Imphal [1.4 fill: falam under CK3 impassable_mountains Arakan Mountains, joined to neighbour]
 	link = { autogenerated = yes ck3 = 7812 eu5 = thoothukudi } # KORKAI -> Thoothukudi
 	link = { autogenerated = yes ck3 = 1413 ck3 = 7803 eu5 = thiruvananthapuram } # VIZHINJAM, KOLLAM -> Thiruvananthapuram
 	link = { autogenerated = yes ck3 = 2705 ck3 = 2700 eu5 = thionville } # FORBACH, KONZ -> Thionville
@@ -4250,7 +4248,7 @@
 	link = { autogenerated = yes ck3 = 10730 eu5 = tachibana eu5 = toshima_kanto } # TOSHIMA -> Tachibana, Toshima
 	link = { autogenerated = yes ck3 = 5943 ck3 = 5939 eu5 = tabqah } # RATLA, SIFFIN -> A0-0abqa
 	link = { autogenerated = yes ck3 = 8225 ck3 = 8221 eu5 = tabou } # LOWER_GREBO, GREBO -> Tabou
-	link = { autogenerated = yes ck3 = 5879 eu5 = tabory eu5 = turinsk } # NERAMKARY -> Tabory, Turinsk
+	link = { autogenerated = yes ck3 = 5879 eu5 = tabory eu5 = turinsk eu5 = vukyl } # NERAMKARY -> Tabory, Turinsk [1.4 fill: vukyl overlaps CK3 NERAMKARY, CHECK: no mapped neighbours]
 	link = { autogenerated = yes ck3 = 6742 ck3 = 6738 eu5 = tabon } # DIAKHA, BALATO -> Tabon
 	link = { autogenerated = yes ck3 = 4586 eu5 = tabarka } # TABARQA -> Tabarka
 	link = { autogenerated = yes ck3 = 3819 eu5 = szombathely } # KOSZEG -> Szombathely
@@ -4339,7 +4337,7 @@
 	link = { autogenerated = yes ck3 = 3725 ck3 = 3753 eu5 = sporades } # SKOPELOS, SKYROS -> Sporades
 	link = { autogenerated = yes ck3 = 3083 eu5 = spittal } # SPITTAL -> Spittal an der Drau
 	link = { autogenerated = yes ck3 = 8488 ck3 = 8485 ck3 = 8487 eu5 = south_sakuye } # LAGH_BOGAL, KUTULO, LAK_BOR -> South Sakuye
-	link = { autogenerated = yes ck3 = 12808 eu5 = sanye } # GARISSA -> Sanye
+	link = { autogenerated = yes ck3 = 12808 eu5 = sanye eu5 = samburu } # GARISSA -> Sanye [1.4 fill: samburu under CK3 impassable_mountains East African Southern Impassable, joined to neighbour]
 	link = { autogenerated = yes ck3 = 12777 eu5 = south_dahalo } # EWASO_NGIRO -> South Dahalo
 	link = { autogenerated = yes ck3 = 12737 eu5 = south_china_sea5 eu5 = south_china_sea6 eu5 = south_china_sea7 eu5 = south_china_sea8 } # North Natuna Sea -> South China Sea, South China Sea, South China Sea, South China Sea
 	link = { autogenerated = yes ck3 = 12749 eu5 = south_china_sea45 eu5 = south_china_sea46 eu5 = south_china_sea47 eu5 = south_china_sea48 } # South China Sea -> South China Sea, South China Sea, South China Sea, South China Sea
@@ -4389,7 +4387,7 @@
 	link = { autogenerated = yes ck3 = 12605 eu5 = sohan_bay eu5 = taedong_river_mouth eu5 = yalu_river_mouth } # Korean Bay -> Sohan Bay, Taedong River Mouth, Yalu River
 	link = { autogenerated = yes ck3 = 926 eu5 = sohagpur } # SOUBHAGYAPURA -> Sohagpur
 	link = { autogenerated = yes ck3 = 5564 eu5 = sogut } # OKA -> Sogut
-	link = { autogenerated = yes ck3 = 5851 eu5 = sogra eu5 = verkola eu5 = zanyukhcha } # OSMOVA -> Sogra, Verkola, Zanyukhcha
+	link = { autogenerated = yes ck3 = 5851 eu5 = sogra eu5 = verkola eu5 = zanyukhcha eu5 = vyya } # OSMOVA -> Sogra, Verkola, Zanyukhcha [1.4 fill: vyya under CK3 impassable_mountains Siberian Wastes, joined to neighbour]
 	link = { autogenerated = yes ck3 = 8558 eu5 = sogne_fjord } # Sognefjord -> Sogne Fjord
 	link = { autogenerated = yes ck3 = 336 eu5 = sodertalje } # TALJE -> Sodertalje
 	link = { autogenerated = yes ck3 = 331 ck3 = 8734 eu5 = soderkoping } # HAMARKINDA, GREBO2 -> Soderkoping
@@ -4432,7 +4430,7 @@
 	link = { autogenerated = yes ck3 = 6781 eu5 = sioure } # PODOR -> Sioure
 	link = { autogenerated = yes ck3 = 7897 eu5 = sinnar } # SEUNAPURA -> Sinnar
 	link = { autogenerated = yes ck3 = 3966 eu5 = singorgarh } # NOHTA -> Singorgarh
-	link = { autogenerated = yes ck3 = 11319 eu5 = singkil eu5 = sionomhudon eu5 = pakpak } # SUM_SINGKIL -> Singkil, Sionomhudon, Pakpak
+	link = { autogenerated = yes ck3 = 11319 eu5 = singkil eu5 = sionomhudon eu5 = pakpak eu5 = balige } # SUM_SINGKIL -> Singkil, Sionomhudon, Pakpak [1.4 fill: balige under CK3 impassable_mountains IMPASSABLE Sumatra mountains 2, joined to neighbour]
 	link = { autogenerated = yes ck3 = 11432 eu5 = singkhon } # THAI_TENASSERIM -> Singkhon
 	link = { autogenerated = yes ck3 = 11284 eu5 = singingi eu5 = pagaruyung eu5 = solok } # SUM_PAGARUYUNG -> Singingi, Pagaruyung, Solok
 	link = { autogenerated = yes ck3 = 11055 eu5 = singhapala } # PHI_SIARO -> Singhapala
@@ -4754,7 +4752,7 @@
 	link = { autogenerated = yes ck3 = 7172 ck3 = 7173 eu5 = sagabuyen } # KOPAL, UCHKUL -> Sagabuyen
 	link = { autogenerated = yes ck3 = 5490 eu5 = safkul } # KARABASH -> Safkul
 	link = { autogenerated = yes ck3 = 5921 ck3 = 5959 eu5 = safed } # TYRE, TIBERIAS -> Safed
-	link = { autogenerated = yes ck3 = 6122 eu5 = safaga eu5 = ras_gharib } # SAFAGA -> Safaja, Ra's 0arib
+	link = { autogenerated = yes ck3 = 6122 eu5 = safaga eu5 = ras_gharib eu5 = saint_paul_anchorite } # SAFAGA -> Safaja, Ra's 0arib [1.4 fill: saint_paul_anchorite under CK3 impassable_mountains EASTERN DESERT, joined to neighbour]
 	link = { autogenerated = yes ck3 = 10576 eu5 = saeki } # ITSUKUSHIMA -> Saeki
 	link = { autogenerated = yes ck3 = 9164 eu5 = sadiya } # ANINI -> Sadiya
 	link = { autogenerated = yes ck3 = 6242 eu5 = sadah } # SADA -> 0a'da
@@ -4953,7 +4951,7 @@
 	link = { autogenerated = yes ck3 = 6249 eu5 = qasr_himam } # QASR-AL-ADI -> Qasr-Himam
 	link = { autogenerated = yes ck3 = 6246 eu5 = tamrah } # AQIQ_TAMRA -> Tamrah
 	link = { autogenerated = yes ck3 = 4221 ck3 = 4250 eu5 = qasr_ahnaf } # MARV-AR-RUD, FARYAB -> Qasr-i Ahnaf
-	link = { autogenerated = yes ck3 = 892 ck3 = 5870 ck3 = 887 eu5 = qashliq } # TSELYM_DALYN, KARTAUZH, KHARAM-VOSH -> Qashliq
+	link = { autogenerated = yes ck3 = 892 ck3 = 5870 ck3 = 887 eu5 = qashliq eu5 = ess eu5 = kazym eu5 = kunovat eu5 = pechora eu5 = pitlyar } # TSELYM_DALYN, KARTAUZH, KHARAM-VOSH -> Qashliq [1.4 fill: ess overlaps CK3 KHARAM-VOSH; kazym overlaps CK3 KHARAM-VOSH, CHECK: no mapped neighbours; kunovat overlaps CK3 KHARAM-VOSH, CHECK: no mapped neighbours; pechora overlaps CK3 TSELYM_DALYN, CHECK: no mapped neighbours; pitlyar overlaps CK3 KHARAM-VOSH, CHECK: no mapped neighbours]
 	link = { autogenerated = yes ck3 = 4117 eu5 = qaryat_al_bidh } # IQLID -> Qaryat al-Bidh
 	link = { autogenerated = yes ck3 = 4201 eu5 = qarnin } # AZADAWAN -> Qarnin
 	link = { autogenerated = yes ck3 = 9402 eu5 = qardam } # BALUNG_DULAN -> Qardam
@@ -5154,7 +5152,7 @@
 	link = { autogenerated = yes ck3 = 10409 eu5 = panqiao } # WEIXI -> Pianqiao
 	link = { autogenerated = yes ck3 = 3962 eu5 = panna } # KHAJURAHO -> Panna
 	link = { autogenerated = yes ck3 = 6524 eu5 = pankshin } # WASE -> Pankshin
-	link = { autogenerated = yes ck3 = 4357 eu5 = panjshir eu5 = alishang } # MUNJAN -> Panjser, Alishang
+	link = { autogenerated = yes ck3 = 4357 eu5 = panjshir eu5 = alishang eu5 = kohi_safi } # MUNJAN -> Panjser, Alishang [1.4 fill: kohi_safi under CK3 impassable_mountains kabulistan_mountains, joined to neighbour]
 	link = { autogenerated = yes ck3 = 3449 ck3 = 3448 eu5 = panipat } # MIRATH, JAHANPANAH -> Panipat
 	link = { autogenerated = yes ck3 = 4494 eu5 = pangvay } # RUDAN -> Panjwa'i
 	link = { autogenerated = yes ck3 = 12672 eu5 = pangutaran_group eu5 = sandakan_harbour eu5 = south_sulu_sea } # Sulu Sea -> Pangutaran Group, Sandakan Harbour, South Sulu Sea
@@ -5246,7 +5244,7 @@
 	link = { autogenerated = yes ck3 = 10566 eu5 = ootsu eu5 = toyoura } # TOYORA -> Otsu, Toyoura
 	link = { autogenerated = yes ck3 = 10522 eu5 = oono_bungo eu5 = naoiri } # ONO -> Ono, Naoiri
 	link = { autogenerated = yes ck3 = 10518 eu5 = ooita } # OITA -> Oita
-	link = { autogenerated = yes ck3 = 8502 eu5 = oodweyne eu5 = buhoodle } # SHEIKH -> Oodweyne, Buhoodle
+	link = { autogenerated = yes ck3 = 8502 eu5 = oodweyne eu5 = buhoodle eu5 = aware } # SHEIKH -> Oodweyne, Buhoodle [1.4 fill: aware under CK3 impassable_mountains OGADEN_DESERT, joined to neighbour]
 	link = { autogenerated = yes ck3 = 10737 eu5 = onyuu eu5 = tsuruga } # WAKASA -> Onyu, Tsuruga
 	link = { autogenerated = yes ck3 = 452 eu5 = ontajarvi eu5 = tunkuo } # TUNGUT -> Ontajarvi, Tunkuo
 	link = { autogenerated = yes ck3 = 11547 eu5 = onon } # FIC_MONG_ONONEKH -> Onon
@@ -5271,7 +5269,7 @@
 	link = { autogenerated = yes ck3 = 5169 eu5 = okhona eu5 = smerdyn eu5 = ustyuzhna_zheleznopolskaya eu5 = izboishchi eu5 = megrino } # ZHELEZNY_USTYUG -> Okhona, Smerdyn, Ustyuzhna, Izboishchi, Megrino
 	link = { autogenerated = yes ck3 = 7609 ck3 = 7607 eu5 = ogomoor } # ELSEN_TASARKHAI, SETSEN_SART -> Ogomoor
 	link = { autogenerated = yes ck3 = 8122 eu5 = ikom } # BENDE -> Ikom
-	link = { autogenerated = yes ck3 = 8119 eu5 = ogoja eu5 = nkambe } # UBURU -> Ogoja, Nkambe
+	link = { autogenerated = yes ck3 = 8119 eu5 = ogoja eu5 = nkambe eu5 = mankon } # UBURU -> Ogoja, Nkambe [1.4 fill: mankon under CK3 impassable_mountains Central Africa, joined to neighbour]
 	link = { autogenerated = yes ck3 = 8060 ck3 = 8061 ck3 = 8059 eu5 = ogbomosho } # OYO, IJAYE, OGBOMOSO -> Ogbomosho
 	link = { autogenerated = yes ck3 = 383 eu5 = ofoti eu5 = abisko } # TINGEVARA -> Ofoti, Abisko
 	link = { autogenerated = yes ck3 = 294 ck3 = 295 eu5 = offerdal } # ARDDA, KROKAR -> Offerdal
@@ -5289,7 +5287,7 @@
 	link = { autogenerated = yes ck3 = 2756 ck3 = 2755 eu5 = oberkirch } # ROTTWEIL, SULZ -> Oberkirch
 	link = { autogenerated = yes ck3 = 4461 eu5 = nyzvar } # MIZDAHQAN -> Nyzvar
 	link = { autogenerated = yes ck3 = 10735 ck3 = 10736 eu5 = nyuu } # NYU, TSURUGA -> Nyu
-	link = { autogenerated = yes ck3 = 5837 eu5 = nyuksenitsa eu5 = alferovskaya } # BOBOROSSA -> Nyuksenitsa, Alferovskaya
+	link = { autogenerated = yes ck3 = 5837 eu5 = nyuksenitsa eu5 = alferovskaya eu5 = porog } # BOBOROSSA -> Nyuksenitsa, Alferovskaya [1.4 fill: porog under CK3 impassable_mountains Siberian Wastes, joined to neighbour]
 	link = { autogenerated = yes ck3 = 180 eu5 = nystad eu5 = poytis } # RAUMA -> Nystad, Poytis
 	link = { autogenerated = yes ck3 = 5801 eu5 = nyonoksa eu5 = pomorye } # PERTOMINSK -> Nyonoksa, Pomorye
 	link = { autogenerated = yes ck3 = 5436 eu5 = nyazepetrovsk } # OVINSKOI -> Nyazepetrovsk
@@ -5318,10 +5316,10 @@
 	link = { autogenerated = yes ck3 = 5310 eu5 = novopavlovsk eu5 = zelenokumsk } # CISTERKI -> Novopavlovsk, Zelenokumsk
 	link = { autogenerated = yes ck3 = 3097 eu5 = novo_mesto } # DOBOVEC -> Novo Mesto
 	link = { autogenerated = yes ck3 = 3546 ck3 = 3545 ck3 = 3547 ck3 = 3549 eu5 = novigrad } # OBROVAC, NIN, BIOGRAD, BRIBIR -> Novigrad
-	link = { autogenerated = yes ck3 = 5461 eu5 = novaya_lyalya eu5 = turyinskiye_rudniki } # PALNIKI -> Novaya Lyalya, Turyinskiye Rudniki
+	link = { autogenerated = yes ck3 = 5461 eu5 = novaya_lyalya eu5 = turyinskiye_rudniki eu5 = nyrob } # PALNIKI -> Novaya Lyalya, Turyinskiye Rudniki [1.4 fill: nyrob overlaps CK3 PALNIKI]
 	link = { autogenerated = yes ck3 = 6737 ck3 = 6734 eu5 = nounkonkan } # KOROUSSA, JELIBAKORO -> Nounkounkan
 	link = { autogenerated = yes ck3 = 4758 eu5 = noul_lamta } # ILIGH -> Noul Lamta
-	link = { autogenerated = yes ck3 = 6798 eu5 = nouamghar } # ANATE -> Nouamghar
+	link = { autogenerated = yes ck3 = 6798 eu5 = nouamghar eu5 = arguin } # ANATE -> Nouamghar [1.4 fill: arguin under CK3 impassable_mountains TIRIS_DESERT, joined to neighbour]
 	link = { autogenerated = yes ck3 = 6797 eu5 = nouakchott } # DHRAINA -> Nouakchott
 	link = { autogenerated = yes ck3 = 8032 eu5 = notse } # AMEZDOFE -> Notse
 	link = { autogenerated = yes ck3 = 10675 eu5 = noto_jap } # KASHIMA -> Noto
@@ -5420,7 +5418,7 @@
 	link = { autogenerated = yes ck3 = 9192 ck3 = 9193 eu5 = nenying } # KAMRU_2, BANAM -> Nenying
 	link = { autogenerated = yes ck3 = 11879 ck3 = 12481 eu5 = nemptu } # FIC_EMAN_YEMANSHUI, FIC_EMAN_CHORIPI -> Nemptu
 	link = { autogenerated = yes ck3 = 11672 eu5 = nemeri eu5 = xunhe } # FIC_AMUR_FULUNSHAN -> Nemeri, Xunhe
-	link = { autogenerated = yes ck3 = 8087 eu5 = nembe eu5 = warri } # NEMBE -> Nembe, Warri
+	link = { autogenerated = yes ck3 = 8087 eu5 = nembe eu5 = warri eu5 = brass } # NEMBE -> Nembe, Warri [1.4 fill: brass under CK3 impassable_mountains NIGER_MARSHES, joined to neighbour]
 	link = { autogenerated = yes ck3 = 6624 ck3 = 6631 eu5 = nema } # BOU_KHZAMA, AWGHAM -> Nema
 	link = { autogenerated = yes ck3 = 8362 ck3 = 8369 eu5 = nekemte } # INNARYA, JIBAT -> Nekemte
 	link = { autogenerated = yes ck3 = 10041 eu5 = neixiang eu5 = huayuantou eu5 = xixia } # NANYANG -> Neixiang, Huayuantou, Xixia
@@ -5544,7 +5542,7 @@
 	link = { autogenerated = yes ck3 = 5716 eu5 = mus } # MUSCH -> Mus
 	link = { autogenerated = yes ck3 = 925 eu5 = murwara } # BAHORIBAND -> Murwara
 	link = { autogenerated = yes ck3 = 12648 eu5 = muroto_cape eu5 = tenjin_cape } # Tosa Bay -> Muroto Cape, Tenjin Cape
-	link = { autogenerated = yes ck3 = 7011 eu5 = muromtsevo } # KULEMA -> Muromtsevo
+	link = { autogenerated = yes ck3 = 7011 eu5 = muromtsevo eu5 = usa_reka } # KULEMA -> Muromtsevo [1.4 fill: usa_reka overlaps CK3 KULEMA, CHECK: no mapped neighbours]
 	link = { autogenerated = yes ck3 = 9035 ck3 = 9032 ck3 = 9034 ck3 = 9036 ck3 = 9033 eu5 = murgo } # SUMDO, SUMNA, SUMNAL, CHUNGTASH, THALDAT -> Murgo
 	link = { autogenerated = yes ck3 = 7964 eu5 = murghab eu5 = sarikol } # MUJI -> Murghab, Sarikol
 	link = { autogenerated = yes ck3 = 4108 eu5 = murcheh_khvort eu5 = nimvar } # WAZWAN -> Murcheh Khovrt, Nimvar
@@ -5608,7 +5606,7 @@
 	link = { autogenerated = yes ck3 = 5680 eu5 = morphou } # SOLI_CYP -> Morphou
 	link = { autogenerated = yes ck3 = 8140 ck3 = 8139 ck3 = 8143 ck3 = 8155 eu5 = morondo } # BORON-NORTH, BORON, BOU, WORODUGU_EAST -> Morondo
 	link = { autogenerated = yes ck3 = 3394 eu5 = moro_sindh } # MIR_RUKAN -> Sindhi Moro
-	link = { autogenerated = yes ck3 = 6866 eu5 = mornei eu5 = kujunung } # WADI_AZWA -> Mornei, Kujunung
+	link = { autogenerated = yes ck3 = 6866 eu5 = mornei eu5 = kujunung eu5 = aoukale } # WADI_AZWA -> Mornei, Kujunung [1.4 fill: aoukale under CK3 impassable_mountains Central Africa, joined to neighbour]
 	link = { autogenerated = yes ck3 = 8383 eu5 = mormor } # DUMALI -> Mormor
 	link = { autogenerated = yes ck3 = 11200 eu5 = mori_celebes } # SUL_PANGA -> Mori
 	link = { autogenerated = yes ck3 = 7543 eu5 = mori_baridag } # BAIBALIK -> Mori Baridag
@@ -5723,9 +5721,9 @@
 	link = { autogenerated = yes ck3 = 11433 eu5 = mergui eu5 = tenasserim } # THAI_MERGUI -> Mergui, Tenasserim
 	link = { autogenerated = yes ck3 = 2889 eu5 = mergentheim eu5 = tauberbischofsheim } # MERGENTHEIM -> Mergentheim, Tauberbischofsheim
 	link = { autogenerated = yes ck3 = 11674 eu5 = mergen } # FIC_AMUR_HEISENLIN -> Mergen
-	link = { autogenerated = yes ck3 = 11607 eu5 = enhe_hada eu5 = pangu eu5 = emuer eu5 = mohe } # FIC_MONG_EMURGOL -> Enhe Hada, Pangu, Emuer, Mohe
+	link = { autogenerated = yes ck3 = 11607 eu5 = enhe_hada eu5 = pangu eu5 = emuer eu5 = mohe eu5 = urkan } # FIC_MONG_EMURGOL -> Enhe Hada, Pangu, Emuer, Mohe [1.4 fill: urkan overlaps CK3 FIC_MONG_EMURGOL, CHECK: no mapped neighbours]
 	link = { autogenerated = yes ck3 = 11611 eu5 = merelka } # FIC_MONG_KAMARAEKH -> Merelka
-	link = { autogenerated = yes ck3 = 8464 eu5 = merca eu5 = qoryooley } # WARSHEIKH -> Merca, Qoryooley
+	link = { autogenerated = yes ck3 = 8464 eu5 = merca eu5 = qoryooley eu5 = warsheikh } # WARSHEIKH -> Merca, Qoryooley [1.4 fill: warsheikh overlaps CK3 WARSHEIKH]
 	link = { autogenerated = yes ck3 = 2954 eu5 = merano eu5 = silandro eu5 = imst } # BOZEN -> Merano, Silandro, Imst
 	link = { autogenerated = yes ck3 = 296 eu5 = meraker } # SKALSTUGAN -> Meraker
 	link = { autogenerated = yes ck3 = 2452 eu5 = meppel eu5 = wolvega } # STEENWIJK -> Meppel, Wolvega
@@ -5811,7 +5809,7 @@
 	link = { autogenerated = yes ck3 = 5936 ck3 = 5933 eu5 = marrat } # AR-RIKHA, QINNASRIN -> Ma'arrat an-Nu'man
 	link = { autogenerated = yes ck3 = 6825 ck3 = 6820 eu5 = maroua } # BINDIR, KALFOU -> Maroua
 	link = { autogenerated = yes ck3 = 9311 eu5 = markham } # BUMGYE -> Markham
-	link = { autogenerated = yes ck3 = 7446 eu5 = mariinsk } # YUTUR -> Mariinsk
+	link = { autogenerated = yes ck3 = 7446 eu5 = mariinsk eu5 = komsa eu5 = verkhneimbatsk } # YUTUR -> Mariinsk [1.4 fill: komsa overlaps CK3 YUTUR, CHECK: no mapped neighbours; verkhneimbatsk overlaps CK3 YUTUR, CHECK: no mapped neighbours]
 	link = { autogenerated = yes ck3 = 3033 ck3 = 3035 eu5 = marienstern } # BISCHOFSWERDA, RADEBEUL -> Marienstern
 	link = { autogenerated = yes ck3 = 3106 eu5 = maribor } # WINDISCHE_BUHEL -> Maribor
 	link = { autogenerated = yes ck3 = 6298 eu5 = marib } # BARAQISH -> Ma'rib
@@ -5878,7 +5876,7 @@
 	link = { autogenerated = yes ck3 = 3764 eu5 = malgara eu5 = rodoscuk } # RAIDESTOS -> Malgara, Rodoscuk
 	link = { autogenerated = yes ck3 = 8388 ck3 = 8387 eu5 = maldarede } # BOSHA, GAMBO -> Maldarede
 	link = { autogenerated = yes ck3 = 5384 eu5 = malaya_serdoba eu5 = mokshan eu5 = penza } # SERDOSK -> Malaya Serdoba, Mokshan, Penza
-	link = { autogenerated = yes ck3 = 5841 eu5 = malaya_ilesha eu5 = nizhnyaya_toyma eu5 = verkhnyaya_toyma } # USYORGA -> Malaya Ilesha, Nizhnyaya Toyma, Verkhnyaya Toyma
+	link = { autogenerated = yes ck3 = 5841 eu5 = malaya_ilesha eu5 = nizhnyaya_toyma eu5 = verkhnyaya_toyma eu5 = uftyuga } # USYORGA -> Malaya Ilesha, Nizhnyaya Toyma, Verkhnyaya Toyma [1.4 fill: uftyuga overlaps CK3 USYORGA]
 	link = { autogenerated = yes ck3 = 12668 eu5 = malatuna_point eu5 = moro_gulf eu5 = sibuguey_bay } # Moro Gulf -> Malatuna Point, Moro Gulf, Sibuguey Bay
 	link = { autogenerated = yes ck3 = 959 eu5 = malaren } # Malaren -> Malaren
 	link = { autogenerated = yes ck3 = 11356 eu5 = malang eu5 = trowulan } # JAV_KAHURIPAN -> Malang, Trowulan
@@ -6399,7 +6397,7 @@
 	link = { autogenerated = yes ck3 = 3065 eu5 = kozuchow eu5 = zielona_gora } # BYTOM -> Kozuchow, Zielona Gora
 	link = { autogenerated = yes ck3 = 3050 eu5 = kozle } # GLOGOWEK -> Kozle
 	link = { autogenerated = yes ck3 = 7847 eu5 = kozhikode eu5 = malapuram } # MERCARA -> Kozhikode, Malapuram
-	link = { autogenerated = yes ck3 = 7370 ck3 = 7369 ck3 = 7371 eu5 = kozhevnikovo } # CHERGANA, YUGAR, YONOIR -> Kozhevnikovo
+	link = { autogenerated = yes ck3 = 7370 ck3 = 7369 ck3 = 7371 eu5 = kozhevnikovo eu5 = melnikovo } # CHERGANA, YUGAR, YONOIR -> Kozhevnikovo [1.4 fill: melnikovo overlaps CK3 YONOIR]
 	link = { autogenerated = yes ck3 = 3668 eu5 = kozelj eu5 = visesav } # ZAJECAR -> Kozelj, Kladovo
 	link = { autogenerated = yes ck3 = 3521 eu5 = kozara } # KRUPA -> Kozara
 	link = { autogenerated = yes ck3 = 5698 eu5 = koyulhisar eu5 = mesudiye eu5 = niksar } # NEOCAESARA -> Koyulhisar, Mesudiye, Niksar
@@ -6541,7 +6539,7 @@
 	link = { autogenerated = yes ck3 = 3650 eu5 = strumica } # STRUMICA -> Strumica
 	link = { autogenerated = yes ck3 = 5903 eu5 = kilis } # QURUS -> Kilis
 	link = { autogenerated = yes ck3 = 10725 eu5 = kikuta } # TAGA_HITACHI -> Kikuta
-	link = { autogenerated = yes ck3 = 5395 eu5 = kiknur eu5 = tonshayevo eu5 = uren eu5 = yaransk eu5 = bolshaya_yakshanga eu5 = koksharov } # TSAREVOKOKCHAISK -> Kiknur, Tonshayevo, Uren, Yaransk, Bolshaya Yakshanga, Koksharov
+	link = { autogenerated = yes ck3 = 5395 eu5 = kiknur eu5 = tonshayevo eu5 = uren eu5 = yaransk eu5 = bolshaya_yakshanga eu5 = koksharov eu5 = orlov } # TSAREVOKOKCHAISK -> Kiknur, Tonshayevo, Uren, Yaransk, Bolshaya Yakshanga, Koksharov [1.4 fill: orlov under CK3 impassable_mountains Siberian Wastes, joined to neighbour]
 	link = { autogenerated = yes ck3 = 3865 eu5 = kikinda } # CSONGRAD -> Kikinda
 	link = { autogenerated = yes ck3 = 455 eu5 = kiestinki eu5 = kovda } # TIIKSJARVI -> Kiestinki, Kovda
 	link = { autogenerated = yes ck3 = 424 eu5 = kiemi eu5 = rovaniemi } # DUORTNUS -> Kiemi, Rovaniemi
@@ -6567,7 +6565,7 @@
 	link = { autogenerated = yes ck3 = 4542 eu5 = khiyav } # UNAR -> Khiyav
 	link = { autogenerated = yes ck3 = 11600 ck3 = 11599 eu5 = khirkhira } # FIC_MONG_TOMORELS, FIC_MONG_MONGOTALBAI -> Khirkhira
 	link = { autogenerated = yes ck3 = 7554 eu5 = khimni } # GALUUT_NUUR -> Khimni
-	link = { autogenerated = yes ck3 = 7696 eu5 = khilgoson } # OUNGO -> Khilgoson
+	link = { autogenerated = yes ck3 = 7696 eu5 = khilgoson eu5 = khilgo } # OUNGO -> Khilgoson [1.4 fill: khilgo under CK3 impassable_mountains IMPASSABLE Mongolian wasteland 1, joined to neighbour]
 	link = { autogenerated = yes ck3 = 5740 eu5 = khikhani eu5 = savsat } # ARTHANUJI -> Khikhani, Savsat
 	link = { autogenerated = yes ck3 = 1247 eu5 = khiching eu5 = nilagiri eu5 = rairangpur } # KHIJJINGA -> Khiching, Nilagiri, Rairangur
 	link = { autogenerated = yes ck3 = 1286 eu5 = kherla } # KHERLA -> Kherla
@@ -6965,7 +6963,7 @@
 	link = { autogenerated = yes ck3 = 3453 eu5 = jind eu5 = kaithal } # STHANISVARA -> Jind, Kaithal
 	link = { autogenerated = yes ck3 = 10356 eu5 = jincheng_zezhou eu5 = xiuwu eu5 = gaoping } # JI_2 -> Jincheng, Xiuwu, Gaoping
 	link = { autogenerated = yes ck3 = 9958 eu5 = jinan } # GORYEO_JEOLLA_JILLYE -> Jinan
-	link = { autogenerated = yes ck3 = 11610 ck3 = 11609 eu5 = jiliu } # FIC_MONG_BANOUHE, FIC_MONG_BANUKHOL -> Jiliu
+	link = { autogenerated = yes ck3 = 11610 ck3 = 11609 eu5 = jiliu eu5 = yakesa } # FIC_MONG_BANOUHE, FIC_MONG_BANUKHOL -> Jiliu [1.4 fill: yakesa overlaps CK3 FIC_MONG_BANUKHOL]
 	link = { autogenerated = yes ck3 = 9372 ck3 = 9362 ck3 = 9370 ck3 = 9376 eu5 = jilibulake } # DRAKBUK, MARCHU, DANGLA, DAMZHUNG -> Jilibulake
 	link = { autogenerated = yes ck3 = 7950 eu5 = jijial eu5 = dasu } # CHILAS -> Jijial, Dasu
 	link = { autogenerated = yes ck3 = 10266 ck3 = 10264 ck3 = 10265 ck3 = 12361 eu5 = jiezhou } # CHANGDAO, JIANGLI, TONGGU, SHANGLU -> Jiezhou
@@ -7080,7 +7078,7 @@
 	link = { autogenerated = yes ck3 = 8063 ck3 = 8062 eu5 = iwo } # ABEOKUTA, IBADAN -> Iwo
 	link = { autogenerated = yes ck3 = 10719 eu5 = iwaki eu5 = naraha } # IWAKI -> Iwaki, Naraha
 	link = { autogenerated = yes ck3 = 10650 eu5 = iwafune } # IWAFUNE -> Iwafune
-	link = { autogenerated = yes ck3 = 8764 eu5 = ivrea eu5 = lanzo } # SANTHIA -> Ivrea, Lanzo
+	link = { autogenerated = yes ck3 = 8764 eu5 = ivrea eu5 = lanzo eu5 = chatillonaos } # SANTHIA -> Ivrea, Lanzo [1.4 fill: chatillonaos under CK3 impassable_mountains ALPS 3, joined to neighbour]
 	link = { autogenerated = yes ck3 = 8788 eu5 = ivalo eu5 = suonikyla } # SUENEKELE -> Ivalo, Suonikyla
 	link = { autogenerated = yes ck3 = 11749 ck3 = 11752 eu5 = itu_jilin } # FIC_LIAO_FUYUNAN, LIAO_XINZHOU -> Itu
 	link = { autogenerated = yes ck3 = 207 eu5 = itis } # SYSMA -> Itis
@@ -7095,7 +7093,7 @@
 	link = { autogenerated = yes ck3 = 3398 eu5 = islamkot eu5 = vingur } # AMARKOT -> Islamkot, Vingur
 	link = { autogenerated = yes ck3 = 4406 eu5 = ishtixon } # QATWAN -> Ishtixon
 	link = { autogenerated = yes ck3 = 5432 eu5 = ishkul } # KUMERTAU -> Ishkul
-	link = { autogenerated = yes ck3 = 7956 eu5 = ishkoman eu5 = nagar } # BALTIT -> Ishkoman, Nagar
+	link = { autogenerated = yes ck3 = 7956 eu5 = ishkoman eu5 = nagar eu5 = altit } # BALTIT -> Ishkoman, Nagar [1.4 fill: altit under CK3 impassable_mountains KUNLUNSHAN, joined to neighbour]
 	link = { autogenerated = yes ck3 = 5427 eu5 = ishimbay eu5 = malyy_uran eu5 = meleuz eu5 = sterlibashevo } # BOL_URAN -> Ishimbay, Malyy Uran, Meleuz, Sterlibashevo
 	link = { autogenerated = yes ck3 = 12577 eu5 = ishikari_bay eu5 = ofuyu_cape eu5 = rishiri_channel } # Japan Basin -> Ishikari Bay, Ofuyu Cape, Rishiri Channel
 	link = { autogenerated = yes ck3 = 10908 eu5 = ishanapura eu5 = koh_ker eu5 = preah_khan_kompong_svay } # KOH_KER -> Ishanapura, Koh Ker, Preah Kham Kompong Svay
@@ -7734,7 +7732,7 @@
 	link = { autogenerated = yes ck3 = 8769 eu5 = glommadal eu5 = hamar eu5 = kongsvinger } # STANGE -> Glommadalen, Hamar, Kongsvinger
 	link = { autogenerated = yes ck3 = 982 eu5 = glettinga_point eu5 = north_eastern_atlantic18 eu5 = stokks_point } # Coast of Iceland -> Glettinga Point, North Eastern Atlantic, Stokks Point
 	link = { autogenerated = yes ck3 = 3039 eu5 = glauchau eu5 = zwickau } # REICHENBACH -> Glauchau, Zwickau
-	link = { autogenerated = yes ck3 = 2788 eu5 = glarus eu5 = toggenburg eu5 = altdorf } # WERDENBURG -> Glarus, Toggenburg, Altdorf
+	link = { autogenerated = yes ck3 = 2788 eu5 = glarus eu5 = toggenburg eu5 = altdorf eu5 = brig } # WERDENBURG -> Glarus, Toggenburg, Altdorf [1.4 fill: brig under CK3 impassable_mountains ALPS 3, joined to neighbour]
 	link = { autogenerated = yes ck3 = 3500 eu5 = glamoc } # GLAMOC -> Dlamoc
 	link = { autogenerated = yes ck3 = 672 eu5 = gladzor eu5 = khor_virap } # DVIN -> Gladzor, Khor Virap
 	link = { autogenerated = yes ck3 = 72 eu5 = gladsax } # TOMMERUP -> Gladsax
@@ -8238,7 +8236,7 @@
 	link = { autogenerated = yes ck3 = 10274 eu5 = dongan } # CANGWU -> Dong'anshui
 	link = { autogenerated = yes ck3 = 10992 eu5 = dong_si_maha_phot } # CHACHOENGSOO -> Dong Si Maha Phot
 	link = { autogenerated = yes ck3 = 975 eu5 = donegal_bay eu5 = erris_head } # Donegal Bay -> Donegal Bay, Erris Head
-	link = { autogenerated = yes ck3 = 5466 eu5 = dondykar eu5 = falenki eu5 = suna eu5 = uni eu5 = ural_nema eu5 = ust_cheptsa eu5 = kholunitsky eu5 = vyatka } # KOLYN -> Dondykar, Falenki, Suna, Uni, Nema, Ust-Cheptsa, Kholunitsky, Vyatka
+	link = { autogenerated = yes ck3 = 5466 eu5 = dondykar eu5 = falenki eu5 = suna eu5 = uni eu5 = ural_nema eu5 = ust_cheptsa eu5 = kholunitsky eu5 = vyatka eu5 = slobodskoy } # KOLYN -> Dondykar, Falenki, Suna, Uni, Nema, Ust-Cheptsa, Kholunitsky, Vyatka [1.4 fill: slobodskoy under CK3 impassable_mountains Siberian Wastes, joined to neighbour]
 	link = { autogenerated = yes ck3 = 4146 eu5 = domazlice eu5 = klatovy } # DOMAZLICE -> Domazlice, Klatovy
 	link = { autogenerated = yes ck3 = 5280 eu5 = domakha eu5 = shyrokyne } # MARIUPOL -> Domakha, Shyrokyne
 	link = { autogenerated = yes ck3 = 8490 ck3 = 8454 ck3 = 8492 eu5 = dolo } # GESTRO, LOWER_DAWA, GANALE -> Dolo
@@ -8418,7 +8416,7 @@
 	link = { autogenerated = yes ck3 = 9338 eu5 = dawu } # NIBA -> Dawu
 	link = { autogenerated = yes ck3 = 4254 eu5 = dawlat_abad eu5 = sar_pol } # ANBAR-GUZGANI -> Dawlat Abad, Sar-e Pol
 	link = { autogenerated = yes ck3 = 5108 eu5 = davyd_haradok eu5 = hlynne eu5 = olevsk eu5 = stolin } # LELCHYTSY -> Davyd-Haradok, Hlynne, Olevsk, Stolin
-	link = { ck3 = 13284 eu5 = zuoz } # SONDRIO -> Zuoz
+	link = { ck3 = 13284 eu5 = zuoz eu5 = chiavenna } # SONDRIO -> Zuoz [1.4 fill: chiavenna under CK3 impassable_mountains ALPS 4, joined to neighbour]
 	link = { ck3 = 13285 eu5 = tarasp } # VAL_MONASTERO -> Tarasp
 	link = { ck3 = 13286 eu5 = bormio } # BORMIO -> Bormio
 	link = { autogenerated = yes ck3 = 2055 eu5 = davos eu5 = ilanz eu5 = chur } # CHUR -> Davos, Ilanz, Chur
@@ -8439,7 +8437,7 @@
 	link = { autogenerated = yes ck3 = 10210 ck3 = 9466 eu5 = dartsedo } # BEILU_2, ZAINLHA -> Dartsedo
 	link = { autogenerated = yes ck3 = 9447 eu5 = dartang } # GADE -> Dartang
 	link = { autogenerated = yes ck3 = 4262 eu5 = darrehshahr eu5 = kuhdast eu5 = sarab_dowreh } # ALISHTAR -> Darreh Shahr, Kuhdasht, Sarab-e Dowreh
-	link = { autogenerated = yes ck3 = 7966 ck3 = 7967 eu5 = daroot_korgon } # ULUGQAT, TEREK -> Daroot Korgon
+	link = { autogenerated = yes ck3 = 7966 ck3 = 7967 eu5 = daroot_korgon eu5 = muksu } # ULUGQAT, TEREK -> Daroot Korgon [1.4 fill: muksu under CK3 impassable_mountains PERSIAN IMPASSABLE TERRAIN 3, joined to neighbour]
 	link = { ck3 = 13381 eu5 = mirecourt } # MIRECOURT -> Mirecourt
 	link = { autogenerated = yes ck3 = 2715 eu5 = darney } # VAUDEMONT -> Darney
 	link = { autogenerated = yes ck3 = 2736 eu5 = darmstadt eu5 = oppenheim } # BESENSHEIM -> Darmstadt, Oppenheim
@@ -9210,7 +9208,7 @@
 	link = { autogenerated = yes ck3 = 11544 ck3 = 11543 eu5 = bishreit } # FIC_MONG_TARKHAIDAM, FIC_MONG_ICHAR_EKIN -> Bishreit
 	link = { autogenerated = yes ck3 = 859 eu5 = bishnupur } # VISNUPURA -> Bishnupur
 	link = { autogenerated = yes ck3 = 10446 eu5 = bishan } # BA -> Bishan
-	link = { autogenerated = yes ck3 = 7743 ck3 = 7746 ck3 = 7747 ck3 = 7749 ck3 = 7671 ck3 = 7744 ck3 = 7670 ck3 = 7672 eu5 = biryusa } # KHOIDKHILIIN, NARSGOL, MOSON_KHOLTOS, TSARTSANMOD, MIIRCHUN, TAGUL, TOFALARIA, IKH_ORGIL -> Biryusa
+	link = { autogenerated = yes ck3 = 7743 ck3 = 7746 ck3 = 7747 ck3 = 7749 ck3 = 7671 ck3 = 7744 ck3 = 7670 ck3 = 7672 eu5 = biryusa eu5 = inbatskoye } # KHOIDKHILIIN, NARSGOL, MOSON_KHOLTOS, TSARTSANMOD, MIIRCHUN, TAGUL, TOFALARIA, IKH_ORGIL -> Biryusa [1.4 fill: inbatskoye overlaps CK3 KHOIDKHILIIN, CHECK: no mapped neighbours]
 	link = { autogenerated = yes ck3 = 911 eu5 = birugarh } # RATU -> Birugarh
 	link = { autogenerated = yes ck3 = 9296 ck3 = 9297 eu5 = biru } # ARXOG, BAQEN -> Biru
 	link = { autogenerated = yes ck3 = 817 eu5 = birpara eu5 = jalpaiguri eu5 = panchagarh } # NALRAJAR_GARH -> Birpara, Jalpaiguri, Panchagarh
@@ -9631,7 +9629,7 @@
 	link = { autogenerated = yes ck3 = 10920 eu5 = bal_cattinon eu5 = chan_bo } # PHUOC_TUY -> Bal Cattinon, Chan Bo
 	link = { autogenerated = yes ck3 = 4788 eu5 = bakusaya } # BADARAYA -> Bukusaya
 	link = { autogenerated = yes ck3 = 5068 eu5 = bakota eu5 = horodok } # HORODOK -> Bakota, Horodok
-	link = { autogenerated = yes ck3 = 6824 eu5 = bakka eu5 = rei_bouba eu5 = yola } # BIBEMI -> Bakka, Rei-Bouba, Yola
+	link = { autogenerated = yes ck3 = 6824 eu5 = bakka eu5 = rei_bouba eu5 = yola eu5 = kontcha eu5 = poli } # BIBEMI -> Bakka, Rei-Bouba, Yola [1.4 fill: kontcha under CK3 impassable_mountains Central Africa, joined to neighbour; poli under CK3 impassable_mountains Central Africa, joined to neighbour]
 	link = { autogenerated = yes ck3 = 564 eu5 = bakhmut eu5 = kreminna eu5 = lysychansk } # BAKHMUT -> Bakhmut, Kreminna, Lysychansk
 	link = { autogenerated = yes ck3 = 5195 eu5 = bakhmach eu5 = ichnia eu5 = melnya eu5 = voronizh_chernihiv } # KONOTOP -> Bakhmach, Ichnia, Melnya, Voronizh
 	link = { autogenerated = yes ck3 = 4210 eu5 = bakharz eu5 = torbat_e_jam } # BUZJAN -> Bakharz, Torbat-e Jam
@@ -9834,7 +9832,7 @@
 	link = { autogenerated = yes ck3 = 11093 eu5 = aryaru eu5 = bang_keng } # NHAN -> Aryaru, Bang Keng
 	link = { autogenerated = yes ck3 = 8781 eu5 = arvidsjaur } # UME -> Arvidsjaur
 	link = { autogenerated = yes ck3 = 11127 eu5 = arut eu5 = bulik eu5 = hulu_lamandau eu5 = hulu_seruyan } # BOR_SERUYAN -> Arut, Bulik, Hulu Lamandau, Hulu Seruyan
-	link = { autogenerated = yes ck3 = 12802 eu5 = arusha eu5 = usangi } # KILIMANJARO -> Arusha, Usangi
+	link = { autogenerated = yes ck3 = 12802 eu5 = arusha eu5 = usangi eu5 = east_aasax } # KILIMANJARO -> Arusha, Usangi [1.4 fill: east_aasax under CK3 impassable_mountains , joined to neighbour]
 	link = { autogenerated = yes ck3 = 7808 eu5 = aruppukkottai eu5 = thondi } # SIVAGANGA -> Aruppukkottai, Thondi
 	link = { autogenerated = yes ck3 = 11639 ck3 = 11637 ck3 = 11638 ck3 = 11640 eu5 = arun } # FIC_AMUR_CAOQIU, FIC_AMUR_GANHEYANG, FIC_AMUR_JIAHUANGTOU, FIC_AMUR_XINENER -> Arun
 	link = { autogenerated = yes ck3 = 12725 eu5 = aru_bay eu5 = cape_bangsi eu5 = perak_coast } # Strait of Malacca -> Aru Bay, Cape Bangsi, Perak Coast
@@ -10364,7 +10362,7 @@
 	link = { autogenerated = yes ck3 = 634 eu5 = abo_skargard eu5 = alands_hav } # Archipelago Sea -> Abo Skargard, Alands Hav
 	link = { autogenerated = yes ck3 = 4209 eu5 = abiz eu5 = zozan } # KHAWAF -> Abiz, Zuzan
 	link = { autogenerated = yes ck3 = 8297 eu5 = abiy_addi } # TEKEZE -> Abiy Addi
-	link = { autogenerated = yes ck3 = 6236 eu5 = abil eu5 = tanomah } # JURASH -> 'Abil, Tanuma
+	link = { autogenerated = yes ck3 = 6236 eu5 = abil eu5 = tanomah eu5 = bariq } # JURASH -> 'Abil, Tanuma [1.4 fill: bariq under CK3 impassable_mountains JIBAL-AL-HIJAZI, joined to neighbour]
 	link = { autogenerated = yes ck3 = 6237 eu5 = abha eu5 = al_harjah eu5 = al_maddah eu5 = khaybar_janoub eu5 = sabt_bani_bishr eu5 = muhayil eu5 = rijal_almaa } # KUTHBA -> 'Abha, Al-0arja, Al-Maddah, 0aybar al-Janub, Sabt Bani Bishr, Mu0ayil, Rijal Alma'
 	link = { autogenerated = yes ck3 = 6863 eu5 = djedaa } # WARA -> Djedaa
 	link = { autogenerated = yes ck3 = 6864 eu5 = ouara } # WADAI -> Ouara
