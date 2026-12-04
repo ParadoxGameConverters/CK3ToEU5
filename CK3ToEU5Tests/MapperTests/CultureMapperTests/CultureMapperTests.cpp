@@ -92,3 +92,20 @@ TEST(Mappers_CultureMapperTests, NonRegionalNonReligiousMatchSkipsQualifiedRules
 
 	EXPECT_EQ("karelian", mapper.cultureNonRegionalNonReligiousMatch("finnish", "sami_pagan", {"finland_area"}, ""));
 }
+
+TEST(Mappers_CultureMapperTests, OneToOneRussiansAreRuthenianButMuscovyStaysMuscovite)
+{
+	// The two rules culture_map.txt ships for russian.
+	std::stringstream input;
+	input << "link = { eu5 = muscovite ck3 = russian region = moscow_area region = suzdal_area region = vladimir_area region = tver_area "
+				"region = yaroslavl_area region = nizhny_novgorod_area }\n";
+	input << "link = { eu5 = ruthenian ck3 = russian }";
+	mappers::CultureMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_EQ("muscovite", mapper.cultureMatch("russian", "", {"moscow", "moscow_area", "russian_region"}, ""));
+	EXPECT_EQ("muscovite", mapper.cultureMatch("russian", "", {"tver", "tver_area", "russian_region"}, ""));
+	EXPECT_EQ("ruthenian", mapper.cultureMatch("russian", "", {"kyiv", "right_bank_ukraine_area", "ruthenia_region"}, ""));
+	EXPECT_EQ("ruthenian", mapper.cultureMatch("russian", "", {"novgorod", "west_novgorod_area", "russian_region"}, ""));
+	EXPECT_EQ("ruthenian", mapper.cultureMatch("russian", "", {"lubeck", "holstein_area"}, "")); // Russians abroad too.
+}

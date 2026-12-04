@@ -170,10 +170,11 @@ link = { eu5 = mandean_culture ck3 = mandaean }
 link = { eu5 = coptic_culture ck3 = ancient_egyptian ck3 = remenkimi }
 
 # East Slavic
-# EU5 splits the Rus into eleven cultures where CK3 has russian, ilmenian, severian and volhynian. One to one, russian goes
-# to ruthenian, the Kievan heir. Muscovite, ryazanian, pomor, smolenskian, polatskian, polesian and halychian are then reached
-# only through the regional map (culture_map_regional.txt) or a rule here. Uncomment to keep Muscovy Muscovite:
-# link = { eu5 = muscovite ck3 = russian region = moscow_area region = suzdal_area region = vladimir_area region = tver_area region = yaroslavl_area region = nizhny_novgorod_area }
+# EU5 splits the Rus into a dozen cultures where CK3 has russian, ilmenian, severian and volhynian. One to one, russian goes
+# to ruthenian, the Kievan heir, except in Muscovy's heartland, which stays Muscovite: the one area rule we keep, so that
+# Muscovy exists at all. Ryazanian, pomor, smolenskian, polatskian, polesian and halychian come only through the regional map
+# (culture_map_regional.txt) or a rule here.
+link = { eu5 = muscovite ck3 = russian region = moscow_area region = suzdal_area region = vladimir_area region = tver_area region = yaroslavl_area region = nizhny_novgorod_area }
 link = { eu5 = ruthenian ck3 = russian }
 link = { eu5 = novgorodian ck3 = ilmenian ck3 = novgorodian }
 link = { eu5 = severian ck3 = severian }
