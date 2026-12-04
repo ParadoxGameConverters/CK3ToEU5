@@ -4,7 +4,8 @@
 #include <filesystem>
 #include <set>
 
-// configurables/shatter_empires.txt: shatter_empires = { e_japan }. Which empires break up when the configuration says "Custom".
+// configurables/shatter_empires.txt: shatter_empires = { h_china e_mongol_empire }. Which empires (or hegemonies) break up when the configuration says
+// "Custom".
 namespace mappers
 {
 class ShatterEmpiresMapper: commonItems::parser
