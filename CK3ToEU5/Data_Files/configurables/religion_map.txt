@@ -220,9 +220,6 @@ link = { eu5 = sanjiao ck3 = mohism }
 #############
 # Mods
 #############
-# Mod: Sunset Invasion
-link = { eu5 = nahuatl ck3 = cult_of_tlaloc ck3 = cult_of_tezcatlipoca ck3 = cult_of_quetzalcoatl }
-
 # Mod: East Asia Reboot
 link = { eu5 = lutheran ck3 = protestant }
 link = { eu5 = calvinist ck3 = reformed }

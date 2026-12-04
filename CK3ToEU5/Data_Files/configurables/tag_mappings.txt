@@ -1236,8 +1236,6 @@ link = { ck3 = h_eastern_roman_empire eu5 = BYZ }
 #link = { ck3 = d_warriors_perun eu4 = WOP }
 #link = { ck3 = d_zealots eu4 = ZLT }
 
-# Mod: Sunset Invasion
-
 # Some more things
 #link = { ck3 = k_daneland eu4 = DNL } # Daneland
 #link = { ck3 = k_mordvinia eu4 = MDV } # Mordvinia
