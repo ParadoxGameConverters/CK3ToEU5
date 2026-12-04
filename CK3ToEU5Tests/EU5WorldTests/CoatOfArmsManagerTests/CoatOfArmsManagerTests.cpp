@@ -53,3 +53,22 @@ TEST(EU5World_CoatOfArmsManagerTests, everyTextureIsFoundSubsIncluded)
 			  "gfx/coat_of_arms/patterns/pattern_checkers.dds",
 			  "gfx/coat_of_arms/colored_emblems/ce_lily.dds"));
 }
+
+TEST(EU5World_CoatOfArmsManagerTests, squareCK3TexturesAreNarrowedToTheFlag)
+{
+	const auto& coat = makeCoat(
+		 "pattern=\"pattern_solid.dds\" "
+		 "colored_emblem={ texture=\"ce_ck3_lion.dds\" instance={ position={ 0.3 0.4 } scale={ -0.6 0.6 } } } "
+		 "colored_emblem={ texture=\"ce_ck3_lion.dds\" } "
+		 "colored_emblem={ texture=\"ce_eu5_cross.dds\" instance={ scale={ 0.6 0.6 } } }",
+		 1);
+
+	const auto& body = EU5::CoatOfArmsManager::writeCoat(*coat, "", {"gfx/coat_of_arms/colored_emblems/ce_ck3_lion.dds"});
+
+	// Narrowed around its own centre, mirrored as it was.
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { position = { 0.3 0.4 } scale = { -0.4 0.6 } }\n"));
+	// CK3's default instance is the whole shield; on the flag, the middle two thirds.
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { scale = { 0.666667 1 } }\n"));
+	// EU5's own textures are drawn for the flag already.
+	EXPECT_THAT(body, testing::HasSubstr("scale = { 0.6 0.6 } }\n"));
+}

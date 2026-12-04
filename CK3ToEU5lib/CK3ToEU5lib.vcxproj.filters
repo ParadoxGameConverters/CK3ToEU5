@@ -85,6 +85,9 @@
     <Filter Include="EU5World\Loaders\AgeLoader">
       <UniqueIdentifier>{4c69fdf6-2540-014d-4e64-a3ecf294b15f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5World\Loaders\BuildingTypeLoader">
+      <UniqueIdentifier>{9a0971e8-bb5a-74e6-0769-518c3100652d}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5World\Loaders\CountrySetupLoader">
       <UniqueIdentifier>{e51d2e8f-ab10-91e0-8689-881ddebbf3be}</UniqueIdentifier>
     </Filter>
@@ -333,6 +336,9 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.cpp">
       <Filter>EU5World\Loaders\AgeLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.cpp">
+      <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.cpp">
       <Filter>EU5World\Loaders\CountrySetupLoader</Filter>
@@ -660,6 +666,9 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.h">
       <Filter>EU5World\Loaders\AgeLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.h">
+      <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.h">
       <Filter>EU5World\Loaders\CountrySetupLoader</Filter>

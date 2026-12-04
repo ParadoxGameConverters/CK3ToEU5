@@ -9,6 +9,8 @@
 namespace
 {
 const std::string coaFolder = "gfx/coat_of_arms/";
+// A square CK3 texture on a 3:2 EU5 flag: this narrow, it keeps its shape.
+constexpr double squareToFlag = 2.0 / 3.0;
 
 // A coat built on a parent says only what it does differently. Depth guards against a coat that is its own ancestor.
 const CK3::CoatOfArms& withPattern(const CK3::CoatOfArms& coat, int depth = 0)
@@ -34,11 +36,18 @@ void outNumbers(std::ostream& output, const std::string& key, const std::vector<
 	output << " }";
 }
 
-void outInstance(std::ostream& output, const CK3::EmblemInstance& instance, const std::string& indent)
+void outInstance(std::ostream& output, const CK3::EmblemInstance& instance, const std::string& indent, const double widthFactor = 1.0)
 {
 	output << indent << "instance = {";
 	outNumbers(output, "position", instance.getPosition());
-	outNumbers(output, "scale", instance.getScale());
+	auto scale = instance.getScale();
+	if (widthFactor != 1.0)
+	{
+		if (scale.empty())
+			scale = {1.0, 1.0};
+		scale[0] *= widthFactor;
+	}
+	outNumbers(output, "scale", scale);
 	outNumbers(output, "offset", instance.getOffset());
 	if (instance.getRotation() != 0.0)
 		output << " rotation = " << instance.getRotation();
@@ -47,7 +56,7 @@ void outInstance(std::ostream& output, const CK3::EmblemInstance& instance, cons
 	output << " }\n";
 }
 
-void outEmblem(std::ostream& output, const std::string& key, const CK3::Emblem& emblem, const std::string& indent)
+void outEmblem(std::ostream& output, const std::string& key, const CK3::Emblem& emblem, const std::string& indent, const bool square)
 {
 	output << indent << key << " = {\n";
 	if (emblem.getTexture())
@@ -64,13 +73,21 @@ void outEmblem(std::ostream& output, const std::string& key, const CK3::Emblem& 
 			output << " " << mask;
 		output << " }\n";
 	}
+	const auto widthFactor = square ? squareToFlag : 1.0;
 	for (const auto& instance: emblem.getInstances())
-		outInstance(output, instance, indent + "\t");
+		outInstance(output, instance, indent + "\t", widthFactor);
+	if (square && emblem.getInstances().empty())
+		output << indent << "\tinstance = { scale = { " << squareToFlag << " 1 } }\n"; // CK3's default: the whole shield.
 	output << indent << "}\n";
+}
+
+bool isSquare(const CK3::Emblem& emblem, const std::string& folder, const std::set<std::string>& squareTextures)
+{
+	return emblem.getTexture() && squareTextures.contains(coaFolder + folder + *emblem.getTexture());
 }
 } // namespace
 
-std::string EU5::CoatOfArmsManager::writeCoat(const CK3::CoatOfArms& coat, const std::string& indent)
+std::string EU5::CoatOfArmsManager::writeCoat(const CK3::CoatOfArms& coat, const std::string& indent, const std::set<std::string>& squareTextures)
 {
 	std::stringstream output;
 	const auto& base = withPattern(coat);
@@ -85,14 +102,14 @@ std::string EU5::CoatOfArmsManager::writeCoat(const CK3::CoatOfArms& coat, const
 	// A coat with no emblems of its own shows its parent's.
 	const auto& emblemSource = coat.getColoredEmblems().empty() && coat.getTexturedEmblems().empty() && coat.getSubs().empty() ? base : coat;
 	for (const auto& emblem: emblemSource.getTexturedEmblems())
-		outEmblem(output, "textured_emblem", emblem, indent);
+		outEmblem(output, "textured_emblem", emblem, indent, isSquare(emblem, "textured_emblems/", squareTextures));
 	for (const auto& emblem: emblemSource.getColoredEmblems())
-		outEmblem(output, "colored_emblem", emblem, indent);
+		outEmblem(output, "colored_emblem", emblem, indent, isSquare(emblem, "colored_emblems/", squareTextures));
 	for (const auto& sub: emblemSource.getSubs())
 		if (sub)
 		{
 			output << indent << "sub = {\n";
-			output << writeCoat(*sub, indent + "\t");
+			output << writeCoat(*sub, indent + "\t", squareTextures);
 			output << indent << "}\n";
 		}
 	for (const auto& instance: emblemSource.getInstances())
@@ -128,29 +145,34 @@ void EU5::CoatOfArmsManager::importCoats(const std::map<std::string, std::shared
 {
 	Log(LogLevel::Info) << "-> Copying out the heralds' work.";
 	std::set<std::string> textures;
-	auto coats = 0;
 	for (const auto& country: countries | std::views::values)
-	{
-		const auto& title = country->getSourceTitle();
-		if (!title || !title->getCoat())
-			continue;
-		country->getDetails().coatOfArms = writeCoat(*title->getCoat(), "\t");
-		textures.merge(getTextures(*title->getCoat()));
-		++coats;
-	}
+		if (const auto& title = country->getSourceTitle(); title && title->getCoat())
+			textures.merge(getTextures(*title->getCoat()));
 
+	std::set<std::string> squareTextures; // the ones we bring from CK3
 	auto missing = 0;
 	for (const auto& texture: textures)
 	{
 		if (eu5FS.GetActualFileLocation("main_menu/" + texture))
 			continue; // EU5 has it already.
 		if (const auto& ck3File = ck3FS.GetActualFileLocation(texture))
+		{
 			texturesToCopy.emplace(std::filesystem::path("main_menu") / texture, *ck3File);
+			squareTextures.emplace(texture);
+		}
 		else
 		{
 			Log(LogLevel::Warning) << "Neither EU5 nor CK3 has " << texture << ". Coats using it will miss a piece.";
 			++missing;
 		}
 	}
+
+	auto coats = 0;
+	for (const auto& country: countries | std::views::values)
+		if (const auto& title = country->getSourceTitle(); title && title->getCoat())
+		{
+			country->getDetails().coatOfArms = writeCoat(*title->getCoat(), "\t", squareTextures);
+			++coats;
+		}
 	Log(LogLevel::Info) << "<> " << coats << " coats of arms, " << texturesToCopy.size() << " CK3 textures to bring along, " << missing << " lost.";
 }
