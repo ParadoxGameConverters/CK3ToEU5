@@ -8,6 +8,7 @@ TEST(Mappers_DevWeightsMapperTests, WeightsDefaultToTheShippedValues)
 	EXPECT_DOUBLE_EQ(8, mapper.getDevFromHolding());
 	EXPECT_DOUBLE_EQ(4, mapper.getDevFromSize());
 	EXPECT_DOUBLE_EQ(0.5, mapper.getDevFromBuilding());
+	EXPECT_DOUBLE_EQ(0.1, mapper.getDevFromProsperity());
 }
 
 TEST(Mappers_DevWeightsMapperTests, WeightsCanBeLoaded)
@@ -16,12 +17,14 @@ TEST(Mappers_DevWeightsMapperTests, WeightsCanBeLoaded)
 	input << "dev_from_holding = 3\n";
 	input << "dev_from_size = 2.5\n";
 	input << "dev_from_building = 0.25\n";
+	input << "dev_from_prosperity = 0.2\n";
 	mappers::DevWeightsMapper mapper;
 	mapper.loadMappingRules(input);
 
 	EXPECT_DOUBLE_EQ(3, mapper.getDevFromHolding());
 	EXPECT_DOUBLE_EQ(2.5, mapper.getDevFromSize());
 	EXPECT_DOUBLE_EQ(0.25, mapper.getDevFromBuilding());
+	EXPECT_DOUBLE_EQ(0.2, mapper.getDevFromProsperity());
 }
 
 TEST(Mappers_DevWeightsMapperTests, BaronyDevelopmentFollowsTheFormula)

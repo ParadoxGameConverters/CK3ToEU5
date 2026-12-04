@@ -62,3 +62,16 @@ TEST(Mappers_LocationRankMapperTests, LinksWithoutRankAreSkipped)
 	EXPECT_EQ(1, mapper.getMappings().size());
 	EXPECT_EQ("town", mapper.getEU5LocationRank("castle_holding", 0, false));
 }
+
+TEST(Mappers_LocationRankMapperTests, ProsperityCanBeRequired)
+{
+	std::stringstream input;
+	input << "link = { eu5 = city ck3 = city_holding min_buildings = 20 min_prosperity = 60 }\n";
+	input << "link = { eu5 = town ck3 = city_holding min_buildings = 20 }\n";
+	mappers::LocationRankMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_EQ("city", mapper.getEU5LocationRank("city_holding", 20, false, 60));
+	EXPECT_EQ("town", mapper.getEU5LocationRank("city_holding", 20, false, 59));
+	EXPECT_EQ("town", mapper.getEU5LocationRank("city_holding", 20, false)); // no county, no prosperity
+}

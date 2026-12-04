@@ -20,13 +20,16 @@ void mappers::LocationRankMapping::registerKeys()
 	registerKeyword("min_buildings", [this](std::istream& theStream) {
 		minBuildings = commonItems::getInt(theStream);
 	});
+	registerKeyword("min_prosperity", [this](std::istream& theStream) {
+		minProsperity = commonItems::getInt(theStream);
+	});
 	registerKeyword("capital", [this](std::istream& theStream) {
 		capitalOnly = commonItems::getString(theStream) == "yes";
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-bool mappers::LocationRankMapping::match(const std::string& ck3Holding, const int buildingLevels, const bool isCapital) const
+bool mappers::LocationRankMapping::match(const std::string& ck3Holding, const int buildingLevels, const bool isCapital, const int prosperity) const
 {
 	if (eu5LocationRank.empty())
 		return false;
@@ -34,5 +37,5 @@ bool mappers::LocationRankMapping::match(const std::string& ck3Holding, const in
 		return false;
 	if (!ck3Holdings.empty() && !ck3Holdings.contains(ck3Holding))
 		return false;
-	return buildingLevels >= minBuildings;
+	return buildingLevels >= minBuildings && prosperity >= minProsperity;
 }

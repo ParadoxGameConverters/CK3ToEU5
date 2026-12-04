@@ -30,10 +30,13 @@ void mappers::LocationRankMapper::registerKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-std::optional<std::string> mappers::LocationRankMapper::getEU5LocationRank(const std::string& ck3Holding, const int buildingLevels, const bool isCapital) const
+std::optional<std::string> mappers::LocationRankMapper::getEU5LocationRank(const std::string& ck3Holding,
+	 const int buildingLevels,
+	 const bool isCapital,
+	 const int prosperity) const
 {
 	for (const auto& mapping: mappings)
-		if (mapping.match(ck3Holding, buildingLevels, isCapital))
+		if (mapping.match(ck3Holding, buildingLevels, isCapital, prosperity))
 			return mapping.getEU5LocationRank();
 	return std::nullopt;
 }

@@ -39,6 +39,7 @@ struct TownCandidate
 	int wantedRank = 0; // 0 rural, 1 town, 2 city: what the location rank mappings make of its best barony
 	int buildings = 0;  // of its best barony
 	bool capital = false;
+	int prosperity = 0; // of its CK3 county, 0-100
 };
 
 class LocationManager
@@ -58,6 +59,7 @@ class LocationManager
 	[[nodiscard]] const auto& getLocations() const { return locations; }
 	[[nodiscard]] std::set<std::string> getLocationNames() const;
 	[[nodiscard]] std::shared_ptr<CK3::Title> getSourceCounty(const std::string& location) const;
+	[[nodiscard]] int getProsperity(const std::string& location) const; // its CK3 county's, 0 if it has none
 
 	// The most votes win; a tie goes to the alphabetically first, so that two runs give the same map.
 	[[nodiscard]] static std::optional<std::string> pickWinner(const std::map<std::string, int>& votes);

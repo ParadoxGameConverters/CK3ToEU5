@@ -10,7 +10,8 @@ void mappers::DevWeightsMapper::loadMappingRules(const std::filesystem::path& fi
 	registerKeys();
 	parseFile(filePath);
 	clearRegisteredKeywords();
-	Log(LogLevel::Info) << "<> Development weights: holding " << devFromHolding << ", size " << devFromSize << ", building " << devFromBuilding << ".";
+	Log(LogLevel::Info) << "<> Development weights: holding " << devFromHolding << ", size " << devFromSize << ", building " << devFromBuilding
+							  << ", prosperity " << devFromProsperity << ".";
 }
 
 void mappers::DevWeightsMapper::loadMappingRules(std::istream& theStream)
@@ -30,6 +31,9 @@ void mappers::DevWeightsMapper::registerKeys()
 	});
 	registerKeyword("dev_from_building", [this](std::istream& theStream) {
 		devFromBuilding = commonItems::getDouble(theStream);
+	});
+	registerKeyword("dev_from_prosperity", [this](std::istream& theStream) {
+		devFromProsperity = commonItems::getDouble(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

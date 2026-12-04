@@ -98,6 +98,23 @@ TEST(EU5World_LocationManagerTests, capitalsAreTownsWhateverTheQuota)
 	EXPECT_FALSE(ranks.contains("sigtuna"));
 }
 
+TEST(EU5World_LocationManagerTests, capitalsCountAgainstTheQuotaAndProsperityBreaksTies)
+{
+	const std::vector<EU5::TownCandidate> candidates{
+		 {"uppsala", 0, 3, true},
+		 {"sigtuna", 1, 12, false, 20},
+		 {"visby", 1, 12, false, 80},
+		 {"kalmar", 1, 30, false, 10},
+	};
+
+	const auto& ranks = EU5::LocationManager::allotRanks(candidates, 0, 2);
+
+	EXPECT_EQ("town", ranks.at("uppsala")); // the capital takes one of the two
+	EXPECT_EQ("town", ranks.at("visby"));	 // the more prosperous before the better built
+	EXPECT_FALSE(ranks.contains("sigtuna"));
+	EXPECT_FALSE(ranks.contains("kalmar"));
+}
+
 TEST(EU5World_LocationManagerTests, onlyTheHighestBuiltBuildingsStay)
 {
 	const auto& picked = EU5::LocationManager::pickBuildings({{"barracks", 2}, {"marketplace", 5}, {"temple", 3}, {"castle", 1}}, 2);

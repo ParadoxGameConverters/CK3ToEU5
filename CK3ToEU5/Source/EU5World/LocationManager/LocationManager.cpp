@@ -104,6 +104,13 @@ std::shared_ptr<CK3::Title> EU5::LocationManager::getSourceCounty(const std::str
 	return nullptr;
 }
 
+int EU5::LocationManager::getProsperity(const std::string& location) const
+{
+	if (const auto& county = getSourceCounty(location); county && county->getCountyDetail())
+		return std::clamp(county->getCountyDetail()->getProsperity(), 0, 100);
+	return 0;
+}
+
 std::set<std::string> EU5::LocationManager::getGeography(const std::string& location, const RegionManager& regionManager)
 {
 	std::set<std::string> geography{location};
@@ -188,8 +195,11 @@ void EU5::LocationManager::importPops(const std::map<std::string, VanillaBlock>&
 
 std::map<std::string, std::string> EU5::LocationManager::allotRanks(std::vector<TownCandidate> candidates, int cities, int towns)
 {
+	// Capitals first: a realm is ruled from somewhere, and that somewhere counts against the quota like any other town. Then the
+	// biggest, the most prosperous, the most built up.
 	std::ranges::sort(candidates, [](const TownCandidate& lhs, const TownCandidate& rhs) {
-		return std::tie(rhs.wantedRank, rhs.buildings, lhs.location) < std::tie(lhs.wantedRank, lhs.buildings, rhs.location);
+		return std::tie(rhs.capital, rhs.wantedRank, rhs.prosperity, rhs.buildings, lhs.location) <
+				 std::tie(lhs.capital, lhs.wantedRank, lhs.prosperity, lhs.buildings, rhs.location);
 	});
 
 	std::map<std::string, std::string> ranks;
@@ -200,13 +210,11 @@ std::map<std::string, std::string> EU5::LocationManager::allotRanks(std::vector<
 			ranks.emplace(candidate.location, "city");
 			--cities;
 		}
-		else if (candidate.wantedRank >= 1 && towns > 0)
+		else if ((candidate.wantedRank >= 1 && towns > 0) || candidate.capital)
 		{
 			ranks.emplace(candidate.location, "town");
-			--towns;
+			--towns; // More capitals than towns would leave the quota below zero: then only capitals are towns.
 		}
-		else if (candidate.capital)
-			ranks.emplace(candidate.location, "town"); // A realm is ruled from somewhere. Capitals don't count against the quota.
 	}
 	return ranks;
 }
@@ -238,12 +246,12 @@ void EU5::LocationManager::importTowns(const std::map<std::string, VanillaBlock>
 			vanillaTowns += vanillaRank == 1;
 		}
 
-		TownCandidate candidate{name, 0, 0, capitals.contains(name)};
+		TownCandidate candidate{name, 0, 0, capitals.contains(name), getProsperity(name)};
 		for (const auto& province: sourceProvinces.at(name))
 		{
 			const auto buildings = province->countBuildings();
-			candidate.wantedRank =
-				 std::max(candidate.wantedRank, rankOrder(locationRankMapper.getEU5LocationRank(province->getHoldingType(), buildings, candidate.capital)));
+			candidate.wantedRank = std::max(candidate.wantedRank,
+				 rankOrder(locationRankMapper.getEU5LocationRank(province->getHoldingType(), buildings, candidate.capital, candidate.prosperity)));
 			candidate.buildings = std::max(candidate.buildings, buildings);
 		}
 		candidates.emplace_back(candidate);
@@ -328,7 +336,8 @@ void EU5::LocationManager::importDevelopment(const mappers::DevWeightsMapper& de
 			const auto holdingless = province->getHoldingType().empty() ? devWeightsMapper.getDevFromHolding() : 0.0;
 			return sum + devWeightsMapper.getBaronyDevelopment(province->getProvinceSize(), province->countBuildings()) - holdingless;
 		});
-		const auto development = total / static_cast<double>(provinces.size());
+		// Prosperity is the county's, and counts once however many baronies the location has.
+		const auto development = total / static_cast<double>(provinces.size()) + getProsperity(name) * devWeightsMapper.getDevFromProsperity();
 		location->setDevelopment(development);
 		developmentManager.setGeographicDevelopment(name, development, regionManager);
 	}
