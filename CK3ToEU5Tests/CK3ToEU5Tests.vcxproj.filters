@@ -13,6 +13,9 @@
     <Filter Include="EU5WorldTests">
       <UniqueIdentifier>{75157446-a0a8-4665-7f0b-361d1f436259}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5WorldTests\CountryManagerTests">
+      <UniqueIdentifier>{59c73e6f-220e-bde5-4240-1d4787000c36}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\DevelopmentManagerTests">
       <UniqueIdentifier>{57978d67-d5b7-93aa-4e22-17d606bddbd3}</UniqueIdentifier>
     </Filter>
@@ -45,6 +48,9 @@
     </Filter>
     <Filter Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests">
       <UniqueIdentifier>{fcff9e92-c1d1-9e77-ed73-808b076dd2eb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LocationManagerTests">
+      <UniqueIdentifier>{684d1b17-368c-c6df-0b3c-937068ba21d2}</UniqueIdentifier>
     </Filter>
     <Filter Include="EU5WorldTests\RegionManagerTests">
       <UniqueIdentifier>{4a226ecc-21a7-ffce-3ee4-7b4679cd6822}</UniqueIdentifier>
@@ -141,6 +147,9 @@
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp">
       <Filter>ConfigurationTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\CountryManagerTests\CountryManagerTests.cpp">
+      <Filter>EU5WorldTests\CountryManagerTests</Filter>
+    </ClCompile>
     <ClCompile Include="EU5WorldTests\DevelopmentManagerTests\DevelopmentManagerTests.cpp">
       <Filter>EU5WorldTests\DevelopmentManagerTests</Filter>
     </ClCompile>
@@ -188,6 +197,9 @@
     </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests\VanillaSetupLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\VanillaSetupLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LocationManagerTests\LocationManagerTests.cpp">
+      <Filter>EU5WorldTests\LocationManagerTests</Filter>
     </ClCompile>
     <ClCompile Include="EU5WorldTests\RegionManagerTests\AreaTests.cpp">
       <Filter>EU5WorldTests\RegionManagerTests</Filter>

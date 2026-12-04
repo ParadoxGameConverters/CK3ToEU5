@@ -4,6 +4,7 @@
 #include "CK3World/World.h"
 #include "CharacterManager/EU5Character.h"
 #include "Configuration.h"
+#include "CountryManager/CountryManager.h"
 #include "CountryManager/EU5Country.h"
 #include "CountrySetupLoader/CountrySetupLoader.h"
 #include "Date.h"
@@ -16,8 +17,10 @@
 #include "EU5NamedColorLoader/NamedColorLoader.h"
 #include "EU5ReligionLoader/ReligionLoader.h"
 #include "LocationManager/EU5Location.h"
+#include "LocationManager/LocationManager.h"
 #include "ModLoader/ModFilesystem.h"
 #include "RegionManager/RegionManager.h"
+#include "StartDateMapper/StartDateMapper.h"
 #include "VanillaSetupLoader/VanillaSetupLoader.h"
 
 /* The EU5 side. We load what EU5 has (map, cultures, religions, tags, the vanilla 1337 setup), then build countries, locations,
@@ -46,6 +49,9 @@ class World
 
   private:
 	void loadEU5Installation(const Configuration& configuration);
+	void loadMappers(const CK3::World& sourceWorld);
+	void setStartDate(const Configuration& configuration, const CK3::World& sourceWorld);
+	void convertCK3World(const CK3::World& sourceWorld);
 	void importVanillaWorld(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags);
 	void assignDiscovery(const std::set<std::string>& convertedLocations, Configuration::DISCOVEREDBY discoveredBy);
 
@@ -61,6 +67,19 @@ class World
 	VanillaSetupLoader vanillaSetup;
 	DevelopmentManager developmentManager;
 	DiscoveryManager discoveryManager;
+	CountryManager countryManager;
+	LocationManager locationManager;
+
+	mappers::ProvinceMapper provinceMapper;
+	mappers::TitleTagMapper titleTagMapper;
+	mappers::CountryRankMapper countryRankMapper;
+	mappers::GovernmentMapper governmentMapper;
+	mappers::SuccessionMapper successionMapper;
+	mappers::CultureMapper cultureMapper;
+	mappers::ReligionMapper religionMapper;
+	mappers::LocationRankMapper locationRankMapper;
+	mappers::BuildingMapper buildingMapper;
+	mappers::DevWeightsMapper devWeightsMapper;
 
 	date startDate = date("1337.4.1");
 	std::string playerTag;

@@ -8,11 +8,14 @@ EU5::World::World(const Configuration& configuration, const CK3::World& sourceWo
 	Log(LogLevel::Progress) << "45 %";
 
 	loadEU5Installation(configuration);
+	loadMappers(sourceWorld);
+	setStartDate(configuration, sourceWorld);
 	Log(LogLevel::Progress) << "55 %";
 
-	// Here CK3's realms become countries, its counties locations. What they take, vanilla loses.
-	std::set<std::string> convertedLocations;
-	std::set<std::string> reservedTags;
+	// Here CK3's realms become countries, its baronies locations. What they take, vanilla loses.
+	convertCK3World(sourceWorld);
+	const auto& convertedLocations = locationManager.getLocationNames();
+	const auto& reservedTags = countryManager.getTags();
 	Log(LogLevel::Progress) << "70 %";
 
 	assignDiscovery(convertedLocations, configuration.configBlock.discoveredBy);
@@ -71,4 +74,73 @@ void EU5::World::assignDiscovery(const std::set<std::string>& convertedLocations
 		country->getDetails().discovery = discoveryManager.getDiscovery(country->getLocations(), country->getDetails().capital, discoveredBy);
 	}
 	Log(LogLevel::Info) << "<> CK3's map spans " << discoveryManager.getCK3Regions().size() << " EU5 regions.";
+}
+
+void EU5::World::loadMappers(const CK3::World& sourceWorld)
+{
+	Log(LogLevel::Info) << "-> Loading the mappings.";
+	provinceMapper.loadProvinceMappings(mappers::ProvinceMapper::getMappingsFileForMods("configurables", sourceWorld.getMods()));
+	titleTagMapper.loadMappingRules("configurables/tag_mappings.txt");
+	countryRankMapper.loadMappingRules("configurables/country_rank_map.txt");
+	governmentMapper.loadMappingRules("configurables/government_map.txt");
+	successionMapper.loadMappingRules("configurables/succession_map.txt");
+	cultureMapper.loadMappingRules("configurables/culture_map.txt");
+	religionMapper.loadMappingRules("configurables/religion_map.txt");
+	locationRankMapper.loadMappingRules("configurables/location_rank_map.txt");
+	buildingMapper.loadMappingRules("configurables/building_map.txt");
+	devWeightsMapper.loadMappingRules("configurables/dev_weights.txt");
+
+	// New tags must not be anything EU5 already knows.
+	const auto& eu5Tags = countrySetupLoader.getCountrySetups() | std::views::keys;
+	titleTagMapper.registerReservedTags({eu5Tags.begin(), eu5Tags.end()});
+}
+
+void EU5::World::setStartDate(const Configuration& configuration, const CK3::World& sourceWorld)
+{
+	switch (configuration.configBlock.startDate)
+	{
+		case Configuration::STARTDATE::EU:
+			startDate = mappers::StartDateMapper::EU5_START_DATE;
+			break;
+		case Configuration::STARTDATE::CK:
+			startDate = sourceWorld.getConversionDate();
+			if (startDate < mappers::StartDateMapper::EU5_START_DATE || startDate > mappers::StartDateMapper::EU5_END_DATE)
+			{
+				Log(LogLevel::Warning) << "The save's date, " << startDate << ", is outside EU5's ages. Starting on " << mappers::StartDateMapper::EU5_START_DATE
+											  << " instead.";
+				startDate = mappers::StartDateMapper::EU5_START_DATE;
+			}
+			break;
+		case Configuration::STARTDATE::Manual: {
+			mappers::StartDateMapper startDateMapper;
+			startDateMapper.loadMappingRules("configurables/start_date.txt");
+			startDate = startDateMapper.getStartDate();
+			break;
+		}
+	}
+}
+
+void EU5::World::convertCK3World(const CK3::World& sourceWorld)
+{
+	countryManager.importCK3Realms(sourceWorld.getIndependentTitles(), titleTagMapper, provinceMapper);
+	locationManager.assignLocations(countryManager.getCountries(), provinceMapper, regionManager, defaultMapParser);
+	countryManager.dropLandless();
+	locationManager.importPops(vanillaSetup.getPops(), cultureMapper, religionMapper, regionManager);
+	countryManager.convertCountries(locationManager, countryRankMapper, governmentMapper, successionMapper, cultureMapper, religionMapper, regionManager);
+	locationManager.importTowns(vanillaSetup.getLocationSetups(), locationRankMapper, countryManager.getCapitals());
+	locationManager.importBuildings(buildingMapper);
+	locationManager.importDevelopment(devWeightsMapper, developmentManager, regionManager);
+
+	countries = countryManager.getCountries();
+	locations = locationManager.getLocations();
+	for (const auto& [key, texts]: countryManager.getLocalizations())
+		localizations[key] = texts;
+
+	if (const auto& playerTitle = sourceWorld.getPlayerTitle())
+		if (const auto& tag = titleTagMapper.getRegisteredTitleTags().find(*playerTitle);
+			 tag != titleTagMapper.getRegisteredTitleTags().end() && countries.contains(tag->second))
+		{
+			playerTag = tag->second;
+			Log(LogLevel::Info) << "<> The player's " << *playerTitle << " is " << playerTag << ".";
+		}
 }

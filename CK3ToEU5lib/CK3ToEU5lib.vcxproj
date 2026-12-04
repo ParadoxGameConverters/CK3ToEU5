@@ -41,6 +41,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3VariableManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\World.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Configuration\Configuration.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\EU5World.cpp" />
@@ -59,6 +60,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaCountry.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaSetupLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\LocationManager\EU5Location.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\LocationManager\LocationManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Area.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Continent.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Province.cpp" />
@@ -141,6 +143,7 @@
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\World.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Configuration\Configuration.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\EU5Character.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\EU5Country.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiplomacyManager\EU5Agreement.h" />
@@ -163,6 +166,7 @@
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaCountry.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaSetupLoader.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\LocationManager\EU5Location.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\LocationManager\LocationManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Area.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Continent.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Province.h" />

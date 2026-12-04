@@ -66,6 +66,7 @@
     <ClCompile Include="CK3WorldTests\LoaderTests\CK3InstallLoaderTests.cpp" />
     <ClCompile Include="CK3WorldTests\LoaderTests\CK3LocalizationLoaderTests.cpp" />
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp" />
+    <ClCompile Include="EU5WorldTests\CountryManagerTests\CountryManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\DevelopmentManagerTests\DevelopmentManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\DiscoveryManagerTests\DiscoveryManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\AgeLoaderTests\AgeLoaderTests.cpp" />
@@ -82,6 +83,7 @@
     <ClCompile Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests\VanillaBlockTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests\VanillaCountryTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests\VanillaSetupLoaderTests.cpp" />
+    <ClCompile Include="EU5WorldTests\LocationManagerTests\LocationManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\RegionManagerTests\AreaTests.cpp" />
     <ClCompile Include="EU5WorldTests\RegionManagerTests\ContinentTests.cpp" />
     <ClCompile Include="EU5WorldTests\RegionManagerTests\ProvinceTests.cpp" />

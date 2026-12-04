@@ -295,6 +295,9 @@
     <ClCompile Include="..\CK3ToEU5\Source\Configuration\Configuration.cpp">
       <Filter>Configuration</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.cpp">
+      <Filter>EU5World\CountryManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.cpp">
       <Filter>EU5World\DevelopmentManager</Filter>
     </ClCompile>
@@ -347,6 +350,9 @@
       <Filter>EU5World\Loaders\VanillaSetupLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\LocationManager\EU5Location.cpp">
+      <Filter>EU5World\LocationManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\LocationManager\LocationManager.cpp">
       <Filter>EU5World\LocationManager</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Area.cpp">
@@ -589,6 +595,9 @@
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\EU5Character.h">
       <Filter>EU5World\CharacterManager</Filter>
     </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.h">
+      <Filter>EU5World\CountryManager</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\EU5Country.h">
       <Filter>EU5World\CountryManager</Filter>
     </ClInclude>
@@ -653,6 +662,9 @@
       <Filter>EU5World\Loaders\VanillaSetupLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\LocationManager\EU5Location.h">
+      <Filter>EU5World\LocationManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\LocationManager\LocationManager.h">
       <Filter>EU5World\LocationManager</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Area.h">

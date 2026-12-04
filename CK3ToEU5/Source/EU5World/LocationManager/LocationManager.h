@@ -1,0 +1,82 @@
+#ifndef EU5_LOCATION_MANAGER_H
+#define EU5_LOCATION_MANAGER_H
+#include "BuildingMapper/BuildingMapper.h"
+#include "CultureMapper/CultureMapper.h"
+#include "DefaultMapParser/DefaultMapParser.h"
+#include "DevWeightsMapper/DevWeightsMapper.h"
+#include "DevelopmentManager/DevelopmentManager.h"
+#include "EU5Location.h"
+#include "LocationRankMapper/LocationRankMapper.h"
+#include "ProvinceMapper/ProvinceMapper.h"
+#include "RegionManager/RegionManager.h"
+#include "ReligionMapper/ReligionMapper.h"
+#include "VanillaSetupLoader/VanillaBlock.h"
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
+
+/* CK3's baronies become EU5's locations. Every barony a realm holds votes for the locations its province maps onto; the realm with
+ * the most votes there takes the location, and so does the county that cast them, for culture and faith. Then the location gets
+ * vanilla's people in CK3's culture and faith, a rank from what was built in the barony, buildings and development.
+ *
+ * What CK3's map doesn't reach we never touch: vanilla keeps it.
+ */
+
+namespace CK3
+{
+class Province;
+class Title;
+} // namespace CK3
+
+namespace EU5
+{
+class Country;
+
+struct TownCandidate
+{
+	std::string location;
+	int wantedRank = 0; // 0 rural, 1 town, 2 city: what the location rank mappings make of its best barony
+	int buildings = 0;  // of its best barony
+	bool capital = false;
+};
+
+class LocationManager
+{
+  public:
+	void assignLocations(const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const mappers::ProvinceMapper& provinceMapper,
+		 const RegionManager& regionManager,
+		 const DefaultMapParser& defaultMap);
+	void importPops(const std::map<std::string, VanillaBlock>& vanillaPops,
+		 const mappers::CultureMapper& cultureMapper,
+		 const mappers::ReligionMapper& religionMapper,
+		 const RegionManager& regionManager);
+	void importTowns(const std::map<std::string, VanillaBlock>& vanillaLocationSetups,
+		 const mappers::LocationRankMapper& locationRankMapper,
+		 const std::set<std::string>& capitals);
+	void importBuildings(const mappers::BuildingMapper& buildingMapper);
+	void importDevelopment(const mappers::DevWeightsMapper& devWeightsMapper, DevelopmentManager& developmentManager, const RegionManager& regionManager);
+
+	[[nodiscard]] const auto& getLocations() const { return locations; }
+	[[nodiscard]] std::set<std::string> getLocationNames() const;
+	[[nodiscard]] std::shared_ptr<CK3::Title> getSourceCounty(const std::string& location) const;
+
+	// The most votes win; a tie goes to the alphabetically first, so that two runs give the same map.
+	[[nodiscard]] static std::optional<std::string> pickWinner(const std::map<std::string, int>& votes);
+	// Vanilla's people, every last one of them, but in CK3's culture and faith where we know those.
+	[[nodiscard]] static std::vector<Pop> convertPops(const VanillaBlock& vanillaPops, const std::string& culture, const std::string& religion);
+	// The best candidates take the cities, then the towns, as far as the quotas go. A would-be city past the quota still makes a town.
+	[[nodiscard]] static std::map<std::string, std::string> allotRanks(std::vector<TownCandidate> candidates, int cities, int towns);
+	// What CK3 built the highest, as many as we allow.
+	[[nodiscard]] static std::vector<std::string> pickBuildings(const std::map<std::string, int>& built, size_t maxBuildings);
+	[[nodiscard]] static std::set<std::string> getGeography(const std::string& location, const RegionManager& regionManager);
+
+  private:
+	std::map<std::string, std::shared_ptr<Location>> locations;
+	std::map<std::string, std::shared_ptr<CK3::Title>> sourceCounties;						// location -> the county that took it
+	std::map<std::string, std::vector<std::shared_ptr<CK3::Province>>> sourceProvinces; // location -> baronies of its owner there
+};
+} // namespace EU5
+
+#endif // EU5_LOCATION_MANAGER_H
