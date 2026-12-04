@@ -19,6 +19,9 @@
     <Filter Include="EU5WorldTests\CountryManagerTests">
       <UniqueIdentifier>{59c73e6f-220e-bde5-4240-1d4787000c36}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5WorldTests\CultureManagerTests">
+      <UniqueIdentifier>{f06fffde-e000-df49-51ce-ab80f26e4858}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\DevelopmentManagerTests">
       <UniqueIdentifier>{57978d67-d5b7-93aa-4e22-17d606bddbd3}</UniqueIdentifier>
     </Filter>
@@ -159,6 +162,9 @@
     <ClCompile Include="EU5WorldTests\CountryManagerTests\CountryManagerTests.cpp">
       <Filter>EU5WorldTests\CountryManagerTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\CultureManagerTests\CultureManagerTests.cpp">
+      <Filter>EU5WorldTests\CultureManagerTests</Filter>
+    </ClCompile>
     <ClCompile Include="EU5WorldTests\DevelopmentManagerTests\DevelopmentManagerTests.cpp">
       <Filter>EU5WorldTests\DevelopmentManagerTests</Filter>
     </ClCompile>
@@ -283,6 +289,9 @@
       <Filter>OutputTests</Filter>
     </ClCompile>
     <ClCompile Include="OutputTests\outCountriesTests.cpp">
+      <Filter>OutputTests</Filter>
+    </ClCompile>
+    <ClCompile Include="OutputTests\outCulturesTests.cpp">
       <Filter>OutputTests</Filter>
     </ClCompile>
     <ClCompile Include="OutputTests\outDiplomacyTests.cpp">

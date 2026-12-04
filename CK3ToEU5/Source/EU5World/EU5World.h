@@ -8,6 +8,7 @@
 #include "CountryManager/CountryManager.h"
 #include "CountryManager/EU5Country.h"
 #include "CountrySetupLoader/CountrySetupLoader.h"
+#include "CultureManager/EU5CultureManager.h"
 #include "Date.h"
 #include "DefaultMapParser/DefaultMapParser.h"
 #include "DevelopmentManager/DevelopmentManager.h"
@@ -48,6 +49,7 @@ class World
 	[[nodiscard]] const auto& getDevelopmentManager() const { return developmentManager; }
 	[[nodiscard]] const auto& getLocalizations() const { return localizations; }
 	[[nodiscard]] const auto& getVanillaSetup() const { return vanillaSetup; }
+	[[nodiscard]] const auto& getNewCultures() const { return cultureManager.getNewCultures(); }
 
   private:
 	void loadEU5Installation(const Configuration& configuration);
@@ -71,6 +73,7 @@ class World
 	DiscoveryManager discoveryManager;
 	CountryManager countryManager;
 	LocationManager locationManager;
+	CultureManager cultureManager;
 	CharacterManager characterManager;
 	DiplomacyManager diplomacyManager;
 
@@ -79,8 +82,6 @@ class World
 	mappers::CountryRankMapper countryRankMapper;
 	mappers::GovernmentMapper governmentMapper;
 	mappers::SuccessionMapper successionMapper;
-	mappers::CultureMapper cultureMapper;
-	mappers::ReligionMapper religionMapper;
 	mappers::LocationRankMapper locationRankMapper;
 	mappers::BuildingMapper buildingMapper;
 	mappers::DevWeightsMapper devWeightsMapper;

@@ -138,8 +138,7 @@ void EU5::CountryManager::convertCountries(const LocationManager& locationManage
 	 const mappers::CountryRankMapper& countryRankMapper,
 	 const mappers::GovernmentMapper& governmentMapper,
 	 const mappers::SuccessionMapper& successionMapper,
-	 const mappers::CultureMapper& cultureMapper,
-	 const mappers::ReligionMapper& religionMapper,
+	 CultureManager& cultureManager,
 	 const RegionManager& regionManager)
 {
 	Log(LogLevel::Info) << "-> Dressing up the countries.";
@@ -169,12 +168,10 @@ void EU5::CountryManager::convertCountries(const LocationManager& locationManage
 		if (const auto& holder = title->getHolder())
 		{
 			if (const auto& rite = holder->getRite(); rite && rite->getFaith())
-				if (const auto& match = religionMapper.getEU5Religion(rite->getFaith()->getName(), rite->getFaith()->getReligiousHeadName()))
-					details.religion = *match;
+				details.religion = cultureManager.matchReligion(*rite->getFaith()).value_or("");
 			if (const auto& culture = holder->getCulture(); culture && !details.capital.empty())
-				if (const auto& match =
-						  cultureMapper.cultureMatch(culture->getName(), details.religion, LocationManager::getGeography(details.capital, regionManager), tag))
-					details.culture = *match;
+				details.culture =
+					 cultureManager.matchCulture(*culture, details.religion, LocationManager::getGeography(details.capital, regionManager), tag).value_or("");
 		}
 		if ((details.culture.empty() || details.religion.empty()) && locationManager.getLocations().contains(details.capital))
 		{

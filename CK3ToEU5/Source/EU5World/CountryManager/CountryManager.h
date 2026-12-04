@@ -1,13 +1,12 @@
 #ifndef EU5_COUNTRY_MANAGER_H
 #define EU5_COUNTRY_MANAGER_H
 #include "CountryRankMapper/CountryRankMapper.h"
-#include "CultureMapper/CultureMapper.h"
+#include "CultureManager/EU5CultureManager.h"
 #include "EU5Country.h"
 #include "GovernmentMapper/GovernmentMapper.h"
 #include "LocationManager/LocationManager.h"
 #include "ProvinceMapper/ProvinceMapper.h"
 #include "RegionManager/RegionManager.h"
-#include "ReligionMapper/ReligionMapper.h"
 #include "SuccessionMapper/SuccessionMapper.h"
 #include "TitleTagMapper/TitleTagMapper.h"
 #include <map>
@@ -42,8 +41,7 @@ class CountryManager
 		 const mappers::CountryRankMapper& countryRankMapper,
 		 const mappers::GovernmentMapper& governmentMapper,
 		 const mappers::SuccessionMapper& successionMapper,
-		 const mappers::CultureMapper& cultureMapper,
-		 const mappers::ReligionMapper& religionMapper,
+		 CultureManager& cultureManager,
 		 const RegionManager& regionManager);
 
 	[[nodiscard]] const auto& getCountries() const { return countries; }

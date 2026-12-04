@@ -4,6 +4,7 @@
 #include "OSCompatibilityLayer.h"
 #include "outCharacters/outCharacters.h"
 #include "outCountries/outCountries.h"
+#include "outCultures/outCultures.h"
 #include "outDiplomacy/outDiplomacy.h"
 #include "outFile.h"
 #include "outLocalizations/outLocalizations.h"
@@ -58,6 +59,8 @@ void OUT::exportWorld(const Configuration& configuration, const EU5::World& worl
 	exportCountries(outputName, world.getCountries(), world.getCurrentAge());
 	Log(LogLevel::Progress) << "89 %";
 
+	Log(LogLevel::Info) << "<- Writing Cultures";
+	exportCultures(outputName, world.getNewCultures());
 	Log(LogLevel::Info) << "<- Writing Characters and Dynasties";
 	exportCharacters(outputName, vanilla.getCharacters(), world.getCharacters(), world.getDynasties());
 	Log(LogLevel::Progress) << "92 %";

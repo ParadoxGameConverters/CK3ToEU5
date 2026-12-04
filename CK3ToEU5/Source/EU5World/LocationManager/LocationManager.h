@@ -1,7 +1,7 @@
 #ifndef EU5_LOCATION_MANAGER_H
 #define EU5_LOCATION_MANAGER_H
 #include "BuildingMapper/BuildingMapper.h"
-#include "CultureMapper/CultureMapper.h"
+#include "CultureManager/EU5CultureManager.h"
 #include "DefaultMapParser/DefaultMapParser.h"
 #include "DevWeightsMapper/DevWeightsMapper.h"
 #include "DevelopmentManager/DevelopmentManager.h"
@@ -9,7 +9,6 @@
 #include "LocationRankMapper/LocationRankMapper.h"
 #include "ProvinceMapper/ProvinceMapper.h"
 #include "RegionManager/RegionManager.h"
-#include "ReligionMapper/ReligionMapper.h"
 #include "VanillaSetupLoader/VanillaBlock.h"
 #include <map>
 #include <memory>
@@ -48,10 +47,7 @@ class LocationManager
 		 const mappers::ProvinceMapper& provinceMapper,
 		 const RegionManager& regionManager,
 		 const DefaultMapParser& defaultMap);
-	void importPops(const std::map<std::string, VanillaBlock>& vanillaPops,
-		 const mappers::CultureMapper& cultureMapper,
-		 const mappers::ReligionMapper& religionMapper,
-		 const RegionManager& regionManager);
+	void importPops(const std::map<std::string, VanillaBlock>& vanillaPops, CultureManager& cultureManager, const RegionManager& regionManager);
 	void importTowns(const std::map<std::string, VanillaBlock>& vanillaLocationSetups,
 		 const mappers::LocationRankMapper& locationRankMapper,
 		 const std::set<std::string>& capitals);

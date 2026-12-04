@@ -1,11 +1,10 @@
 #ifndef EU5_CHARACTER_MANAGER_H
 #define EU5_CHARACTER_MANAGER_H
-#include "CultureMapper/CultureMapper.h"
+#include "CultureManager/EU5CultureManager.h"
 #include "Date.h"
 #include "EU5Character.h"
 #include "EU5LocalizationLoader/EU5LocalizationLoader.h"
 #include "RegionManager/RegionManager.h"
-#include "ReligionMapper/ReligionMapper.h"
 #include "TraitMapper/TraitMapper.h"
 #include <map>
 #include <memory>
@@ -33,8 +32,7 @@ class CharacterManager
 {
   public:
 	void importRulers(const std::map<std::string, std::shared_ptr<Country>>& countries,
-		 const mappers::CultureMapper& cultureMapper,
-		 const mappers::ReligionMapper& religionMapper,
+		 CultureManager& cultureManager,
 		 const mappers::TraitMapper& traitMapper,
 		 const RegionManager& regionManager,
 		 const EU5LocalizationLoader& eu5Localizations,
@@ -54,8 +52,7 @@ class CharacterManager
   private:
 	std::string importCharacter(const CK3::Character& ck3Character,
 		 const Country& country,
-		 const mappers::CultureMapper& cultureMapper,
-		 const mappers::ReligionMapper& religionMapper,
+		 CultureManager& cultureManager,
 		 const mappers::TraitMapper& traitMapper,
 		 const RegionManager& regionManager,
 		 const EU5LocalizationLoader& eu5Localizations,

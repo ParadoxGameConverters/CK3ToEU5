@@ -1,0 +1,125 @@
+#include "CultureManager/CK3Culture.h"
+#include "CultureManager/EU5CultureManager.h"
+#include "ReligionManager/CK3Faith.h"
+#include "ReligionManager/CK3Religion.h"
+#include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
+
+namespace
+{
+EU5::CultureManager prepareManager()
+{
+	std::stringstream cultureRules;
+	cultureRules << "link = { eu5 = french ck3 = french }\n";
+	cultureRules << "link = { eu5 = swedish ck3 = swedish }\n";
+	mappers::CultureMapper cultureMapper;
+	cultureMapper.loadMappingRules(cultureRules);
+
+	std::stringstream religionRules;
+	religionRules << "link = { eu5 = catholic ck3 = catholic }\n";
+	mappers::ReligionMapper religionMapper;
+	religionMapper.loadMappingRules(religionRules);
+
+	std::stringstream languageRules;
+	languageRules << "link = { eu5 = turkic_language ck3 = language_turkic }\n";
+	mappers::LanguageMapper languageMapper;
+	languageMapper.loadMappingRules(languageRules);
+
+	std::stringstream heritageRules;
+	heritageRules << "link = { heritage = heritage_turkic eu5 = turkic_group }\n";
+	mappers::HeritageMapper heritageMapper;
+	heritageMapper.loadMappingRules(heritageRules);
+
+	std::stringstream eu5Cultures;
+	eu5Cultures << "french = { language = french_language color = rgb { 1 2 3 } tags = { french_gfx european_gfx } culture_groups = { french_group } }\n";
+	eu5Cultures << "uyghur = { language = turkic_language tags = { turkic_gfx } culture_groups = { turkic_group } }\n";
+	EU5::CultureLoader cultureLoader;
+	cultureLoader.loadCultures(eu5Cultures, commonItems::Color::Factory());
+
+	EU5::CultureManager manager;
+	manager.loadMappers(cultureMapper, religionMapper, languageMapper, heritageMapper);
+	manager.loadEU5Cultures(cultureLoader);
+	return manager;
+}
+
+std::shared_ptr<CK3::Culture> makeCulture(const std::string& definition, const long long id)
+{
+	std::stringstream input(definition);
+	return std::make_shared<CK3::Culture>(input, id, commonItems::Color::Factory());
+}
+} // namespace
+
+TEST(EU5World_CultureManagerTests, mappedCulturesStayMapped)
+{
+	auto manager = prepareManager();
+	const auto& culture = makeCulture("culture_template=french name=french", 1);
+
+	EXPECT_EQ("french", manager.matchCulture(*culture, "catholic", {}, "FRA"));
+	EXPECT_TRUE(manager.getNewCultures().empty());
+}
+
+TEST(EU5World_CultureManagerTests, aDivergentCultureLooksLikeItsParent)
+{
+	auto manager = prepareManager();
+	const auto& french = makeCulture("culture_template=french name=french", 1);
+	const auto& walloon = makeCulture("name=\"Walloon\" language=language_oil heritage=heritage_frankish color={ 10 20 30 }", 2);
+	walloon->setParents({french});
+	walloon->setLocalizedNames({{"english", "Walloon"}, {"french", "Wallon"}});
+
+	EXPECT_EQ("ck3_walloon", manager.matchCulture(*walloon, "catholic", {}, "FRA"));
+	ASSERT_EQ(1, manager.getNewCultures().size());
+	const auto& newCulture = manager.getNewCultures().front();
+	EXPECT_EQ("french_language", newCulture.language);
+	EXPECT_THAT(newCulture.cultureGroups, testing::ElementsAre("french_group"));
+	EXPECT_THAT(newCulture.tags, testing::UnorderedElementsAre("french_gfx", "european_gfx"));
+	EXPECT_EQ("Wallon", manager.getLocalizations().at("ck3_walloon").at("french"));
+
+	// Asked again, it's the same culture.
+	EXPECT_EQ("ck3_walloon", manager.matchCulture(*walloon, "catholic", {}, "BRB"));
+	EXPECT_EQ(1, manager.getNewCultures().size());
+}
+
+TEST(EU5World_CultureManagerTests, anUnmappedCultureFindsItsFamilyThroughLanguageAndHeritage)
+{
+	auto manager = prepareManager();
+	const auto& khazar = makeCulture("culture_template=khazar name=khazar language=language_turkic heritage=heritage_turkic", 3);
+
+	EXPECT_EQ("ck3_khazar", manager.matchCulture(*khazar, "tengri", {}, "KHZ"));
+	const auto& newCulture = manager.getNewCultures().front();
+	EXPECT_EQ("turkic_language", newCulture.language);
+	EXPECT_THAT(newCulture.cultureGroups, testing::ElementsAre("turkic_group"));
+	EXPECT_THAT(newCulture.tags, testing::ElementsAre("turkic_gfx")); // like anyone in its group
+}
+
+TEST(EU5World_CultureManagerTests, aCultureOfUnknownLanguageAndFamilyIsNoCulture)
+{
+	auto manager = prepareManager();
+	const auto& mystery = makeCulture("culture_template=mystery name=mystery language=language_mystery heritage=heritage_mystery", 4);
+
+	EXPECT_FALSE(manager.matchCulture(*mystery, "catholic", {}, "XXX"));
+	EXPECT_TRUE(manager.getNewCultures().empty());
+}
+
+TEST(EU5World_CultureManagerTests, anUnmappedFaithFollowsItsReligionsMappedFaith)
+{
+	auto manager = prepareManager();
+	std::stringstream catholicInput("tag=\"catholic\"");
+	const auto catholic = std::make_shared<CK3::Faith>(catholicInput, 10, commonItems::Color::Factory());
+	std::stringstream hereticInput("tag=\"dynamic_faith_104\"");
+	const auto heretic = std::make_shared<CK3::Faith>(hereticInput, 20, commonItems::Color::Factory());
+	const auto christianity = std::make_shared<CK3::Religion>();
+	christianity->setFaiths({{10, catholic}, {20, heretic}});
+	heretic->setReligion(christianity);
+
+	EXPECT_EQ("catholic", manager.matchReligion(*catholic));
+	EXPECT_EQ("catholic", manager.matchReligion(*heretic));
+}
+
+TEST(EU5World_CultureManagerTests, aFaithWithNoMappedRelativesHasNoReligion)
+{
+	auto manager = prepareManager();
+	std::stringstream input("tag=\"dynamic_faith_119\"");
+	const CK3::Faith loner(input, 30, commonItems::Color::Factory());
+
+	EXPECT_FALSE(manager.matchReligion(loner));
+}

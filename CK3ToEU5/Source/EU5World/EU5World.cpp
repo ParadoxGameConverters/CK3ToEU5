@@ -84,8 +84,16 @@ void EU5::World::loadMappers(const CK3::World& sourceWorld)
 	countryRankMapper.loadMappingRules("configurables/country_rank_map.txt");
 	governmentMapper.loadMappingRules("configurables/government_map.txt");
 	successionMapper.loadMappingRules("configurables/succession_map.txt");
+	mappers::CultureMapper cultureMapper;
 	cultureMapper.loadMappingRules("configurables/culture_map.txt");
+	mappers::ReligionMapper religionMapper;
 	religionMapper.loadMappingRules("configurables/religion_map.txt");
+	mappers::LanguageMapper languageMapper;
+	languageMapper.loadMappingRules("configurables/language_map.txt");
+	mappers::HeritageMapper heritageMapper;
+	heritageMapper.loadMappingRules("configurables/cultureGroups_map.txt");
+	cultureManager.loadMappers(cultureMapper, religionMapper, languageMapper, heritageMapper);
+	cultureManager.loadEU5Cultures(cultureLoader);
 	locationRankMapper.loadMappingRules("configurables/location_rank_map.txt");
 	buildingMapper.loadMappingRules("configurables/building_map.txt");
 	devWeightsMapper.loadMappingRules("configurables/dev_weights.txt");
@@ -126,25 +134,21 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld)
 	countryManager.importCK3Realms(sourceWorld.getIndependentTitles(), titleTagMapper, provinceMapper);
 	locationManager.assignLocations(countryManager.getCountries(), provinceMapper, regionManager, defaultMapParser);
 	countryManager.dropLandless();
-	locationManager.importPops(vanillaSetup.getPops(), cultureMapper, religionMapper, regionManager);
-	countryManager.convertCountries(locationManager, countryRankMapper, governmentMapper, successionMapper, cultureMapper, religionMapper, regionManager);
+	locationManager.importPops(vanillaSetup.getPops(), cultureManager, regionManager);
+	countryManager.convertCountries(locationManager, countryRankMapper, governmentMapper, successionMapper, cultureManager, regionManager);
 	locationManager.importTowns(vanillaSetup.getLocationSetups(), locationRankMapper, countryManager.getCapitals());
 	locationManager.importBuildings(buildingMapper);
 	locationManager.importDevelopment(devWeightsMapper, developmentManager, regionManager);
-	characterManager.importRulers(countryManager.getCountries(),
-		 cultureMapper,
-		 religionMapper,
-		 traitMapper,
-		 regionManager,
-		 localizationLoader,
-		 sourceWorld.getConversionDate(),
-		 startDate);
+	characterManager
+		 .importRulers(countryManager.getCountries(), cultureManager, traitMapper, regionManager, localizationLoader, sourceWorld.getConversionDate(), startDate);
 
 	countries = countryManager.getCountries();
 	locations = locationManager.getLocations();
 	for (const auto& [key, texts]: countryManager.getLocalizations())
 		localizations[key] = texts;
 	for (const auto& [key, texts]: characterManager.getLocalizations())
+		localizations[key] = texts;
+	for (const auto& [key, texts]: cultureManager.getLocalizations())
 		localizations[key] = texts;
 	diplomacyManager.importSubjects(countryManager.getCountries(), startDate);
 	diplomacyManager.importHRE(sourceWorld.getHRETitle(), countryManager.getCountries());

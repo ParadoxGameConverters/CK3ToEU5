@@ -12,8 +12,7 @@
 #include <cmath>
 
 void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared_ptr<Country>>& countries,
-	 const mappers::CultureMapper& cultureMapper,
-	 const mappers::ReligionMapper& religionMapper,
+	 CultureManager& cultureManager,
 	 const mappers::TraitMapper& traitMapper,
 	 const RegionManager& regionManager,
 	 const EU5LocalizationLoader& eu5Localizations,
@@ -34,11 +33,11 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 		const auto& ruler = title->getHolder();
 		if (!ruler || ruler->isDead())
 			continue;
-		details.ruler = importCharacter(*ruler, *country, cultureMapper, religionMapper, traitMapper, regionManager, eu5Localizations, yearShift);
+		details.ruler = importCharacter(*ruler, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift);
 
 		if (const auto& spouse = ruler->getSpouse(); spouse && !spouse->isDead())
 		{
-			details.consort = importCharacter(*spouse, *country, cultureMapper, religionMapper, traitMapper, regionManager, eu5Localizations, yearShift);
+			details.consort = importCharacter(*spouse, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift);
 			// Both ways, or EU5 has a married ruler with an unmarried consort.
 			for (const auto& character: characters)
 				if (character->getKey() == details.ruler)
@@ -50,7 +49,7 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 		for (const auto& heir: title->getHeirs())
 			if (heir && !heir->isDead() && heir->getID() != ruler->getID())
 			{
-				details.heir = importCharacter(*heir, *country, cultureMapper, religionMapper, traitMapper, regionManager, eu5Localizations, yearShift);
+				details.heir = importCharacter(*heir, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift);
 				break;
 			}
 	}
@@ -59,8 +58,7 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 
 std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Character,
 	 const Country& country,
-	 const mappers::CultureMapper& cultureMapper,
-	 const mappers::ReligionMapper& religionMapper,
+	 CultureManager& cultureManager,
 	 const mappers::TraitMapper& traitMapper,
 	 const RegionManager& regionManager,
 	 const EU5LocalizationLoader& eu5Localizations,
@@ -80,13 +78,12 @@ std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Char
 	details.tag = country.getTag();
 
 	if (const auto& rite = ck3Character.getRite(); rite && rite->getFaith())
-		details.religion = religionMapper.getEU5Religion(rite->getFaith()->getName(), rite->getFaith()->getReligiousHeadName()).value_or("");
+		details.religion = cultureManager.matchReligion(*rite->getFaith()).value_or("");
 	if (details.religion.empty())
 		details.religion = countryDetails.religion;
 	if (const auto& culture = ck3Character.getCulture(); culture && !countryDetails.capital.empty())
 		details.culture =
-			 cultureMapper
-				  .cultureMatch(culture->getName(), details.religion, LocationManager::getGeography(countryDetails.capital, regionManager), country.getTag())
+			 cultureManager.matchCulture(*culture, details.religion, LocationManager::getGeography(countryDetails.capital, regionManager), country.getTag())
 				  .value_or("");
 	if (details.culture.empty())
 		details.culture = countryDetails.culture;

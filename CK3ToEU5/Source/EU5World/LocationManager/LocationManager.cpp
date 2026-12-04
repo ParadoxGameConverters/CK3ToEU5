@@ -155,13 +155,10 @@ std::vector<EU5::Pop> EU5::LocationManager::convertPops(const VanillaBlock& vani
 }
 
 void EU5::LocationManager::importPops(const std::map<std::string, VanillaBlock>& vanillaPops,
-	 const mappers::CultureMapper& cultureMapper,
-	 const mappers::ReligionMapper& religionMapper,
+	 CultureManager& cultureManager,
 	 const RegionManager& regionManager)
 {
 	Log(LogLevel::Info) << "-> Moving CK3's peoples in.";
-	auto unmappedCultures = std::set<std::string>();
-	auto unmappedFaiths = std::set<std::string>();
 	auto empty = 0;
 
 	for (const auto& [name, location]: locations)
@@ -173,34 +170,19 @@ void EU5::LocationManager::importPops(const std::map<std::string, VanillaBlock>&
 			continue;
 		}
 
+		// Whatever we can't tell, vanilla's people keep.
 		std::string religion;
 		std::string culture;
 		if (const auto& county = getSourceCounty(name); county && county->getCountyDetail())
 		{
 			const auto& detail = county->getCountyDetail();
 			if (const auto& rite = detail->getRite(); rite && rite->getFaith())
-			{
-				const auto& faith = rite->getFaith();
-				if (const auto& match = religionMapper.getEU5Religion(faith->getName(), faith->getReligiousHeadName()))
-					religion = *match;
-				else
-					unmappedFaiths.emplace(faith->getName());
-			}
+				religion = cultureManager.matchReligion(*rite->getFaith()).value_or("");
 			if (const auto& ck3Culture = detail->getCulture())
-			{
-				if (const auto& match = cultureMapper.cultureMatch(ck3Culture->getName(), religion, getGeography(name, regionManager), location->getOwner()))
-					culture = *match;
-				else
-					unmappedCultures.emplace(ck3Culture->getName());
-			}
+				culture = cultureManager.matchCulture(*ck3Culture, religion, getGeography(name, regionManager), location->getOwner()).value_or("");
 		}
 		location->setPops(convertPops(vanillaItr->second, culture, religion));
 	}
-
-	for (const auto& culture: unmappedCultures)
-		Log(LogLevel::Warning) << "CK3 culture " << culture << " has no EU5 culture. Its lands keep vanilla's people.";
-	for (const auto& faith: unmappedFaiths)
-		Log(LogLevel::Warning) << "CK3 faith " << faith << " has no EU5 religion. Its lands keep vanilla's.";
 	Log(LogLevel::Info) << "<> " << locations.size() - empty << " locations peopled, " << empty << " left as empty as vanilla had them.";
 }
 

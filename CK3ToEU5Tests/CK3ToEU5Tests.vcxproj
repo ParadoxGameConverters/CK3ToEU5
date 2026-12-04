@@ -68,6 +68,7 @@
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp" />
     <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\CountryManagerTests\CountryManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\CultureManagerTests\CultureManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\DevelopmentManagerTests\DevelopmentManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\DiplomacyManagerTests\DiplomacyManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\DiscoveryManagerTests\DiscoveryManagerTests.cpp" />
@@ -110,6 +111,7 @@
     <ClCompile Include="MapperTests\TraitMapperTests\TraitMapperTests.cpp" />
     <ClCompile Include="OutputTests\outCharactersTests.cpp" />
     <ClCompile Include="OutputTests\outCountriesTests.cpp" />
+    <ClCompile Include="OutputTests\outCulturesTests.cpp" />
     <ClCompile Include="OutputTests\outDiplomacyTests.cpp" />
     <ClCompile Include="OutputTests\outLocationsTests.cpp" />
     <ClCompile Include="OutputTests\outSetupTests.cpp" />
