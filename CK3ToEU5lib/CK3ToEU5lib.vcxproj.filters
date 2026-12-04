@@ -295,6 +295,9 @@
     <ClCompile Include="..\CK3ToEU5\Source\Configuration\Configuration.cpp">
       <Filter>Configuration</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.cpp">
+      <Filter>EU5World\CharacterManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.cpp">
       <Filter>EU5World\CountryManager</Filter>
     </ClCompile>
@@ -591,6 +594,9 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Configuration\Configuration.h">
       <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.h">
+      <Filter>EU5World\CharacterManager</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\EU5Character.h">
       <Filter>EU5World\CharacterManager</Filter>

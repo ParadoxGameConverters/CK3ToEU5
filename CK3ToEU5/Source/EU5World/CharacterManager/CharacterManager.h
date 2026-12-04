@@ -1,0 +1,74 @@
+#ifndef EU5_CHARACTER_MANAGER_H
+#define EU5_CHARACTER_MANAGER_H
+#include "CultureMapper/CultureMapper.h"
+#include "Date.h"
+#include "EU5Character.h"
+#include "EU5LocalizationLoader/EU5LocalizationLoader.h"
+#include "RegionManager/RegionManager.h"
+#include "ReligionMapper/ReligionMapper.h"
+#include "TraitMapper/TraitMapper.h"
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+/* The people who rule CK3's realms come along: the ruler, the consort and the heir of every converted country, with their houses
+ * as dynasties. Names are localization keys; EU5's own where it has the name (name_birger), ours where it doesn't.
+ *
+ * Should the game start years after the save, everyone is as old at the start as they were in the save. A 40-year-old CK3 king
+ * starting in 1444 would otherwise be 150.
+ */
+
+namespace CK3
+{
+class Character;
+class House;
+} // namespace CK3
+
+namespace EU5
+{
+class Country;
+
+class CharacterManager
+{
+  public:
+	void importRulers(const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const mappers::CultureMapper& cultureMapper,
+		 const mappers::ReligionMapper& religionMapper,
+		 const mappers::TraitMapper& traitMapper,
+		 const RegionManager& regionManager,
+		 const EU5LocalizationLoader& eu5Localizations,
+		 const date& conversionDate,
+		 const date& startDate);
+
+	[[nodiscard]] const auto& getCharacters() const { return characters; }
+	[[nodiscard]] const auto& getDynasties() const { return dynasties; }
+	[[nodiscard]] const auto& getLocalizations() const { return localizations; }
+
+	// CK3 skills run to 20 or 30 for the great; EU5 abilities to 100. The main skill counts in full, the helping one half.
+	[[nodiscard]] static int toAbility(int mainSkill, int helpingSkill);
+	[[nodiscard]] static date shiftDate(const date& theDate, int years);
+	// A key safe for a loc file: name_birger. EU5's own key, if EU5 knows the name.
+	[[nodiscard]] static std::string sanitizeKey(const std::string& text);
+
+  private:
+	std::string importCharacter(const CK3::Character& ck3Character,
+		 const Country& country,
+		 const mappers::CultureMapper& cultureMapper,
+		 const mappers::ReligionMapper& religionMapper,
+		 const mappers::TraitMapper& traitMapper,
+		 const RegionManager& regionManager,
+		 const EU5LocalizationLoader& eu5Localizations,
+		 int yearShift);
+	std::string importDynasty(const CK3::House& house, const std::string& home);
+	std::string getFirstNameKey(const CK3::Character& ck3Character, const EU5LocalizationLoader& eu5Localizations);
+
+	std::vector<std::shared_ptr<Character>> characters;
+	std::map<long long, std::string> importedCharacters; // CK3 id -> our key
+	std::vector<Dynasty> dynasties;
+	std::map<long long, std::string> importedHouses; // CK3 id -> our key
+	std::map<std::string, std::map<std::string, std::string>> localizations;
+};
+} // namespace EU5
+
+#endif // EU5_CHARACTER_MANAGER_H

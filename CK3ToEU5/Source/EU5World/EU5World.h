@@ -2,6 +2,7 @@
 #define EU5_WORLD_H
 #include "AgeLoader/AgeLoader.h"
 #include "CK3World/World.h"
+#include "CharacterManager/CharacterManager.h"
 #include "CharacterManager/EU5Character.h"
 #include "Configuration.h"
 #include "CountryManager/CountryManager.h"
@@ -69,6 +70,7 @@ class World
 	DiscoveryManager discoveryManager;
 	CountryManager countryManager;
 	LocationManager locationManager;
+	CharacterManager characterManager;
 
 	mappers::ProvinceMapper provinceMapper;
 	mappers::TitleTagMapper titleTagMapper;
@@ -80,6 +82,7 @@ class World
 	mappers::LocationRankMapper locationRankMapper;
 	mappers::BuildingMapper buildingMapper;
 	mappers::DevWeightsMapper devWeightsMapper;
+	mappers::TraitMapper traitMapper;
 
 	date startDate = date("1337.4.1");
 	std::string playerTag;

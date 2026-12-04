@@ -89,6 +89,7 @@ void EU5::World::loadMappers(const CK3::World& sourceWorld)
 	locationRankMapper.loadMappingRules("configurables/location_rank_map.txt");
 	buildingMapper.loadMappingRules("configurables/building_map.txt");
 	devWeightsMapper.loadMappingRules("configurables/dev_weights.txt");
+	traitMapper.loadMappingRules("configurables/trait_map.txt");
 
 	// New tags must not be anything EU5 already knows.
 	const auto& eu5Tags = countrySetupLoader.getCountrySetups() | std::views::keys;
@@ -130,11 +131,23 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld)
 	locationManager.importTowns(vanillaSetup.getLocationSetups(), locationRankMapper, countryManager.getCapitals());
 	locationManager.importBuildings(buildingMapper);
 	locationManager.importDevelopment(devWeightsMapper, developmentManager, regionManager);
+	characterManager.importRulers(countryManager.getCountries(),
+		 cultureMapper,
+		 religionMapper,
+		 traitMapper,
+		 regionManager,
+		 localizationLoader,
+		 sourceWorld.getConversionDate(),
+		 startDate);
 
 	countries = countryManager.getCountries();
 	locations = locationManager.getLocations();
 	for (const auto& [key, texts]: countryManager.getLocalizations())
 		localizations[key] = texts;
+	for (const auto& [key, texts]: characterManager.getLocalizations())
+		localizations[key] = texts;
+	characters = characterManager.getCharacters();
+	dynasties = characterManager.getDynasties();
 
 	if (const auto& playerTitle = sourceWorld.getPlayerTitle())
 		if (const auto& tag = titleTagMapper.getRegisteredTitleTags().find(*playerTitle);

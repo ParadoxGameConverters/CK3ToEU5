@@ -41,6 +41,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3VariableManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\World.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Configuration\Configuration.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.cpp" />
@@ -142,6 +143,7 @@
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3VariableManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\World.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Configuration\Configuration.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\EU5Character.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\EU5Country.h" />
