@@ -341,7 +341,8 @@ TEST(CK3World_TitleProcessingTests, dukesAndUpAreAllSplitOffButNotTheirOwnVassal
 	EXPECT_THAT(world.title("e_big")->getGeneratedVassals(), testing::UnorderedElementsAre(testing::Key("k_vassal"), testing::Key("d_direct")));
 
 	ProcessedWorld tribal("1={ landed_data={ domain={ 1 } government=tribal_government } } 2={ } 3={ } 4={ } 5={ } 6={ }",
-		 "1={ key=e_big holder=1 } 3={ key=d_direct holder=3 de_facto_liege=1 } 13={ key=c_3 holder=3 de_facto_liege=3 } 14={ key=c_4 holder=1 de_facto_liege=1 }",
+		 "1={ key=e_big holder=1 } 3={ key=d_direct holder=3 de_facto_liege=1 }"
+		 "13={ key=c_3 holder=3 de_facto_liege=3 } 14={ key=c_4 holder=1 de_facto_liege=1 }",
 		 "",
 		 "");
 	tribal.titles.filterIndependentTitles();
