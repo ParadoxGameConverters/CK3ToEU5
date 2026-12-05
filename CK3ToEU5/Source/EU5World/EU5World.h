@@ -52,6 +52,8 @@ class World
 	[[nodiscard]] const auto& getInternationalOrganizations() const { return internationalOrganizations; }
 	[[nodiscard]] const auto& getWars() const { return wars; }
 	[[nodiscard]] const auto& getTruces() const { return truces; }
+	[[nodiscard]] const auto& getOpinions() const { return opinions; }
+	[[nodiscard]] const auto& getRivalries() const { return rivalries; }
 	[[nodiscard]] const auto& getDevelopmentManager() const { return developmentManager; }
 	[[nodiscard]] const auto& getLocalizations() const { return localizations; }
 	[[nodiscard]] const auto& getVanillaSetup() const { return vanillaSetup; }
@@ -114,6 +116,8 @@ class World
 	std::vector<InternationalOrganization> internationalOrganizations;
 	std::vector<War> wars;
 	std::vector<Truce> truces;
+	std::vector<Opinion> opinions;
+	std::vector<Rivalry> rivalries;
 	std::map<std::string, std::map<std::string, std::string>> localizations; // key -> language -> text
 	std::map<std::filesystem::path, std::filesystem::path> religionIcons;	 // mod path -> CK3 or EU5 icon
 };

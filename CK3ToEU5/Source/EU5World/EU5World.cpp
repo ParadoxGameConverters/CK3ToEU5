@@ -205,7 +205,14 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 	agreements = diplomacyManager.getAgreements();
 	internationalOrganizations = diplomacyManager.getInternationalOrganizations();
 	wars = diplomacyManager.getWars();
+	{
+		mappers::RelationMapper relationMapper;
+		relationMapper.loadMappingRules("configurables/relation_map.txt");
+		diplomacyManager.importRelations(countryManager.getCountries(), sourceWorld.getMilitaryManager(), relationMapper);
+	}
 	truces = diplomacyManager.getTruces();
+	opinions = diplomacyManager.getOpinions();
+	rivalries = diplomacyManager.getRivalries();
 	armyManager.importArmies(countryManager.getCountries(), sourceWorld.getMilitaryManager());
 	characters = characterManager.getCharacters();
 	dynasties = characterManager.getDynasties();

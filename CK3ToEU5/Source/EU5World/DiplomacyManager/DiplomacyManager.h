@@ -2,6 +2,7 @@
 #define EU5_DIPLOMACY_MANAGER_H
 #include "Date.h"
 #include "EU5Agreement.h"
+#include "RelationMapper/RelationMapper.h"
 #include <map>
 #include <memory>
 #include <optional>
@@ -14,7 +15,8 @@
  * The Holy Roman Empire, the Catholic Church and the Middle Kingdom are organizations in EU5; we build them from
  * whoever holds them in CK3. Vanilla's own versions went with the vanilla countries CK3's lands replaced.
  * CK3's wars, alliances and truces are between characters; they carry over between the realms those characters rule. A war
- * inside one realm (a vassal against its liege) is that realm's business and doesn't carry over.
+ * inside one realm (a vassal against its liege) is that realm's business and doesn't carry over. So do their rulers' rivalries,
+ * friendships and grudges, as relation_map.txt has them.
  */
 
 namespace CK3
@@ -57,7 +59,14 @@ class DiplomacyManager
 		 const date& conversionDate,
 		 const date& startDate);
 
+	// After importSubjects: subjects leave their rivalries to the overlord, as they do their alliances. Opinions they keep.
+	void importRelations(const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const CK3::MilitaryManager& militaryManager,
+		 const mappers::RelationMapper& relationMapper);
+
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }
+	[[nodiscard]] const auto& getOpinions() const { return opinions; }
+	[[nodiscard]] const auto& getRivalries() const { return rivalries; }
 	[[nodiscard]] const auto& getInternationalOrganizations() const { return internationalOrganizations; }
 	[[nodiscard]] const auto& getWars() const { return wars; }
 	[[nodiscard]] const auto& getTruces() const { return truces; }
@@ -80,6 +89,8 @@ class DiplomacyManager
 	std::vector<InternationalOrganization> internationalOrganizations;
 	std::vector<War> wars;
 	std::vector<Truce> truces;
+	std::vector<Opinion> opinions;
+	std::vector<Rivalry> rivalries;
 	std::map<std::string, std::string> overlords; // subject -> overlord
 };
 } // namespace EU5

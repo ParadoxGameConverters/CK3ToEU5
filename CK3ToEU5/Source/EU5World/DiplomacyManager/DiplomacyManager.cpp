@@ -371,6 +371,40 @@ void EU5::DiplomacyManager::importAlliances(const std::map<std::string, std::sha
 	Log(LogLevel::Info) << "<> " << alliances.size() << " alliances.";
 }
 
+void EU5::DiplomacyManager::importRelations(const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const CK3::MilitaryManager& militaryManager,
+	 const mappers::RelationMapper& relationMapper)
+{
+	const auto& characterTags = getCharacterTags(countries);
+	std::set<Opinion> feelings;
+	std::set<Rivalry> rivals;
+	const auto feel = [&](const std::string& first, const std::string& second, const std::string& relation) {
+		if (relation != "rival")
+			feelings.emplace(Opinion{first, second, relation});
+		else if (!overlords.contains(first) && !overlords.contains(second))
+			rivals.emplace(Rivalry{first, second});
+	};
+	for (const auto& [characters, ck3Relations]: militaryManager.getScriptedRelations())
+	{
+		const auto& ownerItr = characterTags.find(characters.first);
+		const auto& targetItr = characterTags.find(characters.second);
+		if (ownerItr == characterTags.end() || targetItr == characterTags.end() || ownerItr->second == targetItr->second)
+			continue; // Not between two rulers, or a realm's own business.
+		for (const auto& ck3Relation: ck3Relations)
+		{
+			const auto& relation = relationMapper.getEU5Relation(ck3Relation);
+			if (!relation)
+				continue;
+			feel(ownerItr->second, targetItr->second, relation->relation);
+			if (!relation->oneWay)
+				feel(targetItr->second, ownerItr->second, relation->relation);
+		}
+	}
+	opinions.assign(feelings.begin(), feelings.end());
+	rivalries.assign(rivals.begin(), rivals.end());
+	Log(LogLevel::Info) << "<> " << rivalries.size() << " rivalries and " << opinions.size() << " opinions between realms.";
+}
+
 void EU5::DiplomacyManager::importTruces(const std::map<std::string, std::shared_ptr<Country>>& countries,
 	 const CK3::MilitaryManager& militaryManager,
 	 const date& conversionDate,

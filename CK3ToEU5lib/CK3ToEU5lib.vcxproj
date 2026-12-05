@@ -95,6 +95,8 @@
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapper.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapping.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapping.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapper.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapping.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapper.cpp" />
@@ -214,6 +216,8 @@
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapper.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapping.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapping.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapper.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapping.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapper.h" />

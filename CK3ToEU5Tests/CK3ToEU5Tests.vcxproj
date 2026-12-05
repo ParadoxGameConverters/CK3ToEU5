@@ -109,6 +109,7 @@
     <ClCompile Include="MapperTests\LanguageMapperTests\LanguageMapperTests.cpp" />
     <ClCompile Include="MapperTests\LocationRankMapperTests\LocationRankMapperTests.cpp" />
     <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMapperTests.cpp" />
+    <ClCompile Include="MapperTests\RelationMapperTests\RelationMapperTests.cpp" />
     <ClCompile Include="MapperTests\ReligionGroupMapperTests\ReligionGroupMapperTests.cpp" />
     <ClCompile Include="MapperTests\ReligionMapperTests\ReligionMapperTests.cpp" />
     <ClCompile Include="MapperTests\StartDateMapperTests\StartDateMapperTests.cpp" />

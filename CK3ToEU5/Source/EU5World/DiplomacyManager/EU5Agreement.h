@@ -52,6 +52,22 @@ struct Truce
 	bool operator==(const Truce& rhs) const = default;
 };
 
+// 18_opinions.txt and 20_rivals.txt: first feels this way about second.
+struct Opinion
+{
+	std::string first;
+	std::string second;
+	std::string type; // opinion_good_relations, opinion_angry...
+	auto operator<=>(const Opinion& rhs) const = default;
+};
+
+struct Rivalry
+{
+	std::string first; // the one doing the rivaling
+	std::string second;
+	auto operator<=>(const Rivalry& rhs) const = default;
+};
+
 struct InternationalOrganization
 {
 	std::string type; // hre, catholic_church, middle_kingdom, tribal_confederation...

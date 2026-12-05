@@ -66,3 +66,17 @@ TEST(CK3World_MilitaryTests, relationsYieldAlliancesAndTheLatestTruceEnd)
 	ASSERT_EQ(1, military.getTruces().size());
 	EXPECT_EQ(date("1330.1.1"), military.getTruces().at({30, 40}));
 }
+
+TEST(CK3World_MilitaryTests, opinionsYieldTheScriptedRelationsBetweenCharacters)
+{
+	CK3::MilitaryManager military;
+	std::stringstream opinions(
+		 "active_opinions={ { owner=10 target=20 temporary_opinion={ modifier=feast_opinion value=10 } "
+		 "scripted_relations={ rival={ flags=\"AA==\" } nemesis={ } } } "
+		 "{ owner=30 target=40 temporary_opinion={ modifier=feast_opinion value=10 } } " // only an opinion, no relation
+		 "{ owner=50 target=50 scripted_relations={ friend={ } } } { owner=60 scripted_relations={ friend={ } } } }");
+	military.loadOpinions(opinions);
+
+	ASSERT_EQ(1, military.getScriptedRelations().size());
+	EXPECT_THAT(military.getScriptedRelations().at({10, 20}), testing::UnorderedElementsAre("rival", "nemesis"));
+}

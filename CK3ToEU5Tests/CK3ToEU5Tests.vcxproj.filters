@@ -106,6 +106,9 @@
     <Filter Include="MapperTests\ProvinceMapperTests">
       <UniqueIdentifier>{bc750260-6349-0470-63de-60a773d27545}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\RelationMapperTests">
+      <UniqueIdentifier>{4a2c3516-9427-25e9-89fb-c5da7113ba6f}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MapperTests\ReligionGroupMapperTests">
       <UniqueIdentifier>{48c97f62-4792-a2ba-00fb-bceccc40be46}</UniqueIdentifier>
     </Filter>
@@ -296,6 +299,9 @@
     </ClCompile>
     <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMapperTests.cpp">
       <Filter>MapperTests\ProvinceMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\RelationMapperTests\RelationMapperTests.cpp">
+      <Filter>MapperTests\RelationMapperTests</Filter>
     </ClCompile>
     <ClCompile Include="MapperTests\ReligionGroupMapperTests\ReligionGroupMapperTests.cpp">
       <Filter>MapperTests\ReligionGroupMapperTests</Filter>

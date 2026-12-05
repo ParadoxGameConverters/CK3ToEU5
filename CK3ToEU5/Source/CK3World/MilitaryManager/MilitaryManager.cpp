@@ -215,6 +215,50 @@ void CK3::MilitaryManager::loadRelations(std::istream& theStream)
 	Log(LogLevel::Info) << "<> " << alliances.size() << " alliances and " << truces.size() << " truces between characters.";
 }
 
+void CK3::MilitaryManager::loadOpinions(std::istream& theStream)
+{
+	// active_opinions={ { owner=56119 target=58891 temporary_opinion={ ... } scripted_relations={ rival={ flags="AA==" } } } }
+	// Only the scripted relations matter to us; who owes whom an opinion for a feast is CK3's business.
+	long long owner = 0;
+	long long target = 0;
+	std::set<std::string> relations;
+
+	commonItems::parser relationsParser;
+	relationsParser.registerRegex(commonItems::catchallRegex, [&relations](const std::string& relation, std::istream& stream) {
+		relations.emplace(relation);
+		commonItems::ignoreItem(relation, stream);
+	});
+
+	commonItems::parser opinionParser;
+	opinionParser.registerKeyword("owner", [&owner](std::istream& stream) {
+		owner = commonItems::getLlong(stream);
+	});
+	opinionParser.registerKeyword("target", [&target](std::istream& stream) {
+		target = commonItems::getLlong(stream);
+	});
+	opinionParser.registerKeyword("scripted_relations", [&relationsParser](std::istream& stream) {
+		relationsParser.parseStream(stream);
+	});
+	opinionParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	commonItems::parser sectionParser;
+	sectionParser.registerKeyword("active_opinions", [&](std::istream& stream) {
+		for (const auto& blob: commonItems::blobList(stream).getBlobs())
+		{
+			owner = target = 0;
+			relations.clear();
+			std::stringstream blobStream(blob);
+			opinionParser.parseStream(blobStream);
+			if (owner == 0 || target == 0 || owner == target || relations.empty())
+				continue;
+			scriptedRelations[{owner, target}].insert(relations.begin(), relations.end());
+		}
+	});
+	sectionParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	sectionParser.parseStream(theStream);
+	Log(LogLevel::Info) << "<> " << scriptedRelations.size() << " characters feel strongly about someone.";
+}
+
 int CK3::MilitaryManager::getRaisedMen(const long long characterID) const
 {
 	auto men = 0;

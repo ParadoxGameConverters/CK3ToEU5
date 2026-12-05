@@ -37,3 +37,12 @@ TEST(Output_VanillaTests, religionFileHasBothSeatsAndReligions)
 	EXPECT_THAT(output.str(), testing::HasSubstr("building_manager = {\n\tseat_of_cardinal = {\n\ttag = ETH\n\tlocation = lalibela\n}\n}\n"));
 	EXPECT_THAT(output.str(), testing::HasSubstr("religion_manager = {\n\tcoptic = {\n\tsaint = { character = eth_lalibela country = ETH }\n}\n}\n"));
 }
+
+TEST(Output_VanillaTests, opinionsAndRivalriesAreWrittenOnALineEach)
+{
+	std::stringstream output;
+	OUT::outOpinion(output, EU5::Opinion{"POR", "CAS", "opinion_angry"});
+	OUT::outRivalry(output, EU5::Rivalry{"CAS", "ARA"});
+
+	EXPECT_EQ("\topinion = { first = POR second = CAS type = opinion_angry }\n\trival = { first = CAS second = ARA }\n", output.str());
+}

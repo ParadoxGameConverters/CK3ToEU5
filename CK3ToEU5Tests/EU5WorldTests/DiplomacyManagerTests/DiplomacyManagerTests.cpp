@@ -212,3 +212,39 @@ TEST(EU5World_DiplomacyManagerTests, tribalConfederationsKeepTheirTribes)
 	EXPECT_THAT(confederation.members, testing::ElementsAre("KIP", "CUM", "PEC"));
 	EXPECT_EQ(date("1337.4.1"), confederation.creationDate);
 }
+
+TEST(EU5World_DiplomacyManagerTests, rulersRivalriesFriendshipsAndGrudgesCarryOverBetweenTheirRealms)
+{
+	// Castile's king rivals Aragon's and befriends Navarre's; Portugal's king holds a grudge against Castile's. Leon is Castile's vassal
+	// and its lord rivals Portugal's: a subject leaves rivalries to its overlord. Castile's king and his own steward (no realm) are
+	// rivals too, which is nobody else's business.
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"CAS", makeRealm("CAS", 7, {"toledo"})},
+		 {"ARA", makeRealm("ARA", 9, {"zaragoza"})},
+		 {"NAV", makeRealm("NAV", 11, {"pamplona"})},
+		 {"POR", makeRealm("POR", 12, {"lisboa"})},
+		 {"LEO", makeRealm("LEO", 8, {"leon"})}};
+	countries.at("LEO")->getSourceTitle()->setGeneratedLiege(countries.at("CAS")->getSourceTitle());
+
+	CK3::MilitaryManager military;
+	std::stringstream opinions(
+		 "active_opinions={ { owner=7 target=9 scripted_relations={ rival={ flags=\"AA==\" } } } "
+		 "{ owner=11 target=7 scripted_relations={ best_friend={ } } } { owner=12 target=7 scripted_relations={ grudge={ } } } "
+		 "{ owner=8 target=12 scripted_relations={ rival={ } } } { owner=7 target=99 scripted_relations={ rival={ } } } }");
+	military.loadOpinions(opinions);
+	std::stringstream rules(
+		 "link = { eu5 = rival ck3 = rival ck3 = nemesis }\n"
+		 "link = { eu5 = opinion_good_relations ck3 = friend ck3 = best_friend }\n"
+		 "link = { eu5 = opinion_angry ck3 = grudge one_way = yes }\n");
+	mappers::RelationMapper relationMapper;
+	relationMapper.loadMappingRules(rules);
+
+	EU5::DiplomacyManager diplomacy;
+	diplomacy.importSubjects(countries, date("1337.4.1"));
+	diplomacy.importRelations(countries, military, relationMapper);
+
+	EXPECT_THAT(diplomacy.getRivalries(), testing::UnorderedElementsAre(EU5::Rivalry{"CAS", "ARA"}, EU5::Rivalry{"ARA", "CAS"}));
+	EXPECT_THAT(diplomacy.getOpinions(),
+		 testing::UnorderedElementsAre(EU5::Opinion{"NAV", "CAS", "opinion_good_relations"},
+			  EU5::Opinion{"CAS", "NAV", "opinion_good_relations"},
+			  EU5::Opinion{"POR", "CAS", "opinion_angry"}));
+}

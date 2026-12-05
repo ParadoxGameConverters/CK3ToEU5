@@ -163,6 +163,9 @@
     <Filter Include="Mappers\ProvinceMapper">
       <UniqueIdentifier>{340c0a22-2f96-8640-9652-d67d506c3791}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\RelationMapper">
+      <UniqueIdentifier>{235c0f7f-9678-a89c-d852-802fb016483f}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\ReligionGroupMapper">
       <UniqueIdentifier>{fae0cf48-8f3e-7050-6dc1-667e461f43d4}</UniqueIdentifier>
     </Filter>
@@ -483,6 +486,12 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.cpp">
       <Filter>Mappers\ProvinceMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapper.cpp">
+      <Filter>Mappers\RelationMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapping.cpp">
+      <Filter>Mappers\RelationMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapper.cpp">
       <Filter>Mappers\ReligionGroupMapper</Filter>
@@ -834,6 +843,12 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.h">
       <Filter>Mappers\ProvinceMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapper.h">
+      <Filter>Mappers\RelationMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapping.h">
+      <Filter>Mappers\RelationMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapper.h">
       <Filter>Mappers\ReligionGroupMapper</Filter>
