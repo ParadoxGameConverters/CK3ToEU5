@@ -268,16 +268,7 @@ void EU5::CountryManager::applyTemplates(const mappers::CountryTemplateMapper& t
 		if (country->isVanilla() || country->getLocations().empty()) // Vanilla's keep their own; the landless aren't set up.
 			continue;
 		auto& details = country->getDetails();
-		mappers::CountryProfile profile;
-		profile.government = details.governmentType;
-		profile.religion = details.religion;
-		if (const auto& groupItr = religionGroups.find(details.religion); groupItr != religionGroups.end())
-			profile.religionGroup = groupItr->second;
-		if (!details.capital.empty())
-			profile.geography = LocationManager::getGeography(details.capital, regionManager);
-		profile.coastal = std::ranges::any_of(country->getLocations(), [&defaultMapParser](const std::string& location) {
-			return defaultMapParser.isCoastal(location);
-		});
+		const auto& profile = getTemplateProfile(*country, religionGroups, regionManager, defaultMapParser);
 		if (const auto& countryTemplate = templateMapper.getTemplate(profile))
 		{
 			details.includes = {*countryTemplate};
@@ -292,6 +283,25 @@ void EU5::CountryManager::applyTemplates(const mappers::CountryTemplateMapper& t
 		Log(LogLevel::Warning)
 			 << untemplated.size()
 			 << " countries fit no link of country_template_map.txt and go without laws, parliament and societal values. The debug log names them.";
+}
+
+mappers::CountryProfile EU5::CountryManager::getTemplateProfile(const Country& country,
+	 const std::map<std::string, std::string>& religionGroups,
+	 const RegionManager& regionManager,
+	 const DefaultMapParser& defaultMapParser)
+{
+	const auto& details = country.getDetails();
+	mappers::CountryProfile profile;
+	profile.government = details.governmentType;
+	profile.religion = details.religion;
+	if (const auto& groupItr = religionGroups.find(details.religion); groupItr != religionGroups.end())
+		profile.religionGroup = groupItr->second;
+	if (!details.capital.empty())
+		profile.geography = LocationManager::getGeography(details.capital, regionManager);
+	profile.coastal = std::ranges::any_of(country.getLocations(), [&defaultMapParser](const std::string& location) {
+		return defaultMapParser.isCoastal(location);
+	});
+	return profile;
 }
 
 void EU5::CountryManager::applyDynasticNames(const std::map<long long, std::shared_ptr<CK3::House>>& houses)

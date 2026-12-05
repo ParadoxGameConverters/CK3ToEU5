@@ -65,6 +65,12 @@ class CountryManager
 	// CK3 keeps the gender law next to the succession law. We need both to tell salic from cognatic.
 	[[nodiscard]] static std::optional<std::string> pickHeirSelection(const std::set<std::string>& laws, const mappers::SuccessionMapper& successionMapper);
 	[[nodiscard]] static std::string getTier(const CK3::Title& title);
+	// What the template map looks at: government, religion and its group, everything above the capital, and whether any of its land
+	// has a port.
+	[[nodiscard]] static mappers::CountryProfile getTemplateProfile(const Country& country,
+		 const std::map<std::string, std::string>& religionGroups,
+		 const RegionManager& regionManager,
+		 const DefaultMapParser& defaultMapParser);
 	// The dynasty's names for the realm and its adjective, if this realm goes by its dynasty.
 	[[nodiscard]] static std::optional<std::pair<std::map<std::string, std::string>, std::map<std::string, std::string>>> getDynasticNames(
 		 const CK3::Title& title,

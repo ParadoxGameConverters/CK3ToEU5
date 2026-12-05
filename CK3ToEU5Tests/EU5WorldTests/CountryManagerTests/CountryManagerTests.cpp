@@ -102,3 +102,77 @@ TEST(EU5World_CountryManagerTests, hegemoniesAndMarkupNamesKeepTheTitlesName)
 	title->getHolder()->getHouse()->setLocalizedNames({{"english", "ONCLICK:DYNASTY_HOUSE,25556 L; Ononomiya-ryu!!!"}});
 	EXPECT_FALSE(EU5::CountryManager::getDynasticNames(*title, "monarchy", {}));
 }
+
+namespace
+{
+EU5::RegionManager prepareIberia()
+{
+	EU5::RegionManager regionManager;
+	std::stringstream input;
+	input << "europe = { western_europe = { iberia_region = { castille_area = { toledo_province = { toledo madrid } } ";
+	input << "portugal_area = { lisboa_province = { lisboa } } } } }\n";
+	regionManager.loadRegions(input);
+	return regionManager;
+}
+
+EU5::DefaultMapParser preparePorts()
+{
+	EU5::DefaultMapParser parser;
+	std::stringstream input;
+	input << "LandProvince;SeaZone;x;y;\n";
+	input << "lisboa;tagus_estuary;1;2;x\n";
+	parser.loadPorts(input);
+	return parser;
+}
+
+EU5::Country prepareKingdom(const std::set<std::string>& locations, const std::string& capital, const std::string& religion)
+{
+	EU5::Country country("CAS");
+	country.setLocations(locations);
+	country.getDetails().governmentType = "monarchy";
+	country.getDetails().capital = capital;
+	country.getDetails().religion = religion;
+	return country;
+}
+} // namespace
+
+TEST(EU5World_CountryManagerTests, theTemplateProfileTellsGovernmentReligionWhereaboutsAndCoast)
+{
+	const auto country = prepareKingdom({"toledo", "lisboa"}, "toledo", "catholic");
+
+	const auto& profile = EU5::CountryManager::getTemplateProfile(country, {{"catholic", "christian"}}, prepareIberia(), preparePorts());
+
+	EXPECT_EQ("monarchy", profile.government);
+	EXPECT_EQ("catholic", profile.religion);
+	EXPECT_EQ("christian", profile.religionGroup);
+	EXPECT_THAT(profile.geography, testing::UnorderedElementsAre("toledo", "toledo_province", "castille_area", "iberia_region", "western_europe", "europe"));
+	EXPECT_TRUE(profile.coastal); // Lisboa has a port, though the capital doesn't.
+}
+
+TEST(EU5World_CountryManagerTests, aRealmWithoutPortsIsLandlockedAndAnUnknownReligionHasNoGroup)
+{
+	const auto country = prepareKingdom({"toledo", "madrid"}, "toledo", "ck3_mystery_faith");
+
+	const auto& profile = EU5::CountryManager::getTemplateProfile(country, {{"catholic", "christian"}}, prepareIberia(), preparePorts());
+
+	EXPECT_FALSE(profile.coastal);
+	EXPECT_TRUE(profile.religionGroup.empty());
+}
+
+TEST(EU5World_CountryManagerTests, aCatholicKingdomInIberiaTakesTheIberianTemplateForItsCoast)
+{
+	std::stringstream rules;
+	rules << "link = { template = iberian_monarchy religion = catholic geography = iberia_region coastal = yes }\n";
+	rules << "link = { template = iberian_monarchy_no_coast religion = catholic geography = iberia_region }\n";
+	mappers::CountryTemplateMapper templateMapper;
+	templateMapper.loadMappingRules(rules);
+	const std::map<std::string, std::string> religionGroups{{"catholic", "christian"}};
+	const auto regions = prepareIberia();
+	const auto ports = preparePorts();
+
+	const auto portugal = prepareKingdom({"lisboa"}, "lisboa", "catholic");
+	const auto castile = prepareKingdom({"toledo", "madrid"}, "toledo", "catholic");
+
+	EXPECT_EQ("iberian_monarchy", templateMapper.getTemplate(EU5::CountryManager::getTemplateProfile(portugal, religionGroups, regions, ports)));
+	EXPECT_EQ("iberian_monarchy_no_coast", templateMapper.getTemplate(EU5::CountryManager::getTemplateProfile(castile, religionGroups, regions, ports)));
+}
