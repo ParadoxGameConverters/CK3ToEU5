@@ -12,7 +12,9 @@
 #include <vector>
 
 /* The people who rule CK3's realms come along: the ruler, the consort and the heir of every converted country, with their houses
- * as dynasties. Names are localization keys; EU5's own where it has the name (name_birger), ours where it doesn't.
+ * as dynasties. So does the ruler's family: their parents, dead or alive, and their living children. Everyone knows their father
+ * and mother among those who came along, and parents come first in 05_characters.txt, as EU5 asks. Names are localization keys; EU5's own where it has the name
+ * (name_birger), ours where it doesn't.
  *
  * Should the game start years after the save, everyone is as old at the start as they were in the save. A 40-year-old CK3 king
  * starting in 1444 would otherwise be 150.
@@ -21,6 +23,7 @@
 namespace CK3
 {
 class Character;
+class CharacterManager;
 class House;
 } // namespace CK3
 
@@ -39,6 +42,16 @@ class CharacterManager
 		 const date& conversionDate,
 		 const date& startDate);
 
+	// After importRulers.
+	void importFamilies(const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const CK3::CharacterManager& ck3Characters,
+		 CultureManager& cultureManager,
+		 const mappers::TraitMapper& traitMapper,
+		 const RegionManager& regionManager,
+		 const EU5LocalizationLoader& eu5Localizations,
+		 const date& conversionDate,
+		 const date& startDate);
+
 	[[nodiscard]] const auto& getCharacters() const { return characters; }
 	[[nodiscard]] const auto& getDynasties() const { return dynasties; }
 	[[nodiscard]] const auto& getLocalizations() const { return localizations; }
@@ -48,6 +61,8 @@ class CharacterManager
 	[[nodiscard]] static date shiftDate(const date& theDate, int years);
 	// A key safe for a loc file: name_birger. EU5's own key, if EU5 knows the name.
 	[[nodiscard]] static std::string sanitizeKey(const std::string& text);
+	// The same characters, each after their father and mother.
+	[[nodiscard]] static std::vector<std::shared_ptr<Character>> orderParentsFirst(const std::vector<std::shared_ptr<Character>>& characters);
 
   private:
 	std::string importCharacter(const CK3::Character& ck3Character,

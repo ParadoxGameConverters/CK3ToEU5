@@ -162,6 +162,14 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 		Log(LogLevel::Info) << "<> Development stays as EU5 has it, per configuration.";
 	characterManager
 		 .importRulers(countryManager.getCountries(), cultureManager, traitMapper, regionManager, localizationLoader, sourceWorld.getConversionDate(), startDate);
+	characterManager.importFamilies(countryManager.getCountries(),
+		 sourceWorld.getCharacterManager(),
+		 cultureManager,
+		 traitMapper,
+		 regionManager,
+		 localizationLoader,
+		 sourceWorld.getConversionDate(),
+		 startDate);
 
 	coatOfArmsManager.importCoats(countryManager.getCountries(), sourceWorld.getModFS(), eu5FS);
 	religionIcons = cultureManager.getReligionIcons(sourceWorld.getModFS(), eu5FS);

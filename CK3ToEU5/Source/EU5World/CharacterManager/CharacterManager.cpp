@@ -1,5 +1,6 @@
 #include "CharacterManager.h"
 #include "CharacterManager/CK3Character.h"
+#include "CharacterManager/CK3CharacterManager.h"
 #include "CountryManager/EU5Country.h"
 #include "CultureManager/CK3Culture.h"
 #include "DynastyManager/CK3House.h"
@@ -10,6 +11,9 @@
 #include "TitleManager/Title.h"
 #include <algorithm>
 #include <cmath>
+#include <functional>
+#include <ranges>
+#include <set>
 
 void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared_ptr<Country>>& countries,
 	 CultureManager& cultureManager,
@@ -56,6 +60,78 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 	Log(LogLevel::Info) << "<> " << characters.size() << " characters of " << dynasties.size() << " dynasties come along.";
 }
 
+void EU5::CharacterManager::importFamilies(const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const CK3::CharacterManager& ck3Characters,
+	 CultureManager& cultureManager,
+	 const mappers::TraitMapper& traitMapper,
+	 const RegionManager& regionManager,
+	 const EU5LocalizationLoader& eu5Localizations,
+	 const date& conversionDate,
+	 const date& startDate)
+{
+	const auto yearShift = std::max(startDate.getYear() - conversionDate.getYear(), 0);
+	const auto before = characters.size();
+
+	// CK3 lists children with both parents; parents nowhere.
+	std::map<long long, std::vector<std::shared_ptr<CK3::Character>>> parents;
+	for (const auto& character: ck3Characters.getCharacters() | std::views::values)
+		if (character)
+			for (const auto childID: character->getChildrenIDs())
+				parents[childID].emplace_back(character);
+
+	for (const auto& country: countries | std::views::values)
+	{
+		const auto& title = country->getSourceTitle();
+		if (!title || !title->getHolder() || title->getHolder()->isDead())
+			continue;
+		const auto& ruler = title->getHolder();
+		if (const auto& parentsItr = parents.find(ruler->getID()); parentsItr != parents.end())
+			for (const auto& parent: parentsItr->second)
+				importCharacter(*parent, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift);
+		for (const auto childID: ruler->getChildrenIDs())
+			if (const auto& child = ck3Characters.getCharacter(childID); child && !child->isDead())
+				importCharacter(*child, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift);
+	}
+
+	// Among all who came along: a king's son ruling a realm of his own is still his son.
+	for (const auto& character: characters)
+	{
+		if (!character->getSourceID())
+			continue;
+		const auto& parentsItr = parents.find(*character->getSourceID());
+		if (parentsItr == parents.end())
+			continue;
+		for (const auto& parent: parentsItr->second)
+			if (const auto& keyItr = importedCharacters.find(parent->getID()); keyItr != importedCharacters.end())
+				(parent->isFemale() ? character->getDetails().mother : character->getDetails().father) = keyItr->second;
+	}
+	characters = orderParentsFirst(characters);
+	Log(LogLevel::Info) << "<> " << characters.size() - before << " parents and children of rulers come along.";
+}
+
+std::vector<std::shared_ptr<EU5::Character>> EU5::CharacterManager::orderParentsFirst(const std::vector<std::shared_ptr<Character>>& characters)
+{
+	std::map<std::string, std::shared_ptr<Character>> byKey;
+	for (const auto& character: characters)
+		byKey.emplace(character->getKey(), character);
+
+	std::vector<std::shared_ptr<Character>> ordered;
+	std::set<std::string> placed;
+	std::set<std::string> placing; // A broken save could make someone their own grandfather; we don't loop over it.
+	std::function<void(const std::shared_ptr<Character>&)> place = [&](const std::shared_ptr<Character>& character) {
+		if (placed.contains(character->getKey()) || !placing.emplace(character->getKey()).second)
+			return;
+		for (const auto& parentKey: {character->getDetails().father, character->getDetails().mother})
+			if (const auto& parentItr = byKey.find(parentKey); parentItr != byKey.end())
+				place(parentItr->second);
+		placed.emplace(character->getKey());
+		ordered.emplace_back(character);
+	};
+	for (const auto& character: characters)
+		place(character);
+	return ordered;
+}
+
 std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Character,
 	 const Country& country,
 	 CultureManager& cultureManager,
@@ -75,6 +151,8 @@ std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Char
 	details.firstNameKey = getFirstNameKey(ck3Character, eu5Localizations);
 	details.female = ck3Character.isFemale();
 	details.birthDate = shiftDate(ck3Character.getBirthDate(), yearShift);
+	if (ck3Character.isDead() && ck3Character.getDeathDate())
+		details.deathDate = shiftDate(*ck3Character.getDeathDate(), yearShift);
 	details.tag = country.getTag();
 	details.birthLocation = countryDetails.capital; // CK3 keeps no birthplace; EU5 wants one.
 
