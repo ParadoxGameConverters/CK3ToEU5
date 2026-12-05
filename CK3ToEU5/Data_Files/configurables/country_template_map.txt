@@ -102,7 +102,6 @@ link = { template = east_asia_monarchy religion_group = buddhist coastal = yes }
 link = { template = east_asia_monarchy_no_coast religion_group = buddhist }
 
 # Pagans and everyone else, by region
-link = { template = lithuanian_monarchy religion_group = folk_european_group geography = europe } # CHECK: vanilla's one pagan monarchy in Europe.
 link = { template = subsaharan_monarchy geography = west_africa geography = central_africa geography = east_africa geography = southern_africa coastal = yes }
 link = { template = subsaharan_monarchy_no_coast geography = west_africa geography = central_africa geography = east_africa geography = southern_africa }
 link = { template = indian_animist_monarchy geography = south_asia }
@@ -112,5 +111,7 @@ link = { template = south_east_asia_monarchy_no_mandala_no_coast geography = sou
 link = { template = east_asia_monarchy geography = east_asia geography = north_asia coastal = yes }
 link = { template = east_asia_monarchy_no_coast geography = east_asia geography = north_asia }
 link = { template = polynesian_monarchy geography = pacific_islands }
-link = { template = eastern_european_monarchy coastal = yes } # CHECK: jews, zoroastrians, manichaeans and european pagans outside Europe end up here.
-link = { template = eastern_european_monarchy_no_coast }
+# Vanilla's one monarchy of neither Christians nor Muslims west of India: pagan Lithuania. No orthodox patriarchate, no civil law that
+# wants a European capital, as eastern_european_monarchy would bring. European pagans, hellenists, yazidis, jews, zoroastrians and
+# Near Eastern pagans end up here.
+link = { template = lithuanian_monarchy }
