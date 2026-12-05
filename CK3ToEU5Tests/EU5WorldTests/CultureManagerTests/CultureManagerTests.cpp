@@ -287,6 +287,17 @@ TEST(EU5World_CultureManagerTests, aNewCultureWithoutCK3NamesKeepsItsLanguage)
 	EXPECT_EQ("turkic_language", manager.getNewCultures()[0].language);
 }
 
+TEST(EU5World_CultureManagerTests, aCultureSpeaksWhatItsDefinitionNames)
+{
+	auto manager = prepareManager();
+	const auto& khazar = makeCulture("culture_template=khazar name=khazar language=language_turkic heritage=heritage_turkic name_list=name_list_unknown", 3);
+	ASSERT_EQ("ck3_khazar", manager.matchCulture(*khazar, "tengri", {}, "KHZ"));
+
+	EXPECT_EQ("turkic_language", manager.getCultureLanguage("ck3_khazar")); // ours
+	EXPECT_EQ("french_language", manager.getCultureLanguage("french"));		// vanilla's
+	EXPECT_EQ(std::nullopt, manager.getCultureLanguage("atlantean"));
+}
+
 TEST(EU5World_CultureManagerTests, aNewCultureSpeaksALanguageWithDialectsInItsDefaultDialect)
 {
 	std::stringstream languageRules;

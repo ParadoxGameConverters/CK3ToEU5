@@ -187,6 +187,15 @@ std::map<std::filesystem::path, std::filesystem::path> EU5::CultureManager::getR
 	return icons;
 }
 
+std::optional<std::string> EU5::CultureManager::getCultureLanguage(const std::string& culture) const
+{
+	if (const auto& newItr = std::ranges::find(newCultures, culture, &NewCulture::key); newItr != newCultures.end())
+		return newItr->language.empty() ? std::nullopt : std::optional(newItr->language);
+	if (const auto& vanillaItr = eu5Cultures.find(culture); vanillaItr != eu5Cultures.end() && !vanillaItr->second.getLanguage().empty())
+		return vanillaItr->second.getLanguage();
+	return std::nullopt;
+}
+
 std::optional<std::string> EU5::CultureManager::getGroupLanguage(const std::string& cultureGroup) const
 {
 	std::map<std::string, int> speakers;

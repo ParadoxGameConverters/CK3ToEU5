@@ -195,6 +195,9 @@ void EU5::CountryManager::convertCountries(const LocationManager& locationManage
 		}
 		if (details.culture.empty() || details.religion.empty())
 			Log(LogLevel::Warning) << tag << " (" << title->getName() << ") has no culture or no religion. EU5 will be upset.";
+		// Said outright: a template may bring a court language of its own (lithuanian_monarchy speaks Belarusian).
+		if (const auto& language = cultureManager.getCultureLanguage(details.culture))
+			details.courtLanguage = *language;
 
 		for (const auto& [language, name]: title->getLocalizedNames())
 			details.names.emplace(language, name);

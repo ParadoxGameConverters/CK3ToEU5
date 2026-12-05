@@ -89,6 +89,9 @@ class CultureManager
 		 const std::set<std::string>& eu5Geography,
 		 const std::string& eu5OwnerTag);
 
+	// What a culture speaks, ours or vanilla's, as its definition names it: a language or a dialect.
+	[[nodiscard]] std::optional<std::string> getCultureLanguage(const std::string& culture) const;
+
 	[[nodiscard]] const auto& getNewCultures() const { return newCultures; }
 	[[nodiscard]] const auto& getNewDialects() const { return newDialects; }
 	[[nodiscard]] const auto& getNewReligions() const { return newReligions; }
