@@ -203,6 +203,22 @@ std::string EU5::CultureLoader::getClosestCultureGroup(const std::string& cultur
 	return closestGroup;
 }
 
+namespace
+{
+// stockholm = { topography = flatland vegetation = grasslands climate = continental religion = catholic culture = swedish ... }
+std::optional<std::string> readNativeCulture(std::istream& theStream)
+{
+	std::optional<std::string> culture;
+	commonItems::parser templateParser;
+	templateParser.registerKeyword("culture", [&culture](std::istream& stream) {
+		culture = commonItems::getString(stream);
+	});
+	templateParser.IgnoreUnregisteredItems();
+	templateParser.parseStream(theStream);
+	return culture;
+}
+} // namespace
+
 void EU5::CultureLoader::loadNativeCultures(const commonItems::ModFilesystem& modFS)
 {
 	const auto& file = modFS.GetActualFileLocation("in_game/map_data/location_templates.txt");
@@ -224,20 +240,10 @@ void EU5::CultureLoader::loadNativeCultures(const commonItems::ModFilesystem& mo
 
 void EU5::CultureLoader::loadNativeCultures(std::istream& theStream)
 {
-	// stockholm = { topography = flatland vegetation = grasslands climate = continental religion = catholic culture = swedish ... }
-	std::string culture;
-	parser templateParser;
-	templateParser.registerKeyword("culture", [&culture](std::istream& stream) {
-		culture = commonItems::getString(stream);
-	});
-	templateParser.IgnoreUnregisteredItems();
-
 	parser locationsParser;
-	locationsParser.registerRegex(commonItems::catchallRegex, [this, &culture, &templateParser](const std::string& location, std::istream& stream) {
-		culture.clear();
-		templateParser.parseStream(stream);
-		if (!culture.empty()) // Lakes, seas and wastelands have nobody.
-			nativeCultures[location] = culture;
+	locationsParser.registerRegex(commonItems::catchallRegex, [this](const std::string& location, std::istream& stream) {
+		if (const auto& culture = readNativeCulture(stream); culture && !culture->empty()) // Lakes, seas and wastelands have nobody.
+			nativeCultures[location] = *culture;
 	});
 	locationsParser.parseStream(theStream);
 }

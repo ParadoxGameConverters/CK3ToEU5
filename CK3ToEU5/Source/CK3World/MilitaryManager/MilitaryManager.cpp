@@ -47,6 +47,76 @@ Fields readFields(std::istream& theStream)
 	fieldParser.parseStream(theStream);
 	return fields;
 }
+
+// One of active_relations: the two characters, whether they're allied, and when the later of their truces ends. truce_0 and truce_1
+// say which of the two holds it; EU5's truces bind both, so we don't care.
+struct Relation
+{
+	long long first = 0;
+	long long second = 0;
+	bool allied = false;
+	std::optional<date> truceEnd;
+};
+
+Relation readRelation(std::istream& theStream)
+{
+	Relation relation;
+	commonItems::parser truceParser;
+	truceParser.registerKeyword("date", [&relation](std::istream& stream) {
+		if (const date end(commonItems::getString(stream)); !relation.truceEnd || end > *relation.truceEnd)
+			relation.truceEnd = end;
+	});
+	truceParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	commonItems::parser relationParser;
+	relationParser.registerKeyword("first", [&relation](std::istream& stream) {
+		relation.first = commonItems::getLlong(stream);
+	});
+	relationParser.registerKeyword("second", [&relation](std::istream& stream) {
+		relation.second = commonItems::getLlong(stream);
+	});
+	relationParser.registerKeyword("alliances", [&relation](std::istream& stream) {
+		relation.allied = !commonItems::blobList(stream).getBlobs().empty();
+	});
+	relationParser.registerRegex(R"(truce_\d+)", [&truceParser](const std::string& unused, std::istream& stream) {
+		truceParser.parseStream(stream);
+	});
+	relationParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	relationParser.parseStream(theStream);
+	return relation;
+}
+
+// One of active_opinions: who feels, about whom, and the scripted relations (rival, friend, grudge...) between them.
+struct Opinion
+{
+	long long owner = 0;
+	long long target = 0;
+	std::set<std::string> relations;
+};
+
+Opinion readOpinion(std::istream& theStream)
+{
+	Opinion opinion;
+	commonItems::parser relationsParser;
+	relationsParser.registerRegex(commonItems::catchallRegex, [&opinion](const std::string& relation, std::istream& stream) {
+		opinion.relations.emplace(relation);
+		commonItems::ignoreItem(relation, stream);
+	});
+
+	commonItems::parser opinionParser;
+	opinionParser.registerKeyword("owner", [&opinion](std::istream& stream) {
+		opinion.owner = commonItems::getLlong(stream);
+	});
+	opinionParser.registerKeyword("target", [&opinion](std::istream& stream) {
+		opinion.target = commonItems::getLlong(stream);
+	});
+	opinionParser.registerKeyword("scripted_relations", [&relationsParser](std::istream& stream) {
+		relationsParser.parseStream(stream);
+	});
+	opinionParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	opinionParser.parseStream(theStream);
+	return opinion;
+}
 } // namespace
 
 void CK3::MilitaryManager::loadUnits(std::istream& theStream)
@@ -164,50 +234,19 @@ void CK3::MilitaryManager::loadRelations(std::istream& theStream)
 {
 	// active_relations={ { first=16963782 second=17025671 alliances={ { allied_through_0=16963782 allied_through_1=17025671 } }
 	//   truce_1={ date=1328.4.5 name="..." } } }
-	// A truce's date is when it ends. truce_0 and truce_1 say which of the two holds it; EU5's truces bind both, so we don't care.
-	long long first = 0;
-	long long second = 0;
-	bool allied = false;
-	std::optional<date> truceEnd;
-
-	commonItems::parser truceParser;
-	truceParser.registerKeyword("date", [&truceEnd](std::istream& stream) {
-		if (const date end(commonItems::getString(stream)); !truceEnd || end > *truceEnd)
-			truceEnd = end;
-	});
-	truceParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-
-	commonItems::parser relationParser;
-	relationParser.registerKeyword("first", [&first](std::istream& stream) {
-		first = commonItems::getLlong(stream);
-	});
-	relationParser.registerKeyword("second", [&second](std::istream& stream) {
-		second = commonItems::getLlong(stream);
-	});
-	relationParser.registerKeyword("alliances", [&allied](std::istream& stream) {
-		allied = !commonItems::blobList(stream).getBlobs().empty();
-	});
-	relationParser.registerRegex(R"(truce_\d+)", [&truceParser](const std::string& unused, std::istream& stream) {
-		truceParser.parseStream(stream);
-	});
-	relationParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-
 	commonItems::parser sectionParser;
-	sectionParser.registerKeyword("active_relations", [&](std::istream& stream) {
+	sectionParser.registerKeyword("active_relations", [this](std::istream& stream) {
 		for (const auto& blob: commonItems::blobList(stream).getBlobs())
 		{
-			first = second = 0;
-			allied = false;
-			truceEnd.reset();
 			std::stringstream blobStream(blob);
-			relationParser.parseStream(blobStream);
-			if (first == 0 || second == 0 || first == second)
+			const auto& relation = readRelation(blobStream);
+			if (relation.first == 0 || relation.second == 0 || relation.first == relation.second)
 				continue; // Half a relation, or one with oneself. Neither is anything EU5 can have.
-			const auto pair = std::minmax(first, second);
-			if (allied)
+			const auto pair = std::minmax(relation.first, relation.second);
+			if (relation.allied)
 				alliances.emplace(pair);
-			if (truceEnd)
-				truces[pair] = std::max(truces[pair], *truceEnd);
+			if (relation.truceEnd)
+				truces[pair] = std::max(truces[pair], *relation.truceEnd);
 		}
 	});
 	sectionParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
@@ -219,39 +258,15 @@ void CK3::MilitaryManager::loadOpinions(std::istream& theStream)
 {
 	// active_opinions={ { owner=56119 target=58891 temporary_opinion={ ... } scripted_relations={ rival={ flags="AA==" } } } }
 	// Only the scripted relations matter to us; who owes whom an opinion for a feast is CK3's business.
-	long long owner = 0;
-	long long target = 0;
-	std::set<std::string> relations;
-
-	commonItems::parser relationsParser;
-	relationsParser.registerRegex(commonItems::catchallRegex, [&relations](const std::string& relation, std::istream& stream) {
-		relations.emplace(relation);
-		commonItems::ignoreItem(relation, stream);
-	});
-
-	commonItems::parser opinionParser;
-	opinionParser.registerKeyword("owner", [&owner](std::istream& stream) {
-		owner = commonItems::getLlong(stream);
-	});
-	opinionParser.registerKeyword("target", [&target](std::istream& stream) {
-		target = commonItems::getLlong(stream);
-	});
-	opinionParser.registerKeyword("scripted_relations", [&relationsParser](std::istream& stream) {
-		relationsParser.parseStream(stream);
-	});
-	opinionParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-
 	commonItems::parser sectionParser;
-	sectionParser.registerKeyword("active_opinions", [&](std::istream& stream) {
+	sectionParser.registerKeyword("active_opinions", [this](std::istream& stream) {
 		for (const auto& blob: commonItems::blobList(stream).getBlobs())
 		{
-			owner = target = 0;
-			relations.clear();
 			std::stringstream blobStream(blob);
-			opinionParser.parseStream(blobStream);
-			if (owner == 0 || target == 0 || owner == target || relations.empty())
+			const auto& opinion = readOpinion(blobStream);
+			if (opinion.owner == 0 || opinion.target == 0 || opinion.owner == opinion.target || opinion.relations.empty())
 				continue;
-			scriptedRelations[{owner, target}].insert(relations.begin(), relations.end());
+			scriptedRelations[{opinion.owner, opinion.target}].insert(opinion.relations.begin(), opinion.relations.end());
 		}
 	});
 	sectionParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
