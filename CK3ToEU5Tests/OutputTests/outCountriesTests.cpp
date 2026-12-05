@@ -161,3 +161,15 @@ TEST(Output_CountriesTests, countriesGoneFromTheMapAreStillSetUpWithTheirGovernm
 	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr("rome")));
 	EXPECT_EQ(output.str().find("FRA = {"), output.str().rfind("FRA = {")); // FRA once: ours, not the absent one too
 }
+
+TEST(Output_CountriesTests, aReligiousSchoolIsWrittenWhenThereIsOne)
+{
+	EU5::Country country("GRA");
+	country.setLocations({"granada"});
+	country.getDetails().religiousSchool = "maliki_school";
+
+	std::stringstream output;
+	OUT::outCountrySetup(output, country);
+
+	EXPECT_THAT(output.str(), testing::HasSubstr("religious_school = maliki_school"));
+}

@@ -204,6 +204,57 @@ void EU5::CountryManager::convertCountries(const LocationManager& locationManage
 	Log(LogLevel::Info) << "<> " << countries.size() << " countries dressed.";
 }
 
+void EU5::CountryManager::assignReligiousSchools(const std::map<std::string, VanillaCountry>& vanillaCountries,
+	 const std::map<std::string, std::string>& religions)
+{
+	std::map<std::string, std::pair<std::string, std::string>> vanillaSchools;
+	for (const auto& [tag, vanillaCountry]: vanillaCountries)
+	{
+		const auto& religionItr = religions.find(tag);
+		if (religionItr == religions.end())
+			continue;
+		for (const auto& [key, raw]: vanillaCountry.getItems())
+		{
+			if (key != "religious_school" || !raw.starts_with("= "))
+				continue;
+			for (const auto& location: vanillaCountry.getLocations())
+				vanillaSchools.emplace(location, std::pair{religionItr->second, raw.substr(2)});
+		}
+	}
+
+	auto count = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		auto& details = country->getDetails();
+		if (country->isVanilla() || details.religion.empty())
+			continue;
+		if (const auto& school = pickReligiousSchool(details.religion, details.capital, vanillaSchools))
+		{
+			details.religiousSchool = *school;
+			++count;
+		}
+	}
+	Log(LogLevel::Info) << "<> " << count << " countries follow a religious school.";
+}
+
+std::optional<std::string> EU5::CountryManager::pickReligiousSchool(const std::string& religion,
+	 const std::string& capital,
+	 const std::map<std::string, std::pair<std::string, std::string>>& vanillaSchools)
+{
+	if (const auto& capitalItr = vanillaSchools.find(capital); capitalItr != vanillaSchools.end() && capitalItr->second.first == religion)
+		return capitalItr->second.second;
+
+	std::map<std::string, int> followers;
+	for (const auto& [faith, school]: vanillaSchools | std::views::values)
+		if (faith == religion)
+			++followers[school];
+	if (followers.empty())
+		return std::nullopt;
+	return std::ranges::max_element(followers, {}, [](const auto& entry) {
+		return entry.second;
+	})->first;
+}
+
 EU5::Localizations EU5::CountryManager::getLocalizations() const
 {
 	Localizations localizations;

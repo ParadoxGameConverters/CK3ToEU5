@@ -11,6 +11,7 @@
 #include "RegionManager/RegionManager.h"
 #include "SuccessionMapper/SuccessionMapper.h"
 #include "TitleTagMapper/TitleTagMapper.h"
+#include "VanillaSetupLoader/VanillaCountry.h"
 #include <map>
 #include <memory>
 #include <set>
@@ -48,6 +49,9 @@ class CountryManager
 		 const std::map<std::string, std::string>& religionGroups,
 		 const RegionManager& regionManager,
 		 const DefaultMapParser& defaultMapParser);
+	// After convertCountries: a country of a faith with schools - Sunni, Shia, Hindu - follows one, as vanilla's do. Before CK3
+	// cuts into vanilla's countries. religions: tag -> the faith vanilla's country definitions give it.
+	void assignReligiousSchools(const std::map<std::string, VanillaCountry>& vanillaCountries, const std::map<std::string, std::string>& religions);
 	void convertCountries(const LocationManager& locationManager,
 		 const mappers::CountryRankMapper& countryRankMapper,
 		 const mappers::GovernmentMapper& governmentMapper,
@@ -65,6 +69,11 @@ class CountryManager
 	// CK3 keeps the gender law next to the succession law. We need both to tell salic from cognatic.
 	[[nodiscard]] static std::optional<std::string> pickHeirSelection(const std::set<std::string>& laws, const mappers::SuccessionMapper& successionMapper);
 	[[nodiscard]] static std::string getTier(const CK3::Title& title);
+	// The school of vanilla's holder of the capital, if it shares the faith; otherwise the school most of the faith's land follows.
+	// vanillaSchools: location -> the faith and school of vanilla's country holding it.
+	[[nodiscard]] static std::optional<std::string> pickReligiousSchool(const std::string& religion,
+		 const std::string& capital,
+		 const std::map<std::string, std::pair<std::string, std::string>>& vanillaSchools);
 	// What the template map looks at: government, religion and its group, everything above the capital, and whether any of its land
 	// has a port.
 	[[nodiscard]] static mappers::CountryProfile getTemplateProfile(const Country& country,

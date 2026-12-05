@@ -158,6 +158,13 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 			religionGroups.emplace(religion.key, religion.group);
 		countryManager.applyTemplates(templateMapper, religionGroups, regionManager, defaultMapParser);
 	}
+	{
+		std::map<std::string, std::string> vanillaReligions;
+		for (const auto& [tag, definition]: countrySetupLoader.getCountrySetups())
+			if (!definition.getReligion().empty())
+				vanillaReligions.emplace(tag, definition.getReligion());
+		countryManager.assignReligiousSchools(vanillaSetup.getCountries(), vanillaReligions);
+	}
 	if (config.dejure == Configuration::DEJURE::Enabled)
 		locationManager.assignDeJureCores(countryManager.getCountries());
 	else

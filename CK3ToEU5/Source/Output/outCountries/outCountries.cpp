@@ -83,6 +83,8 @@ void outConvertedCountry(std::ostream& output, const EU5::Country& country)
 	outList(output, "tolerated_cultures", details.toleratedCultures, "\t\t\t");
 	if (!details.courtLanguage.empty())
 		output << "\t\t\tcourt_language = " << details.courtLanguage << "\n";
+	if (!details.religiousSchool.empty())
+		output << "\t\t\treligious_school = " << details.religiousSchool << "\n";
 	if (!details.liturgicalLanguage.empty())
 		output << "\t\t\tliturgical_language = " << details.liturgicalLanguage << "\n";
 }

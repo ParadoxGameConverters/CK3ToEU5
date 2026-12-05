@@ -42,6 +42,7 @@ struct CountryDetails
 	std::set<std::string> acceptedCultures;
 	std::set<std::string> toleratedCultures;
 	std::string courtLanguage;
+	std::string religiousSchool; // maliki_school, yoga_school... for faiths that have schools
 	std::string liturgicalLanguage;
 	int startingTechnologyLevel = 3;
 	Discovery discovery;
