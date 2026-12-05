@@ -59,6 +59,8 @@ class CharacterManager
 	// CK3 skills run to 20 or 30 for the great; EU5 abilities to 100. The main skill counts in full, the helping one half.
 	[[nodiscard]] static int toAbility(int mainSkill, int helpingSkill);
 	[[nodiscard]] static date shiftDate(const date& theDate, int years);
+	// How many ruler traits EU5 lets a ruler have this many years into their reign.
+	[[nodiscard]] static int rulerTraitSlots(const date& reignStart, const date& now);
 	// A key safe for a loc file: name_birger. EU5's own key, if EU5 knows the name.
 	[[nodiscard]] static std::string sanitizeKey(const std::string& text);
 	// The same characters, each after their father and mother.

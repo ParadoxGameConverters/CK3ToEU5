@@ -1,6 +1,7 @@
 #ifndef EU5_COUNTRY_H
 #define EU5_COUNTRY_H
 #include "Color.h"
+#include "Date.h"
 #include "DiscoveryManager/Discovery.h"
 #include "VanillaSetupLoader/VanillaCountry.h"
 #include <map>
@@ -35,6 +36,7 @@ struct CountryDetails
 	std::map<std::string, std::string> laws; // law -> policy
 	std::vector<std::string> includes;		  // setup/templates, e.g. catholic_monarchy. Exploration templates live in discovery.
 	std::string ruler;							  // character keys from our 05_characters
+	std::optional<date> reignStart;			  // when the ruler took the throne: ruler_term
 	std::string heir;
 	std::string consort;
 	std::set<std::string> acceptedCultures;

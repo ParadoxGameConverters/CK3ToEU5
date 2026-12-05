@@ -7,8 +7,9 @@
 #
 # - Categories: ruler (personalities, in_game/common/traits/00_ruler.txt), general (01_general.txt), health (08_health.txt).
 # - For every EU5 trait we add up the weights of the CK3 traits the character has. Traits that score above 0 are candidates,
-#   highest first (ties alphabetically). The converter asks for as many as the category allows: 2 ruler traits like
-#   CK3ToEU4's personalities, 1 general trait for commanders, and every health trait that scores.
+#   highest first (ties alphabetically). The converter asks for as many as the category allows: ruler traits only for
+#   rulers, as many as EU5 grants for the years of their reign (1 after a year, 2 after 10, 3 after 25), 1 general trait for
+#   commanders, and every health trait that scores.
 # - A weight of -99 vetoes the trait (a chaste fertile, a sadistic kind-hearted).
 # - EU5 traits have their own allow triggers (adm > 33 for just, government type for righteous ...). The game drops what doesn't fit.
 #

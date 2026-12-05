@@ -120,3 +120,41 @@ TEST(EU5World_CharacterManagerTests, ownGrandfathersDoNotLoopForever)
 
 	EXPECT_EQ(2, EU5::CharacterManager::orderParentsFirst({first, second}).size());
 }
+
+TEST(EU5World_CharacterManagerTests, rulerTraitsComeWithTheYearsOfTheReign)
+{
+	EXPECT_EQ(0, EU5::CharacterManager::rulerTraitSlots(date("1326.6.1"), date("1327.1.1")));
+	EXPECT_EQ(1, EU5::CharacterManager::rulerTraitSlots(date("1320.1.1"), date("1327.1.1")));
+	EXPECT_EQ(2, EU5::CharacterManager::rulerTraitSlots(date("1310.1.1"), date("1327.1.1")));
+	EXPECT_EQ(3, EU5::CharacterManager::rulerTraitSlots(date("1290.1.1"), date("1327.1.1")));
+}
+
+TEST(EU5World_CharacterManagerTests, onlyTheRulerHasRulerTraitsAndThenAsManyAsTheReignAllows)
+{
+	// Alfonso has held Castile for twelve years: two traits of his three. His wife Maria is brave too, but she doesn't rule.
+	std::stringstream input;
+	input << "10={ first_name=\"Alfonso\" birth=1285.1.1 traits={ 0 1 2 } family_data={ primary_spouse=11 } }\n";
+	input << "11={ first_name=\"Maria\" birth=1290.1.1 female=yes traits={ 0 } family_data={ primary_spouse=10 } }\n";
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+	ck3Characters.getCharacter(10)->setTraits({"brave", "just", "diligent"});
+	ck3Characters.getCharacter(11)->setTraits({"brave"});
+	ck3Characters.getCharacter(10)->setSpouse(ck3Characters.getCharacter(11));
+	std::stringstream titleInput("key=k_castile date=1314.1.1");
+	auto title = std::make_shared<CK3::Title>(titleInput, 1, commonItems::Color::Factory());
+	title->setHolder(ck3Characters.getCharacter(10));
+	auto castile = std::make_shared<EU5::Country>("CAS");
+	castile->setSourceTitle(title);
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"CAS", castile}};
+
+	std::stringstream traitRules("ruler = { conqueror = { brave = 5 } just_ruler = { just = 5 } industrious = { diligent = 3 } }");
+	mappers::TraitMapper traitMapper;
+	traitMapper.loadMappingRules(traitRules);
+	EU5::CultureManager cultureManager;
+	EU5::CharacterManager characterManager;
+	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+
+	EXPECT_EQ(date("1314.1.1"), castile->getDetails().reignStart);
+	EXPECT_THAT(findCharacter(characterManager.getCharacters(), "ck3_10")->getDetails().rulerTraits, testing::ElementsAre("conqueror", "just_ruler"));
+	EXPECT_TRUE(findCharacter(characterManager.getCharacters(), "ck3_11")->getDetails().rulerTraits.empty());
+}

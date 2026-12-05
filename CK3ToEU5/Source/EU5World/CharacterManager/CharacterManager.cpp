@@ -38,6 +38,16 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 		if (!ruler || ruler->isDead())
 			continue;
 		details.ruler = importCharacter(*ruler, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift);
+		// CK3's title date is when its holder got it. EU5 grants a ruler traits by the years of their reign, and wants no more.
+		auto slots = 0;
+		if (title->getCreationDate() != date())
+		{
+			details.reignStart = shiftDate(title->getCreationDate(), yearShift);
+			slots = rulerTraitSlots(title->getCreationDate(), conversionDate);
+		}
+		for (const auto& character: characters)
+			if (character->getKey() == details.ruler && slots > 0) // 0 would be no limit to the mapper.
+				character->getDetails().rulerTraits = traitMapper.getEU5Traits("ruler", ruler->getTraits(), slots);
 
 		if (const auto& spouse = ruler->getSpouse(); spouse && !spouse->isDead())
 		{
@@ -171,7 +181,6 @@ std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Char
 	details.adm = toAbility(skills.stewardship, skills.learning);
 	details.dip = toAbility(skills.diplomacy, skills.intrigue);
 	details.mil = toAbility(skills.martial, skills.prowess);
-	details.rulerTraits = traitMapper.getEU5Traits("ruler", ck3Character.getTraits(), 3);
 
 	if (const auto& house = ck3Character.getHouse())
 		details.dynasty = importDynasty(*house, countryDetails.capital);
@@ -228,6 +237,19 @@ int EU5::CharacterManager::toAbility(const int mainSkill, const int helpingSkill
 {
 	const auto ability = std::lround((mainSkill + helpingSkill / 2.0) * 4.0);
 	return static_cast<int>(std::clamp(ability, 0L, 100L));
+}
+
+int EU5::CharacterManager::rulerTraitSlots(const date& reignStart, const date& now)
+{
+	// NCharacter's YEARS_OF_RULING_FIRST_TRAIT, _SECOND_TRAIT and _THIRD_TRAIT.
+	const auto years = now.diffInYears(reignStart);
+	if (years < 1)
+		return 0;
+	if (years < 10)
+		return 1;
+	if (years < 25)
+		return 2;
+	return 3;
 }
 
 date EU5::CharacterManager::shiftDate(const date& theDate, const int years)

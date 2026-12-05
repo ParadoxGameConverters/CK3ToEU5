@@ -14,6 +14,7 @@ TEST(Output_CountriesTests, convertedCountryIsWrittenWithGovernmentAndTemplates)
 	details.governmentType = "monarchy";
 	details.heirSelection = "salic_law";
 	details.ruler = "ck3_1234";
+	details.reignStart = date("1328.4.1");
 	details.reforms = {"french_feudal_nobility"};
 	details.laws = {{"medieval_levy_law", "noble_levies"}};
 	details.acceptedCultures = {"picard"};
@@ -33,6 +34,7 @@ TEST(Output_CountriesTests, convertedCountryIsWrittenWithGovernmentAndTemplates)
 	expected << "\t\t\t\ttype = monarchy\n";
 	expected << "\t\t\t\their_selection = salic_law\n";
 	expected << "\t\t\t\truler = ck3_1234\n";
+	expected << "\t\t\t\truler_term = { character = ck3_1234 start_date = 1328.4.1 }\n";
 	expected << "\t\t\t\treforms = {\n";
 	expected << "\t\t\t\t\tfrench_feudal_nobility\n";
 	expected << "\t\t\t\t}\n";
