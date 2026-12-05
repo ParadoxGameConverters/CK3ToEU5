@@ -59,7 +59,7 @@ link = { eu5 = nivkh_language ck3 = language_nivkh }
 link = { eu5 = arabic_language ck3 = language_arabic }
 link = { eu5 = aramaic_language ck3 = language_aramaic }
 link = { eu5 = hebrew_language ck3 = language_israelite }
-link = { eu5 = hebrew_language ck3 = language_carthaginian } # CHECK: Punic is Canaanite, Hebrew is its nearest EU5 relative
+link = { eu5 = hebrew_language ck3 = language_carthaginian ck3 = language_punic } # CHECK: Punic is Canaanite, Hebrew is its nearest EU5 relative
 link = { eu5 = coptic_language ck3 = language_egyptian }
 link = { eu5 = tamazight_language ck3 = language_berber }
 link = { eu5 = persian_language ck3 = language_iranian }
@@ -111,3 +111,7 @@ link = { eu5 = kru_language ck3 = language_kru }
 link = { eu5 = kwa_language ck3 = language_kwa }
 link = { eu5 = nigerian_language ck3 = language_yoruba }
 link = { eu5 = swahili_language ck3 = language_sabaki }
+
+# ---- ImperatorToCK3 (Invictus) ----
+# Its other antique languages (Etruscan, Gothic, Punic ...) speak what most of their culture group speaks.
+link = { eu5 = albanian_language ck3 = language_illyrian ck3 = language_messapic } # CHECK: Albanian is held to descend from a Paleo-Balkan language of their kin.

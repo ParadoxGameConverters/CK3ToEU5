@@ -50,7 +50,7 @@ link = { heritage = heritage_mon_khmer eu5 = austroasiatic_group }
 link = { heritage = heritage_mongolic eu5 = mongolian_group eu5 = steppe_group }
 #link = { heritage = heritage_nivkh } # nivkh_culture has no group in EU5
 link = { heritage = heritage_north_germanic eu5 = scandinavian_group }
-#link = { heritage = heritage_phoenician } # no Punic culture in EU5; Carthaginians are long gone by 1337
+link = { heritage = heritage_phoenician eu5 = arabic_group } # CHECK: no Punic culture in EU5; Semitic like heritage_syriac. Antiquity mods (Invictus) still have them.
 link = { heritage = heritage_qiangic eu5 = tibeto_burman_group }
 link = { heritage = heritage_sahelian eu5 = west_african_group }
 link = { heritage = heritage_senegambian eu5 = atlantic_group }
@@ -59,7 +59,7 @@ link = { heritage = heritage_south_slavic eu5 = south_slavic_group eu5 = slavic_
 link = { heritage = heritage_syriac eu5 = arabic_group } # CHECK: EU5 puts syriac_culture in arabic_group; mandean_culture has no group
 link = { heritage = heritage_tai eu5 = thai_group }
 link = { heritage = heritage_tibetan eu5 = tibetan_group eu5 = tibeto_burman_group }
-#link = { heritage = heritage_tocharian } # no Tocharian culture in EU5
+link = { heritage = heritage_tocharian eu5 = turkic_group } # CHECK: no Tocharian culture in EU5; the Uyghurs took in the Tarim basin.
 link = { heritage = heritage_tungusic eu5 = tungusic_group }
 link = { heritage = heritage_turkic eu5 = turkic_group }
 link = { heritage = heritage_ugro_permian eu5 = permic_group } # CHECK: heritage also holds khanty (ob_ugric_group) and samoyed (samoyedic_group)
@@ -92,7 +92,7 @@ link = { heritage = heritage_semitic eu5 = arabic_group }
 link = { heritage = heritage_south_arabian eu5 = arabian_group eu5 = arabic_group }
 link = { heritage = heritage_south_semitic eu5 = ethiopian_group }
 #link = { heritage = heritage_coptic } # coptic_culture has no group in EU5
-#link = { heritage = heritage_punic } # same as heritage_phoenician
+link = { heritage = heritage_punic eu5 = arabic_group } # CHECK: same as heritage_phoenician
 #link = { heritage = heritage_alasiyan } # Bronze Age Cypriots; no EU5 equivalent
 link = { heritage = heritage_daco_thracian eu5 = carpathian_group } # CHECK: CK3ToEU4 used punic_group, which looks like a mistake
 link = { heritage = heritage_thracian eu5 = carpathian_group } # CHECK: same as daco_thracian
