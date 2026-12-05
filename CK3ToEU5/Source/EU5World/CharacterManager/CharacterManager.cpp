@@ -42,8 +42,8 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 		auto slots = 0;
 		if (title->getCreationDate() != date())
 		{
-			details.reignStart = shiftDate(title->getCreationDate(), yearShift);
-			slots = rulerTraitSlots(title->getCreationDate(), conversionDate);
+			details.reignStart = pickReignStart(title->getCreationDate(), ruler->getBirthDate(), yearShift, startDate);
+			slots = rulerTraitSlots(*details.reignStart, startDate);
 		}
 		for (const auto& character: characters)
 			if (character->getKey() == details.ruler && slots > 0) // 0 would be no limit to the mapper.
@@ -237,6 +237,14 @@ int EU5::CharacterManager::toAbility(const int mainSkill, const int helpingSkill
 {
 	const auto ability = std::lround((mainSkill + helpingSkill / 2.0) * 4.0);
 	return static_cast<int>(std::clamp(ability, 0L, 100L));
+}
+
+date EU5::CharacterManager::pickReignStart(const date& titleDate, const date& birthDate, const int yearShift, const date& startDate)
+{
+	// Shifted like the birthday, so the ruler is as many years into the reign as in the save. Child rulers are real, so the
+	// reign may start at birth, never before it; and never after the game starts.
+	auto reignStart = std::max(shiftDate(titleDate, yearShift), shiftDate(birthDate, yearShift));
+	return std::min(reignStart, startDate);
 }
 
 int EU5::CharacterManager::rulerTraitSlots(const date& reignStart, const date& now)
