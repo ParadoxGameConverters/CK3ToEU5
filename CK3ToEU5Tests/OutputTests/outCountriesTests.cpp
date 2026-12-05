@@ -7,6 +7,7 @@ TEST(Output_CountriesTests, convertedCountryIsWrittenWithGovernmentAndTemplates)
 {
 	EU5::Country country("FRA");
 	country.setLocations({"paris", "orleans"});
+	country.setDeJureCores({"rouen", "caen"}); // Normandy, the English king's.
 	auto& details = country.getDetails();
 	details.capital = "paris";
 	details.rank = "rank_kingdom";
@@ -26,6 +27,7 @@ TEST(Output_CountriesTests, convertedCountryIsWrittenWithGovernmentAndTemplates)
 	std::stringstream expected;
 	expected << "\t\tFRA = {\n";
 	expected << "\t\t\town_control_core = { orleans paris }\n";
+	expected << "\t\t\tour_cores_conquered_by_others = { caen rouen }\n";
 	expected << "\t\t\tcapital = paris\n";
 	expected << "\t\t\tcountry_rank = rank_kingdom\n";
 	expected << "\t\t\tinclude = \"catholic_monarchy\"\n";

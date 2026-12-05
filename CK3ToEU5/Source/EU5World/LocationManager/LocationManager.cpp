@@ -78,6 +78,37 @@ void EU5::LocationManager::assignLocations(const std::map<std::string, std::shar
 	Log(LogLevel::Info) << "<> " << locations.size() << " EU5 locations now belong to CK3's realms.";
 }
 
+void EU5::LocationManager::assignDeJureCores(const std::map<std::string, std::shared_ptr<Country>>& countries) const
+{
+	std::map<std::string, HeldLocation> heldLocations;
+	for (const auto& [locationName, county]: sourceCounties)
+		if (county)
+			heldLocations.emplace(locationName, HeldLocation{county->getName(), locations.at(locationName)->getOwner()});
+
+	auto cores = 0;
+	for (const auto& [tag, country]: countries)
+	{
+		const auto& title = country->getSourceTitle();
+		if (!title || country->isVanilla())
+			continue;
+		const auto& deJureCores = pickDeJureCores(tag, title->getOwnedDJCounties(), heldLocations);
+		cores += static_cast<int>(deJureCores.size());
+		country->setDeJureCores(deJureCores);
+	}
+	Log(LogLevel::Info) << "<> " << cores << " cores on de jure land held by others.";
+}
+
+std::set<std::string> EU5::LocationManager::pickDeJureCores(const std::string& tag,
+	 const std::map<std::string, std::shared_ptr<CK3::Title>>& deJureCounties,
+	 const std::map<std::string, HeldLocation>& heldLocations)
+{
+	std::set<std::string> cores;
+	for (const auto& [locationName, held]: heldLocations)
+		if (held.owner != tag && deJureCounties.contains(held.county))
+			cores.emplace(locationName);
+	return cores;
+}
+
 std::optional<std::string> EU5::LocationManager::pickWinner(const std::map<std::string, int>& votes)
 {
 	std::optional<std::string> winner;

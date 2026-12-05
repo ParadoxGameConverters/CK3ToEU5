@@ -64,19 +64,22 @@ class Country
 	[[nodiscard]] const auto& getSourceTitle() const { return sourceTitle; }
 	[[nodiscard]] const auto& getVanillaCountry() const { return vanillaCountry; }
 	[[nodiscard]] const auto& getLocations() const { return locations; }
+	[[nodiscard]] const auto& getDeJureCores() const { return deJureCores; }
 	[[nodiscard]] bool isVanilla() const { return vanillaCountry.has_value(); }
 
 	void setSourceTitle(const std::shared_ptr<CK3::Title>& theTitle) { sourceTitle = theTitle; }
 	void setVanillaCountry(const VanillaCountry& theCountry) { vanillaCountry = theCountry; }
 	void addLocation(const std::string& location) { locations.emplace(location); }
 	void setLocations(const std::set<std::string>& theLocations) { locations = theLocations; }
+	void setDeJureCores(const std::set<std::string>& theCores) { deJureCores = theCores; }
 
   private:
 	std::string tag;
 	CountryDetails details;
 	std::shared_ptr<CK3::Title> sourceTitle;
 	std::optional<VanillaCountry> vanillaCountry;
-	std::set<std::string> locations; // Converted countries own_control_core these. Vanilla ones carry their own lists.
+	std::set<std::string> locations;	  // Converted countries own_control_core these. Vanilla ones carry their own lists.
+	std::set<std::string> deJureCores; // Its de jure land others hold, our_cores_conquered_by_others.
 };
 } // namespace EU5
 

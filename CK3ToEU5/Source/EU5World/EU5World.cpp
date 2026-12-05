@@ -152,6 +152,10 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 			religionGroups.emplace(religion.key, religion.group);
 		countryManager.applyTemplates(templateMapper, religionGroups, regionManager, defaultMapParser);
 	}
+	if (config.dejure == Configuration::DEJURE::Enabled)
+		locationManager.assignDeJureCores(countryManager.getCountries());
+	else
+		Log(LogLevel::Info) << "<> No cores on de jure land, per configuration.";
 	if (config.dynasticNames == Configuration::DYNASTICNAMES::Enabled)
 		countryManager.applyDynasticNames(sourceWorld.getDynastyManager().getHouses());
 	locationManager.importTowns(vanillaSetup.getLocationSetups(), locationRankMapper, countryManager.getCapitals());

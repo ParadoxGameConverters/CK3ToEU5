@@ -33,6 +33,12 @@ namespace EU5
 {
 class Country;
 
+struct HeldLocation
+{
+	std::string county; // the CK3 county that took it
+	std::string owner;  // the tag that owns it
+};
+
 struct TownCandidate
 {
 	std::string location;
@@ -57,6 +63,8 @@ class LocationManager
 	void importTowns(const std::map<std::string, VanillaBlock>& vanillaLocationSetups,
 		 const mappers::LocationRankMapper& locationRankMapper,
 		 const std::set<std::string>& capitals);
+	// A country gets cores on its title's de jure land that others hold: where the county that took the location is de jure its.
+	void assignDeJureCores(const std::map<std::string, std::shared_ptr<Country>>& countries) const;
 	void importBuildings(const mappers::BuildingMapper& buildingMapper, const BuildingTypeLoader& buildingTypes);
 	void importDevelopment(const mappers::DevWeightsMapper& devWeightsMapper, DevelopmentManager& developmentManager, const RegionManager& regionManager);
 
@@ -77,6 +85,10 @@ class LocationManager
 		 const mappers::BuildingMapper& buildingMapper);
 	// What CK3 built the highest, as many as we allow.
 	[[nodiscard]] static std::vector<std::string> pickBuildings(const std::map<std::string, int>& built, size_t maxBuildings);
+	// The held locations whose county is de jure the tag's, and that the tag doesn't own itself.
+	[[nodiscard]] static std::set<std::string> pickDeJureCores(const std::string& tag,
+		 const std::map<std::string, std::shared_ptr<CK3::Title>>& deJureCounties,
+		 const std::map<std::string, HeldLocation>& heldLocations);
 	[[nodiscard]] static std::set<std::string> getGeography(const std::string& location, const RegionManager& regionManager);
 
   private:

@@ -146,3 +146,16 @@ TEST(EU5World_LocationManagerTests, aUniversityOutranksAnyPileOfFarmLevels)
 	EXPECT_EQ(6, built.at("barracks"));
 	EXPECT_THAT(EU5::LocationManager::pickBuildings(built, 3), testing::ElementsAre("university", "farming_village", "barracks"));
 }
+
+TEST(EU5World_LocationManagerTests, deJureLandOthersHoldBecomesCores)
+{
+	// France is de jure Paris and Rouen; England holds Rouen, France Paris. Calais was never French.
+	const std::map<std::string, std::shared_ptr<CK3::Title>> franceDeJure{{"c_paris", nullptr}, {"c_rouen", nullptr}};
+	const std::map<std::string, EU5::HeldLocation> held{{"paris", {"c_paris", "FRA"}},
+		 {"rouen", {"c_rouen", "ENG"}},
+		 {"caen", {"c_rouen", "NRM"}},
+		 {"calais", {"c_calais", "ENG"}}};
+
+	EXPECT_THAT(EU5::LocationManager::pickDeJureCores("FRA", franceDeJure, held), testing::UnorderedElementsAre("rouen", "caen"));
+	EXPECT_TRUE(EU5::LocationManager::pickDeJureCores("ENG", {}, held).empty());
+}
