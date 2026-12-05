@@ -215,9 +215,22 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 	{
 		auto& [tag, country] = *countryItr;
 		const auto hadLand = country.hasOwnedLocations(); // Some never had any: mercenaries, banks and such. Those stay.
+		// Unless their home went to CK3: a Japanese clan or a bank is a building in its capital, and goes with it. Mercenaries march on.
+		const auto isBuilding = std::ranges::any_of(country.getItems(), [](const auto& item) {
+			return item.first == "type" && item.second == "= building";
+		});
+		const auto homeTaken = isBuilding && !hadLand && convertedLocations.contains(country.getCapital());
 		country.removeLocations(convertedLocations);
-		if (reservedTags.contains(tag) || (hadLand && !country.hasOwnedLocations()))
+		if (reservedTags.contains(tag) || homeTaken || (hadLand && !country.hasOwnedLocations()))
+		{
+			// Gone from the map, but EU5 still knows the tag and wants a government for it. A CK3 realm with the tag sets it up itself.
+			if (!reservedTags.contains(tag))
+			{
+				country.makeAbsent();
+				absentCountries.emplace(tag, country);
+			}
 			countryItr = countries.erase(countryItr);
+		}
 		else
 		{
 			keptTags.emplace(tag);

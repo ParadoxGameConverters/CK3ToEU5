@@ -45,6 +45,7 @@ class VanillaSetupLoader
 
 	[[nodiscard]] const auto& getCountries() const { return countries; }
 	[[nodiscard]] auto& getCountries() { return countries; }
+	[[nodiscard]] const auto& getAbsentCountries() const { return absentCountries; }			// Lost all their land to CK3. Tag -> what is left.
 	[[nodiscard]] const auto& getCharacters() const { return characters; }						// in file order, parents before children
 	[[nodiscard]] const auto& getPops() const { return pops; }										// location -> define_pop block
 	[[nodiscard]] const auto& getLocationSetups() const { return locationSetups; }			// location -> rank, town_setup, prosperity
@@ -77,6 +78,7 @@ class VanillaSetupLoader
 		 void (VanillaSetupLoader::*loader)(std::istream&));
 
 	std::map<std::string, VanillaCountry> countries;
+	std::map<std::string, VanillaCountry> absentCountries;
 	std::vector<std::pair<std::string, VanillaBlock>> characters;
 	std::map<std::string, VanillaBlock> pops;
 	std::map<std::string, VanillaBlock> locationSetups;

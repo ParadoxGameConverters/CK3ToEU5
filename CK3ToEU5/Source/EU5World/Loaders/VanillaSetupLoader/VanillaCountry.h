@@ -34,6 +34,10 @@ class VanillaCountry: commonItems::parser
 	// The lists, as the country now stands. Key -> locations.
 	[[nodiscard]] const auto& getLocationLists() const { return locationLists; }
 
+	// What is left of a country that lost all its land: no land, no capital, no ruler of its own, nothing that names a character
+	// or dynasty we no longer have. EU5 still wants it set up, with a government, as vanilla does its not-present countries.
+	void makeAbsent();
+
   private:
 	void registerKeys();
 

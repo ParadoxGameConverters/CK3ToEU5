@@ -1,6 +1,7 @@
 #include "VanillaCountry.h"
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
+#include "VanillaBlock.h"
 #include <algorithm>
 #include <ranges>
 #include <sstream>
@@ -88,4 +89,45 @@ bool EU5::VanillaCountry::hasOwnedLocations() const
 	return std::ranges::any_of(locationLists, [](const auto& list) {
 		return (list.first.starts_with("own") || list.first == "add_pops_from_locations") && !list.second.empty();
 	});
+}
+
+void EU5::VanillaCountry::makeAbsent()
+{
+	// Vanilla's own not-present countries (FIN, the releasables) are templates and "government = { ruler = random }". Ours keep
+	// their templates and what kind of government they have; whoever ruled them is gone with their land.
+	static const std::set<std::string> droppedKeys{"capital", "dynasty", "variables", "timed_modifier", "revolt", "rebellion_demand"};
+	static const std::set<std::string> droppedGovernmentKeys{"ruler",
+		 "ruler_term",
+		 "heir",
+		 "consort",
+		 "regency",
+		 "active_regent",
+		 "start_regency_date",
+		 "end_regency_date",
+		 "designated_heir_reason",
+		 "regnal_numbers"};
+
+	locationLists.clear();
+	capital.clear();
+	ruler.clear();
+	std::erase_if(items, [](const auto& item) {
+		return droppedKeys.contains(item.first);
+	});
+	auto hasGovernment = false;
+	for (auto& [key, raw]: items)
+	{
+		if (key != "government")
+			continue;
+		std::stringstream governmentStream(raw);
+		VanillaBlock government(governmentStream);
+		government.removeItemsIf([](const std::string& governmentKey, const VanillaBlock&) {
+			return droppedGovernmentKeys.contains(governmentKey);
+		});
+		if (!hasGovernment)
+			government.setValue("ruler", "random");
+		raw = government.toString("").substr(1); // " = { ... }" without the missing key's space
+		hasGovernment = true;
+	}
+	if (!hasGovernment)
+		items.emplace_back("government", "= {\n\truler = random\n}");
 }

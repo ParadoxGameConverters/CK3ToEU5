@@ -122,3 +122,24 @@ TEST(Output_CountriesTests, definitionReplacesVanillasWithOurColorCultureAndReli
 	expected << "}\n";
 	EXPECT_EQ(expected.str(), output.str());
 }
+
+TEST(Output_CountriesTests, countriesGoneFromTheMapAreStillSetUpWithTheirGovernment)
+{
+	std::map<std::string, std::shared_ptr<EU5::Country>> countries;
+	countries.emplace("FRA", std::make_shared<EU5::Country>("FRA"));
+	countries.at("FRA")->setLocations({"paris"});
+	std::stringstream papInput;
+	papInput << "own_control_core = { rome } capital = rome government = { type = theocracy ruler = pap_benedict }";
+	EU5::VanillaCountry pope(papInput);
+	pope.makeAbsent();
+	std::stringstream fraInput;
+	fraInput << "own_control_core = { paris }";
+	const EU5::VanillaCountry vanillaFrance(fraInput);
+
+	std::stringstream output;
+	OUT::outCountriesSetup(output, countries, "age_1_traditions", {{"PAP", pope}, {"FRA", vanillaFrance}});
+
+	EXPECT_THAT(output.str(), testing::HasSubstr("\t\tPAP = {\n\t\t\tgovernment = {\n\ttype = theocracy\n\truler = random\n}\n\t\t}\n"));
+	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr("rome")));
+	EXPECT_EQ(output.str().find("FRA = {"), output.str().rfind("FRA = {")); // FRA once: ours, not the absent one too
+}

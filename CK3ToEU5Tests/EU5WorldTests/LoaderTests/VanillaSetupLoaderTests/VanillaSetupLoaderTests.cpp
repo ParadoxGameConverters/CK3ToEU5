@@ -314,3 +314,47 @@ TEST(EU5World_VanillaSetupLoaderTests, artStaysButVanishedArtistsAndSaintsGo)
 	EXPECT_FALSE(loader.getReligions()[0].second.hasItem("saint"));
 	EXPECT_TRUE(loader.getReligions()[1].second.hasItem("saint"));
 }
+
+TEST(EU5World_VanillaSetupLoaderTests, countriesThatLostAllTheirLandStayAsTagsWithAGovernmentButNoRuler)
+{
+	EU5::VanillaSetupLoader loader;
+	std::stringstream countryInput;
+	countryInput << "countries = { countries = {\n";
+	countryInput << "\tPAP = { own_control_core = { rome } capital = rome include = \"catholic_bishopric\" dynasty = orsini\n";
+	countryInput << "\t\tgovernment = { type = theocracy ruler = pap_benedict ruler_term = { character = pap_benedict } heir_selection = elective }\n";
+	countryInput << "\t}\n";
+	countryInput << "\tNAP = { own_control_core = { naples } }\n";
+	countryInput << "\tHSK = { type = building capital = rome }\n";										  // a clan, its home taken
+	countryInput << "\tBNK = { type = building capital = tunis }\n";										  // a bank, outside CK3's map
+	countryInput << "\tFRA = { own_control_core = { paris } government = { type = monarchy } }\n"; // a CK3 realm takes this tag
+	countryInput << "} }\n";
+	loader.loadCountries(countryInput);
+
+	const auto& keptTags = loader.filterSetup({"rome", "naples", "paris"}, {"FRA"});
+
+	EXPECT_THAT(keptTags, testing::ElementsAre("BNK"));
+	const auto& absent = loader.getAbsentCountries();
+	ASSERT_EQ(3, absent.size());
+	EXPECT_TRUE(absent.contains("HSK"));
+	EXPECT_FALSE(absent.contains("FRA")); // the CK3 realm sets it up
+
+	const auto& pope = absent.at("PAP");
+	EXPECT_FALSE(pope.hasLocations());
+	EXPECT_TRUE(pope.getCapital().empty());
+	EXPECT_TRUE(pope.getRuler().empty());
+	std::map<std::string, std::string> items(pope.getItems().begin(), pope.getItems().end());
+	EXPECT_EQ("= \"catholic_bishopric\"", items.at("include"));
+	EXPECT_FALSE(items.contains("dynasty"));
+	EXPECT_FALSE(items.contains("capital"));
+	std::stringstream governmentStream(items.at("government"));
+	const EU5::VanillaBlock government(governmentStream);
+	EXPECT_EQ("theocracy", government.getValue("type"));
+	EXPECT_EQ("elective", government.getValue("heir_selection"));
+	EXPECT_EQ("random", government.getValue("ruler"));
+	EXPECT_FALSE(government.hasItem("ruler_term"));
+
+	// Nothing to go by: a ruler EU5 makes up, and the government its tag definition says.
+	std::stringstream napleStream(absent.at("NAP").getItems().front().second);
+	EXPECT_EQ("government", absent.at("NAP").getItems().front().first);
+	EXPECT_EQ("random", EU5::VanillaBlock(napleStream).getValue("ruler"));
+}

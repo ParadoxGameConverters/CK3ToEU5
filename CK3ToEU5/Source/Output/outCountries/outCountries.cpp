@@ -95,7 +95,10 @@ void OUT::outCountrySetup(std::ostream& output, const EU5::Country& country)
 	output << "\t\t}\n";
 }
 
-void OUT::outCountriesSetup(std::ostream& output, const std::map<std::string, std::shared_ptr<EU5::Country>>& countries, const std::string& currentAge)
+void OUT::outCountriesSetup(std::ostream& output,
+	 const std::map<std::string, std::shared_ptr<EU5::Country>>& countries,
+	 const std::string& currentAge,
+	 const std::map<std::string, EU5::VanillaCountry>& absentCountries)
 {
 	output << "current_age = " << currentAge << "\n\n";
 	output << "countries = {\n";
@@ -103,6 +106,15 @@ void OUT::outCountriesSetup(std::ostream& output, const std::map<std::string, st
 	for (const auto& country: countries | std::views::values)
 		if (country->isVanilla() || !country->getLocations().empty()) // The landless have no business being on the map.
 			outCountrySetup(output, *country);
+	for (const auto& [tag, absent]: absentCountries)
+	{
+		if (countries.contains(tag))
+			continue;
+		output << "\t\t" << tag << " = {\n";
+		for (const auto& [key, raw]: absent.getItems())
+			output << "\t\t\t" << key << " " << raw << "\n";
+		output << "\t\t}\n";
+	}
 	output << "\t}\n";
 	output << "}\n";
 }
@@ -125,10 +137,11 @@ void OUT::outCountryDefinition(std::ostream& output, const EU5::Country& country
 
 void OUT::exportCountries(const std::filesystem::path& outputName,
 	 const std::map<std::string, std::shared_ptr<EU5::Country>>& countries,
-	 const std::string& currentAge)
+	 const std::string& currentAge,
+	 const std::map<std::string, EU5::VanillaCountry>& absentCountries)
 {
 	auto setup = openOutputFile(outputName, std::filesystem::path("main_menu/setup") / setupFolderName / "10_countries.txt");
-	outCountriesSetup(setup, countries, currentAge);
+	outCountriesSetup(setup, countries, currentAge, absentCountries);
 	setup.close();
 
 	auto definitions = openOutputFile(outputName, "in_game/setup/countries/zz_ck3toeu5_countries.txt");
