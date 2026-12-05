@@ -62,6 +62,7 @@ class LocationManager
 
 	[[nodiscard]] const auto& getLocations() const { return locations; }
 	[[nodiscard]] std::set<std::string> getLocationNames() const;
+	[[nodiscard]] const auto& getSourceCounties() const { return sourceCounties; }
 	[[nodiscard]] std::shared_ptr<CK3::Title> getSourceCounty(const std::string& location) const;
 	[[nodiscard]] int getProsperity(const std::string& location) const; // its CK3 county's, 0 if it has none
 

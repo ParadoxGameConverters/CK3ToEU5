@@ -5,8 +5,9 @@
 #include <string>
 #include <vector>
 
-/* What we write into 12_diplomacy.txt and 15_international_organizations.txt. EU5 knows subjects as dependencies with a
- * subject_type (vassal, fiefdom, tributary, dominion...), and the HRE, the Church and the Middle Kingdom as organizations.
+/* What we write into 12_diplomacy.txt, 15_international_organizations.txt and 16_wars.txt. EU5 knows subjects as dependencies
+ * with a subject_type (vassal, fiefdom, tributary, dominion...), alliances as scripted_mutual relations, and the HRE, the Church
+ * and the Middle Kingdom as organizations.
  */
 
 namespace EU5
@@ -18,7 +19,37 @@ struct Agreement
 	std::string second; // subject
 	std::string subjectType;
 	std::optional<date> startDate;
+	std::string relation; // scripted_mutual's type: alliance
 	bool operator==(const Agreement& rhs) const = default;
+};
+
+// 16_wars.txt. A participant joins its side at someone's request: the leaders on their own (Instigator, Target), a subject at its
+// overlord's call, anyone else as the leader's ally.
+struct WarParticipant
+{
+	std::string tag;
+	std::string reason; // Instigator, Target, Subject, Scripted
+	std::string caller; // the side's leader, for all but the leader
+	std::string which;  // alliance, for Scripted
+	bool operator==(const WarParticipant& rhs) const = default;
+};
+
+struct War
+{
+	std::vector<WarParticipant> attackers; // leader first
+	std::vector<WarParticipant> defenders;
+	std::string targetLocation; // what the attacker wants: a location of the defenders'
+	date startDate;
+	date actionDate;
+};
+
+struct Truce
+{
+	std::string first;
+	std::string second;
+	date startDate;
+	int months = 0;
+	bool operator==(const Truce& rhs) const = default;
 };
 
 struct InternationalOrganization

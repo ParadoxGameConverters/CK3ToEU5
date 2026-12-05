@@ -89,6 +89,7 @@ void OUT::exportWorld(const Configuration& configuration, const EU5::World& worl
 		 vanilla.getColonies(),
 		 vanilla.getArmies(),
 		 world.getArmies());
+	exportWars(outputName, vanilla.getWars(), world.getWars(), world.getTruces());
 	Log(LogLevel::Info) << "<- Writing What Vanilla Keeps";
 	exportVanillaSurvivors(outputName, vanilla);
 	Log(LogLevel::Progress) << "97 %";

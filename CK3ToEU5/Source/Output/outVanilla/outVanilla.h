@@ -5,7 +5,7 @@
 #include <map>
 #include <ostream>
 
-/* Setup files where nothing of CK3's goes, only what vanilla had outside CK3's map: art (minus vanished artists), wars, opinions,
+/* Setup files where nothing of CK3's goes, only what vanilla had outside CK3's map: art (minus vanished artists), opinions,
  * rivalries, AI area preferences and personalities.
  */
 

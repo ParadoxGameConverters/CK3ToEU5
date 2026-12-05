@@ -1,5 +1,11 @@
+#include "CharacterManager/CK3Character.h"
+#include "Color.h"
+#include "CountryManager/EU5Country.h"
 #include "DiplomacyManager/DiplomacyManager.h"
+#include "MilitaryManager/MilitaryManager.h"
+#include "TitleManager/Title.h"
 #include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
 
 TEST(EU5World_DiplomacyManagerTests, aFreeRealmCanBecomeASubject)
 {
@@ -22,4 +28,137 @@ TEST(EU5World_DiplomacyManagerTests, noOverlordAnswersToItsOwnSubject)
 	// FRA over BUR over NEV: NEV can't make FRA its tributary.
 	EXPECT_FALSE(EU5::DiplomacyManager::canBecomeSubject("FRA", "NEV", {{"BUR", "FRA"}, {"NEV", "BUR"}}));
 	EXPECT_TRUE(EU5::DiplomacyManager::canBecomeSubject("ENG", "NEV", {{"BUR", "FRA"}, {"NEV", "BUR"}}));
+}
+
+namespace
+{
+std::shared_ptr<EU5::Country> makeRealm(const std::string& tag,
+	 const long long rulerID,
+	 const std::set<std::string>& locations,
+	 const std::string& capital = "")
+{
+	std::stringstream characterInput;
+	std::stringstream titleInput("key=k_" + tag);
+	auto title = std::make_shared<CK3::Title>(titleInput, rulerID, commonItems::Color::Factory());
+	title->setHolder(std::make_shared<CK3::Character>(characterInput, rulerID));
+	auto country = std::make_shared<EU5::Country>(tag);
+	country->setSourceTitle(title);
+	country->setLocations(locations);
+	country->getDetails().capital = capital;
+	return country;
+}
+
+std::shared_ptr<CK3::Title> makeTitle(const long long ID, const std::shared_ptr<CK3::Title>& djLiege = nullptr)
+{
+	std::stringstream input;
+	auto title = std::make_shared<CK3::Title>(input, ID, commonItems::Color::Factory());
+	if (djLiege)
+		title->setDJLiege(djLiege);
+	return title;
+}
+} // namespace
+
+TEST(EU5World_DiplomacyManagerTests, warSidesAreLeaderThenSubjectsAndAllies)
+{
+	CK3::War sourceWar;
+	sourceWar.attacker = 7;
+	sourceWar.defender = 9;
+	sourceWar.attackers = {8, 7, 11};
+	sourceWar.defenders = {12, 9, 13}; // 13 rules nothing that made it.
+	const std::map<long long, std::string> characterTags{{7, "CAS"}, {8, "LEO"}, {9, "ARA"}, {11, "NAV"}, {12, "VAL"}};
+	const std::map<std::string, std::string> overlords{{"LEO", "CAS"}, {"VAL", "ARA"}};
+
+	const auto& war = EU5::DiplomacyManager::buildWar(sourceWar, characterTags, overlords);
+
+	ASSERT_TRUE(war);
+	EXPECT_THAT(war->attackers,
+		 testing::ElementsAre(EU5::WarParticipant{"CAS", "Instigator", "", ""},
+			  EU5::WarParticipant{"LEO", "Subject", "CAS", ""},
+			  EU5::WarParticipant{"NAV", "Scripted", "CAS", "alliance"}));
+	EXPECT_THAT(war->defenders, testing::ElementsAre(EU5::WarParticipant{"ARA", "Target", "", ""}, EU5::WarParticipant{"VAL", "Subject", "ARA", ""}));
+}
+
+TEST(EU5World_DiplomacyManagerTests, aRealmsOwnWarsStayInCK3)
+{
+	CK3::War rebellion;
+	rebellion.attacker = 8;
+	rebellion.defender = 7;
+	rebellion.attackers = {8};
+	rebellion.defenders = {7};
+	EXPECT_FALSE(EU5::DiplomacyManager::buildWar(rebellion, {{7, "CAS"}, {8, "LEO"}}, {{"LEO", "CAS"}}));
+
+	// Two rulers of one realm, one on each side: that realm fights neither, and here nobody is left to attack.
+	CK3::War split;
+	split.attacker = 7;
+	split.defender = 9;
+	split.attackers = {7};
+	split.defenders = {9, 17};
+	EXPECT_FALSE(EU5::DiplomacyManager::buildWar(split, {{7, "CAS"}, {9, "ARA"}, {17, "CAS"}}, {}));
+
+	// Nobody of the attackers is a country.
+	CK3::War landless;
+	landless.attacker = 5;
+	landless.defender = 9;
+	landless.attackers = {5};
+	landless.defenders = {9};
+	EXPECT_FALSE(EU5::DiplomacyManager::buildWar(landless, {{9, "ARA"}}, {}));
+}
+
+TEST(EU5World_DiplomacyManagerTests, truceMonthsAreWholeMonthsLeft)
+{
+	EXPECT_EQ(0, EU5::DiplomacyManager::monthsLeft(date("1326.1.12"), date("1326.1.12")));
+	EXPECT_EQ(0, EU5::DiplomacyManager::monthsLeft(date("1326.1.12"), date("1320.1.1")));
+	EXPECT_EQ(1, EU5::DiplomacyManager::monthsLeft(date("1326.1.12"), date("1326.1.20")));
+	EXPECT_EQ(26, EU5::DiplomacyManager::monthsLeft(date("1326.1.12"), date("1328.3.12")));
+	EXPECT_EQ(25, EU5::DiplomacyManager::monthsLeft(date("1326.1.12"), date("1328.3.11")));
+}
+
+TEST(EU5World_DiplomacyManagerTests, warsTrucesAndAlliancesCarryOverBetweenRealms)
+{
+	// Castile wants the duchy of 200, which Aragon holds a county of; Navarre is Castile's ally. Portugal and Aragon have a truce,
+	// Castile and Aragon one too, but they are at war now. Leon is Castile's vassal and allied to Portugal: it can't be.
+	const auto duchy = makeTitle(200);
+	const auto otherDuchy = makeTitle(300);
+	const std::map<std::string, std::shared_ptr<CK3::Title>> sourceCounties{{"zaragoza", makeTitle(201, otherDuchy)},
+		 {"valencia", makeTitle(202, duchy)},
+		 {"lisboa", makeTitle(301, otherDuchy)}};
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"CAS", makeRealm("CAS", 7, {"toledo"}, "toledo")},
+		 {"ARA", makeRealm("ARA", 9, {"valencia", "zaragoza"}, "zaragoza")},
+		 {"NAV", makeRealm("NAV", 11, {"pamplona"})},
+		 {"POR", makeRealm("POR", 12, {"lisboa"}, "lisboa")},
+		 {"LEO", makeRealm("LEO", 8, {"leon"})}};
+	countries.at("LEO")->getSourceTitle()->setGeneratedLiege(countries.at("CAS")->getSourceTitle());
+
+	CK3::MilitaryManager military;
+	std::stringstream wars(
+		 "active_wars={ 1={ attacker={ participants={ { character=7 } { character=11 } } } defender={ participants={ { character=9 } } } "
+		 "start_date=1320.6.1 casus_belli={ targeted_titles={ 200 } attacker=7 defender=9 } } "
+		 "2={ attacker={ participants={ { character=12 } } } defender={ participants={ { character=7 } } } start_date=1326.6.1 "
+		 "casus_belli={ targeted_titles={ 999 } attacker=12 defender=7 } } }");
+	std::stringstream relations(
+		 "active_relations={ { first=7 second=11 alliances={ { allied_through_0=7 } } } { first=8 second=12 alliances={ { allied_through_0=8 } } } "
+		 "{ first=12 second=9 truce_0={ date=1328.3.12 } } { first=7 second=9 truce_1={ date=1330.1.1 } } }");
+	military.loadWars(wars);
+	military.loadRelations(relations);
+
+	EU5::DiplomacyManager diplomacy;
+	diplomacy.importSubjects(countries, date("1337.4.1"));
+	diplomacy.importWars(countries, military, sourceCounties, date("1326.1.12"), date("1337.4.1"));
+	diplomacy.importAlliances(countries, military);
+	diplomacy.importTruces(countries, military, date("1326.1.12"), date("1337.4.1"));
+
+	ASSERT_EQ(2, diplomacy.getWars().size());
+	const auto& conquest = diplomacy.getWars()[0];
+	EXPECT_EQ("valencia", conquest.targetLocation);
+	EXPECT_EQ(date("1331.6.1"), conquest.startDate); // eleven years on, like the start.
+	EXPECT_EQ(date("1337.3.1"), conquest.actionDate);
+	EXPECT_EQ(2, conquest.attackers.size());
+	const auto& lateWar = diplomacy.getWars()[1];
+	EXPECT_EQ("toledo", lateWar.targetLocation);		// nothing of 999 is Castile's, so its capital.
+	EXPECT_EQ(date("1337.3.1"), lateWar.startDate); // it would start after the action; it can't.
+
+	EXPECT_THAT(diplomacy.getAgreements(), testing::Contains(EU5::Agreement{"scripted_mutual", "CAS", "NAV", "", std::nullopt, "alliance"}));
+	EXPECT_EQ(2, diplomacy.getAgreements().size()); // Leon's vassalage, Castile and Navarre.
+
+	EXPECT_THAT(diplomacy.getTruces(), testing::ElementsAre(EU5::Truce{"ARA", "POR", date("1337.3.1"), 27}));
 }

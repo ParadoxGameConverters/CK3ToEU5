@@ -92,3 +92,47 @@ TEST(Output_DiplomacyTests, armiesFollowVanillasSurvivors)
 	expected << "}\n";
 	EXPECT_EQ(expected.str(), output.str());
 }
+
+TEST(Output_DiplomacyTests, alliancesAreScriptedMutualRelations)
+{
+	std::stringstream output;
+	OUT::outDiplomacy(output, {}, {{"scripted_mutual", "CAS", "NAV", "", std::nullopt, "alliance"}});
+
+	EXPECT_EQ("diplomacy_manager = {\n\tscripted_mutual = { first = CAS second = NAV type = alliance }\n}\n", output.str());
+}
+
+TEST(Output_DiplomacyTests, ck3WarsAndTrucesFollowVanillasSurvivors)
+{
+	std::stringstream vanillaInput;
+	vanillaInput << "attacker = TEU defender = POL months = 120";
+	const std::vector<std::pair<std::string, EU5::VanillaBlock>> vanillaWars{{"truce", EU5::VanillaBlock(vanillaInput)}};
+	EU5::War war;
+	war.attackers = {{"CAS", "Instigator", "", ""}, {"NAV", "Scripted", "CAS", "alliance"}};
+	war.defenders = {{"ARA", "Target", "", ""}};
+	war.targetLocation = "valencia";
+	war.startDate = date("1331.6.1");
+	war.actionDate = date("1337.3.1");
+	const std::vector<EU5::Truce> truces{{"ARA", "POR", date("1337.3.1"), 27}};
+
+	std::stringstream output;
+	OUT::outWars(output, vanillaWars, {war, war}, truces);
+
+	std::stringstream expectedWar;
+	expectedWar << "\t\ttake_province = { type = conquer_province casus_belli = cb_conquer_province location = valencia }\n";
+	expectedWar << "\t\tstart_date = 1331.6.1\n";
+	expectedWar << "\t\taction = 1337.3.1\n";
+	expectedWar << "\t\tattacker = { country = CAS request = { reason = Instigator } }\n";
+	expectedWar << "\t\tattacker = { country = NAV request = { caller = CAS reason = Scripted which = alliance } }\n";
+	expectedWar << "\t\tdefender = { country = ARA request = { reason = Target } }\n";
+	expectedWar << "\t}\n";
+	std::stringstream expected;
+	expected << "war_manager = {\n";
+	expected << "\ttruce = {\n\tattacker = TEU\n\tdefender = POL\n\tmonths = 120\n}\n";
+	expected << "\twar = {\n\t\twar_name = { name = \"NORMAL_WAR_NAME\" ordinal = 1 first = { name = \"CAS\" } second = { name = \"ARA\" } }\n";
+	expected << expectedWar.str();
+	expected << "\twar = {\n\t\twar_name = { name = \"NORMAL_WAR_NAME\" ordinal = 2 first = { name = \"CAS\" } second = { name = \"ARA\" } }\n";
+	expected << expectedWar.str();
+	expected << "\ttruce = { attacker = ARA defender = POR start_date = 1337.3.1 months = 27 }\n";
+	expected << "}\n";
+	EXPECT_EQ(expected.str(), output.str());
+}

@@ -2,8 +2,56 @@
 #include "CharacterManager/CK3Character.h"
 #include "CountryManager/EU5Country.h"
 #include "Log.h"
+#include "MilitaryManager/MilitaryManager.h"
 #include "TitleManager/Title.h"
+#include <algorithm>
 #include <ranges>
+
+namespace
+{
+// The overlord at the top of the chain, or the realm itself if it answers to nobody.
+std::string topOverlord(const std::string& tag, const std::map<std::string, std::string>& overlords)
+{
+	auto top = tag;
+	std::set<std::string> seen{tag};
+	while (overlords.contains(top) && seen.emplace(overlords.at(top)).second)
+		top = overlords.at(top);
+	return top;
+}
+
+// A defender location in what the casus belli is after, else the defending leader's capital, else any of its locations.
+std::string findTarget(const std::vector<std::string>& defenderTags,
+	 const std::vector<long long>& targetedTitles,
+	 const std::map<std::string, std::shared_ptr<EU5::Country>>& countries,
+	 const std::map<std::string, std::shared_ptr<CK3::Title>>& sourceCounties)
+{
+	const std::set<long long> targeted(targetedTitles.begin(), targetedTitles.end());
+	for (const auto& tag: defenderTags)
+	{
+		const auto& countryItr = countries.find(tag);
+		if (countryItr == countries.end())
+			continue;
+		for (const auto& location: countryItr->second->getLocations())
+		{
+			const auto& countyItr = sourceCounties.find(location);
+			if (countyItr == sourceCounties.end())
+				continue;
+			auto depth = 0;
+			for (auto title = countyItr->second; title && depth < 10; title = title->getDJLiege(), ++depth)
+				if (targeted.contains(title->getID()))
+					return location;
+		}
+	}
+	if (defenderTags.empty() || !countries.contains(defenderTags.front()))
+		return {};
+	const auto& leader = countries.at(defenderTags.front());
+	if (!leader->getDetails().capital.empty())
+		return leader->getDetails().capital;
+	if (!leader->getLocations().empty())
+		return *leader->getLocations().begin();
+	return {};
+}
+} // namespace
 
 std::map<std::string, std::string> EU5::DiplomacyManager::getTitleTags(const std::map<std::string, std::shared_ptr<Country>>& countries)
 {
@@ -161,4 +209,189 @@ void EU5::DiplomacyManager::importMiddleKingdom(const std::shared_ptr<CK3::Title
 	middleKingdom.regions = {"north_china_region", "south_china_region", "west_china_region"};
 	internationalOrganizations.emplace_back(middleKingdom);
 	Log(LogLevel::Info) << "<> " << emperor << " holds the Mandate of Heaven, with " << middleKingdom.members.size() - 1 << " subjects in the Middle Kingdom.";
+}
+
+std::map<long long, std::string> EU5::DiplomacyManager::getCharacterTags(const std::map<std::string, std::shared_ptr<Country>>& countries)
+{
+	std::map<long long, std::string> characterTags;
+	for (const auto& [tag, country]: countries)
+	{
+		const auto& title = country->getSourceTitle();
+		if (!title || !title->getHolder() || country->getLocations().empty()) // The landless won't be countries.
+			continue;
+		const auto& holder = title->getHolder();
+		if (const auto& primary = holder->getPrimaryTitle(); primary && primary->getName() == title->getName())
+			characterTags[holder->getID()] = tag;
+		else
+			characterTags.emplace(holder->getID(), tag);
+	}
+	return characterTags;
+}
+
+std::optional<EU5::War> EU5::DiplomacyManager::buildWar(const CK3::War& sourceWar,
+	 const std::map<long long, std::string>& characterTags,
+	 const std::map<std::string, std::string>& overlords)
+{
+	const auto tagsOf = [&characterTags](const long long leader, const std::vector<long long>& characters) {
+		std::vector<std::string> tags;
+		for (const auto character: characters)
+			if (const auto& tagItr = characterTags.find(character); tagItr != characterTags.end() && std::ranges::find(tags, tagItr->second) == tags.end())
+				tags.emplace_back(tagItr->second);
+		// The leader goes first, if they made it at all.
+		if (const auto& leaderItr = characterTags.find(leader); leaderItr != characterTags.end())
+			if (const auto& position = std::ranges::find(tags, leaderItr->second); position != tags.end())
+				std::rotate(tags.begin(), position, position + 1);
+		return tags;
+	};
+	auto attackerTags = tagsOf(sourceWar.attacker, sourceWar.attackers);
+	auto defenderTags = tagsOf(sourceWar.defender, sourceWar.defenders);
+
+	// A realm on both sides (two rulers of it, one on each) fights neither.
+	const std::set<std::string> attackerSet(attackerTags.begin(), attackerTags.end());
+	const std::set<std::string> defenderSet(defenderTags.begin(), defenderTags.end());
+	std::erase_if(attackerTags, [&defenderSet](const std::string& tag) {
+		return defenderSet.contains(tag);
+	});
+	std::erase_if(defenderTags, [&attackerSet](const std::string& tag) {
+		return attackerSet.contains(tag);
+	});
+	if (attackerTags.empty() || defenderTags.empty())
+		return std::nullopt;
+
+	// A vassal against its liege is a realm's own business, and so is anyone of that realm joining in against it.
+	const auto attackerTop = topOverlord(attackerTags.front(), overlords);
+	const auto defenderTop = topOverlord(defenderTags.front(), overlords);
+	if (attackerTop == defenderTop)
+		return std::nullopt;
+
+	const auto makeSide = [&overlords](const std::vector<std::string>& tags, const std::string& leaderReason, const std::string& enemyTop) {
+		std::vector<WarParticipant> side{WarParticipant{tags.front(), leaderReason, "", ""}};
+		for (const auto& tag: tags | std::views::drop(1))
+		{
+			if (topOverlord(tag, overlords) == enemyTop)
+				continue;
+			const auto& overlordItr = overlords.find(tag);
+			if (overlordItr == overlords.end())
+				side.emplace_back(WarParticipant{tag, "Scripted", tags.front(), "alliance"});
+			else if (std::ranges::find(tags, overlordItr->second) != tags.end())
+				side.emplace_back(WarParticipant{tag, "Subject", overlordItr->second, ""});
+			// A subject whose overlord sits this one out has no one to answer the call for.
+		}
+		return side;
+	};
+	War war;
+	war.attackers = makeSide(attackerTags, "Instigator", defenderTop);
+	war.defenders = makeSide(defenderTags, "Target", attackerTop);
+	return war;
+}
+
+int EU5::DiplomacyManager::monthsLeft(const date& now, const date& end)
+{
+	if (end <= now)
+		return 0;
+	auto months = (end.getYear() - now.getYear()) * 12 + end.getMonth() - now.getMonth();
+	if (end.getDay() < now.getDay())
+		--months;
+	return std::max(1, months);
+}
+
+void EU5::DiplomacyManager::importWars(const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const CK3::MilitaryManager& militaryManager,
+	 const std::map<std::string, std::shared_ptr<CK3::Title>>& sourceCounties,
+	 const date& conversionDate,
+	 const date& startDate)
+{
+	Log(LogLevel::Info) << "-> Carrying CK3's wars over.";
+	const auto& characterTags = getCharacterTags(countries);
+	// Like vanilla's, our wars came to where they are a month before the start, and began as long before it as they did in CK3.
+	auto actionDate = startDate;
+	actionDate.ChangeByMonths(-1);
+	const auto yearShift = startDate.getYear() - conversionDate.getYear();
+
+	auto internal = 0;
+	for (const auto& sourceWar: militaryManager.getWars())
+	{
+		auto war = buildWar(sourceWar, characterTags, overlords);
+		if (!war)
+		{
+			++internal;
+			continue;
+		}
+		std::vector<std::string> defenderTags;
+		for (const auto& defender: war->defenders)
+			defenderTags.emplace_back(defender.tag);
+		war->targetLocation = findTarget(defenderTags, sourceWar.targetedTitles, countries, sourceCounties);
+		if (war->targetLocation.empty())
+		{
+			Log(LogLevel::Warning) << "The war on " << war->defenders.front().tag << " has nothing to fight over: its defenders hold no location. Dropping it.";
+			continue;
+		}
+		war->actionDate = actionDate;
+		war->startDate = actionDate;
+		if (sourceWar.startDate)
+		{
+			auto start = *sourceWar.startDate;
+			start.ChangeByYears(yearShift);
+			war->startDate = std::min(start, actionDate);
+		}
+		wars.emplace_back(*war);
+	}
+	Log(LogLevel::Info) << "<> " << wars.size() << " wars carried over, " << internal
+							  << " stayed in CK3 (fought inside one realm, or by those who aren't countries in EU5).";
+}
+
+void EU5::DiplomacyManager::importAlliances(const std::map<std::string, std::shared_ptr<Country>>& countries, const CK3::MilitaryManager& militaryManager)
+{
+	const auto& characterTags = getCharacterTags(countries);
+	std::set<std::pair<std::string, std::string>> alliances;
+	for (const auto& [first, second]: militaryManager.getAlliances())
+	{
+		const auto& firstItr = characterTags.find(first);
+		const auto& secondItr = characterTags.find(second);
+		if (firstItr == characterTags.end() || secondItr == characterTags.end() || firstItr->second == secondItr->second)
+			continue;
+		// Subjects leave their foreign policy to the overlord.
+		if (overlords.contains(firstItr->second) || overlords.contains(secondItr->second))
+			continue;
+		alliances.emplace(std::minmax(firstItr->second, secondItr->second));
+	}
+	for (const auto& [first, second]: alliances)
+		agreements.emplace_back(Agreement{"scripted_mutual", first, second, "", std::nullopt, "alliance"});
+	Log(LogLevel::Info) << "<> " << alliances.size() << " alliances.";
+}
+
+void EU5::DiplomacyManager::importTruces(const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const CK3::MilitaryManager& militaryManager,
+	 const date& conversionDate,
+	 const date& startDate)
+{
+	const auto& characterTags = getCharacterTags(countries);
+	auto actionDate = startDate;
+	actionDate.ChangeByMonths(-1);
+
+	std::set<std::pair<std::string, std::string>> fighting;
+	for (const auto& war: wars)
+		for (const auto& attacker: war.attackers)
+			for (const auto& defender: war.defenders)
+				fighting.emplace(std::minmax(attacker.tag, defender.tag));
+
+	std::map<std::pair<std::string, std::string>, int> monthsByPair;
+	for (const auto& [characters, end]: militaryManager.getTruces())
+	{
+		const auto& firstItr = characterTags.find(characters.first);
+		const auto& secondItr = characterTags.find(characters.second);
+		if (firstItr == characterTags.end() || secondItr == characterTags.end() || firstItr->second == secondItr->second)
+			continue;
+		if (topOverlord(firstItr->second, overlords) == topOverlord(secondItr->second, overlords))
+			continue;
+		const auto pair = std::minmax(firstItr->second, secondItr->second);
+		const auto months = monthsLeft(conversionDate, end);
+		if (months == 0 || fighting.contains(pair))
+			continue;
+		monthsByPair[pair] = std::max(monthsByPair[pair], months);
+	}
+	// It starts a month before the start, so a month more leaves it as long at the start as it had left in CK3.
+	for (const auto& [pair, months]: monthsByPair)
+		truces.emplace_back(Truce{pair.first, pair.second, actionDate, months + 1});
+	Log(LogLevel::Info) << "<> " << truces.size() << " truces.";
 }

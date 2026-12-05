@@ -2,6 +2,7 @@
 #include "CommonFunctions.h"
 #include "outFile.h"
 #include "outSetup/outSetup.h"
+#include <map>
 
 namespace
 {
@@ -28,6 +29,8 @@ void OUT::outDiplomacy(std::ostream& output,
 		output << "\t" << agreement.type << " = { first = " << agreement.first << " second = " << agreement.second;
 		if (!agreement.subjectType.empty())
 			output << " subject_type = " << agreement.subjectType;
+		if (!agreement.relation.empty())
+			output << " type = " << agreement.relation;
 		if (agreement.startDate)
 			output << " start_date = " << *agreement.startDate;
 		output << " }\n";
@@ -124,4 +127,59 @@ void OUT::exportDiplomacy(const std::filesystem::path& outputName,
 	auto armiesOutput = openOutputFile(outputName, setupPath / "27_armies.txt");
 	outArmies(armiesOutput, vanillaArmies, armies);
 	armiesOutput.close();
+}
+
+void OUT::outWar(std::ostream& output, const EU5::War& war, const int ordinal)
+{
+	// "1st Castile-Aragon War": NORMAL_WAR_NAME names it after the two leaders.
+	const auto& attacker = war.attackers.front().tag;
+	const auto& defender = war.defenders.front().tag;
+	output << "\twar = {\n";
+	output << "\t\twar_name = { name = \"NORMAL_WAR_NAME\" ordinal = " << ordinal << " first = { name = \"" << attacker << "\" } second = { name = \""
+			 << defender << "\" } }\n";
+	output << "\t\ttake_province = { type = conquer_province casus_belli = cb_conquer_province location = " << war.targetLocation << " }\n";
+	output << "\t\tstart_date = " << war.startDate << "\n";
+	output << "\t\taction = " << war.actionDate << "\n";
+	const auto outParticipants = [&output](const std::string& side, const std::vector<EU5::WarParticipant>& participants) {
+		for (const auto& participant: participants)
+		{
+			output << "\t\t" << side << " = { country = " << participant.tag << " request = {";
+			if (!participant.caller.empty())
+				output << " caller = " << participant.caller;
+			output << " reason = " << participant.reason;
+			if (!participant.which.empty())
+				output << " which = " << participant.which;
+			output << " } }\n";
+		}
+	};
+	outParticipants("attacker", war.attackers);
+	outParticipants("defender", war.defenders);
+	output << "\t}\n";
+}
+
+void OUT::outWars(std::ostream& output,
+	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaWars,
+	 const std::vector<EU5::War>& wars,
+	 const std::vector<EU5::Truce>& truces)
+{
+	output << "war_manager = {\n";
+	for (const auto& [key, block]: vanillaWars)
+		output << "\t" << block.toString(key) << "\n";
+	std::map<std::pair<std::string, std::string>, int> ordinals;
+	for (const auto& war: wars)
+		outWar(output, war, ++ordinals[{war.attackers.front().tag, war.defenders.front().tag}]);
+	for (const auto& truce: truces)
+		output << "\ttruce = { attacker = " << truce.first << " defender = " << truce.second << " start_date = " << truce.startDate
+				 << " months = " << truce.months << " }\n";
+	output << "}\n";
+}
+
+void OUT::exportWars(const std::filesystem::path& outputName,
+	 const std::vector<std::pair<std::string, EU5::VanillaBlock>>& vanillaWars,
+	 const std::vector<EU5::War>& wars,
+	 const std::vector<EU5::Truce>& truces)
+{
+	auto output = openOutputFile(outputName, std::filesystem::path("main_menu/setup") / setupFolderName / "16_wars.txt");
+	outWars(output, vanillaWars, wars, truces);
+	output.close();
 }

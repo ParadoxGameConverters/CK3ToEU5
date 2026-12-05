@@ -4,6 +4,7 @@
 #include "EU5Agreement.h"
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -12,12 +13,16 @@
  * in EU5 too. A realm answers to one overlord at most, and never to its own subject.
  * The Holy Roman Empire, the Catholic Church and the Middle Kingdom are organizations in EU5; we build them from
  * whoever holds them in CK3. Vanilla's own versions went with the vanilla countries CK3's lands replaced.
+ * CK3's wars, alliances and truces are between characters; they carry over between the realms those characters rule. A war
+ * inside one realm (a vassal against its liege) is that realm's business and doesn't carry over.
  */
 
 namespace CK3
 {
 class Title;
-}
+class MilitaryManager;
+struct War;
+} // namespace CK3
 
 namespace EU5
 {
@@ -30,18 +35,42 @@ class DiplomacyManager
 	void importHRE(const std::shared_ptr<CK3::Title>& hreTitle, const std::map<std::string, std::shared_ptr<Country>>& countries);
 	void importCatholicChurch(const std::map<std::string, std::shared_ptr<Country>>& countries);
 	void importMiddleKingdom(const std::shared_ptr<CK3::Title>& celestialTitle, const std::map<std::string, std::shared_ptr<Country>>& countries);
+	// After importSubjects: subjects answer their overlord's call.
+	void importWars(const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const CK3::MilitaryManager& militaryManager,
+		 const std::map<std::string, std::shared_ptr<CK3::Title>>& sourceCounties,
+		 const date& conversionDate,
+		 const date& startDate);
+	void importAlliances(const std::map<std::string, std::shared_ptr<Country>>& countries, const CK3::MilitaryManager& militaryManager);
+	// After importWars: those still fighting have no truce.
+	void importTruces(const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const CK3::MilitaryManager& militaryManager,
+		 const date& conversionDate,
+		 const date& startDate);
 
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }
 	[[nodiscard]] const auto& getInternationalOrganizations() const { return internationalOrganizations; }
+	[[nodiscard]] const auto& getWars() const { return wars; }
+	[[nodiscard]] const auto& getTruces() const { return truces; }
 
 	// Title name -> tag, for the realms that made it to EU5.
 	[[nodiscard]] static std::map<std::string, std::string> getTitleTags(const std::map<std::string, std::shared_ptr<Country>>& countries);
-	// Not its own overlord, not anyone.s subject yet, and not the overlord of its overlord, however far up.
+	// Not its own overlord, not anyone's subject yet, and not the overlord of its overlord, however far up.
 	[[nodiscard]] static bool canBecomeSubject(const std::string& subject, const std::string& overlord, const std::map<std::string, std::string>& overlords);
+	// Ruler -> tag. A ruler of several realms speaks for the one of their primary title, or else the first.
+	[[nodiscard]] static std::map<long long, std::string> getCharacterTags(const std::map<std::string, std::shared_ptr<Country>>& countries);
+	// The sides as EU5 sees them, without the target. Nothing if a side has nobody left or the war is a realm's own.
+	[[nodiscard]] static std::optional<War> buildWar(const CK3::War& sourceWar,
+		 const std::map<long long, std::string>& characterTags,
+		 const std::map<std::string, std::string>& overlords);
+	// Whole months left from now until the end, at least one if it ends later at all.
+	[[nodiscard]] static int monthsLeft(const date& now, const date& end);
 
   private:
 	std::vector<Agreement> agreements;
 	std::vector<InternationalOrganization> internationalOrganizations;
+	std::vector<War> wars;
+	std::vector<Truce> truces;
 	std::map<std::string, std::string> overlords; // subject -> overlord
 };
 } // namespace EU5

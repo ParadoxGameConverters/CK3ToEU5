@@ -159,8 +159,17 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 	diplomacyManager.importHRE(sourceWorld.getHRETitle(), countryManager.getCountries());
 	diplomacyManager.importCatholicChurch(countryManager.getCountries());
 	diplomacyManager.importMiddleKingdom(sourceWorld.getCelestialTitle(), countryManager.getCountries());
+	diplomacyManager.importWars(countryManager.getCountries(),
+		 sourceWorld.getMilitaryManager(),
+		 locationManager.getSourceCounties(),
+		 sourceWorld.getConversionDate(),
+		 startDate);
+	diplomacyManager.importAlliances(countryManager.getCountries(), sourceWorld.getMilitaryManager());
+	diplomacyManager.importTruces(countryManager.getCountries(), sourceWorld.getMilitaryManager(), sourceWorld.getConversionDate(), startDate);
 	agreements = diplomacyManager.getAgreements();
 	internationalOrganizations = diplomacyManager.getInternationalOrganizations();
+	wars = diplomacyManager.getWars();
+	truces = diplomacyManager.getTruces();
 	armyManager.importArmies(countryManager.getCountries(), sourceWorld.getMilitaryManager());
 	characters = characterManager.getCharacters();
 	dynasties = characterManager.getDynasties();

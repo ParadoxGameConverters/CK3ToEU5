@@ -22,10 +22,6 @@ void OUT::exportVanillaSurvivors(const std::filesystem::path& outputName, const 
 	outVanillaManager(art, "work_of_art_manager", vanillaSetup.getArt());
 	art.close();
 
-	auto wars = openOutputFile(outputName, setupPath / "16_wars.txt");
-	outVanillaManager(wars, "war_manager", vanillaSetup.getWars());
-	wars.close();
-
 	auto opinions = openOutputFile(outputName, setupPath / "18_opinions.txt");
 	outVanillaManager(opinions, "diplomacy_manager", vanillaSetup.getOpinions());
 	opinions.close();

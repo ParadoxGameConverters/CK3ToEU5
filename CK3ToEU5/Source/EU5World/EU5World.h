@@ -50,6 +50,8 @@ class World
 	[[nodiscard]] const auto& getAgreements() const { return agreements; }
 	[[nodiscard]] const auto& getArmies() const { return armyManager.getArmies(); }
 	[[nodiscard]] const auto& getInternationalOrganizations() const { return internationalOrganizations; }
+	[[nodiscard]] const auto& getWars() const { return wars; }
+	[[nodiscard]] const auto& getTruces() const { return truces; }
 	[[nodiscard]] const auto& getDevelopmentManager() const { return developmentManager; }
 	[[nodiscard]] const auto& getLocalizations() const { return localizations; }
 	[[nodiscard]] const auto& getVanillaSetup() const { return vanillaSetup; }
@@ -106,6 +108,8 @@ class World
 	std::vector<Dynasty> dynasties;
 	std::vector<Agreement> agreements;
 	std::vector<InternationalOrganization> internationalOrganizations;
+	std::vector<War> wars;
+	std::vector<Truce> truces;
 	std::map<std::string, std::map<std::string, std::string>> localizations; // key -> language -> text
 };
 } // namespace EU5
