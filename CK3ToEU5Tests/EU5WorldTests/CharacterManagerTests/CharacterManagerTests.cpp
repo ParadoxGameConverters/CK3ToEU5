@@ -165,9 +165,10 @@ TEST(EU5World_CharacterManagerTests, aReignMovesWithTheStartLikeBirthdays)
 	EXPECT_EQ(date("1335.6.1"), EU5::CharacterManager::pickReignStart(date("1.6.1"), date("-20.1.1"), 1334, date("1337.4.1")));
 }
 
-TEST(EU5World_CharacterManagerTests, aReignStartsNoEarlierThanBirthAndNoLaterThanTheStart)
+TEST(EU5World_CharacterManagerTests, aReignStartsNoEarlierThanBirthAndBeforeTheGameStarts)
 {
 	// A broken save crowning a king before his birth; a title acquired after the date the game starts at.
 	EXPECT_EQ(date("1300.1.1"), EU5::CharacterManager::pickReignStart(date("1290.1.1"), date("1300.1.1"), 0, date("1337.4.1")));
-	EXPECT_EQ(date("1337.4.1"), EU5::CharacterManager::pickReignStart(date("1340.1.1"), date("1300.1.1"), 0, date("1337.4.1")));
+	EXPECT_EQ(date("1337.3.31"), EU5::CharacterManager::pickReignStart(date("1340.1.1"), date("1300.1.1"), 0, date("1337.4.1")));
+	EXPECT_EQ(date("1337.3.31"), EU5::CharacterManager::pickReignStart(date("1337.4.1"), date("1300.1.1"), 0, date("1337.4.1"))); // crowned today
 }

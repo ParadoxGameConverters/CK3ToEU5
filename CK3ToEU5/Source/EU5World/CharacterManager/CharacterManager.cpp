@@ -247,9 +247,11 @@ int EU5::CharacterManager::toAbility(const int mainSkill, const int helpingSkill
 date EU5::CharacterManager::pickReignStart(const date& titleDate, const date& birthDate, const int yearShift, const date& startDate)
 {
 	// Shifted like the birthday, so the ruler is as many years into the reign as in the save. Child rulers are real, so the
-	// reign may start at birth, never before it; and never after the game starts.
+	// reign may start at birth, never before it; and before the game starts, which EU5 takes as the future already.
 	auto reignStart = std::max(shiftDate(titleDate, yearShift), shiftDate(birthDate, yearShift));
-	return std::min(reignStart, startDate);
+	auto latest = startDate;
+	latest.ChangeByDays(-1);
+	return std::min(reignStart, latest);
 }
 
 int EU5::CharacterManager::rulerTraitSlots(const date& reignStart, const date& now)
