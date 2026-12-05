@@ -68,13 +68,15 @@ std::optional<std::string> EU5::CountryManager::getCapitalLocation(const CK3::Ti
 
 void EU5::CountryManager::dropLandless()
 {
-	std::erase_if(countries, [](const auto& country) {
+	// A count whose county went to someone else's location, or onto wasteland. Expected, and nothing anyone can act on.
+	const auto dropped = std::erase_if(countries, [](const auto& country) {
 		if (!country.second->getLocations().empty())
 			return false;
-		Log(LogLevel::Warning) << country.first << " (" << country.second->getSourceTitle()->getName()
-									  << ") got no location in the end. It will not be a country.";
+		Log(LogLevel::Debug) << country.first << " (" << country.second->getSourceTitle()->getName() << ") got no location in the end.";
 		return true;
 	});
+	if (dropped > 0)
+		Log(LogLevel::Info) << "<> " << dropped << " realms got no location in the end and will not be countries.";
 }
 
 std::set<std::string> EU5::CountryManager::getTags() const
