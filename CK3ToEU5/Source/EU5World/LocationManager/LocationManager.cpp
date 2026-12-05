@@ -392,26 +392,33 @@ std::optional<std::string> EU5::LocationManager::pickTownSetup(const std::string
 			 return true;
 		 }};
 
+	// A port's setup has a wharf, which won't stand inland: inland, only setups vanilla gives some inland town, while there are any.
+	std::set<std::string> inlandSetups;
+	for (const auto& [town, setup]: vanillaTowns)
+		if (!defaultMap.isCoastal(town))
+			inlandSetups.insert(setup.second);
+
 	// Its rank anywhere around beats another rank next door; the coast only picks among the nearest of its rank.
 	const std::vector<std::vector<size_t>> rounds{{0, 1}, {2}};
-	for (const auto& round: rounds)
-		for (const auto& parentOf: parents)
-		{
-			const auto& parent = parentOf(location);
-			if (!parent)
-				continue;
-			for (const auto fitIndex: round)
+	for (const auto inlandOnly: {!coastal, false})
+		for (const auto& round: rounds)
+			for (const auto& parentOf: parents)
 			{
-				std::map<std::string, int> used;
-				for (const auto& [town, setup]: vanillaTowns)
-					if (fits[fitIndex](town, setup.first) && parentOf(town) == parent)
-						++used[setup.second];
-				if (!used.empty()) // map order: of the most used, the alphabetically first.
-					return std::ranges::max_element(used, [](const auto& a, const auto& b) {
-						return a.second < b.second;
-					})->first;
+				const auto& parent = parentOf(location);
+				if (!parent)
+					continue;
+				for (const auto fitIndex: round)
+				{
+					std::map<std::string, int> used;
+					for (const auto& [town, setup]: vanillaTowns)
+						if (fits[fitIndex](town, setup.first) && parentOf(town) == parent && (!inlandOnly || inlandSetups.contains(setup.second)))
+							++used[setup.second];
+					if (!used.empty()) // map order: of the most used, the alphabetically first.
+						return std::ranges::max_element(used, [](const auto& a, const auto& b) {
+							return a.second < b.second;
+						})->first;
+				}
 			}
-		}
 	return std::nullopt;
 }
 

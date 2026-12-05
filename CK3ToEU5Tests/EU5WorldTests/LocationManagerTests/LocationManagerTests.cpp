@@ -176,9 +176,13 @@ TEST(EU5World_LocationManagerTests, anEmptyTownLooksLikeVanillasNearestTownOfIts
 		 {"vasteras", {"town", "baltic_town"}},
 		 {"linkoping", {"city", "scandinavian_city"}}};
 
-	// Sala is inland in Uppland: Uppsala's look. Arboga, inland in Vastmanland, has only coastal Vasteras in its province.
+	// Sala is inland in Uppland: Uppsala's look. Arboga, inland in Vastmanland, has only coastal Vasteras in its province, whose port
+	// setup won't do inland: Uppsala's again, from its area.
 	EXPECT_EQ("scandinavian_town", EU5::LocationManager::pickTownSetup("sala", "town", vanillaTowns, regions, ports));
-	EXPECT_EQ("baltic_town", EU5::LocationManager::pickTownSetup("arboga", "town", vanillaTowns, regions, ports));
+	EXPECT_EQ("scandinavian_town", EU5::LocationManager::pickTownSetup("arboga", "town", vanillaTowns, regions, ports));
+	// Where vanilla has nothing but ports, an inland town still looks like one rather than nothing.
+	const std::map<std::string, std::pair<std::string, std::string>> onlyPorts{{"vasteras", {"town", "baltic_town"}}};
+	EXPECT_EQ("baltic_town", EU5::LocationManager::pickTownSetup("arboga", "town", onlyPorts, regions, ports));
 	// A city in Uppland: no vanilla city in its province or area, Linkoping is one in its region. Its rank beats being near.
 	EXPECT_EQ("scandinavian_city", EU5::LocationManager::pickTownSetup("sala", "city", vanillaTowns, regions, ports));
 	EXPECT_FALSE(EU5::LocationManager::pickTownSetup("atlantis", "town", vanillaTowns, regions, ports));
