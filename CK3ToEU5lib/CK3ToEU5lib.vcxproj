@@ -78,6 +78,8 @@
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapping.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapping.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMapper.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMappingRule.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\DevWeightsMapper\DevWeightsMapper.cpp" />
@@ -195,6 +197,8 @@
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapping.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapping.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMapper.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMappingRule.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\DevWeightsMapper\DevWeightsMapper.h" />

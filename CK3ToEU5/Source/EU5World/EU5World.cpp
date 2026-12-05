@@ -142,6 +142,16 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 	countryManager.dropLandless();
 	locationManager.importPops(vanillaSetup.getPops(), cultureManager, regionManager, config.cultures == Configuration::CULTURES::Vanilla);
 	countryManager.convertCountries(locationManager, countryRankMapper, governmentMapper, successionMapper, cultureManager, regionManager);
+	{
+		mappers::CountryTemplateMapper templateMapper;
+		templateMapper.loadMappingRules("configurables/country_template_map.txt");
+		std::map<std::string, std::string> religionGroups;
+		for (const auto& [name, religion]: religionLoader.getAllReligions())
+			religionGroups.emplace(name, religion.group);
+		for (const auto& religion: cultureManager.getNewReligions())
+			religionGroups.emplace(religion.key, religion.group);
+		countryManager.applyTemplates(templateMapper, religionGroups, regionManager, defaultMapParser);
+	}
 	if (config.dynasticNames == Configuration::DYNASTICNAMES::Enabled)
 		countryManager.applyDynasticNames(sourceWorld.getDynastyManager().getHouses());
 	locationManager.importTowns(vanillaSetup.getLocationSetups(), locationRankMapper, countryManager.getCapitals());

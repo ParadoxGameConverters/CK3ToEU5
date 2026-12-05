@@ -256,6 +256,44 @@ std::optional<std::pair<std::map<std::string, std::string>, std::map<std::string
 	return std::make_pair(names, houseNames);
 }
 
+void EU5::CountryManager::applyTemplates(const mappers::CountryTemplateMapper& templateMapper,
+	 const std::map<std::string, std::string>& religionGroups,
+	 const RegionManager& regionManager,
+	 const DefaultMapParser& defaultMapParser)
+{
+	auto templated = 0;
+	std::vector<std::string> untemplated;
+	for (const auto& [tag, country]: countries)
+	{
+		if (country->isVanilla() || country->getLocations().empty()) // Vanilla's keep their own; the landless aren't set up.
+			continue;
+		auto& details = country->getDetails();
+		mappers::CountryProfile profile;
+		profile.government = details.governmentType;
+		profile.religion = details.religion;
+		if (const auto& groupItr = religionGroups.find(details.religion); groupItr != religionGroups.end())
+			profile.religionGroup = groupItr->second;
+		if (!details.capital.empty())
+			profile.geography = LocationManager::getGeography(details.capital, regionManager);
+		profile.coastal = std::ranges::any_of(country->getLocations(), [&defaultMapParser](const std::string& location) {
+			return defaultMapParser.isCoastal(location);
+		});
+		if (const auto& countryTemplate = templateMapper.getTemplate(profile))
+		{
+			details.includes = {*countryTemplate};
+			++templated;
+			continue;
+		}
+		untemplated.emplace_back(tag);
+		Log(LogLevel::Debug) << tag << " (" << profile.government << ", " << profile.religion << ", " << details.capital << ") fits no country template.";
+	}
+	Log(LogLevel::Info) << "<> " << templated << " countries take a vanilla setup template.";
+	if (!untemplated.empty())
+		Log(LogLevel::Warning)
+			 << untemplated.size()
+			 << " countries fit no link of country_template_map.txt and go without laws, parliament and societal values. The debug log names them.";
+}
+
 void EU5::CountryManager::applyDynasticNames(const std::map<long long, std::shared_ptr<CK3::House>>& houses)
 {
 	auto renamed = 0;

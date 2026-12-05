@@ -1,0 +1,110 @@
+# Converted countries -> the vanilla setup template (main_menu/setup/templates) each includes.
+#
+# Usage:
+# link = { template = <template> [government = <EU5 government type>] [religion = <EU5 religion>] [religion_group = <EU5 religion group>]
+#          [geography = <location, province, area, region, sub_continent or continent of the capital>] [coastal = yes/no] }
+# government, religion, religion_group and geography may repeat: any one of them is enough. A condition a link doesn't name holds for
+# every country. First match wins, so the specific links sit above the general ones.
+#
+# Example: link = { template = iberian_monarchy religion = catholic geography = iberia_region coastal = yes }
+#
+# The template brings what vanilla countries get from theirs: laws (marriage_law, heir_religion_law...), estate privileges, the
+# parliament and the societal values. The government type, heir selection, ruler, reforms, laws, court language and starting technology
+# we convert are written after the include and override the template's.
+#
+# The links follow how vanilla's own 1337 countries pick their templates. Lines marked "# CHECK" are guesses Ivo should look at.
+
+# Steppe hordes
+link = { template = eurasian_horde government = steppe_horde religion_group = muslim coastal = yes }
+link = { template = eurasian_horde_no_coast_no_pleading government = steppe_horde religion_group = muslim }
+link = { template = eurasian_horde_no_muslim government = steppe_horde }
+
+# Theocracies
+link = { template = catholic_bishopric government = theocracy religion = catholic coastal = yes }
+link = { template = catholic_bishopric_no_coast government = theocracy religion = catholic }
+link = { template = subsaharan_theocracy government = theocracy geography = west_africa geography = central_africa geography = east_africa geography = southern_africa } # CHECK
+# Other theocracies take their religion's and region's monarchy template below. CHECK
+
+# Republics
+link = { template = catholic_german_republic government = republic religion = catholic geography = north_german_region geography = south_german_region coastal = yes }
+link = { template = catholic_german_republic_no_coast government = republic religion = catholic geography = north_german_region geography = south_german_region }
+link = { template = catholic_republic government = republic religion_group = christian coastal = yes } # CHECK: vanilla has only catholic republics.
+link = { template = catholic_republic_no_coast government = republic religion_group = christian } # CHECK
+link = { template = muslim_republic government = republic religion_group = muslim }
+# Other republics take their religion's and region's monarchy template below. CHECK
+
+# Tribes
+link = { template = gaelic_tribe government = tribe religion = catholic geography = ireland_region coastal = yes }
+link = { template = gaelic_tribe_no_coast government = tribe religion = catholic geography = ireland_region }
+link = { template = eurasian_orthodox_tribe government = tribe religion_group = christian } # CHECK: vanilla has only orthodox tribes.
+link = { template = subsaharan_muslim_tribe government = tribe religion_group = muslim geography = west_africa geography = central_africa geography = east_africa geography = southern_africa }
+link = { template = eurasian_muslim_tribe government = tribe religion_group = muslim geography = eastern_europe geography = central_asia geography = north_asia }
+link = { template = muslim_tribe government = tribe religion_group = muslim coastal = yes }
+link = { template = muslim_tribe_no_coast government = tribe religion_group = muslim }
+link = { template = subsaharan_tribe government = tribe geography = west_africa geography = central_africa geography = east_africa geography = southern_africa }
+link = { template = polynesian_tribe government = tribe geography = pacific_islands }
+link = { template = asia_advanced_tribe government = tribe religion_group = buddhist religion_group = dharmic geography = east_asia geography = south_asia geography = south_east_asia }
+link = { template = asia_tribe government = tribe geography = east_asia geography = south_asia geography = south_east_asia }
+link = { template = eurasian_tribe government = tribe }
+
+# Christians
+link = { template = iberian_monarchy religion = catholic geography = iberia_region coastal = yes }
+link = { template = iberian_monarchy_no_coast religion = catholic geography = iberia_region }
+link = { template = gaelic_monarchy religion = catholic geography = ireland_region }
+link = { template = eastern_european_catholic_monarchy religion = catholic geography = eastern_europe coastal = yes }
+link = { template = eastern_european_catholic_monarchy_no_coast religion = catholic geography = eastern_europe }
+link = { template = catholic_monarchy religion = catholic coastal = yes }
+link = { template = catholic_monarchy_no_coast religion = catholic }
+link = { template = ruthenian_principality_no_coast religion_group = christian geography = ruthenia_region coastal = no }
+link = { template = russian_principality religion_group = christian geography = russian_region geography = ruthenia_region geography = ural_region coastal = yes }
+link = { template = russian_principality_no_coast religion_group = christian geography = russian_region geography = ruthenia_region geography = ural_region }
+link = { template = subsaharan_monarchy religion_group = christian geography = west_africa geography = central_africa geography = east_africa geography = southern_africa coastal = yes }
+link = { template = subsaharan_monarchy_no_coast religion_group = christian geography = west_africa geography = central_africa geography = east_africa geography = southern_africa }
+link = { template = eastern_european_monarchy religion_group = christian coastal = yes } # Orthodox, miaphysites, nestorians, heresies
+link = { template = eastern_european_monarchy_no_coast religion_group = christian }
+
+# Muslims
+link = { template = turkish_beylik religion_group = muslim geography = anatolia_region coastal = yes }
+link = { template = turkish_beylik_no_coast religion_group = muslim geography = anatolia_region }
+link = { template = indian_muslim_monarchy religion_group = muslim geography = south_asia coastal = yes }
+link = { template = indian_muslim_monarchy_no_coast religion_group = muslim geography = south_asia }
+link = { template = subsaharan_muslim_monarchy religion_group = muslim geography = west_africa geography = central_africa geography = east_africa geography = southern_africa coastal = yes }
+link = { template = subsaharan_muslim_monarchy_no_coast religion_group = muslim geography = west_africa geography = central_africa geography = east_africa geography = southern_africa }
+link = { template = indonesia_muslim_monarchy_no_mandala religion_group = muslim geography = south_east_asia }
+link = { template = muslim_monarchy_no_abrahamic_dhimmi religion_group = muslim geography = middle_east geography = north_africa geography = central_asia coastal = yes }
+link = { template = muslim_monarchy_no_abrahamic_dhimmi_no_coast religion_group = muslim geography = middle_east geography = north_africa geography = central_asia }
+link = { template = muslim_monarchy religion_group = muslim coastal = yes }
+link = { template = muslim_monarchy_no_coast religion_group = muslim }
+
+# Dharmic
+link = { template = indian_hindu_monarchy_jain religion = jain coastal = yes }
+link = { template = indian_hindu_monarchy_jain_no_coast religion = jain }
+link = { template = indonesia_monarchy religion_group = dharmic geography = south_east_asia coastal = yes }
+link = { template = indonesia_monarchy_no_coast religion_group = dharmic geography = south_east_asia }
+link = { template = indian_hindu_monarchy religion_group = dharmic coastal = yes }
+link = { template = indian_hindu_monarchy_no_coast religion_group = dharmic }
+
+# Buddhists
+link = { template = indian_hindu_monarchy religion_group = buddhist geography = south_asia coastal = yes } # CHECK
+link = { template = indian_hindu_monarchy_no_coast religion_group = buddhist geography = south_asia } # CHECK
+link = { template = far_east_asia_monarchy religion_group = buddhist geography = korea_region geography = north_china_region geography = south_china_region geography = east_china_region geography = west_china_region geography = manchuria_region geography = japan_region coastal = yes }
+link = { template = far_east_asia_monarchy_no_coast religion_group = buddhist geography = korea_region geography = north_china_region geography = south_china_region geography = east_china_region geography = west_china_region geography = manchuria_region geography = japan_region }
+link = { template = south_east_asia_monarchy religion_group = buddhist geography = indochina_region coastal = yes }
+link = { template = south_east_asia_monarchy_no_coast religion_group = buddhist geography = indochina_region }
+link = { template = indonesia_monarchy religion_group = buddhist geography = indonesia_region coastal = yes }
+link = { template = indonesia_monarchy_no_coast religion_group = buddhist geography = indonesia_region }
+link = { template = east_asia_monarchy religion_group = buddhist coastal = yes }
+link = { template = east_asia_monarchy_no_coast religion_group = buddhist }
+
+# Pagans and everyone else, by region
+link = { template = lithuanian_monarchy religion_group = folk_european_group geography = europe } # CHECK: vanilla's one pagan monarchy in Europe.
+link = { template = subsaharan_monarchy geography = west_africa geography = central_africa geography = east_africa geography = southern_africa coastal = yes }
+link = { template = subsaharan_monarchy_no_coast geography = west_africa geography = central_africa geography = east_africa geography = southern_africa }
+link = { template = indian_animist_monarchy geography = south_asia }
+link = { template = south_east_asia_monarchy geography = south_east_asia coastal = yes }
+link = { template = south_east_asia_monarchy_no_coast geography = south_east_asia }
+link = { template = east_asia_monarchy geography = east_asia geography = north_asia coastal = yes }
+link = { template = east_asia_monarchy_no_coast geography = east_asia geography = north_asia }
+link = { template = polynesian_monarchy geography = pacific_islands }
+link = { template = eastern_european_monarchy coastal = yes } # CHECK: jews, zoroastrians, manichaeans and european pagans outside Europe end up here.
+link = { template = eastern_european_monarchy_no_coast }

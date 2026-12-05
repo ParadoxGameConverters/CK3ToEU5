@@ -27,8 +27,8 @@ TEST(Output_CountriesTests, convertedCountryIsWrittenWithGovernmentAndTemplates)
 	expected << "\t\t\town_control_core = { orleans paris }\n";
 	expected << "\t\t\tcapital = paris\n";
 	expected << "\t\t\tcountry_rank = rank_kingdom\n";
-	expected << "\t\t\tstarting_technology_level = 3\n";
 	expected << "\t\t\tinclude = \"catholic_monarchy\"\n";
+	expected << "\t\t\tstarting_technology_level = 3\n";
 	expected << "\t\t\tgovernment = {\n";
 	expected << "\t\t\t\ttype = monarchy\n";
 	expected << "\t\t\t\their_selection = salic_law\n";

@@ -82,6 +82,9 @@
     <Filter Include="MapperTests\CountryRankMapperTests">
       <UniqueIdentifier>{8b9a9942-01e1-4ee0-d650-7224832e5343}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\CountryTemplateMapperTests">
+      <UniqueIdentifier>{0d3f2a66-63f4-fc2c-7992-14681e9a8d95}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MapperTests\CultureMapperTests">
       <UniqueIdentifier>{ee559fa7-08c4-9ec8-3ec9-f004644761ce}</UniqueIdentifier>
     </Filter>
@@ -269,6 +272,9 @@
     </ClCompile>
     <ClCompile Include="MapperTests\CountryRankMapperTests\CountryRankMapperTests.cpp">
       <Filter>MapperTests\CountryRankMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\CountryTemplateMapperTests\CountryTemplateMapperTests.cpp">
+      <Filter>MapperTests\CountryTemplateMapperTests</Filter>
     </ClCompile>
     <ClCompile Include="MapperTests\CultureMapperTests\CultureMapperTests.cpp">
       <Filter>MapperTests\CultureMapperTests</Filter>

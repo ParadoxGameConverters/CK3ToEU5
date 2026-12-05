@@ -136,6 +136,9 @@
     <Filter Include="Mappers\CountryRankMapper">
       <UniqueIdentifier>{74024e38-0336-3285-caf5-0547e9b141ad}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\CountryTemplateMapper">
+      <UniqueIdentifier>{c6ed456a-29fc-a894-27b1-5116958d148a}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\CultureMapper">
       <UniqueIdentifier>{16aef298-cddb-7c28-287c-537589ea9511}</UniqueIdentifier>
     </Filter>
@@ -429,6 +432,12 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.cpp">
       <Filter>Mappers\CountryRankMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapper.cpp">
+      <Filter>Mappers\CountryTemplateMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapping.cpp">
+      <Filter>Mappers\CountryTemplateMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMapper.cpp">
       <Filter>Mappers\CultureMapper</Filter>
@@ -774,6 +783,12 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.h">
       <Filter>Mappers\CountryRankMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapper.h">
+      <Filter>Mappers\CountryTemplateMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapping.h">
+      <Filter>Mappers\CountryTemplateMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMapper.h">
       <Filter>Mappers\CultureMapper</Filter>

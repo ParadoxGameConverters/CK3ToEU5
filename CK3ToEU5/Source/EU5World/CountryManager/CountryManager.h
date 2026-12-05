@@ -1,7 +1,9 @@
 #ifndef EU5_COUNTRY_MANAGER_H
 #define EU5_COUNTRY_MANAGER_H
 #include "CountryRankMapper/CountryRankMapper.h"
+#include "CountryTemplateMapper/CountryTemplateMapper.h"
 #include "CultureManager/EU5CultureManager.h"
+#include "DefaultMapParser/DefaultMapParser.h"
 #include "EU5Country.h"
 #include "GovernmentMapper/GovernmentMapper.h"
 #include "LocationManager/LocationManager.h"
@@ -40,6 +42,12 @@ class CountryManager
 	void dropLandless();
 	// After convertCountries: monarchies whose dynasty names realms (the Ottomans) take its name, where the title allows it.
 	void applyDynasticNames(const std::map<long long, std::shared_ptr<CK3::House>>& houses);
+	// After convertCountries: the vanilla setup template each country includes, for the laws, privileges, parliament and societal
+	// values vanilla countries get from theirs. religionGroups: EU5 religion -> its group, ours included.
+	void applyTemplates(const mappers::CountryTemplateMapper& templateMapper,
+		 const std::map<std::string, std::string>& religionGroups,
+		 const RegionManager& regionManager,
+		 const DefaultMapParser& defaultMapParser);
 	void convertCountries(const LocationManager& locationManager,
 		 const mappers::CountryRankMapper& countryRankMapper,
 		 const mappers::GovernmentMapper& governmentMapper,
