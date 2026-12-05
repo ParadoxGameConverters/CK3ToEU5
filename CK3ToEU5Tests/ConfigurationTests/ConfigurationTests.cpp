@@ -127,12 +127,9 @@ TEST(ConfigurationTests, OptionsDefaultToFronterDefaults)
 	EXPECT_EQ(Configuration::CELESTIAL::Beijing, configuration.configBlock.celestial);
 	EXPECT_EQ(Configuration::SPLITVASSALS::Mapper, configuration.configBlock.splitVassals);
 	EXPECT_EQ(Configuration::DEVELOPMENT::Import, configuration.configBlock.development);
-	EXPECT_EQ(Configuration::MULTIPROVDEVTRANSFER::Default, configuration.configBlock.multiProvinceDevelopmentTransfer);
-	EXPECT_EQ(Configuration::SIBERIA::SmallSiberia, configuration.configBlock.siberia);
-	EXPECT_EQ(Configuration::INSTITUTIONS::Historic, configuration.configBlock.dynamicInstitutions);
 	EXPECT_EQ(Configuration::DYNASTICNAMES::Enabled, configuration.configBlock.dynasticNames);
 	EXPECT_EQ(Configuration::DISCOVEREDBY::Vanilla, configuration.configBlock.discoveredBy);
-	EXPECT_EQ(Configuration::TRIBALCONFEDERATIONS::Merge, configuration.configBlock.tribalConfederations);
+	EXPECT_EQ(Configuration::TRIBALCONFEDERATIONS::Keep, configuration.configBlock.tribalConfederations);
 	EXPECT_EQ(Configuration::CULTURES::OneToOne, configuration.configBlock.cultures);
 }
 
@@ -150,9 +147,6 @@ TEST(ConfigurationTests, OptionsCanBeSet)
 	configurationInput << "celestial_emperor = \"4\"\n";
 	configurationInput << "split_vassals = \"2\"\n";
 	configurationInput << "development = \"2\"\n";
-	configurationInput << "multiprovdevtransfer = \"2\"\n";
-	configurationInput << "siberia = \"3\"\n";
-	configurationInput << "dynamicInstitutions = \"2\"\n";
 	configurationInput << "dynasticNames = \"2\"\n";
 	configurationInput << "discoveredBy = \"2\"\n";
 	configurationInput << "tribalConfederations = \"2\"\n";
@@ -169,9 +163,6 @@ TEST(ConfigurationTests, OptionsCanBeSet)
 	EXPECT_EQ(Configuration::CELESTIAL::Destroy, configuration.configBlock.celestial);
 	EXPECT_EQ(Configuration::SPLITVASSALS::No, configuration.configBlock.splitVassals);
 	EXPECT_EQ(Configuration::DEVELOPMENT::Vanilla, configuration.configBlock.development);
-	EXPECT_EQ(Configuration::MULTIPROVDEVTRANSFER::MP, configuration.configBlock.multiProvinceDevelopmentTransfer);
-	EXPECT_EQ(Configuration::SIBERIA::LeaveSiberia, configuration.configBlock.siberia);
-	EXPECT_EQ(Configuration::INSTITUTIONS::Dynamic, configuration.configBlock.dynamicInstitutions);
 	EXPECT_EQ(Configuration::DYNASTICNAMES::Disabled, configuration.configBlock.dynasticNames);
 	EXPECT_EQ(Configuration::DISCOVEREDBY::Dynamic, configuration.configBlock.discoveredBy);
 	EXPECT_EQ(Configuration::TRIBALCONFEDERATIONS::Leave, configuration.configBlock.tribalConfederations);

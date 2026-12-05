@@ -207,57 +207,6 @@ void Configuration::registerKeys()
 		}
 		Log(LogLevel::Info) << "Development: " << static_cast<int>(configBlock.development);
 	});
-	registerKeyword("multiprovdevtransfer", [this](std::istream& theStream) {
-		const auto multiProvinceDevelopmentTransferString = commonItems::getString(theStream);
-		try
-		{
-			const auto multiProvinceDevelopmentTransfer = std::stoi(multiProvinceDevelopmentTransferString);
-			if (multiProvinceDevelopmentTransfer >= static_cast<int>(MULTIPROVDEVTRANSFER::Default) &&
-				 multiProvinceDevelopmentTransfer <= static_cast<int>(MULTIPROVDEVTRANSFER::MP))
-				configBlock.multiProvinceDevelopmentTransfer = static_cast<MULTIPROVDEVTRANSFER>(multiProvinceDevelopmentTransfer);
-			else
-				Log(LogLevel::Warning) << "Multiple province development transfer option " << multiProvinceDevelopmentTransferString
-											  << " is unknown, defaulting to stable spread.";
-		}
-		catch (const std::exception&)
-		{
-			Log(LogLevel::Warning) << "Multiple province development transfer option " << multiProvinceDevelopmentTransferString
-										  << " is garbage, defaulting to stable spread.";
-		}
-		Log(LogLevel::Info) << "Multiple province development transfer: " << static_cast<int>(configBlock.multiProvinceDevelopmentTransfer);
-	});
-	registerKeyword("siberia", [this](std::istream& theStream) {
-		const auto siberiaString = commonItems::getString(theStream);
-		try
-		{
-			const auto siberia = std::stoi(siberiaString);
-			if (siberia >= static_cast<int>(SIBERIA::SmallSiberia) && siberia <= static_cast<int>(SIBERIA::LeaveSiberia))
-				configBlock.siberia = static_cast<SIBERIA>(siberia);
-			else
-				Log(LogLevel::Warning) << "Siberia option " << siberiaString << " is unknown, defaulting to clearing small ones.";
-		}
-		catch (const std::exception&)
-		{
-			Log(LogLevel::Warning) << "Siberia option " << siberiaString << " is garbage, defaulting to clearing small ones.";
-		}
-		Log(LogLevel::Info) << "Siberia: " << static_cast<int>(configBlock.siberia);
-	});
-	registerKeyword("dynamicInstitutions", [this](std::istream& theStream) {
-		const auto dynamicInstitutionsString = commonItems::getString(theStream);
-		try
-		{
-			const auto dynamicInstitutions = std::stoi(dynamicInstitutionsString);
-			if (dynamicInstitutions >= static_cast<int>(INSTITUTIONS::Historic) && dynamicInstitutions <= static_cast<int>(INSTITUTIONS::Dynamic))
-				configBlock.dynamicInstitutions = static_cast<INSTITUTIONS>(dynamicInstitutions);
-			else
-				Log(LogLevel::Warning) << "Dynamic institutions option " << dynamicInstitutionsString << " is unknown, defaulting to historic.";
-		}
-		catch (const std::exception&)
-		{
-			Log(LogLevel::Warning) << "Dynamic institutions option " << dynamicInstitutionsString << " is garbage, defaulting to historic.";
-		}
-		Log(LogLevel::Info) << "Dynamic institutions: " << static_cast<int>(configBlock.dynamicInstitutions);
-	});
 	registerKeyword("dynasticNames", [this](std::istream& theStream) {
 		const auto dynasticNamesString = commonItems::getString(theStream);
 		try
@@ -295,7 +244,7 @@ void Configuration::registerKeys()
 		try
 		{
 			const auto tribalConfederations = std::stoi(tribalConfederationsString);
-			if (tribalConfederations >= static_cast<int>(TRIBALCONFEDERATIONS::Merge) && tribalConfederations <= static_cast<int>(TRIBALCONFEDERATIONS::Leave))
+			if (tribalConfederations >= static_cast<int>(TRIBALCONFEDERATIONS::Keep) && tribalConfederations <= static_cast<int>(TRIBALCONFEDERATIONS::Leave))
 				configBlock.tribalConfederations = static_cast<TRIBALCONFEDERATIONS>(tribalConfederations);
 			else
 				Log(LogLevel::Warning) << "Tribal confederations option " << tribalConfederationsString << " is unknown, defaulting to merging.";

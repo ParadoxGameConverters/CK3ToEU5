@@ -72,25 +72,6 @@ class Configuration: commonItems::parser
 		Vanilla = 2 // EU5 says it.
 	};
 
-	enum class MULTIPROVDEVTRANSFER
-	{
-		Default = 1, // Development comes from the biggest CK3 province in a mapping.
-		MP = 2		 // All CK3 provinces in a mapping chip in.
-	};
-
-	enum class SIBERIA
-	{
-		SmallSiberia = 1, // Small nomads and tribals in Siberia go.
-		ClearSiberia = 2, // All of them go.
-		LeaveSiberia = 3
-	};
-
-	enum class INSTITUTIONS
-	{
-		Historic = 1,
-		Dynamic = 2
-	};
-
 	enum class DYNASTICNAMES
 	{
 		Enabled = 1,
@@ -105,8 +86,8 @@ class Configuration: commonItems::parser
 
 	enum class TRIBALCONFEDERATIONS
 	{
-		Merge = 1, // Confederations become a single country.
-		Leave = 2
+		Keep = 1, // Their tribes form an EU5 tribal confederation.
+		Leave = 2 // Their members go their own ways.
 	};
 
 	enum class CULTURES
@@ -127,12 +108,9 @@ class Configuration: commonItems::parser
 		CELESTIAL celestial = CELESTIAL::Beijing;
 		SPLITVASSALS splitVassals = SPLITVASSALS::Mapper;
 		DEVELOPMENT development = DEVELOPMENT::Import;
-		MULTIPROVDEVTRANSFER multiProvinceDevelopmentTransfer = MULTIPROVDEVTRANSFER::Default;
-		SIBERIA siberia = SIBERIA::SmallSiberia;
-		INSTITUTIONS dynamicInstitutions = INSTITUTIONS::Historic;
 		DYNASTICNAMES dynasticNames = DYNASTICNAMES::Enabled;
 		DISCOVEREDBY discoveredBy = DISCOVEREDBY::Vanilla;
-		TRIBALCONFEDERATIONS tribalConfederations = TRIBALCONFEDERATIONS::Merge;
+		TRIBALCONFEDERATIONS tribalConfederations = TRIBALCONFEDERATIONS::Keep;
 		CULTURES cultures = CULTURES::OneToOne;
 	} configBlock;
 
