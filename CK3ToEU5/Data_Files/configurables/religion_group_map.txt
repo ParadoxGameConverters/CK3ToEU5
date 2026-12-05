@@ -42,6 +42,13 @@ link = { eu5 = folk_se_asian_group ck3 = satsana_phi_religion ck3 = dayawism_rel
 # Pagan - catch-all for CK3's generic pagan religion
 link = { eu5 = folk_european_group ck3 = paganism_religion } # CHECK: CK3's generic "pagan" faith; Europe is the likeliest place to meet it.
 
+# ImperatorToCK3 (Invictus) antique religions
+link = { eu5 = folk_european_group ck3 = celtic_religion ck3 = iberic_religion ck3 = paleo_balkan_religion ck3 = scythian_religion }
+link = { eu5 = folk_european_group ck3 = armenian_religion ck3 = caucasian_religion } # EU5 keeps its Caucasian folk religions here.
+link = { eu5 = folk_european_group ck3 = anatolian_religion ck3 = hattian_religion ck3 = hurrian_religion_group ck3 = canaanite_religion ck3 = mesopotamian_religion ck3 = elamite_religion ck3 = arabic_religion } # CHECK: EU5 has no Near-Eastern pagan group; hellenism_religion lives in folk_european_group, so its old neighbours go with it.
+link = { eu5 = folk_african_group ck3 = dinka_religion }
+link = { eu5 = folk_se_asian_group ck3 = burmic_religion } # Natkokwe, the Burmese nat spirits.
+
 # Family fallbacks (mod religions)
 link = { eu5 = christian ck3 = rf_abrahamic } # CHECK: an unknown Abrahamic religion; christian is the biggest group, but it is a guess.
 link = { eu5 = dharmic ck3 = rf_eastern }
