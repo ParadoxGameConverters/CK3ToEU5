@@ -8,7 +8,8 @@
 
 /* Where EU5 lets a building stand, from in_game/common/building_types. A building says rural_settlement, town, city (and
  * megalopolis) = yes or no. Only a "no" forbids: vanilla's own setup puts cathedrals, which say only city = yes, in towns and
- * countryside alike, and the game takes it. A village_granary (town = no, city = no) in a town it does not.
+ * countryside alike, and the game takes it. A village_granary (town = no, city = no) in a town it does not. Neither does it take
+ * a farming_village, which says rural_settlement = yes and nothing of towns and cities: such a building is rural only.
  */
 
 namespace EU5

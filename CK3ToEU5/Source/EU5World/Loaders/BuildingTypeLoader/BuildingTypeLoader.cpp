@@ -31,15 +31,21 @@ void EU5::BuildingTypeLoader::registerKeys()
 			commonItems::ignoreItem(building, theStream); // a script variable, not a building
 			return;
 		}
-		std::set<std::string> forbidden;
+		std::map<std::string, std::string> said; // rank -> yes, no, setup_only
 		parser buildingParser;
 		for (const std::string rank: {"rural_settlement", "town", "city"})
-			buildingParser.registerKeyword(rank, [&forbidden, rank](std::istream& rankStream) {
-				if (commonItems::getString(rankStream) == "no")
-					forbidden.emplace(rank);
+			buildingParser.registerKeyword(rank, [&said, rank](std::istream& rankStream) {
+				said[rank] = commonItems::getString(rankStream);
 			});
 		buildingParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 		buildingParser.parseStream(theStream);
+
+		std::set<std::string> forbidden;
+		for (const auto& [rank, answer]: said)
+			if (answer == "no")
+				forbidden.emplace(rank);
+		if (said.size() == 1 && said.contains("rural_settlement") && said.at("rural_settlement") == "yes")
+			forbidden.insert({"town", "city"});
 		forbiddenRanks[building] = forbidden; // A later file redefining a building replaces it, as in the game.
 	});
 }
