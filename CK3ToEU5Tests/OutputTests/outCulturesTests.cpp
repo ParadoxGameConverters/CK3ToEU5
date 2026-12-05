@@ -76,7 +76,10 @@ TEST(Output_CulturesTests, aLanguageIsWrittenWholeWithItsNewDialects)
 
 	std::stringstream turkicOutput;
 	OUT::outLanguage(turkicOutput, "turkic_language", turkic, {walloon});
-	EXPECT_THAT(turkicOutput.str(), testing::HasSubstr("\tfamily = turkic_language_family\n\tdialects = {\n\t\tck3_walloon_dialect = {\n"));
+	// Its first dialects: the language stands in for itself, or vanilla's cultures that speak it lose it.
+	EXPECT_THAT(turkicOutput.str(),
+		 testing::HasSubstr("\tfamily = turkic_language_family\n\tdialects = {\n\t\tturkic_language = { default = yes }\n\t\tck3_walloon_dialect = {\n"));
+	EXPECT_THAT(frenchOutput.str(), testing::Not(testing::HasSubstr("default"))); // Vanilla's dialects already have it their way.
 	EXPECT_THAT(turkicOutput.str(), testing::EndsWith("\t\t}\n\t}\n}\n"));
 
 	// A language of the same file that gains nothing is written as vanilla had it.

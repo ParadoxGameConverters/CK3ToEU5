@@ -230,3 +230,17 @@ TEST(EU5World_CultureLoaderTests, installationIsVerifiedAndPatchedUp)
 
 	EXPECT_THAT(log.str(), testing::HasSubstr("<> 6 cultures, 3 culture groups, 3 languages, 2 dialects and 2 language families loaded."));
 }
+
+TEST(EU5World_CultureLoaderTests, aLanguageWithDialectsIsSpokenInOneUnlessItIsOneItself)
+{
+	std::stringstream languages;
+	languages << "greek_language = { dialects = { greek_language = { default = yes } koine_dialect = {} } }\n";
+	languages << "tai_language = { dialects = { lao_dialect = {} thai_dialect = { default = yes } } }\n";
+	languages << "mandarin_language = { dialects = { southern_mandarin_dialect = {} northern_mandarin_dialect = {} } }\n";
+	languages << "romanian_language = { family = romance_language_family }\n";
+	EU5::CultureLoader loader;
+	loader.loadLanguages(languages, commonItems::Color::Factory());
+
+	EXPECT_THAT(loader.getSpeakableAs(),
+		 testing::UnorderedElementsAre(testing::Pair("tai_language", "thai_dialect"), testing::Pair("mandarin_language", "northern_mandarin_dialect")));
+}

@@ -124,6 +124,7 @@ class CultureManager
 	std::map<long long, std::optional<std::string>> createdCultures; // CK3 culture id -> our new culture, or nothing if we couldn't
 	std::vector<NewCulture> newCultures;
 	std::vector<NewDialect> newDialects;
+	std::map<std::string, std::string> speakableAs;										  // language -> the dialect a culture names to speak it
 	std::map<std::string, std::string> dialectLanguages;								  // EU5 dialect -> language
 	std::map<std::string, CK3::NameList> nameLists;										  // CK3 name list -> names
 	std::map<std::string, std::map<std::string, std::string>> nameLocalizations; // CK3 name -> language -> text

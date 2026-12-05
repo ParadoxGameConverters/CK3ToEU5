@@ -64,6 +64,9 @@ void EU5::LanguageParser::registerKeys(const commonItems::Color::Factory& colorF
 		const auto& names = getNames(theStream);
 		lowbornNames.insert(lowbornNames.end(), names.begin(), names.end());
 	});
+	registerKeyword("default", [this](std::istream& theStream) {
+		defaultDialect = commonItems::getString(theStream) == "yes";
+	});
 	registerKeyword("dialects", [this](std::istream& theStream) {
 		dialectsParser.parseStream(theStream);
 	});

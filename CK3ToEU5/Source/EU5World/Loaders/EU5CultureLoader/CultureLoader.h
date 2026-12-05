@@ -39,6 +39,10 @@ class CultureLoader: commonItems::parser
 	[[nodiscard]] const auto& getLanguageBlocks() const { return languageBlocks; }	  // language -> its definition, verbatim
 	[[nodiscard]] const auto& getLanguageFiles() const { return languageFiles; }		  // file name -> its languages, in order
 	[[nodiscard]] const auto& getDialectLanguages() const { return dialectLanguages; } // dialect -> language
+	// language -> what a culture must name to speak it. EU5 won't take a language with dialects by its own name unless it is one
+	// of its dialects too (greek_language = { default = yes }); the others are spoken in their default dialect, or else their first.
+	[[nodiscard]] const auto& getSpeakableAs() const { return speakableAs; }
+	[[nodiscard]] static std::string pickSpeakableAs(const std::string& language, const std::map<std::string, std::shared_ptr<LanguageParser>>& dialects);
 	[[nodiscard]] const auto& getLanguageFamilies() const { return languageFamilies; }
 
 	[[nodiscard]] bool containsCulture(const std::string& culture) const { return cultures.contains(culture); }
@@ -70,6 +74,7 @@ class CultureLoader: commonItems::parser
 	std::map<std::string, LanguageParser> languages;
 	std::map<std::string, VanillaBlock> languageBlocks;
 	std::map<std::string, std::vector<std::string>> languageFiles; // file name -> the languages it defines, in order
+	std::map<std::string, std::string> speakableAs;						// language -> the dialect a culture names to speak it
 	std::string currentLanguageFile;
 	std::map<std::string, std::string> dialectLanguages;								// dialect -> language
 	std::map<std::string, std::optional<commonItems::Color>> languageFamilies; // family -> color, if any

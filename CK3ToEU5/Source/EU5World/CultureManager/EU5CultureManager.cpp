@@ -21,6 +21,7 @@ void EU5::CultureManager::loadEU5Cultures(const CultureLoader& cultureLoader)
 {
 	eu5Cultures = cultureLoader.getCultures();
 	dialectLanguages = cultureLoader.getDialectLanguages();
+	speakableAs = cultureLoader.getSpeakableAs();
 }
 
 void EU5::CultureManager::loadEU5Religions(const ReligionLoader& religionLoader, const mappers::ReligionGroupMapper& theReligionGroupMapper)
@@ -273,6 +274,8 @@ std::optional<std::string> EU5::CultureManager::createCulture(const CK3::Culture
 		newCulture.names.emplace("english", culture.getName());
 
 	makeDialect(culture, newCulture);
+	if (const auto& spokenItr = speakableAs.find(newCulture.language); spokenItr != speakableAs.end())
+		newCulture.language = spokenItr->second;
 
 	Log(LogLevel::Info) << "<> CK3 culture " << culture.getName() << " becomes " << newCulture.key << " (" << newCulture.language
 							  << (parent ? ", like " + *parent : std::string()) << ").";

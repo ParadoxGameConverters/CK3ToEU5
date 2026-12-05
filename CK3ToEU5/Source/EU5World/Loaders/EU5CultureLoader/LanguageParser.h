@@ -26,6 +26,7 @@ class LanguageParser: commonItems::parser
 	[[nodiscard]] const auto& getDynastyNames() const { return dynastyNames; }
 	[[nodiscard]] const auto& getLowbornNames() const { return lowbornNames; }
 	[[nodiscard]] const auto& getDialects() const { return dialects; }
+	[[nodiscard]] auto isDefault() const { return defaultDialect; } // the dialect its language stands for
 
   private:
 	void registerKeys(const commonItems::Color::Factory& colorFactory);
@@ -39,6 +40,7 @@ class LanguageParser: commonItems::parser
 	std::vector<std::string> dynastyNames;
 	std::vector<std::string> lowbornNames; // Commoner surnames, mostly raw (Brenner, Kant), with the odd loc key.
 	std::map<std::string, std::shared_ptr<LanguageParser>> dialects;
+	bool defaultDialect = false;
 };
 } // namespace EU5
 

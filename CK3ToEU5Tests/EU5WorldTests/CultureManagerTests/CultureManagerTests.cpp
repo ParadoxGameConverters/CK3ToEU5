@@ -286,3 +286,24 @@ TEST(EU5World_CultureManagerTests, aNewCultureWithoutCK3NamesKeepsItsLanguage)
 	EXPECT_TRUE(manager.getNewDialects().empty());
 	EXPECT_EQ("turkic_language", manager.getNewCultures()[0].language);
 }
+
+TEST(EU5World_CultureManagerTests, aNewCultureSpeaksALanguageWithDialectsInItsDefaultDialect)
+{
+	std::stringstream languageRules;
+	languageRules << "link = { eu5 = turkic_language ck3 = language_turkic }\n";
+	mappers::LanguageMapper languageMapper;
+	languageMapper.loadMappingRules(languageRules);
+
+	std::stringstream languages;
+	languages << "turkic_language = { dialects = { uyghur_dialect = { default = yes } kipchak_dialect = {} } }\n";
+	EU5::CultureLoader cultureLoader;
+	cultureLoader.loadLanguages(languages, commonItems::Color::Factory());
+
+	EU5::CultureManager manager;
+	manager.loadMappers({}, {}, languageMapper, {});
+	manager.loadEU5Cultures(cultureLoader);
+	const auto& khazar = makeCulture("culture_template=khazar name=khazar language=language_turkic heritage=heritage_turkic name_list=name_list_unknown", 3);
+
+	EXPECT_EQ("ck3_khazar", manager.matchCulture(*khazar, "tengri", {}, "KHZ"));
+	EXPECT_EQ("uyghur_dialect", manager.getNewCultures()[0].language);
+}

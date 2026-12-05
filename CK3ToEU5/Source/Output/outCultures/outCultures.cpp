@@ -118,7 +118,10 @@ void OUT::outLanguage(std::ostream& output, const std::string& language, const E
 	}
 	if (!dialectsWritten)
 	{
+		// The language stands in for itself among its dialects, as greek_language does, or EU5 no longer takes it by name: vanilla's
+		// cultures that speak it would be left speechless.
 		output << "\tdialects = {\n";
+		output << "\t\t" << language << " = { default = yes }\n";
 		for (const auto& dialect: dialects)
 			outDialect(output, dialect);
 		output << "\t}\n";

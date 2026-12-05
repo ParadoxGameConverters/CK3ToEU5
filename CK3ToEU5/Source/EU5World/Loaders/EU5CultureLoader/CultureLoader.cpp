@@ -112,6 +112,9 @@ void EU5::CultureLoader::registerKeys(const commonItems::Color::Factory& colorFa
 		languageFiles[currentLanguageFile].emplace_back(languageName);
 		for (const auto& dialectName: newLanguage.getDialects() | std::views::keys)
 			dialectLanguages[dialectName] = languageName;
+		speakableAs.erase(languageName);
+		if (const auto& spoken = pickSpeakableAs(languageName, newLanguage.getDialects()); spoken != languageName)
+			speakableAs[languageName] = spoken;
 	});
 
 	languageFamiliesParser.registerRegex(commonItems::catchallRegex, [this, &colorFactory](const std::string& familyName, std::istream& theStream) {
@@ -289,4 +292,14 @@ void EU5::CultureLoader::clearAllRegisteredKeywords()
 	cultureGroupsParser.clearRegisteredKeywords();
 	languagesParser.clearRegisteredKeywords();
 	languageFamiliesParser.clearRegisteredKeywords();
+}
+
+std::string EU5::CultureLoader::pickSpeakableAs(const std::string& language, const std::map<std::string, std::shared_ptr<LanguageParser>>& dialects)
+{
+	if (dialects.empty() || dialects.contains(language))
+		return language;
+	for (const auto& [dialectName, dialect]: dialects)
+		if (dialect->isDefault())
+			return dialectName;
+	return dialects.begin()->first;
 }
