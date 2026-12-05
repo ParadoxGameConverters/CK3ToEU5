@@ -65,6 +65,8 @@ void OUT::exportWorld(const Configuration& configuration, const EU5::World& worl
 	Log(LogLevel::Info) << "<- Writing Cultures";
 	exportCultures(outputName, world.getNewCultures());
 	exportLanguages(outputName, world.getLanguageBlocks(), world.getNewDialects());
+	Log(LogLevel::Info) << "<- Writing Religions";
+	exportReligions(outputName, world.getNewReligions(), world.getReligionIcons());
 	Log(LogLevel::Info) << "<- Writing Characters and Dynasties";
 	exportCharacters(outputName, vanilla.getCharacters(), world.getCharacters(), world.getDynasties());
 	Log(LogLevel::Progress) << "92 %";

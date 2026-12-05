@@ -7,7 +7,8 @@
 #include <ostream>
 #include <vector>
 
-/* The cultures CK3 made that EU5 never heard of. They go into a file of their own next to vanilla's.
+/* The cultures and religions CK3 made that EU5 never heard of. They go into files of their own next to vanilla's.
+ * A religion's icon is CK3's, or that of the EU5 religion it looks like.
  * Their dialects live inside the languages they belong to, so a language that gains one is written out whole again, vanilla's
  * dialects and all, with ours added.
  */
@@ -16,6 +17,11 @@ namespace OUT
 {
 void outCulture(std::ostream& output, const EU5::NewCulture& culture);
 void exportCultures(const std::filesystem::path& outputName, const std::vector<EU5::NewCulture>& cultures);
+
+void outReligion(std::ostream& output, const EU5::NewReligion& religion);
+void exportReligions(const std::filesystem::path& outputName,
+	 const std::vector<EU5::NewReligion>& religions,
+	 const std::map<std::filesystem::path, std::filesystem::path>& iconsToCopy);
 
 void outDialect(std::ostream& output, const EU5::NewDialect& dialect);
 void outLanguage(std::ostream& output, const std::string& language, const EU5::VanillaBlock& definition, const std::vector<EU5::NewDialect>& dialects);

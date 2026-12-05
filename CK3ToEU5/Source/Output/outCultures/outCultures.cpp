@@ -35,6 +35,44 @@ void OUT::exportCultures(const std::filesystem::path& outputName, const std::vec
 	output.close();
 }
 
+void OUT::outReligion(std::ostream& output, const EU5::NewReligion& religion)
+{
+	output << religion.key << " = {\n";
+	if (religion.color)
+		output << "\tcolor " << religion.color->outputRgb() << "\n";
+	output << "\tgroup = " << religion.group << "\n";
+	if (!religion.language.empty())
+		output << "\tlanguage = " << religion.language << "\n";
+	if (!religion.tags.empty())
+	{
+		output << "\ttags = {";
+		for (const auto& tag: religion.tags)
+			output << " " << tag;
+		output << " }\n";
+	}
+	output << "}\n";
+}
+
+void OUT::exportReligions(const std::filesystem::path& outputName,
+	 const std::vector<EU5::NewReligion>& religions,
+	 const std::map<std::filesystem::path, std::filesystem::path>& iconsToCopy)
+{
+	auto output = openOutputFile(outputName, "in_game/common/religions/ck3toeu5_religions.txt");
+	output << commonItems::utf8BOM;
+	for (const auto& religion: religions)
+		outReligion(output, religion);
+	output.close();
+
+	for (const auto& [target, source]: iconsToCopy)
+	{
+		const auto& destination = "output" / outputName / target;
+		std::error_code error;
+		std::filesystem::create_directories(destination.parent_path(), error);
+		if (!std::filesystem::copy_file(source, destination, std::filesystem::copy_options::overwrite_existing, error))
+			Log(LogLevel::Warning) << "Could not copy " << source.string() << ": " << error.message();
+	}
+}
+
 namespace
 {
 void outNames(std::ostream& output, const std::string& key, const std::vector<std::string>& names)

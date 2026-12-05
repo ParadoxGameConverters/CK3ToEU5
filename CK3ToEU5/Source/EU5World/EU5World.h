@@ -57,6 +57,8 @@ class World
 	[[nodiscard]] const auto& getVanillaSetup() const { return vanillaSetup; }
 	[[nodiscard]] const auto& getNewCultures() const { return cultureManager.getNewCultures(); }
 	[[nodiscard]] const auto& getNewDialects() const { return cultureManager.getNewDialects(); }
+	[[nodiscard]] const auto& getNewReligions() const { return cultureManager.getNewReligions(); }
+	[[nodiscard]] const auto& getReligionIcons() const { return religionIcons; }
 	[[nodiscard]] const auto& getLanguageBlocks() const { return cultureLoader.getLanguageBlocks(); }
 	[[nodiscard]] const auto& getCoatTexturesToCopy() const { return coatOfArmsManager.getTexturesToCopy(); }
 
@@ -111,6 +113,7 @@ class World
 	std::vector<War> wars;
 	std::vector<Truce> truces;
 	std::map<std::string, std::map<std::string, std::string>> localizations; // key -> language -> text
+	std::map<std::filesystem::path, std::filesystem::path> religionIcons;	 // mod path -> CK3 or EU5 icon
 };
 } // namespace EU5
 

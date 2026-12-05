@@ -96,6 +96,9 @@ void EU5::World::loadMappers(const CK3::World& sourceWorld, const Configuration:
 	heritageMapper.loadMappingRules("configurables/cultureGroups_map.txt");
 	cultureManager.loadMappers(cultureMapper, religionMapper, languageMapper, heritageMapper);
 	cultureManager.loadEU5Cultures(cultureLoader);
+	mappers::ReligionGroupMapper religionGroupMapper;
+	religionGroupMapper.loadMappingRules("configurables/religion_group_map.txt");
+	cultureManager.loadEU5Religions(religionLoader, religionGroupMapper);
 	cultureManager.loadNameLists(sourceWorld.getNameListLoader());
 	locationRankMapper.loadMappingRules("configurables/location_rank_map.txt");
 	buildingMapper.loadMappingRules("configurables/building_map.txt");
@@ -151,6 +154,8 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 		 .importRulers(countryManager.getCountries(), cultureManager, traitMapper, regionManager, localizationLoader, sourceWorld.getConversionDate(), startDate);
 
 	coatOfArmsManager.importCoats(countryManager.getCountries(), sourceWorld.getModFS(), eu5FS);
+	religionIcons = cultureManager.getReligionIcons(sourceWorld.getModFS(), eu5FS);
+	Log(LogLevel::Info) << "<> " << cultureManager.getNewReligions().size() << " CK3 faiths became EU5 religions of their own.";
 
 	countries = countryManager.getCountries();
 	locations = locationManager.getLocations();

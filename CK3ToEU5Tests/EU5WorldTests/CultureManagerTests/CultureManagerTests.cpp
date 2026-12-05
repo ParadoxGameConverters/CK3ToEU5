@@ -140,6 +140,102 @@ TEST(EU5World_CultureManagerTests, anUnmappedFaithFollowsItsReligionsMappedFaith
 	EXPECT_EQ("catholic", manager.matchReligion(*heretic));
 }
 
+namespace
+{
+void loadReligions(EU5::CultureManager& manager)
+{
+	std::stringstream eu5Religions;
+	eu5Religions << "catholic = { color = rgb { 1 2 3 } group = christian language = church_dialect tags = { catholic_gfx christian_gfx } }\n";
+	eu5Religions << "orthodox = { group = christian tags = { orthodox_gfx } }\n";
+	eu5Religions << "norse = { color = rgb { 4 5 6 } group = folk_european_group tags = { pagan_gfx } }\n";
+	EU5::ReligionLoader religionLoader;
+	religionLoader.loadReligions(eu5Religions, commonItems::Color::Factory());
+
+	std::stringstream groupRules;
+	groupRules << "link = { eu5 = christian ck3 = christianity_religion }\n";
+	groupRules << "link = { eu5 = folk_european_group ck3 = rf_pagan }\n";
+	mappers::ReligionGroupMapper religionGroupMapper;
+	religionGroupMapper.loadMappingRules(groupRules);
+
+	manager.loadEU5Religions(religionLoader, religionGroupMapper);
+}
+} // namespace
+
+TEST(EU5World_CultureManagerTests, anUnmappedFaithBecomesAReligionLookingLikeItsMappedSibling)
+{
+	auto manager = prepareManager();
+	loadReligions(manager);
+	std::stringstream catholicInput("tag=\"catholic\"");
+	const auto catholic = std::make_shared<CK3::Faith>(catholicInput, 10, commonItems::Color::Factory());
+	std::stringstream hereticInput(
+		 "tag=\"iconoclast\" name=\"Iconoclasm\" adjective=\"Iconoclast\" desc=\"Smash the icons.\" color=rgb { 10 20 30 } icon=\"iconoclast\"");
+	const auto heretic = std::make_shared<CK3::Faith>(hereticInput, 20, commonItems::Color::Factory());
+	std::stringstream christianityInput("tag=\"christianity_religion\" family=rf_abrahamic");
+	const auto christianity = std::make_shared<CK3::Religion>(christianityInput, 8);
+	christianity->setFaiths({{10, catholic}, {20, heretic}});
+	heretic->setReligion(christianity);
+
+	EXPECT_EQ("ck3_iconoclast", manager.matchReligion(*heretic));
+	ASSERT_EQ(1, manager.getNewReligions().size());
+	const auto& religion = manager.getNewReligions()[0];
+	EXPECT_EQ("christian", religion.group);
+	EXPECT_EQ("catholic", religion.lookalike);
+	EXPECT_THAT(religion.tags, testing::UnorderedElementsAre("catholic_gfx", "christian_gfx"));
+	EXPECT_EQ("church_dialect", religion.language);
+	EXPECT_EQ(commonItems::Color(std::array{10, 20, 30}), religion.color);
+	EXPECT_EQ("iconoclast", religion.icon);
+
+	const auto& localizations = manager.getLocalizations();
+	EXPECT_EQ("Iconoclasm", localizations.at("ck3_iconoclast").at("english"));
+	EXPECT_EQ("Iconoclast", localizations.at("ck3_iconoclast_ADJ").at("english"));
+	EXPECT_EQ("Smash the icons.", localizations.at("ck3_iconoclast_desc").at("english"));
+
+	// Asked again, it's the same religion.
+	EXPECT_EQ("ck3_iconoclast", manager.matchReligion(*heretic));
+	EXPECT_EQ(1, manager.getNewReligions().size());
+}
+
+TEST(EU5World_CultureManagerTests, aFaithWithoutMappedKinLooksLikeAnyoneOfItsFamilysGroup)
+{
+	auto manager = prepareManager();
+	loadReligions(manager);
+	std::stringstream faithInput("tag=\"egyptian_pagan\" name=\"Kemetic\"");
+	const auto kemetic = std::make_shared<CK3::Faith>(faithInput, 73, commonItems::Color::Factory());
+	std::stringstream religionInput("tag=\"kushitism_religion\" family=rf_pagan");
+	const auto kushitism = std::make_shared<CK3::Religion>(religionInput, 24);
+	kushitism->setFaiths({{73, kemetic}});
+	kemetic->setReligion(kushitism);
+
+	EXPECT_EQ("ck3_egyptian_pagan", manager.matchReligion(*kemetic));
+	const auto& religion = manager.getNewReligions()[0];
+	EXPECT_EQ("folk_european_group", religion.group);
+	EXPECT_EQ("norse", religion.lookalike);
+	EXPECT_EQ(commonItems::Color(std::array{4, 5, 6}), religion.color); // CK3 gave it none
+	EXPECT_EQ("Kemetic", manager.getLocalizations().at("ck3_egyptian_pagan_ADJ").at("english"));
+}
+
+TEST(EU5World_CultureManagerTests, inAGroupWithoutLooksANewReligionStillBorrowsAnIcon)
+{
+	auto manager = prepareManager();
+	std::stringstream eu5Religions("tengri = { group = folk_asian_group } bimoism = { group = folk_asian_group }");
+	EU5::ReligionLoader religionLoader;
+	religionLoader.loadReligions(eu5Religions, commonItems::Color::Factory());
+	std::stringstream groupRules("link = { eu5 = folk_asian_group ck3 = rf_pagan }");
+	mappers::ReligionGroupMapper religionGroupMapper;
+	religionGroupMapper.loadMappingRules(groupRules);
+	manager.loadEU5Religions(religionLoader, religionGroupMapper);
+
+	std::stringstream faithInput("tag=\"zun_pagan\"");
+	const auto zun = std::make_shared<CK3::Faith>(faithInput, 5, commonItems::Color::Factory());
+	std::stringstream religionInput("tag=\"zunism_religion\" family=rf_pagan");
+	const auto zunism = std::make_shared<CK3::Religion>(religionInput, 2);
+	zun->setReligion(zunism);
+
+	EXPECT_EQ("ck3_zun_pagan", manager.matchReligion(*zun));
+	EXPECT_EQ("bimoism", manager.getNewReligions()[0].lookalike); // the first by name
+	EXPECT_TRUE(manager.getNewReligions()[0].tags.empty());
+}
+
 TEST(EU5World_CultureManagerTests, aFaithWithNoMappedRelativesHasNoReligion)
 {
 	auto manager = prepareManager();

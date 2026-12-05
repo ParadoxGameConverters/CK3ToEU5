@@ -28,6 +28,22 @@ TEST(Output_CulturesTests, newCultureIsWrittenWhole)
 	EXPECT_EQ(expected.str(), output.str());
 }
 
+TEST(Output_CulturesTests, newReligionIsWrittenWhole)
+{
+	EU5::NewReligion religion;
+	religion.key = "ck3_iconoclast";
+	religion.group = "christian";
+	religion.color = commonItems::Color(std::array{10, 20, 30});
+	religion.language = "church_dialect";
+	religion.tags = {"catholic_gfx", "christian_gfx"};
+
+	std::stringstream output;
+	OUT::outReligion(output, religion);
+
+	EXPECT_EQ("ck3_iconoclast = {\n\tcolor = rgb { 10 20 30 }\n\tgroup = christian\n\tlanguage = church_dialect\n\ttags = { catholic_gfx christian_gfx }\n}\n",
+		 output.str());
+}
+
 TEST(Output_CulturesTests, aGrouplessCultureWritesNoGroups)
 {
 	EU5::NewCulture culture;
