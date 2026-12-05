@@ -1,5 +1,6 @@
 #include "DiplomacyManager.h"
 #include "CharacterManager/CK3Character.h"
+#include "ConfederationManager/ConfederationManager.h"
 #include "CountryManager/EU5Country.h"
 #include "Log.h"
 #include "MilitaryManager/MilitaryManager.h"
@@ -180,22 +181,32 @@ void EU5::DiplomacyManager::importCatholicChurch(const std::map<std::string, std
 }
 
 void EU5::DiplomacyManager::importMiddleKingdom(const std::shared_ptr<CK3::Title>& celestialTitle,
-	 const std::map<std::string, std::shared_ptr<Country>>& countries)
+	 const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const std::string& fallbackLocation)
 {
-	if (!celestialTitle)
-		return;
-
 	std::string emperor;
-	for (const auto& [tag, country]: countries)
-		if (country->getSourceTitle() && country->getSourceTitle()->getName() == celestialTitle->getName())
-			emperor = tag;
-	if (emperor.empty() && celestialTitle->getHolder())
+	if (celestialTitle)
+		for (const auto& [tag, country]: countries)
+			if (country->getSourceTitle() && country->getSourceTitle()->getName() == celestialTitle->getName())
+				emperor = tag;
+	if (emperor.empty() && celestialTitle && celestialTitle->getHolder())
 		if (const auto& primary = celestialTitle->getHolder()->getPrimaryTitle())
-			if (const auto& tagItr = getTitleTags(countries).find(primary->getName()); tagItr != getTitleTags(countries).end())
+		{
+			const auto& titleTags = getTitleTags(countries);
+			if (const auto& tagItr = titleTags.find(primary->getName()); tagItr != titleTags.end())
 				emperor = tagItr->second;
+		}
+	if (emperor.empty() && !fallbackLocation.empty())
+	{
+		for (const auto& [tag, country]: countries)
+			if (country->getLocations().contains(fallbackLocation))
+				emperor = tag;
+		if (!emperor.empty())
+			Log(LogLevel::Info) << "<> Nobody holds the Mandate of Heaven in CK3; " << emperor << " holds " << fallbackLocation << " and takes it.";
+	}
 	if (emperor.empty())
 	{
-		Log(LogLevel::Info) << "<> " << celestialTitle->getName() << " made no country. No Middle Kingdom.";
+		Log(LogLevel::Info) << "<> Nobody to hold the Mandate of Heaven. No Middle Kingdom.";
 		return;
 	}
 
@@ -394,4 +405,41 @@ void EU5::DiplomacyManager::importTruces(const std::map<std::string, std::shared
 	for (const auto& [pair, months]: monthsByPair)
 		truces.emplace_back(Truce{pair.first, pair.second, actionDate, months + 1});
 	Log(LogLevel::Info) << "<> " << truces.size() << " truces.";
+}
+
+void EU5::DiplomacyManager::importTribalConfederations(const CK3::ConfederationManager& confederationManager,
+	 const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const date& startDate)
+{
+	const auto& characterTags = getCharacterTags(countries);
+	std::set<std::string> taken; // A tribe sits in one confederation at most.
+	auto formed = 0;
+	for (const auto& confederation: confederationManager.getConfederations() | std::views::values)
+	{
+		if (!confederation || confederation->getType() != "nomadic_confederation")
+			continue;
+		InternationalOrganization tribalConfederation;
+		tribalConfederation.type = "tribal_confederation";
+		tribalConfederation.creationDate = startDate;
+		for (const auto memberID: confederation->getMemberIDs())
+		{
+			const auto& tagItr = characterTags.find(memberID);
+			if (tagItr == characterTags.end() || taken.contains(tagItr->second) || overlords.contains(tagItr->second))
+				continue;
+			// EU5 throws out whoever isn't a tribe, and so do we.
+			if (countries.at(tagItr->second)->getDetails().governmentType != "tribe")
+				continue;
+			if (std::ranges::find(tribalConfederation.members, tagItr->second) == tribalConfederation.members.end())
+				tribalConfederation.members.emplace_back(tagItr->second);
+		}
+		if (tribalConfederation.members.size() < 2) // EU5 disbands it below two.
+		{
+			Log(LogLevel::Debug) << "Confederation " << confederation->getName() << " has fewer than two tribes in EU5; it won't be one.";
+			continue;
+		}
+		taken.insert(tribalConfederation.members.begin(), tribalConfederation.members.end());
+		internationalOrganizations.emplace_back(tribalConfederation);
+		++formed;
+	}
+	Log(LogLevel::Info) << "<> " << formed << " tribal confederations.";
 }

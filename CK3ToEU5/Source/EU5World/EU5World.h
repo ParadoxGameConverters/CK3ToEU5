@@ -64,7 +64,7 @@ class World
 	void loadEU5Installation(const Configuration& configuration);
 	void loadMappers(const CK3::World& sourceWorld, Configuration::CULTURES cultures);
 	void setStartDate(const Configuration& configuration, const CK3::World& sourceWorld);
-	void convertCK3World(const CK3::World& sourceWorld, Configuration::CULTURES cultures);
+	void convertCK3World(const CK3::World& sourceWorld, const Configuration::ConfigBlock& config);
 	void importVanillaWorld(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags);
 	void assignDiscovery(const std::set<std::string>& convertedLocations, Configuration::DISCOVEREDBY discoveredBy);
 

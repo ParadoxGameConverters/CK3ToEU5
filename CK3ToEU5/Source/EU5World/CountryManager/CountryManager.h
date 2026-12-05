@@ -23,8 +23,9 @@
 
 namespace CK3
 {
+class House;
 class Title;
-}
+} // namespace CK3
 
 namespace EU5
 {
@@ -37,6 +38,8 @@ class CountryManager
 		 mappers::TitleTagMapper& titleTagMapper,
 		 const mappers::ProvinceMapper& provinceMapper);
 	void dropLandless();
+	// After convertCountries: monarchies whose dynasty names realms (the Ottomans) take its name, where the title allows it.
+	void applyDynasticNames(const std::map<long long, std::shared_ptr<CK3::House>>& houses);
 	void convertCountries(const LocationManager& locationManager,
 		 const mappers::CountryRankMapper& countryRankMapper,
 		 const mappers::GovernmentMapper& governmentMapper,
@@ -54,6 +57,11 @@ class CountryManager
 	// CK3 keeps the gender law next to the succession law. We need both to tell salic from cognatic.
 	[[nodiscard]] static std::optional<std::string> pickHeirSelection(const std::set<std::string>& laws, const mappers::SuccessionMapper& successionMapper);
 	[[nodiscard]] static std::string getTier(const CK3::Title& title);
+	// The dynasty's names for the realm and its adjective, if this realm goes by its dynasty.
+	[[nodiscard]] static std::optional<std::pair<std::map<std::string, std::string>, std::map<std::string, std::string>>> getDynasticNames(
+		 const CK3::Title& title,
+		 const std::string& governmentType,
+		 const std::map<long long, std::shared_ptr<CK3::House>>& houses);
 
   private:
 	[[nodiscard]] static std::optional<std::string> getCapitalLocation(const CK3::Title& title, const mappers::ProvinceMapper& provinceMapper);

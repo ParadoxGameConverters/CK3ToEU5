@@ -1,6 +1,9 @@
 #include "CountryManager.h"
 #include "CharacterManager/CK3Character.h"
 #include "CultureManager/CK3Culture.h"
+#include "DynastyManager/CK3Dynasty.h"
+#include "DynastyManager/CK3House.h"
+#include "LandedTitlesLoader/LandedTitle.h"
 #include "Log.h"
 #include "ProvinceManager/CK3Province.h"
 #include "ReligionManager/CK3Faith.h"
@@ -209,4 +212,65 @@ EU5::Localizations EU5::CountryManager::getLocalizations() const
 			localizations.emplace(tag + "_ADJ", country->getDetails().adjectives);
 	}
 	return localizations;
+}
+
+std::optional<std::pair<std::map<std::string, std::string>, std::map<std::string, std::string>>> EU5::CountryManager::getDynasticNames(const CK3::Title& title,
+	 const std::string& governmentType,
+	 const std::map<long long, std::shared_ptr<CK3::House>>& houses)
+{
+	// Titles whose own name outshines any dynasty's, as CK3ToEU4 has them.
+	static const std::set<std::string> exclusions =
+		 {"k_rum", "k_israel", "e_india", "e_ilkhanate", "e_persia", "e_mali", "k_mali", "k_ghana", "k_songhay", "e_hre", "e_roman_empire", "e_byzantium"};
+	if (governmentType != "monarchy" || exclusions.contains(title.getName()))
+		return std::nullopt;
+	// Kingdoms and empires; a hegemony (China, Rome) is bigger than any family.
+	if (title.getLevel() != CK3::LEVEL::KINGDOM && title.getLevel() != CK3::LEVEL::EMPIRE)
+		return std::nullopt;
+	if (!title.getLandedTitle() || !title.getLandedTitle()->canBeNamedAfterDynasty())
+		return std::nullopt;
+	const auto& holder = title.getHolder();
+	if (!holder || !holder->getHouse() || !holder->getHouse()->getDynasty() || !holder->getHouse()->getDynasty()->isGoodForRealmName())
+		return std::nullopt;
+
+	// The realm takes the dynasty's name, which is its first house's: the Ghaznavids, not the Vemulavada Ghaznavids.
+	auto house = holder->getHouse();
+	const auto dynastyID = house->getDynasty()->getID();
+	for (const auto& candidate: houses | std::views::values)
+		if (candidate && candidate->getDynasty() && candidate->getDynasty()->getID() == dynastyID)
+		{
+			house = candidate;
+			break;
+		}
+	const auto& houseNames = house->getLocalizedNames();
+	if (houseNames.empty())
+		return std::nullopt;
+	// A typed name full of CK3's link markup is no name for a realm.
+	for (const auto& name: houseNames | std::views::values)
+		if (name.empty() || name.find_first_of(":$[]!") != std::string::npos)
+			return std::nullopt;
+
+	// The Ottomans of the Ottoman realm: English names the realm in the plural; other languages keep the house's name.
+	auto names = houseNames;
+	if (const auto& englishItr = names.find("english"); englishItr != names.end() && !englishItr->second.ends_with('s'))
+		englishItr->second += "s";
+	return std::make_pair(names, houseNames);
+}
+
+void EU5::CountryManager::applyDynasticNames(const std::map<long long, std::shared_ptr<CK3::House>>& houses)
+{
+	auto renamed = 0;
+	for (const auto& [tag, country]: countries)
+	{
+		const auto& title = country->getSourceTitle();
+		if (!title)
+			continue;
+		const auto& dynasticNames = getDynasticNames(*title, country->getDetails().governmentType, houses);
+		if (!dynasticNames)
+			continue;
+		Log(LogLevel::Debug) << tag << " (" << title->getName() << ") goes by its dynasty: " << dynasticNames->first.begin()->second;
+		country->getDetails().names = dynasticNames->first;
+		country->getDetails().adjectives = dynasticNames->second;
+		++renamed;
+	}
+	Log(LogLevel::Info) << "<> " << renamed << " realms go by their dynasty's name.";
 }

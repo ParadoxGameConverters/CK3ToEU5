@@ -20,6 +20,7 @@
 namespace CK3
 {
 class Title;
+class ConfederationManager;
 class MilitaryManager;
 struct War;
 } // namespace CK3
@@ -34,7 +35,15 @@ class DiplomacyManager
 	void importSubjects(const std::map<std::string, std::shared_ptr<Country>>& countries, const date& startDate);
 	void importHRE(const std::shared_ptr<CK3::Title>& hreTitle, const std::map<std::string, std::shared_ptr<Country>>& countries);
 	void importCatholicChurch(const std::map<std::string, std::shared_ptr<Country>>& countries);
-	void importMiddleKingdom(const std::shared_ptr<CK3::Title>& celestialTitle, const std::map<std::string, std::shared_ptr<Country>>& countries);
+	// Without a Celestial Emperor in CK3, whoever holds fallbackLocation gets the Mandate; with no fallbackLocation, nobody does.
+	void importMiddleKingdom(const std::shared_ptr<CK3::Title>& celestialTitle,
+		 const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const std::string& fallbackLocation = "");
+	// CK3's nomadic confederations, as far as their members are tribes in EU5 (herders are; hordes can't join one). Leagues and
+	// house blocs are something else.
+	void importTribalConfederations(const CK3::ConfederationManager& confederationManager,
+		 const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const date& startDate);
 	// After importSubjects: subjects answer their overlord's call.
 	void importWars(const std::map<std::string, std::shared_ptr<Country>>& countries,
 		 const CK3::MilitaryManager& militaryManager,

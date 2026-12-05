@@ -13,7 +13,7 @@ EU5::World::World(const Configuration& configuration, const CK3::World& sourceWo
 	Log(LogLevel::Progress) << "55 %";
 
 	// Here CK3's realms become countries, its baronies locations. What they take, vanilla loses.
-	convertCK3World(sourceWorld, configuration.configBlock.cultures);
+	convertCK3World(sourceWorld, configuration.configBlock);
 	const auto& convertedLocations = locationManager.getLocationNames();
 	const auto& reservedTags = countryManager.getTags();
 	Log(LogLevel::Progress) << "70 %";
@@ -132,16 +132,21 @@ void EU5::World::setStartDate(const Configuration& configuration, const CK3::Wor
 	}
 }
 
-void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configuration::CULTURES cultures)
+void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configuration::ConfigBlock& config)
 {
 	countryManager.importCK3Realms(sourceWorld.getIndependentTitles(), titleTagMapper, provinceMapper);
 	locationManager.assignLocations(countryManager.getCountries(), provinceMapper, regionManager, defaultMapParser);
 	countryManager.dropLandless();
-	locationManager.importPops(vanillaSetup.getPops(), cultureManager, regionManager, cultures == Configuration::CULTURES::Vanilla);
+	locationManager.importPops(vanillaSetup.getPops(), cultureManager, regionManager, config.cultures == Configuration::CULTURES::Vanilla);
 	countryManager.convertCountries(locationManager, countryRankMapper, governmentMapper, successionMapper, cultureManager, regionManager);
+	if (config.dynasticNames == Configuration::DYNASTICNAMES::Enabled)
+		countryManager.applyDynasticNames(sourceWorld.getDynastyManager().getHouses());
 	locationManager.importTowns(vanillaSetup.getLocationSetups(), locationRankMapper, countryManager.getCapitals());
 	locationManager.importBuildings(buildingMapper, buildingTypeLoader);
-	locationManager.importDevelopment(devWeightsMapper, developmentManager, regionManager);
+	if (config.development == Configuration::DEVELOPMENT::Import)
+		locationManager.importDevelopment(devWeightsMapper, developmentManager, regionManager);
+	else
+		Log(LogLevel::Info) << "<> Development stays as EU5 has it, per configuration.";
 	characterManager
 		 .importRulers(countryManager.getCountries(), cultureManager, traitMapper, regionManager, localizationLoader, sourceWorld.getConversionDate(), startDate);
 
@@ -158,7 +163,23 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 	diplomacyManager.importSubjects(countryManager.getCountries(), startDate);
 	diplomacyManager.importHRE(sourceWorld.getHRETitle(), countryManager.getCountries());
 	diplomacyManager.importCatholicChurch(countryManager.getCountries());
-	diplomacyManager.importMiddleKingdom(sourceWorld.getCelestialTitle(), countryManager.getCountries());
+	switch (config.celestial)
+	{
+		case Configuration::CELESTIAL::Beijing:
+			diplomacyManager.importMiddleKingdom(sourceWorld.getCelestialTitle(), countryManager.getCountries(), "dadu");
+			break;
+		case Configuration::CELESTIAL::Nanjing:
+			diplomacyManager.importMiddleKingdom(sourceWorld.getCelestialTitle(), countryManager.getCountries(), "shangyuan");
+			break;
+		case Configuration::CELESTIAL::Canton:
+			diplomacyManager.importMiddleKingdom(sourceWorld.getCelestialTitle(), countryManager.getCountries(), "guangzhou");
+			break;
+		case Configuration::CELESTIAL::Destroy: // As the option asks: without a CK3 emperor, nobody.
+			diplomacyManager.importMiddleKingdom(sourceWorld.getCelestialTitle(), countryManager.getCountries());
+			break;
+	}
+	if (config.tribalConfederations == Configuration::TRIBALCONFEDERATIONS::Keep)
+		diplomacyManager.importTribalConfederations(sourceWorld.getConfederationManager(), countryManager.getCountries(), startDate);
 	diplomacyManager.importWars(countryManager.getCountries(),
 		 sourceWorld.getMilitaryManager(),
 		 locationManager.getSourceCounties(),

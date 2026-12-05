@@ -1,5 +1,6 @@
 #include "CharacterManager/CK3Character.h"
 #include "Color.h"
+#include "ConfederationManager/ConfederationManager.h"
 #include "CountryManager/EU5Country.h"
 #include "DiplomacyManager/DiplomacyManager.h"
 #include "MilitaryManager/MilitaryManager.h"
@@ -161,4 +162,53 @@ TEST(EU5World_DiplomacyManagerTests, warsTrucesAndAlliancesCarryOverBetweenRealm
 	EXPECT_EQ(2, diplomacy.getAgreements().size()); // Leon's vassalage, Castile and Navarre.
 
 	EXPECT_THAT(diplomacy.getTruces(), testing::ElementsAre(EU5::Truce{"ARA", "POR", date("1337.3.1"), 27}));
+}
+
+TEST(EU5World_DiplomacyManagerTests, withoutACelestialEmperorTheFallbackCityDecides)
+{
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"YUA", makeRealm("YUA", 1, {"dadu"})}, {"SNG", makeRealm("SNG", 2, {"shangyuan"})}};
+
+	EU5::DiplomacyManager beijing;
+	beijing.importMiddleKingdom(nullptr, countries, "dadu");
+	ASSERT_EQ(1, beijing.getInternationalOrganizations().size());
+	EXPECT_EQ("YUA", beijing.getInternationalOrganizations()[0].leader);
+
+	EU5::DiplomacyManager nanjing;
+	nanjing.importMiddleKingdom(nullptr, countries, "shangyuan");
+	ASSERT_EQ(1, nanjing.getInternationalOrganizations().size());
+	EXPECT_EQ("SNG", nanjing.getInternationalOrganizations()[0].leader);
+
+	EU5::DiplomacyManager nobody;
+	nobody.importMiddleKingdom(nullptr, countries);
+	EXPECT_TRUE(nobody.getInternationalOrganizations().empty());
+}
+
+TEST(EU5World_DiplomacyManagerTests, tribalConfederationsKeepTheirTribes)
+{
+	// Confederation 1 has three tribes and a feudal member; confederation 2 would have only one tribe left; the league isn't one.
+	std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"KIP", makeRealm("KIP", 1, {"a"})},
+		 {"CUM", makeRealm("CUM", 2, {"b"})},
+		 {"PEC", makeRealm("PEC", 3, {"c"})},
+		 {"HUN", makeRealm("HUN", 4, {"d"})},
+		 {"BUL", makeRealm("BUL", 5, {"e"})},
+		 {"VEN", makeRealm("VEN", 6, {"f"})},
+		 {"GEN", makeRealm("GEN", 7, {"g"})}};
+	for (const auto& tag: {"KIP", "CUM", "PEC", "BUL", "VEN", "GEN"})
+		countries.at(tag)->getDetails().governmentType = "tribe";
+	countries.at("HUN")->getDetails().governmentType = "monarchy";
+
+	std::stringstream input(
+		 "database={ 1={ type=nomadic_confederation name=\"Cuman Confederation\" members={ 1 2 4 3 } } 2={ type=nomadic_confederation members={ 5 4 } } "
+		 "3={ type=trade_league members={ 6 7 } } }");
+	CK3::ConfederationManager confederationManager;
+	confederationManager.loadConfederations(input, commonItems::Color::Factory());
+
+	EU5::DiplomacyManager diplomacy;
+	diplomacy.importTribalConfederations(confederationManager, countries, date("1337.4.1"));
+
+	ASSERT_EQ(1, diplomacy.getInternationalOrganizations().size());
+	const auto& confederation = diplomacy.getInternationalOrganizations()[0];
+	EXPECT_EQ("tribal_confederation", confederation.type);
+	EXPECT_THAT(confederation.members, testing::ElementsAre("KIP", "CUM", "PEC"));
+	EXPECT_EQ(date("1337.4.1"), confederation.creationDate);
 }
