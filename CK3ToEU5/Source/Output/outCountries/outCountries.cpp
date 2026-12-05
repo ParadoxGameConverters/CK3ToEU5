@@ -135,10 +135,26 @@ void OUT::outCountryDefinition(std::ostream& output, const EU5::Country& country
 	output << "}\n";
 }
 
+void OUT::outHistoricDefinition(std::ostream& output, const std::string& tag, const EU5::CountrySetup& definition)
+{
+	output << "REPLACE_OR_CREATE:" << tag << " = {\n";
+	if (definition.getColor())
+		output << "\tcolor " << definition.getColor()->outputRgb() << "\n";
+	if (definition.getSecondaryColor())
+		output << "\tcolor2 " << definition.getSecondaryColor()->outputRgb() << "\n";
+	if (!definition.getCulture().empty())
+		output << "\tculture_definition = " << definition.getCulture() << "\n";
+	if (!definition.getReligion().empty())
+		output << "\treligion_definition = " << definition.getReligion() << "\n";
+	output << "\tis_historic = yes\n";
+	output << "}\n";
+}
+
 void OUT::exportCountries(const std::filesystem::path& outputName,
 	 const std::map<std::string, std::shared_ptr<EU5::Country>>& countries,
 	 const std::string& currentAge,
-	 const std::map<std::string, EU5::VanillaCountry>& absentCountries)
+	 const std::map<std::string, EU5::VanillaCountry>& absentCountries,
+	 const std::map<std::string, EU5::CountrySetup>& countryDefinitions)
 {
 	auto setup = openOutputFile(outputName, std::filesystem::path("main_menu/setup") / setupFolderName / "10_countries.txt");
 	outCountriesSetup(setup, countries, currentAge, absentCountries);
@@ -149,5 +165,8 @@ void OUT::exportCountries(const std::filesystem::path& outputName,
 	for (const auto& country: countries | std::views::values)
 		if (!country->isVanilla())
 			outCountryDefinition(definitions, *country);
+	for (const auto& tag: absentCountries | std::views::keys)
+		if (const auto& definitionItr = countryDefinitions.find(tag); definitionItr != countryDefinitions.end() && !countries.contains(tag))
+			outHistoricDefinition(definitions, tag, definitionItr->second);
 	definitions.close();
 }

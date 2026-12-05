@@ -123,6 +123,20 @@ TEST(Output_CountriesTests, definitionReplacesVanillasWithOurColorCultureAndReli
 	EXPECT_EQ(expected.str(), output.str());
 }
 
+TEST(Output_CountriesTests, aCountryGoneFromTheMapIsHistoric)
+{
+	std::stringstream input("color = rgb { 1 2 3 } color2 = rgb { 4 5 6 } culture_definition = latin_culture religion_definition = catholic");
+	const EU5::CountrySetup definition(input, commonItems::Color::Factory());
+
+	std::stringstream output;
+	OUT::outHistoricDefinition(output, "LAT", definition);
+
+	EXPECT_EQ(
+		 "REPLACE_OR_CREATE:LAT = {\n\tcolor = rgb { 1 2 3 }\n\tcolor2 = rgb { 4 5 6 }\n\tculture_definition = latin_culture\n\treligion_definition = "
+		 "catholic\n\tis_historic = yes\n}\n",
+		 output.str());
+}
+
 TEST(Output_CountriesTests, countriesGoneFromTheMapAreStillSetUpWithTheirGovernment)
 {
 	std::map<std::string, std::shared_ptr<EU5::Country>> countries;
