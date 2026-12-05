@@ -108,6 +108,12 @@ void EU5::World::loadMappers(const CK3::World& sourceWorld, const Configuration:
 	// New tags must not be anything EU5 already knows.
 	const auto& eu5Tags = countrySetupLoader.getCountrySetups() | std::views::keys;
 	titleTagMapper.registerReservedTags({eu5Tags.begin(), eu5Tags.end()});
+	// And a realm called what an EU5 country is called becomes that country.
+	std::map<std::string, std::string> tagsByName;
+	for (const auto& tag: eu5Tags)
+		if (const auto& name = localizationLoader.getTextForKey(tag, "english"); name && !name->empty() && name->find_first_of("$[") == std::string::npos)
+			tagsByName.emplace(*name, tag);
+	titleTagMapper.registerTagNames(tagsByName);
 }
 
 void EU5::World::setStartDate(const Configuration& configuration, const CK3::World& sourceWorld)

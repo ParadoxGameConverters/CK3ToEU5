@@ -39,7 +39,7 @@ void mappers::TitleTagMapper::registerTitle(const std::string& ck3Title, const s
 	usedTags.insert(eu5Tag);
 }
 
-std::optional<std::string> mappers::TitleTagMapper::getTagForTitle(const std::string& ck3Title, const std::string& eu5Capital)
+std::optional<std::string> mappers::TitleTagMapper::getTagForTitle(const std::string& ck3Title, const std::string& eu5Capital, const std::string& name)
 {
 	if (ck3Title.empty())
 		return std::nullopt;
@@ -64,6 +64,13 @@ std::optional<std::string> mappers::TitleTagMapper::getTagForTitle(const std::st
 			registerTitle(ck3Title, *match);
 			return *match;
 		}
+
+	// Attempt a name match.
+	if (const auto& nameItr = tagNames.find(name); !name.empty() && nameItr != tagNames.end() && !usedTags.contains(nameItr->second))
+	{
+		registerTitle(ck3Title, nameItr->second);
+		return nameItr->second;
+	}
 
 	// Generate a new tag.
 	const auto generatedTag = generateNewTag();

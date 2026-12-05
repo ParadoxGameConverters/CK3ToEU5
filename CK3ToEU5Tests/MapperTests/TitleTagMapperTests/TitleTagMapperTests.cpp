@@ -136,3 +136,19 @@ TEST(Mappers_TitleTagMapperTests, LinksWithoutTagAreSkipped)
 	EXPECT_EQ(1, mapper.getMappings().size());
 	EXPECT_EQ("SWE", mapper.getTagForTitle("k_sweden"));
 }
+
+TEST(Mappers_TitleTagMapperTests, AnUnmappedTitleTakesTheTagOfItsNamesake)
+{
+	// EU5 has a Tyrol of its own; a CK3 Tyrol becomes it, once. The second one, and one with no namesake, get new tags.
+	std::stringstream input;
+	input << "link = { ck3 = k_sweden eu5 = SWE }";
+	mappers::TitleTagMapper mapper;
+	mapper.loadMappingRules(input);
+	mapper.registerTagNames({{"Tyrol", "TIR"}, {"Sweden", "SWE"}});
+
+	EXPECT_EQ("SWE", mapper.getTagForTitle("k_sweden", "", "Sweden"));
+	EXPECT_EQ("TIR", mapper.getTagForTitle("d_tyrol", "", "Tyrol"));
+	EXPECT_EQ("Z00", mapper.getTagForTitle("c_tyrol", "", "Tyrol"));
+	EXPECT_EQ("Z01", mapper.getTagForTitle("d_nowhere", "", "Nowhere"));
+	EXPECT_EQ("Z02", mapper.getTagForTitle("d_svealand", "", "Sweden")); // SWE is taken
+}
