@@ -16,6 +16,9 @@
     <Filter Include="EU5WorldTests\ArmyManagerTests">
       <UniqueIdentifier>{7512b2df-07a8-490d-83d1-ec92270a25a8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5WorldTests\ArtManagerTests">
+      <UniqueIdentifier>{2091a7db-3dae-d2c7-b8a4-bd3c9db22843}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\CharacterManagerTests">
       <UniqueIdentifier>{1b62f816-1d20-e27b-eff1-c300fb1d04e0}</UniqueIdentifier>
     </Filter>
@@ -76,6 +79,9 @@
     <Filter Include="MapperTests">
       <UniqueIdentifier>{5c9374e3-e3ab-d3ab-518e-abea3a56c22b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\ArtMapperTests">
+      <UniqueIdentifier>{e8085478-fdc4-8dac-c2f3-4916c7db9717}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MapperTests\BuildingMapperTests">
       <UniqueIdentifier>{178e8f72-df52-70fd-8bad-14b995321907}</UniqueIdentifier>
     </Filter>
@@ -132,6 +138,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="CK3WorldTests\CK3ArtifactTests.cpp">
+      <Filter>CK3WorldTests</Filter>
+    </ClCompile>
     <ClCompile Include="CK3WorldTests\CK3CharacterTests.cpp">
       <Filter>CK3WorldTests</Filter>
     </ClCompile>
@@ -179,6 +188,9 @@
     </ClCompile>
     <ClCompile Include="EU5WorldTests\ArmyManagerTests\ArmyManagerTests.cpp">
       <Filter>EU5WorldTests\ArmyManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\ArtManagerTests\ArtManagerTests.cpp">
+      <Filter>EU5WorldTests\ArtManagerTests</Filter>
     </ClCompile>
     <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterManagerTests.cpp">
       <Filter>EU5WorldTests\CharacterManagerTests</Filter>
@@ -266,6 +278,9 @@
     </ClCompile>
     <ClCompile Include="EU5WorldTests\RegionManagerTests\SuperRegionTests.cpp">
       <Filter>EU5WorldTests\RegionManagerTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\ArtMapperTests\ArtMapperTests.cpp">
+      <Filter>MapperTests\ArtMapperTests</Filter>
     </ClCompile>
     <ClCompile Include="MapperTests\BuildingMapperTests\BuildingMapperTests.cpp">
       <Filter>MapperTests\BuildingMapperTests</Filter>

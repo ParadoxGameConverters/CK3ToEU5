@@ -19,6 +19,12 @@ void OUT::outOpinion(std::ostream& output, const EU5::Opinion& opinion)
 	output << "\topinion = { first = " << opinion.first << " second = " << opinion.second << " type = " << opinion.type << " }\n";
 }
 
+void OUT::outWorkOfArt(std::ostream& output, const EU5::WorkOfArt& work)
+{
+	output << "\t" << work.type << " = { location = " << work.location << " origin = " << work.location << " quality = " << work.quality
+			 << " creation_date = " << work.creationDate << " key = " << work.key << " }\n";
+}
+
 void OUT::outRivalry(std::ostream& output, const EU5::Rivalry& rivalry)
 {
 	output << "\trival = { first = " << rivalry.first << " second = " << rivalry.second << " }\n";
@@ -45,12 +51,18 @@ void outDiplomacyManager(std::ostream& output,
 void OUT::exportVanillaSurvivors(const std::filesystem::path& outputName,
 	 const EU5::VanillaSetupLoader& vanillaSetup,
 	 const std::vector<EU5::Opinion>& opinions,
-	 const std::vector<EU5::Rivalry>& rivalries)
+	 const std::vector<EU5::Rivalry>& rivalries,
+	 const std::vector<EU5::WorkOfArt>& worksOfArt)
 {
 	const auto setupPath = std::filesystem::path("main_menu/setup") / setupFolderName;
 
 	auto art = openOutputFile(outputName, setupPath / "11_art.txt");
-	outVanillaManager(art, "work_of_art_manager", vanillaSetup.getArt());
+	art << "work_of_art_manager = {\n";
+	for (const auto& [key, block]: vanillaSetup.getArt())
+		art << "\t" << block.toString(key) << "\n";
+	for (const auto& work: worksOfArt)
+		outWorkOfArt(art, work);
+	art << "}\n";
 	art.close();
 
 	auto opinionsOutput = openOutputFile(outputName, setupPath / "18_opinions.txt");

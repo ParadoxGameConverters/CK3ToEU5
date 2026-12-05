@@ -1,0 +1,21 @@
+# CK3 artifacts -> EU5 works of art.
+#
+# Usage:
+# rarity = <CK3 artifact rarity>    which rarities are fine enough to be a work of art; one per line
+# link = { eu5 = <EU5 work of art type, in_game/common/artist_work> ck3 = <CK3 artifact type> [ck3 = ...] }
+#
+# Example: link = { eu5 = weapon ck3 = sword ck3 = dagger }
+#
+# Only the artifacts of rulers of converted realms come along, kept in their capital. An artifact of a rarity or type not named
+# here stays behind: CK3 has a great many trinkets, pelts and curios EU5 has no work of art for.
+# Lines marked "# CHECK" are guesses Ivo should look at.
+
+rarity = famed
+rarity = illustrious
+
+link = { eu5 = regalia ck3 = regalia ck3 = seal_of_investiture_court ck3 = ring ck3 = necklace ck3 = brooch }
+link = { eu5 = weapon ck3 = sword ck3 = dagger ck3 = spear ck3 = mace ck3 = axe ck3 = hammer ck3 = bow ck3 = helmet ck3 = armor_mail ck3 = armor_scale ck3 = armor_lamellar ck3 = armor_laminar }
+link = { eu5 = chronicle ck3 = book ck3 = journal } # CHECK: CK3's books mostly retell someone's deeds.
+link = { eu5 = treatise ck3 = library_item } # CHECK
+link = { eu5 = statue ck3 = sculpture ck3 = urn }
+link = { eu5 = painting ck3 = tapestry ck3 = wall_big } # CHECK: wall_big are CK3's wall hangings.

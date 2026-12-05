@@ -183,6 +183,15 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 		localizations[key] = texts;
 	for (const auto& [key, texts]: cultureManager.getLocalizations())
 		localizations[key] = texts;
+	{
+		mappers::ArtMapper artMapper;
+		artMapper.loadMappingRules("configurables/art_map.txt");
+		ArtManager artManager;
+		artManager.importArtifacts(countryManager.getCountries(), sourceWorld.getArtifactManager(), artMapper, sourceWorld.getConversionDate(), startDate);
+		worksOfArt = artManager.getWorksOfArt();
+		for (const auto& [key, texts]: artManager.getLocalizations())
+			localizations[key] = texts;
+	}
 	diplomacyManager.importSubjects(countryManager.getCountries(), startDate);
 	diplomacyManager.importHRE(sourceWorld.getHRETitle(), countryManager.getCountries());
 	diplomacyManager.importCatholicChurch(countryManager.getCountries());

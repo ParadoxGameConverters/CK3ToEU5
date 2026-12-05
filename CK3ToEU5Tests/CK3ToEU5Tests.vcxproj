@@ -53,6 +53,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="CK3WorldTests\CK3ArtifactTests.cpp" />
     <ClCompile Include="CK3WorldTests\CK3CharacterTests.cpp" />
     <ClCompile Include="CK3WorldTests\CK3CoatOfArmsTests.cpp" />
     <ClCompile Include="CK3WorldTests\CK3ConfederationTests.cpp" />
@@ -69,6 +70,7 @@
     <ClCompile Include="CK3WorldTests\LoaderTests\CK3NameListLoaderTests.cpp" />
     <ClCompile Include="ConfigurationTests\ConfigurationTests.cpp" />
     <ClCompile Include="EU5WorldTests\ArmyManagerTests\ArmyManagerTests.cpp" />
+    <ClCompile Include="EU5WorldTests\ArtManagerTests\ArtManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\CharacterManagerTests\CharacterManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\CoatOfArmsManagerTests\CoatOfArmsManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\CountryManagerTests\CountryManagerTests.cpp" />
@@ -98,6 +100,7 @@
     <ClCompile Include="EU5WorldTests\RegionManagerTests\RegionManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\RegionManagerTests\RegionTests.cpp" />
     <ClCompile Include="EU5WorldTests\RegionManagerTests\SuperRegionTests.cpp" />
+    <ClCompile Include="MapperTests\ArtMapperTests\ArtMapperTests.cpp" />
     <ClCompile Include="MapperTests\BuildingMapperTests\BuildingMapperTests.cpp" />
     <ClCompile Include="MapperTests\CK3SourceMapperTests.cpp" />
     <ClCompile Include="MapperTests\CountryRankMapperTests\CountryRankMapperTests.cpp" />

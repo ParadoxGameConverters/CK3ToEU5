@@ -2,6 +2,7 @@
 #define EU5_WORLD_H
 #include "AgeLoader/AgeLoader.h"
 #include "ArmyManager/ArmyManager.h"
+#include "ArtManager/ArtManager.h"
 #include "BuildingTypeLoader/BuildingTypeLoader.h"
 #include "CK3World/World.h"
 #include "CharacterManager/CharacterManager.h"
@@ -54,6 +55,7 @@ class World
 	[[nodiscard]] const auto& getTruces() const { return truces; }
 	[[nodiscard]] const auto& getOpinions() const { return opinions; }
 	[[nodiscard]] const auto& getRivalries() const { return rivalries; }
+	[[nodiscard]] const auto& getWorksOfArt() const { return worksOfArt; }
 	[[nodiscard]] const auto& getDevelopmentManager() const { return developmentManager; }
 	[[nodiscard]] const auto& getLocalizations() const { return localizations; }
 	[[nodiscard]] const auto& getVanillaSetup() const { return vanillaSetup; }
@@ -118,6 +120,7 @@ class World
 	std::vector<Truce> truces;
 	std::vector<Opinion> opinions;
 	std::vector<Rivalry> rivalries;
+	std::vector<WorkOfArt> worksOfArt;
 	std::map<std::string, std::map<std::string, std::string>> localizations; // key -> language -> text
 	std::map<std::filesystem::path, std::filesystem::path> religionIcons;	 // mod path -> CK3 or EU5 icon
 };

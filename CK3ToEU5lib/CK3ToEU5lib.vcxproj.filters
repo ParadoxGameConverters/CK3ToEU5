@@ -4,6 +4,9 @@
     <Filter Include="CK3World">
       <UniqueIdentifier>{2c4bd703-99af-3eaa-d708-0459293dfac0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="CK3World\ArtifactManager">
+      <UniqueIdentifier>{e5a3165c-0e39-de1e-4324-27743af0ba00}</UniqueIdentifier>
+    </Filter>
     <Filter Include="CK3World\CharacterManager">
       <UniqueIdentifier>{40a6fe4e-f2e9-9bfc-8fcb-c67651a62931}</UniqueIdentifier>
     </Filter>
@@ -67,6 +70,9 @@
     <Filter Include="EU5World\ArmyManager">
       <UniqueIdentifier>{53247828-cee7-b935-9130-9efe1f80eaf1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5World\ArtManager">
+      <UniqueIdentifier>{23086b04-ecee-464c-bfe4-bfe065d636f7}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5World\CharacterManager">
       <UniqueIdentifier>{eeb371aa-022b-6edf-6d4e-217cf67c3bc8}</UniqueIdentifier>
     </Filter>
@@ -129,6 +135,9 @@
     </Filter>
     <Filter Include="Mappers">
       <UniqueIdentifier>{0c3decfe-6f2b-6099-3f9e-580553c2bc67}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ArtMapper">
+      <UniqueIdentifier>{ea1b51bb-f8a8-573b-d13a-ba757214b0a3}</UniqueIdentifier>
     </Filter>
     <Filter Include="Mappers\BuildingMapper">
       <UniqueIdentifier>{533cc1a5-7744-8ba3-2c68-f6eae8b56884}</UniqueIdentifier>
@@ -226,6 +235,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\CK3ToEU5\Source\CK3ToEU5Converter.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ArtifactManager\ArtifactManager.cpp">
+      <Filter>CK3World\ArtifactManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CharacterDomain.cpp">
       <Filter>CK3World\CharacterManager</Filter>
     </ClCompile>
@@ -334,6 +346,9 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\ArmyManager\ArmyManager.cpp">
       <Filter>EU5World\ArmyManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\ArtManager\ArtManager.cpp">
+      <Filter>EU5World\ArtManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.cpp">
       <Filter>EU5World\CharacterManager</Filter>
     </ClCompile>
@@ -426,6 +441,9 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\SuperRegion.cpp">
       <Filter>EU5World\RegionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ArtMapper\ArtMapper.cpp">
+      <Filter>Mappers\ArtMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.cpp">
       <Filter>Mappers\BuildingMapper</Filter>
@@ -565,6 +583,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\CK3ToEU5\Source\CK3ToEU5Converter.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ArtifactManager\ArtifactManager.h">
+      <Filter>CK3World\ArtifactManager</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CharacterDomain.h">
       <Filter>CK3World\CharacterManager</Filter>
     </ClInclude>
@@ -672,6 +693,9 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\ArmyManager\ArmyManager.h">
       <Filter>EU5World\ArmyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\ArtManager\ArtManager.h">
+      <Filter>EU5World\ArtManager</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.h">
       <Filter>EU5World\CharacterManager</Filter>
@@ -783,6 +807,9 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Helpers\rakaly.h">
       <Filter>Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ArtMapper\ArtMapper.h">
+      <Filter>Mappers\ArtMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.h">
       <Filter>Mappers\BuildingMapper</Filter>

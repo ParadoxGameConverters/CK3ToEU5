@@ -1,5 +1,6 @@
 #ifndef CK3_WORLD_H
 #define CK3_WORLD_H
+#include "ArtifactManager/ArtifactManager.h"
 #include "CK3LocalizationLoader/CK3LocalizationLoader.h"
 #include "CK3NamedColorLoader/CK3NamedColorLoader.h"
 #include "CK3TraitLoader/CK3TraitLoader.h"
@@ -61,6 +62,7 @@ class World: commonItems::parser
 	[[nodiscard]] const auto& getConfederationManager() const { return confederationManager; }
 	[[nodiscard]] const auto& getVariableManager() const { return variableManager; }
 	[[nodiscard]] const auto& getMilitaryManager() const { return militaryManager; }
+	[[nodiscard]] const auto& getArtifactManager() const { return artifactManager; }
 
 	[[nodiscard]] const auto& getLocalizationLoader() const { return localizationLoader; }
 	[[nodiscard]] const auto& getLandedTitlesLoader() const { return landedTitlesLoader; }
@@ -117,6 +119,7 @@ class World: commonItems::parser
 	ConfederationManager confederationManager;
 	VariableManager variableManager;
 	MilitaryManager militaryManager;
+	ArtifactManager artifactManager;
 };
 } // namespace CK3
 

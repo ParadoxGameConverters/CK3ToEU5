@@ -8,6 +8,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\CK3ToEU5\Source\CK3ToEU5Converter.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ArtifactManager\ArtifactManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CharacterDomain.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3Character.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3CharacterManager.cpp" />
@@ -44,6 +45,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\World.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Configuration\Configuration.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\ArmyManager\ArmyManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\ArtManager\ArtManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.cpp" />
@@ -75,6 +77,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Region.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\RegionManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\SuperRegion.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ArtMapper\ArtMapper.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapping.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.cpp" />
@@ -123,6 +126,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\CK3ToEU5\Source\CK3ToEU5Converter.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ArtifactManager\ArtifactManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CharacterDomain.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3Character.h" />
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3CharacterManager.h" />
@@ -159,6 +163,7 @@
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\World.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Configuration\Configuration.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\ArmyManager\ArmyManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\ArtManager\ArtManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\EU5Character.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.h" />
@@ -196,6 +201,7 @@
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\RegionManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\SuperRegion.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Helpers\rakaly.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ArtMapper\ArtMapper.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapping.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.h" />

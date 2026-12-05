@@ -46,3 +46,11 @@ TEST(Output_VanillaTests, opinionsAndRivalriesAreWrittenOnALineEach)
 
 	EXPECT_EQ("\topinion = { first = POR second = CAS type = opinion_angry }\n\trival = { first = CAS second = ARA }\n", output.str());
 }
+
+TEST(Output_VanillaTests, aWorkOfArtIsWrittenWhereItIsKept)
+{
+	std::stringstream output;
+	OUT::outWorkOfArt(output, EU5::WorkOfArt{"regalia", "ck3_artifact_1", "toledo", 100, date("1261.1.1")});
+
+	EXPECT_EQ("\tregalia = { location = toledo origin = toledo quality = 100 creation_date = 1261.1.1 key = ck3_artifact_1 }\n", output.str());
+}

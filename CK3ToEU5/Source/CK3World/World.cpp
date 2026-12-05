@@ -330,6 +330,10 @@ void CK3::World::registerKeys()
 		Log(LogLevel::Info) << "-> Loading alliances and truces.";
 		militaryManager.loadRelations(theStream);
 	});
+	registerKeyword("artifacts", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "-> Loading artifacts.";
+		artifactManager.loadArtifacts(theStream);
+	});
 	registerKeyword("opinions", [this](std::istream& theStream) {
 		Log(LogLevel::Info) << "-> Loading rivalries and friendships.";
 		militaryManager.loadOpinions(theStream);
