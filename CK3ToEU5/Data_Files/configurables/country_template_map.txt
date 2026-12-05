@@ -43,7 +43,8 @@ link = { template = muslim_tribe government = tribe religion_group = muslim coas
 link = { template = muslim_tribe_no_coast government = tribe religion_group = muslim }
 link = { template = subsaharan_tribe government = tribe geography = west_africa geography = central_africa geography = east_africa geography = southern_africa }
 link = { template = polynesian_tribe government = tribe geography = pacific_islands }
-link = { template = asia_advanced_tribe government = tribe religion_group = buddhist religion_group = dharmic geography = east_asia geography = south_asia geography = south_east_asia }
+link = { template = asia_advanced_no_pagan_tribe government = tribe religion_group = buddhist geography = east_asia geography = south_asia geography = south_east_asia } # monogamous: polygyny is for pagans, hindus and Indians
+link = { template = asia_advanced_tribe government = tribe religion_group = dharmic geography = east_asia geography = south_asia geography = south_east_asia }
 link = { template = asia_tribe government = tribe geography = east_asia geography = south_asia geography = south_east_asia }
 link = { template = eurasian_tribe government = tribe }
 
@@ -89,10 +90,14 @@ link = { template = indian_hindu_monarchy religion_group = buddhist geography = 
 link = { template = indian_hindu_monarchy_no_coast religion_group = buddhist geography = south_asia } # CHECK
 link = { template = far_east_asia_monarchy religion_group = buddhist geography = korea_region geography = north_china_region geography = south_china_region geography = east_china_region geography = west_china_region geography = manchuria_region geography = japan_region coastal = yes }
 link = { template = far_east_asia_monarchy_no_coast religion_group = buddhist geography = korea_region geography = north_china_region geography = south_china_region geography = east_china_region geography = west_china_region geography = manchuria_region geography = japan_region }
-link = { template = south_east_asia_monarchy religion_group = buddhist geography = indochina_region coastal = yes }
-link = { template = south_east_asia_monarchy_no_coast religion_group = buddhist geography = indochina_region }
-link = { template = indonesia_monarchy religion_group = buddhist geography = indonesia_region coastal = yes }
-link = { template = indonesia_monarchy_no_coast religion_group = buddhist geography = indonesia_region }
+# The mandala system is for dharmic faiths, theravada, mahayana and satsana phi only; other buddhists take the templates without it.
+link = { template = south_east_asia_monarchy religion = theravada religion = mahayana geography = indochina_region coastal = yes }
+link = { template = south_east_asia_monarchy_no_coast religion = theravada religion = mahayana geography = indochina_region }
+link = { template = south_east_asia_monarchy_no_mandala_no_coast religion_group = buddhist geography = indochina_region }
+link = { template = indonesia_monarchy religion = theravada religion = mahayana geography = indonesia_region coastal = yes }
+link = { template = indonesia_monarchy_no_coast religion = theravada religion = mahayana geography = indonesia_region }
+link = { template = indonesia_monarchy_no_mandala religion_group = buddhist geography = indonesia_region coastal = yes }
+link = { template = indonesia_monarchy_no_mandala_no_coast religion_group = buddhist geography = indonesia_region }
 link = { template = east_asia_monarchy religion_group = buddhist coastal = yes }
 link = { template = east_asia_monarchy_no_coast religion_group = buddhist }
 
@@ -101,8 +106,9 @@ link = { template = lithuanian_monarchy religion_group = folk_european_group geo
 link = { template = subsaharan_monarchy geography = west_africa geography = central_africa geography = east_africa geography = southern_africa coastal = yes }
 link = { template = subsaharan_monarchy_no_coast geography = west_africa geography = central_africa geography = east_africa geography = southern_africa }
 link = { template = indian_animist_monarchy geography = south_asia }
-link = { template = south_east_asia_monarchy geography = south_east_asia coastal = yes }
-link = { template = south_east_asia_monarchy_no_coast geography = south_east_asia }
+link = { template = south_east_asia_monarchy religion = satsana_phi geography = south_east_asia coastal = yes }
+link = { template = south_east_asia_monarchy_no_coast religion = satsana_phi geography = south_east_asia }
+link = { template = south_east_asia_monarchy_no_mandala_no_coast geography = south_east_asia } # No mandala for other pagans.
 link = { template = east_asia_monarchy geography = east_asia geography = north_asia coastal = yes }
 link = { template = east_asia_monarchy_no_coast geography = east_asia geography = north_asia }
 link = { template = polynesian_monarchy geography = pacific_islands }
