@@ -8,6 +8,7 @@
 #include "ReligionManager/CK3Faith.h"
 #include "ReligionManager/CK3Rite.h"
 #include "TitleManager/Title.h"
+#include <functional>
 #include <numeric>
 #include <ranges>
 
@@ -331,6 +332,87 @@ void EU5::LocationManager::importBuildings(const mappers::BuildingMapper& buildi
 		}
 	}
 	Log(LogLevel::Info) << "<> " << count << " buildings stand. " << misplaced << " would not stand where CK3 had them.";
+}
+
+void EU5::LocationManager::fillEmptyTowns(const std::map<std::string, VanillaBlock>& vanillaLocationSetups,
+	 const RegionManager& regionManager,
+	 const DefaultMapParser& defaultMap)
+{
+	std::map<std::string, std::pair<std::string, std::string>> vanillaTowns;
+	for (const auto& [name, setup]: vanillaLocationSetups)
+		if (const auto &rank = setup.getValue("rank"), townSetup = setup.getValue("town_setup"); rank && townSetup)
+			vanillaTowns.emplace(name, std::pair{*rank, *townSetup});
+
+	auto filled = 0;
+	auto empty = 0;
+	for (const auto& [name, location]: locations)
+	{
+		if (location->getRank().empty() || location->getRank() == "rural_settlement" || !location->getTownSetup().empty() || !location->getBuildings().empty())
+			continue;
+		if (const auto& townSetup = pickTownSetup(name, location->getRank(), vanillaTowns, regionManager, defaultMap))
+		{
+			location->setTownSetup(*townSetup);
+			++filled;
+		}
+		else
+			++empty;
+	}
+	Log(LogLevel::Info) << "<> " << filled << " empty towns take the look of their neighbors.";
+	if (empty > 0)
+		Log(LogLevel::Warning) << empty << " towns have no buildings and no vanilla town anywhere near to look like. EU5 will complain.";
+}
+
+std::optional<std::string> EU5::LocationManager::pickTownSetup(const std::string& location,
+	 const std::string& rank,
+	 const std::map<std::string, std::pair<std::string, std::string>>& vanillaTowns,
+	 const RegionManager& regionManager,
+	 const DefaultMapParser& defaultMap)
+{
+	const std::vector<std::function<std::optional<std::string>(const std::string&)>> parents{[&regionManager](const std::string& name) {
+																															  return regionManager.getParentProvinceName(name);
+																														  },
+		 [&regionManager](const std::string& name) {
+			 return regionManager.getParentAreaName(name);
+		 },
+		 [&regionManager](const std::string& name) {
+			 return regionManager.getParentRegionName(name);
+		 },
+		 [&regionManager](const std::string& name) {
+			 return regionManager.getParentSuperRegionName(name);
+		 }};
+	const auto coastal = defaultMap.isCoastal(location);
+	const std::vector<std::function<bool(const std::string&, const std::string&)>> fits{
+		 [&rank, &defaultMap, coastal](const std::string& town, const std::string& townRank) {
+			 return townRank == rank && defaultMap.isCoastal(town) == coastal;
+		 },
+		 [&rank](const std::string&, const std::string& townRank) {
+			 return townRank == rank;
+		 },
+		 [](const std::string&, const std::string&) {
+			 return true;
+		 }};
+
+	// Its rank anywhere around beats another rank next door; the coast only picks among the nearest of its rank.
+	const std::vector<std::vector<size_t>> rounds{{0, 1}, {2}};
+	for (const auto& round: rounds)
+		for (const auto& parentOf: parents)
+		{
+			const auto& parent = parentOf(location);
+			if (!parent)
+				continue;
+			for (const auto fitIndex: round)
+			{
+				std::map<std::string, int> used;
+				for (const auto& [town, setup]: vanillaTowns)
+					if (fits[fitIndex](town, setup.first) && parentOf(town) == parent)
+						++used[setup.second];
+				if (!used.empty()) // map order: of the most used, the alphabetically first.
+					return std::ranges::max_element(used, [](const auto& a, const auto& b) {
+						return a.second < b.second;
+					})->first;
+			}
+		}
+	return std::nullopt;
 }
 
 std::map<std::string, int> EU5::LocationManager::tallyBuildings(const std::vector<std::shared_ptr<CK3::Province>>& provinces,

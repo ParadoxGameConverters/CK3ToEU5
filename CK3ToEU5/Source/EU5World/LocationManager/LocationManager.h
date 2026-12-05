@@ -70,6 +70,11 @@ class LocationManager
 		 const BuildingTypeLoader& buildingTypes,
 		 const LocationTemplateLoader& locationTemplates,
 		 const DefaultMapParser& defaultMap);
+	// After importBuildings: a town or city with neither buildings nor a town setup gets the look of vanilla's nearest town. EU5
+	// won't have an empty town.
+	void fillEmptyTowns(const std::map<std::string, VanillaBlock>& vanillaLocationSetups,
+		 const RegionManager& regionManager,
+		 const DefaultMapParser& defaultMap);
 	void importDevelopment(const mappers::DevWeightsMapper& devWeightsMapper, DevelopmentManager& developmentManager, const RegionManager& regionManager);
 
 	[[nodiscard]] const auto& getLocations() const { return locations; }
@@ -93,6 +98,13 @@ class LocationManager
 	[[nodiscard]] static std::set<std::string> pickDeJureCores(const std::string& tag,
 		 const std::map<std::string, std::shared_ptr<CK3::Title>>& deJureCounties,
 		 const std::map<std::string, HeldLocation>& heldLocations);
+	// Vanilla's town setup most used around the location, in its province, else its area, region, super-region: of its rank, coastal
+	// like it, if any such; of its rank; any. vanillaTowns: location -> its rank and town setup.
+	[[nodiscard]] static std::optional<std::string> pickTownSetup(const std::string& location,
+		 const std::string& rank,
+		 const std::map<std::string, std::pair<std::string, std::string>>& vanillaTowns,
+		 const RegionManager& regionManager,
+		 const DefaultMapParser& defaultMap);
 	[[nodiscard]] static std::set<std::string> getGeography(const std::string& location, const RegionManager& regionManager);
 
   private:

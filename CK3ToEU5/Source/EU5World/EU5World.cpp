@@ -174,6 +174,7 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 		countryManager.applyDynasticNames(sourceWorld.getDynastyManager().getHouses());
 	locationManager.importTowns(vanillaSetup.getLocationSetups(), locationRankMapper, countryManager.getCapitals());
 	locationManager.importBuildings(buildingMapper, buildingTypeLoader, locationTemplateLoader, defaultMapParser);
+	locationManager.fillEmptyTowns(vanillaSetup.getLocationSetups(), regionManager, defaultMapParser);
 	if (config.development == Configuration::DEVELOPMENT::Import)
 		locationManager.importDevelopment(devWeightsMapper, developmentManager, regionManager);
 	else
