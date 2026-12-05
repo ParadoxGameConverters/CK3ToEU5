@@ -13,6 +13,7 @@
  * Vanilla: a CK3 realm knows what the vanilla country that held its capital in 1337 knew. If nobody held it (or the capital is
  * gone), it knows what all vanilla owners of its lands knew together. Countries outside CK3's map keep their own as they are.
  * Dynamic: on top of that, every CK3 realm knows every region CK3's map touches. Basically, everyone in scope.
+ * Either way, a realm knows the areas of its own lands: EU5 won't have a country that doesn't know where its capital is.
  *
  * We need vanilla's owners from before CK3's lands are cut out of the vanilla setup, so load this first.
  */
@@ -35,6 +36,7 @@ class DiscoveryManager
 	std::map<std::string, std::string> vanillaOwners;	  // location -> tag, as of vanilla 1337
 	std::map<std::string, Discovery> vanillaDiscoveries; // tag -> what it knew
 	std::set<std::string> ck3Regions;						  // every region CK3's map touches
+	std::map<std::string, std::string> locationAreas;	  // CK3's locations -> their areas
 };
 } // namespace EU5
 

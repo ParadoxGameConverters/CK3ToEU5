@@ -19,10 +19,18 @@ void EU5::DiscoveryManager::loadVanillaDiscovery(const std::map<std::string, Van
 void EU5::DiscoveryManager::loadCK3Map(const std::set<std::string>& convertedLocations, const RegionManager& regionManager)
 {
 	ck3Regions.clear();
+	locationAreas.clear();
 	const auto& locationParents = regionManager.getLocationParents();
 	for (const auto& location: convertedLocations)
-		if (const auto& parents = locationParents.find(location); parents != locationParents.end() && !parents->second.region.empty())
+	{
+		const auto& parents = locationParents.find(location);
+		if (parents == locationParents.end())
+			continue;
+		if (!parents->second.region.empty())
 			ck3Regions.emplace(parents->second.region);
+		if (!parents->second.area.empty())
+			locationAreas.emplace(location, parents->second.area);
+	}
 }
 
 EU5::Discovery EU5::DiscoveryManager::getVanillaOwnersDiscovery(const std::string& location) const
@@ -50,6 +58,13 @@ EU5::Discovery EU5::DiscoveryManager::getDiscovery(const std::set<std::string>& 
 
 	if (discoveredBy == Configuration::DISCOVEREDBY::Dynamic && !ck3Regions.empty())
 		discovery.lists["discovered_regions"].insert(ck3Regions.begin(), ck3Regions.end());
+
+	// Whatever its predecessors knew, it knows its own lands. The capital the vanilla owner held may lie outside its templates.
+	for (const auto& location: locations)
+		if (const auto& area = locationAreas.find(location); area != locationAreas.end())
+			discovery.lists["discovered_areas"].emplace(area->second);
+	if (const auto& area = locationAreas.find(capital); area != locationAreas.end())
+		discovery.lists["discovered_areas"].emplace(area->second);
 
 	return discovery;
 }

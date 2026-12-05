@@ -92,7 +92,21 @@ TEST(EU5World_DiscoveryManagerTests, dynamicDiscoveryAddsAllOfCK3sMap)
 	EXPECT_THAT(discoveryManager.getCK3Regions(), testing::ElementsAre("russian_region", "scandinavian_region"));
 	EXPECT_THAT(discovery.templates, testing::ElementsAre("expl_scandinavia"));
 	EXPECT_THAT(discovery.lists.at("discovered_regions"), testing::ElementsAre("russian_region", "scandinavian_region"));
-	EXPECT_THAT(discovery.lists.at("discovered_areas"), testing::ElementsAre("labrador_sea_area"));
+	EXPECT_THAT(discovery.lists.at("discovered_areas"), testing::ElementsAre("labrador_sea_area", "svealand_area"));
+}
+
+TEST(EU5World_DiscoveryManagerTests, aRealmKnowsItsOwnLandsWhateverItsPredecessorsKnew)
+{
+	EU5::DiscoveryManager discoveryManager;
+	discoveryManager.loadVanillaDiscovery(prepareVanillaCountries());
+	discoveryManager.loadCK3Map({"stockholm", "novgorod", "nowhere"}, prepareRegions());
+
+	// Sweden held the capital and knew of Scandinavia and Labrador, not of Novgorod.
+	const auto& discovery = discoveryManager.getDiscovery({"stockholm", "novgorod"}, "stockholm", Configuration::DISCOVEREDBY::Vanilla);
+	EXPECT_THAT(discovery.lists.at("discovered_areas"), testing::ElementsAre("labrador_sea_area", "novgorod_area", "svealand_area"));
+
+	// Lands EU5's map has no area for teach nothing.
+	EXPECT_TRUE(discoveryManager.getDiscovery({"nowhere"}, "nowhere", Configuration::DISCOVEREDBY::Vanilla).empty());
 }
 
 TEST(EU5World_DiscoveryManagerTests, vanillaDiscoveryIgnoresCK3sMap)
