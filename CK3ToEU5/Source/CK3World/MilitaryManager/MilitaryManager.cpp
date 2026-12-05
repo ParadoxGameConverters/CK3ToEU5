@@ -2,7 +2,9 @@
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include <algorithm>
 #include <ranges>
+#include <sstream>
 
 namespace
 {
@@ -89,26 +91,63 @@ void CK3::MilitaryManager::loadArmies(std::istream& theStream)
 
 void CK3::MilitaryManager::loadWars(std::istream& theStream)
 {
+	// 1929379842={ attacker={ participants={ { character=271056 } { character=134282902 } } } defender={ ... } start_date=1325.5.1
+	//   casus_belli={ type=individual_county_de_jure_cb targeted_titles={ 17810 } attacker=271056 defender=248599 } }
+	War war;
+	std::vector<long long>* side = nullptr;
 	commonItems::parser sideParser;
-	sideParser.registerKeyword("participants", [this](std::istream& stream) {
+	sideParser.registerKeyword("participants", [this, &side](std::istream& stream) {
 		for (const auto& blob: commonItems::blobList(stream).getBlobs())
 		{
 			std::stringstream blobStream(blob);
 			if (const auto& fields = readFields(blobStream); fields.character)
+			{
 				belligerents.emplace(*fields.character);
+				if (std::ranges::find(*side, *fields.character) == side->end())
+					side->emplace_back(*fields.character);
+			}
 		}
 	});
 	sideParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
+	commonItems::parser casusBelliParser;
+	casusBelliParser.registerKeyword("type", [&war](std::istream& stream) {
+		war.casusBelli = commonItems::getString(stream);
+	});
+	casusBelliParser.registerKeyword("targeted_titles", [&war](std::istream& stream) {
+		war.targetedTitles = commonItems::getLlongs(stream);
+	});
+	casusBelliParser.registerKeyword("attacker", [&war](std::istream& stream) {
+		war.attacker = commonItems::getLlong(stream);
+	});
+	casusBelliParser.registerKeyword("defender", [&war](std::istream& stream) {
+		war.defender = commonItems::getLlong(stream);
+	});
+	casusBelliParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
 	commonItems::parser warParser;
-	warParser.registerRegex("attacker|defender", [&sideParser](const std::string& unused, std::istream& stream) {
+	warParser.registerKeyword("attacker", [&war, &side, &sideParser](std::istream& stream) {
+		side = &war.attackers;
 		sideParser.parseStream(stream);
+	});
+	warParser.registerKeyword("defender", [&war, &side, &sideParser](std::istream& stream) {
+		side = &war.defenders;
+		sideParser.parseStream(stream);
+	});
+	warParser.registerKeyword("start_date", [&war](std::istream& stream) {
+		war.startDate = date(commonItems::getString(stream));
+	});
+	warParser.registerKeyword("casus_belli", [&casusBelliParser](std::istream& stream) {
+		casusBelliParser.parseStream(stream);
 	});
 	warParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	commonItems::parser activeWarsParser;
-	activeWarsParser.registerRegex(commonItems::integerRegex, [&warParser](const std::string& unused, std::istream& stream) {
+	activeWarsParser.registerRegex(commonItems::integerRegex, [this, &war, &warParser](const std::string& unused, std::istream& stream) {
+		war = War();
 		warParser.parseStream(stream); // "none" is a scalar and yields nothing.
+		if (!war.attackers.empty() && !war.defenders.empty())
+			wars.emplace_back(war);
 	});
 	activeWarsParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
@@ -118,7 +157,62 @@ void CK3::MilitaryManager::loadWars(std::istream& theStream)
 	});
 	sectionParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 	sectionParser.parseStream(theStream);
-	Log(LogLevel::Info) << "<> " << belligerents.size() << " characters at war.";
+	Log(LogLevel::Info) << "<> " << wars.size() << " wars, " << belligerents.size() << " characters fighting in them.";
+}
+
+void CK3::MilitaryManager::loadRelations(std::istream& theStream)
+{
+	// active_relations={ { first=16963782 second=17025671 alliances={ { allied_through_0=16963782 allied_through_1=17025671 } }
+	//   truce_1={ date=1328.4.5 name="..." } } }
+	// A truce's date is when it ends. truce_0 and truce_1 say which of the two holds it; EU5's truces bind both, so we don't care.
+	long long first = 0;
+	long long second = 0;
+	bool allied = false;
+	std::optional<date> truceEnd;
+
+	commonItems::parser truceParser;
+	truceParser.registerKeyword("date", [&truceEnd](std::istream& stream) {
+		if (const date end(commonItems::getString(stream)); !truceEnd || end > *truceEnd)
+			truceEnd = end;
+	});
+	truceParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	commonItems::parser relationParser;
+	relationParser.registerKeyword("first", [&first](std::istream& stream) {
+		first = commonItems::getLlong(stream);
+	});
+	relationParser.registerKeyword("second", [&second](std::istream& stream) {
+		second = commonItems::getLlong(stream);
+	});
+	relationParser.registerKeyword("alliances", [&allied](std::istream& stream) {
+		allied = !commonItems::blobList(stream).getBlobs().empty();
+	});
+	relationParser.registerRegex(R"(truce_\d+)", [&truceParser](const std::string& unused, std::istream& stream) {
+		truceParser.parseStream(stream);
+	});
+	relationParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	commonItems::parser sectionParser;
+	sectionParser.registerKeyword("active_relations", [&](std::istream& stream) {
+		for (const auto& blob: commonItems::blobList(stream).getBlobs())
+		{
+			first = second = 0;
+			allied = false;
+			truceEnd.reset();
+			std::stringstream blobStream(blob);
+			relationParser.parseStream(blobStream);
+			if (first == 0 || second == 0 || first == second)
+				continue; // Half a relation, or one with oneself. Neither is anything EU5 can have.
+			const auto pair = std::minmax(first, second);
+			if (allied)
+				alliances.emplace(pair);
+			if (truceEnd)
+				truces[pair] = std::max(truces[pair], *truceEnd);
+		}
+	});
+	sectionParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	sectionParser.parseStream(theStream);
+	Log(LogLevel::Info) << "<> " << alliances.size() << " alliances and " << truces.size() << " truces between characters.";
 }
 
 int CK3::MilitaryManager::getRaisedMen(const long long characterID) const

@@ -326,6 +326,10 @@ void CK3::World::registerKeys()
 		Log(LogLevel::Info) << "-> Loading wars.";
 		militaryManager.loadWars(theStream);
 	});
+	registerKeyword("relations", [this](std::istream& theStream) {
+		Log(LogLevel::Info) << "-> Loading alliances and truces.";
+		militaryManager.loadRelations(theStream);
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 

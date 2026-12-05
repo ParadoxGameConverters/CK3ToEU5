@@ -31,3 +31,38 @@ TEST(CK3World_MilitaryTests, everyoneInAnActiveWarIsAtWar)
 	EXPECT_TRUE(military.isAtWar(8));
 	EXPECT_FALSE(military.isAtWar(10));
 }
+
+TEST(CK3World_MilitaryTests, warsKnowTheirSidesLeadersTargetsAndStart)
+{
+	CK3::MilitaryManager military;
+	std::stringstream wars(
+		 "active_wars={ 1=none 2={ attacker={ participants={ { character=8 } { character=7 } { character=8 } } } "
+		 "defender={ participants={ { character=9 } } } start_date=1325.5.1 "
+		 "casus_belli={ type=individual_county_de_jure_cb targeted_titles={ 17810 17811 } attacker=7 defender=9 } } "
+		 "3={ attacker={ participants={ { character=10 } } } defender={ participants={ } } } }");
+	military.loadWars(wars);
+
+	ASSERT_EQ(1, military.getWars().size()); // the one-sided war is no war.
+	const auto& war = military.getWars()[0];
+	EXPECT_EQ(7, war.attacker);
+	EXPECT_EQ(9, war.defender);
+	EXPECT_THAT(war.attackers, testing::ElementsAre(8, 7));
+	EXPECT_THAT(war.defenders, testing::ElementsAre(9));
+	EXPECT_THAT(war.targetedTitles, testing::ElementsAre(17810, 17811));
+	EXPECT_EQ(date("1325.5.1"), war.startDate);
+	EXPECT_EQ("individual_county_de_jure_cb", war.casusBelli);
+}
+
+TEST(CK3World_MilitaryTests, relationsYieldAlliancesAndTheLatestTruceEnd)
+{
+	CK3::MilitaryManager military;
+	std::stringstream relations(
+		 "active_relations={ { first=20 second=10 alliances={ { allied_through_0=20 allied_through_1=10 } } } "
+		 "{ first=30 second=40 truce_0={ date=1328.4.5 name=\"x\" } truce_1={ date=1330.1.1 } } "
+		 "{ first=50 second=60 alliances={ } } { first=70 second=70 alliances={ { allied_through_0=70 } } } { first=80 } }");
+	military.loadRelations(relations);
+
+	EXPECT_THAT(military.getAlliances(), testing::ElementsAre(std::pair<long long, long long>{10, 20}));
+	ASSERT_EQ(1, military.getTruces().size());
+	EXPECT_EQ(date("1330.1.1"), military.getTruces().at({30, 40}));
+}
