@@ -1,0 +1,352 @@
+#include "EU5CultureManager.h"
+#include "CharacterManager/CharacterManager.h"
+#include "CultureManager/CK3Culture.h"
+#include "Log.h"
+#include "ReligionManager/CK3Faith.h"
+#include "ReligionManager/CK3Religion.h"
+#include <algorithm>
+#include <ranges>
+
+void EU5::CultureManager::loadMappers(const mappers::CultureMapper& theCultureMapper,
+	 const mappers::ReligionMapper& theReligionMapper,
+	 const mappers::LanguageMapper& theLanguageMapper,
+	 const mappers::HeritageMapper& theHeritageMapper)
+{
+	cultureMapper = theCultureMapper;
+	religionMapper = theReligionMapper;
+	languageMapper = theLanguageMapper;
+	heritageMapper = theHeritageMapper;
+}
+
+void EU5::CultureManager::loadEU5Cultures(const CultureLoader& cultureLoader)
+{
+	eu5Cultures = cultureLoader.getCultures();
+	dialectLanguages = cultureLoader.getDialectLanguages();
+	speakableAs = cultureLoader.getSpeakableAs();
+}
+
+void EU5::CultureManager::loadEU5Religions(const ReligionLoader& religionLoader, const mappers::ReligionGroupMapper& theReligionGroupMapper)
+{
+	eu5Religions = religionLoader.getAllReligions();
+	religionGroupMapper = theReligionGroupMapper;
+}
+
+void EU5::CultureManager::loadNameLists(const CK3::NameListLoader& nameListLoader)
+{
+	nameLists.clear();
+	for (const auto& [name, nameList]: nameListLoader.getNameLists())
+		nameLists.emplace(name, nameList);
+	nameLocalizations = nameListLoader.getNameLocalizations();
+}
+
+std::optional<std::string> EU5::CultureManager::matchReligion(const CK3::Faith& faith)
+{
+	if (const auto& matchedItr = matchedFaiths.find(faith.getID()); matchedItr != matchedFaiths.end())
+		return matchedItr->second;
+
+	auto match = religionMapper.getEU5Religion(faith.getName(), faith.getReligiousHeadName());
+	if (!match)
+		match = createReligion(faith);
+	// No group for it: the faith it was made from, or a sibling, is the best we can do.
+	if (!match && !faith.getTemplate().empty() && faith.getTemplate() != faith.getName())
+		match = religionMapper.getEU5Religion(faith.getTemplate(), faith.getReligiousHeadName());
+	if (!match && faith.getReligion())
+		for (const auto& sibling: faith.getReligion()->getFaiths() | std::views::values) // by id: the oldest faiths first
+			if (sibling && sibling->getID() != faith.getID())
+				if (match = religionMapper.getEU5Religion(sibling->getName(), sibling->getReligiousHeadName()); match)
+				{
+					Log(LogLevel::Info) << "<> CK3 faith " << faith.getName() << " follows its sibling " << sibling->getName() << " into " << *match << ".";
+					break;
+				}
+	if (!match)
+		Log(LogLevel::Warning) << "CK3 faith " << faith.getName() << " has no EU5 religion, nor does anything related to it, and its religion "
+									  << (faith.getReligion() ? faith.getReligion()->getName() : std::string("(none)"))
+									  << " has no EU5 religion group to make one in. Map one in religion_map.txt or religion_group_map.txt.";
+	matchedFaiths.emplace(faith.getID(), match);
+	return match;
+}
+
+std::optional<std::string> EU5::CultureManager::matchCulture(const CK3::Culture& culture,
+	 const std::string& eu5Religion,
+	 const std::set<std::string>& eu5Geography,
+	 const std::string& eu5OwnerTag)
+{
+	if (const auto& match = cultureMapper.cultureMatch(culture.getName(), eu5Religion, eu5Geography, eu5OwnerTag))
+		return match;
+	if (culture.getTemplate() && *culture.getTemplate() != culture.getName())
+		if (const auto& match = cultureMapper.cultureMatch(*culture.getTemplate(), eu5Religion, eu5Geography, eu5OwnerTag))
+			return match;
+	return createCulture(culture, eu5Religion, eu5Geography, eu5OwnerTag);
+}
+
+std::optional<std::string> EU5::CultureManager::findParentCulture(const CK3::Culture& culture,
+	 const std::string& eu5Religion,
+	 const std::set<std::string>& eu5Geography,
+	 const std::string& eu5OwnerTag,
+	 const int depth)
+{
+	if (depth > 10)
+		return std::nullopt; // A culture its own grandparent is a broken save.
+	for (const auto& parent: culture.getParents())
+	{
+		if (!parent)
+			continue;
+		if (const auto& match = cultureMapper.cultureMatch(parent->getName(), eu5Religion, eu5Geography, eu5OwnerTag); match && eu5Cultures.contains(*match))
+			return match;
+		if (const auto& match = findParentCulture(*parent, eu5Religion, eu5Geography, eu5OwnerTag, depth + 1))
+			return match;
+	}
+	return std::nullopt;
+}
+
+std::optional<std::string> EU5::CultureManager::createReligion(const CK3::Faith& faith)
+{
+	const auto& religion = faith.getReligion();
+	if (!religion)
+		return std::nullopt;
+	const auto& group = religionGroupMapper.getEU5ReligionGroup(religion->getName(), religion->getFamily());
+	if (!group)
+	{
+		Log(LogLevel::Debug) << "CK3 faith " << faith.getName() << " can't become an EU5 religion: neither its religion " << religion->getName()
+									<< " nor its family " << religion->getFamily() << " has an EU5 religion group.";
+		return std::nullopt;
+	}
+
+	NewReligion newReligion;
+	const auto& sanitized = CharacterManager::sanitizeKey(faith.getName());
+	newReligion.key = "ck3_" + (sanitized.empty() ? std::to_string(faith.getID()) : sanitized);
+	if (std::ranges::any_of(newReligions, [&newReligion](const NewReligion& other) {
+			 return other.key == newReligion.key;
+		 }))
+		newReligion.key += "_" + std::to_string(faith.getID());
+	newReligion.group = *group;
+
+	// It looks like the EU5 religion it was made from, or a sibling's, if that's of its group; else like anyone of its group.
+	const auto ofGroup = [this, &group](const std::optional<std::string>& eu5Religion) {
+		const auto& religionItr = eu5Religion ? eu5Religions.find(*eu5Religion) : eu5Religions.end();
+		return religionItr != eu5Religions.end() && religionItr->second.group == *group;
+	};
+	std::optional<std::string> lookalike;
+	if (!faith.getTemplate().empty() && faith.getTemplate() != faith.getName())
+		if (const auto& match = religionMapper.getEU5Religion(faith.getTemplate(), faith.getReligiousHeadName()); ofGroup(match))
+			lookalike = match;
+	for (const auto& sibling: religion->getFaiths() | std::views::values)
+	{
+		if (lookalike)
+			break;
+		if (sibling && sibling->getID() != faith.getID())
+			if (const auto& match = religionMapper.getEU5Religion(sibling->getName(), sibling->getReligiousHeadName()); ofGroup(match))
+				lookalike = match;
+	}
+	// Anyone of its group with a look; failing that (EU5's Asian folk religions have no gfx tags), anyone, for the icon.
+	for (const auto withTags: {true, false})
+		for (const auto& [name, eu5Religion]: eu5Religions)
+			if (!lookalike && eu5Religion.group == *group && (!withTags || !eu5Religion.tags.empty()))
+				lookalike = name;
+	if (lookalike)
+	{
+		const auto& model = eu5Religions.at(*lookalike);
+		newReligion.lookalike = *lookalike;
+		newReligion.tags = model.tags;
+		newReligion.language = model.language;
+		newReligion.color = model.color;
+	}
+	if (faith.getColor())
+		newReligion.color = faith.getColor();
+	newReligion.icon = faith.getIcon();
+
+	// The save has the faith's names as the player read them.
+	const auto& name = faith.getCustomName().empty() ? faith.getName() : faith.getCustomName();
+	newReligion.names.emplace("english", name);
+	newReligion.adjectives.emplace("english", faith.getCustomAdjective().empty() ? name : faith.getCustomAdjective());
+	if (!faith.getDescription().empty())
+		newReligion.descriptions.emplace("english", faith.getDescription());
+
+	Log(LogLevel::Info) << "<> CK3 faith " << faith.getName() << " becomes " << newReligion.key << " (" << newReligion.group
+							  << (lookalike ? ", like " + *lookalike : std::string()) << ").";
+	newReligions.emplace_back(newReligion);
+	return newReligion.key;
+}
+
+std::map<std::filesystem::path, std::filesystem::path> EU5::CultureManager::getReligionIcons(const commonItems::ModFilesystem& ck3FS,
+	 const commonItems::ModFilesystem& eu5FS) const
+{
+	std::map<std::filesystem::path, std::filesystem::path> icons;
+	for (const auto& religion: newReligions)
+	{
+		const auto& target = std::filesystem::path("main_menu/gfx/interface/icons/religion") / (religion.key + ".dds");
+		std::optional<std::filesystem::path> source;
+		if (!religion.icon.empty())
+			source = ck3FS.GetActualFileLocation("gfx/interface/icons/faith/" + religion.icon + ".dds");
+		if (!source && !religion.lookalike.empty())
+			source = eu5FS.GetActualFileLocation("main_menu/gfx/interface/icons/religion/" + religion.lookalike + ".dds");
+		if (source)
+			icons.emplace(target, *source);
+		else
+			Log(LogLevel::Warning) << "Neither CK3 nor EU5 has an icon for " << religion.key << " (CK3 icon " << religion.icon << "). It will show none.";
+	}
+	return icons;
+}
+
+std::optional<std::string> EU5::CultureManager::getCultureLanguage(const std::string& culture) const
+{
+	if (const auto& newItr = std::ranges::find(newCultures, culture, &NewCulture::key); newItr != newCultures.end())
+		return newItr->language.empty() ? std::nullopt : std::optional(newItr->language);
+	if (const auto& vanillaItr = eu5Cultures.find(culture); vanillaItr != eu5Cultures.end() && !vanillaItr->second.getLanguage().empty())
+		return vanillaItr->second.getLanguage();
+	return std::nullopt;
+}
+
+std::optional<std::string> EU5::CultureManager::getGroupLanguage(const std::string& cultureGroup) const
+{
+	std::map<std::string, int> speakers;
+	for (const auto& definition: eu5Cultures | std::views::values)
+		if (!definition.getLanguage().empty() && std::ranges::find(definition.getCultureGroups(), cultureGroup) != definition.getCultureGroups().end())
+			++speakers[definition.getLanguage()];
+	if (speakers.empty())
+		return std::nullopt;
+	// The most spoken; on a tie, the first by name, so every run picks the same.
+	return std::ranges::max_element(speakers, [](const auto& lhs, const auto& rhs) {
+		return lhs.second < rhs.second;
+	})->first;
+}
+
+std::optional<std::string> EU5::CultureManager::createCulture(const CK3::Culture& culture,
+	 const std::string& eu5Religion,
+	 const std::set<std::string>& eu5Geography,
+	 const std::string& eu5OwnerTag)
+{
+	if (const auto& createdItr = createdCultures.find(culture.getID()); createdItr != createdCultures.end())
+		return createdItr->second;
+
+	NewCulture newCulture;
+	const auto& sanitized = CharacterManager::sanitizeKey(culture.getName());
+	newCulture.key = "ck3_" + (sanitized.empty() ? std::to_string(culture.getID()) : sanitized);
+	if (std::ranges::any_of(newCultures, [&newCulture](const NewCulture& other) {
+			 return other.key == newCulture.key;
+		 }))
+		newCulture.key += "_" + std::to_string(culture.getID());
+
+	const auto& parent = findParentCulture(culture, eu5Religion, eu5Geography, eu5OwnerTag, 0);
+	std::optional<CultureParser> parentDefinition;
+	if (parent)
+		parentDefinition = eu5Cultures.at(*parent);
+
+	newCulture.language = languageMapper.getEU5Language(culture.getLanguage()).value_or("");
+	if (newCulture.language.empty() && parentDefinition)
+		newCulture.language = parentDefinition->getLanguage();
+	newCulture.cultureGroups = heritageMapper.getEU5CultureGroups(culture.getHeritage());
+	if (newCulture.cultureGroups.empty() && parentDefinition)
+		newCulture.cultureGroups = parentDefinition->getCultureGroups();
+	// A language EU5 doesn't know (Etruscan, Gothic) borrows the one its family speaks most. A heritage EU5 has no group for
+	// (Albanians) leaves the culture groupless, as EU5 leaves its own.
+	if (newCulture.language.empty() && !newCulture.cultureGroups.empty())
+	{
+		newCulture.language = getGroupLanguage(newCulture.cultureGroups.front()).value_or("");
+		if (!newCulture.language.empty())
+			Log(LogLevel::Debug) << "CK3 language " << culture.getLanguage() << " has no EU5 language; " << culture.getName() << " speaks " << newCulture.language
+										<< " like most of " << newCulture.cultureGroups.front() << ".";
+	}
+	if (newCulture.language.empty())
+	{
+		Log(LogLevel::Warning) << "CK3 culture " << culture.getName() << " has no EU5 culture, and we can't make one: neither its language "
+									  << culture.getLanguage() << " nor its heritage " << culture.getHeritage()
+									  << " leads to an EU5 language. Map one in language_map.txt or cultureGroups_map.txt.";
+		createdCultures.emplace(culture.getID(), std::nullopt);
+		return std::nullopt;
+	}
+
+	// How its people look: like its parent, or like anyone of its first group, or, groupless, like anyone of its language. EU5 wants
+	// every culture to look like something.
+	if (parentDefinition)
+		newCulture.tags = parentDefinition->getTags();
+	else if (!newCulture.cultureGroups.empty())
+		for (const auto& definition: eu5Cultures | std::views::values)
+			if (std::ranges::find(definition.getCultureGroups(), newCulture.cultureGroups.front()) != definition.getCultureGroups().end() &&
+				 !definition.getTags().empty())
+			{
+				newCulture.tags = definition.getTags();
+				break;
+			}
+	if (newCulture.tags.empty())
+		for (const auto& definition: eu5Cultures | std::views::values)
+			if (definition.getLanguage() == newCulture.language && !definition.getTags().empty())
+			{
+				newCulture.tags = definition.getTags();
+				break;
+			}
+
+	newCulture.color = culture.getColor();
+	if (!newCulture.color && parentDefinition)
+		newCulture.color = parentDefinition->getColor();
+	newCulture.names = culture.getLocalizedNames();
+	if (newCulture.names.empty())
+		newCulture.names.emplace("english", culture.getName());
+
+	makeDialect(culture, newCulture);
+	if (const auto& spokenItr = speakableAs.find(newCulture.language); spokenItr != speakableAs.end())
+		newCulture.language = spokenItr->second;
+
+	Log(LogLevel::Info) << "<> CK3 culture " << culture.getName() << " becomes " << newCulture.key << " (" << newCulture.language
+							  << (parent ? ", like " + *parent : std::string()) << ").";
+	createdCultures.emplace(culture.getID(), newCulture.key);
+	newCultures.emplace_back(newCulture);
+	return newCulture.key;
+}
+
+std::map<std::string, std::map<std::string, std::string>> EU5::CultureManager::getLocalizations() const
+{
+	std::map<std::string, std::map<std::string, std::string>> localizations;
+	for (const auto& culture: newCultures)
+	{
+		localizations.emplace(culture.key, culture.names);
+		if (culture.language == culture.key + "_dialect")
+			localizations.emplace(culture.language, culture.names); // A dialect is named for its people.
+	}
+	for (const auto& religion: newReligions)
+	{
+		localizations.emplace(religion.key, religion.names);
+		localizations.emplace(religion.key + "_ADJ", religion.adjectives);
+		if (!religion.descriptions.empty())
+			localizations.emplace(religion.key + "_desc", religion.descriptions);
+	}
+
+	// EU5 shows a name as it is unless it is a localization key. Those CK3 names that read as written need nothing;
+	// GO_dke must become Gödke.
+	for (const auto& dialect: newDialects)
+		for (const auto& names: {dialect.maleNames, dialect.femaleNames})
+			for (const auto& name: names)
+				if (const auto& locItr = nameLocalizations.find(name); locItr != nameLocalizations.end())
+					if (std::ranges::any_of(locItr->second | std::views::values, [&name](const std::string& text) {
+							 return text != name;
+						 }))
+						localizations.emplace(name, locItr->second);
+	return localizations;
+}
+
+void EU5::CultureManager::makeDialect(const CK3::Culture& culture, NewCulture& newCulture)
+{
+	NewDialect dialect;
+	for (const auto& listName: culture.getNameLists())
+	{
+		const auto& listItr = nameLists.find(listName);
+		if (listItr == nameLists.end())
+			continue;
+		for (const auto& name: listItr->second.maleNames)
+			if (std::ranges::find(dialect.maleNames, name) == dialect.maleNames.end())
+				dialect.maleNames.emplace_back(name);
+		for (const auto& name: listItr->second.femaleNames)
+			if (std::ranges::find(dialect.femaleNames, name) == dialect.femaleNames.end())
+				dialect.femaleNames.emplace_back(name);
+	}
+	if (dialect.maleNames.empty() || dialect.femaleNames.empty())
+		return; // Half a name list would leave half the children nameless. The language's names will do.
+
+	// A dialect of a dialect is not a thing; we go next to the dialect instead.
+	dialect.language = newCulture.language;
+	if (const auto& languageItr = dialectLanguages.find(newCulture.language); languageItr != dialectLanguages.end())
+		dialect.language = languageItr->second;
+	dialect.key = newCulture.key + "_dialect";
+	newCulture.language = dialect.key;
+	newDialects.emplace_back(dialect);
+}

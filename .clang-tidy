@@ -1,7 +1,28 @@
-Checks: "bugprone-*,cert-dcl21-cpp,cert-dcl50-cpp,cert-dcl58-cpp,cert-env33-c,cert-err33-c,cert-err34-c,cert-err52-cpp,cert-err60-cpp,cert-flp30-c,cert-mem57-cpp,cert-msc50-cpp,cert-msc51-cpp,cert-oop57-cpp,cert-oop58-cpp,clang-analyzer-*,concurrency-*,cppcoreguidelines-avoid-const-or-ref-data-members,cppcoreguidelines-avoid-goto,cppcoreguidelines-avoid-non-const-global-variables,cppcoreguidelines-init-variables,cppcoreguidelines-interfaces-global-init,cppcoreguidelines-macro-usage,cppcoreguidelines-narrowing-conversions,cppcoreguidelines-no-malloc,cppcoreguidelines-prefer-member-initializer,cppcoreguidelines-pro-bounds-array-to-pointer-decay,cppcoreguidelines-pro-bounds-constant-array-index,cppcoreguidelines-pro-bounds-pointer-arithmetic,cppcoreguidelines-pro-type-const-cast,cppcoreguidelines-pro-type-cstyle-cast,cppcoreguidelines-pro-type-member-init,cppcoreguidelines-pro-type-reinterpret-cast,cppcoreguidelines-pro-type-static-cast-downcast,cppcoreguidelines-pro-type-union-access,cppcoreguidelines-pro-type-vararg,cppcoreguidelines-slicing,cppcoreguidelines-special-member-functions,cppcoreguidelines-virtual-class-destructor,google-*,hicpp-*,llvm-*,-llvm-prefer-static-over-anonymous-namespace,-llvm-include-order,-llvm-header-guard,misc-*,modernize-avoid-bind,modernize-avoid-c-arrays,modernize-concat-nested-namespaces,modernize-deprecated-headers,modernize-deprecated-ios-base-aliases,modernize-loop-convert,modernize-macro-to-enum,modernize-make-shared,modernize-make-unique,modernize-pass-by-value,modernize-raw-string-literal,modernize-redundant-void-arg,modernize-replace-auto-ptr,modernize-replace-disallow-copy-and-assign-macro,modernize-replace-random-shuffle,modernize-return-braced-init-list,modernize-shrink-to-fit,modernize-unary-static-assert,modernize-use-auto,modernize-use-bool-literals,modernize-use-default-member-init,modernize-use-emplace,modernize-use-equals-default,modernize-use-equals-delete,modernize-use-nodiscard,modernize-use-noexcept,modernize-use-nullptr,modernize-use-override,modernize-use-transparent-functors,modernize-use-uncaught-exceptions,modernize-use-using,performance-*,portability-*,readability-*,-google-runtime-int"
-WarningsAsErrors: '*,-cppcoreguidelines-avoid-const-or-ref-data-members,-google-runtime-int,-bugprone-exception-escape'
+Checks: "*,
+        -abseil-*,
+        -altera-*,
+        -android-*,
+        -bugprone-exception-escape,
+        -cert-err58-cpp,
+        -cppcoreguidelines-avoid-goto,
+        -cppcoreguidelines-owning-memory,
+        -fuchsia-*,
+        -google-*,
+        -hicpp-avoid-goto,
+        -hicpp-braces-around-statements,
+        -hicpp-signed-bitwise,
+        -llvm*,
+        -modernize-use-trailing-return-type,
+        -modernize-type-traits,
+        -readability-else-after-return,
+        -readability-braces-around-statements,
+        -readability-static-accessed-through-instance,
+        -readability-avoid-const-params-in-decls,
+        -zircon-*,
+"
+WarningsAsErrors: 'readability-identifier-naming'
 HeaderFilterRegex: ""
-ExcludeHeaderFilterRegex: '.*external.*'
+ExcludeHeaderFilterRegex: '.*Fronter|commonItems.*'
 CheckOptions:
   - { key: readability-identifier-naming.AbstractClassCase,             value: CamelCase  }
   - { key: readability-identifier-naming.ClassCase,                     value: CamelCase  }
@@ -22,7 +43,7 @@ CheckOptions:
   - { key: readability-identifier-naming.EnumCase,                      value: CamelCase  }
   - { key: readability-identifier-naming.EnumConstantCase,              value: CamelCase  }
   - { key: readability-identifier-naming.EnumConstantPrefix,            value: 'k'        }
-  - { key: readability-identifier-naming.FunctionCase,                  value: CamelCase  }
+  - { key: readability-identifier-naming.FunctionCase,                  value: camelBack  }
   - { key: readability-identifier-naming.GlobalConstantCase,            value: CamelCase  }
   - { key: readability-identifier-naming.GlobalConstantPrefix,          value: 'k'        }
   - { key: readability-identifier-naming.GlobalConstantPointerCase,     value: CamelCase  }
@@ -31,15 +52,15 @@ CheckOptions:
   - { key: readability-identifier-naming.GlobalPointerCase,             value: lower_case }
   - { key: readability-identifier-naming.GlobalVariableCase,            value: lower_case }
   - { key: readability-identifier-naming.InlineNamespaceCase,           value: lower_case }
-  - { key: readability-identifier-naming.LocalConstantCase,             value: lower_case }
+  - { key: readability-identifier-naming.LocalConstantCase,             value: camelBack  }
   - { key: readability-identifier-naming.LocalConstantPointerCase,      value: lower_case }
   - { key: readability-identifier-naming.LocalPointerCase,              value: lower_case }
-  - { key: readability-identifier-naming.LocalVariableCase,             value: lower_case }
+  - { key: readability-identifier-naming.LocalVariableCase,             value: camelBack  }
   - { key: readability-identifier-naming.MacroDefinitionCase,           value: UPPER_CASE }
   - { key: readability-identifier-naming.MemberCase,                    value: lower_case }
   - { key: readability-identifier-naming.MethodCase,                    value: CamelCase  }
   - { key: readability-identifier-naming.NamespaceCase,                 value: lower_case }
-  - { key: readability-identifier-naming.ParameterCase,                 value: lower_case }
+  - { key: readability-identifier-naming.ParameterCase,                 value: camelBack  }
   - { key: readability-identifier-naming.ParameterPackCase,             value: lower_case }
   - { key: readability-identifier-naming.PointerParameterCase,          value: lower_case }
   - { key: readability-identifier-naming.PrivateMemberCase,             value: lower_case }
@@ -63,5 +84,5 @@ CheckOptions:
   - { key: readability-identifier-naming.TypeTemplateParameterCase,     value: CamelCase  }
   - { key: readability-identifier-naming.UnionCase,                     value: CamelCase  }
   - { key: readability-identifier-naming.ValueTemplateParameterCase,    value: lower_case }
-  - { key: readability-identifier-naming.VariableCase,                  value: lower_case }
+  - { key: readability-identifier-naming.VariableCase,                  value: camelBack  }
   - { key: readability-identifier-naming.VirtualMethodCase,             value: CamelCase  }

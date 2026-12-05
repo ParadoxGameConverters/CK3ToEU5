@@ -1,0 +1,12 @@
+h_rome = {
+	color = { 120 0 0 }
+	k_italia = {
+		d_latium = {
+			c_roma = {
+				b_roma = {
+					province = 10
+				}
+			}
+		}
+	}
+}

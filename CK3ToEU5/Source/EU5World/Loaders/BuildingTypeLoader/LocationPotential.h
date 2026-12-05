@@ -1,0 +1,30 @@
+#ifndef EU5_LOCATION_POTENTIAL_H
+#define EU5_LOCATION_POTENTIAL_H
+#include <map>
+#include <optional>
+#include <string>
+
+/* A building's location_potential asks things of a location before EU5 lets it stand there:
+ *   location_potential = { OR = { raw_material = goods:iron raw_material = goods:copper } NOT = { climate = arctic } }
+ * We answer what we know of a location - topography, vegetation, climate, raw_material, is_coastal - through AND, OR, NOT and NOR.
+ * Anything else (markets, development, neighbours, lakes) we can't answer, and a question we can't answer leaves the whole answer
+ * open unless the rest settles it: OR = { yes ? } is yes, AND = { no ? } is no.
+ */
+
+namespace EU5
+{
+struct LocationFacts
+{
+	std::map<std::string, std::string> traits; // topography, vegetation, climate, raw_material
+	bool coastal = false;
+};
+
+class LocationPotential
+{
+  public:
+	// Yes, no, or nothing if it asks what we don't know. potential is the block, with or without its "= { }".
+	[[nodiscard]] static std::optional<bool> evaluate(const std::string& potential, const LocationFacts& facts);
+};
+} // namespace EU5
+
+#endif // EU5_LOCATION_POTENTIAL_H

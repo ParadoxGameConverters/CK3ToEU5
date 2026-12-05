@@ -1,0 +1,97 @@
+#ifndef EU5_COUNTRY_MANAGER_H
+#define EU5_COUNTRY_MANAGER_H
+#include "CountryRankMapper/CountryRankMapper.h"
+#include "CountryTemplateMapper/CountryTemplateMapper.h"
+#include "CultureManager/EU5CultureManager.h"
+#include "DefaultMapParser/DefaultMapParser.h"
+#include "EU5Country.h"
+#include "GovernmentMapper/GovernmentMapper.h"
+#include "LocationManager/LocationManager.h"
+#include "ProvinceMapper/ProvinceMapper.h"
+#include "RegionManager/RegionManager.h"
+#include "SuccessionMapper/SuccessionMapper.h"
+#include "TitleTagMapper/TitleTagMapper.h"
+#include "VanillaSetupLoader/VanillaCountry.h"
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
+
+/* Every independent CK3 realm with land becomes an EU5 country. First we hand out tags, asking the tag mappings with the realm's
+ * capital, so that k_france sitting in Paris is FRA. Once the locations are shared out we know what each realm really got, and
+ * fill in the rest: capital, rank, government and heir selection, culture and religion from the ruler, colors and names.
+ *
+ * A realm that ends up with no location at all (its whole land mapped onto someone else's) is no country.
+ */
+
+namespace CK3
+{
+class House;
+class Title;
+} // namespace CK3
+
+namespace EU5
+{
+using Localizations = std::map<std::string, std::map<std::string, std::string>>; // key -> language -> text
+
+class CountryManager
+{
+  public:
+	void importCK3Realms(const std::map<std::string, std::shared_ptr<CK3::Title>>& independentTitles,
+		 mappers::TitleTagMapper& titleTagMapper,
+		 const mappers::ProvinceMapper& provinceMapper);
+	void dropLandless();
+	// After convertCountries: monarchies whose dynasty names realms (the Ottomans) take its name, where the title allows it.
+	void applyDynasticNames(const std::map<long long, std::shared_ptr<CK3::House>>& houses);
+	// After convertCountries: the vanilla setup template each country includes, for the laws, privileges, parliament and societal
+	// values vanilla countries get from theirs. religionGroups: EU5 religion -> its group, ours included.
+	void applyTemplates(const mappers::CountryTemplateMapper& templateMapper,
+		 const std::map<std::string, std::string>& religionGroups,
+		 const RegionManager& regionManager,
+		 const DefaultMapParser& defaultMapParser);
+	// After convertCountries: a country of a faith with schools - Sunni, Shia, Hindu - follows one, as vanilla's do. Before CK3
+	// cuts into vanilla's countries. religions: tag -> the faith vanilla's country definitions give it.
+	void assignReligiousSchools(const std::map<std::string, VanillaCountry>& vanillaCountries, const std::map<std::string, std::string>& religions);
+	void convertCountries(const LocationManager& locationManager,
+		 const mappers::CountryRankMapper& countryRankMapper,
+		 const mappers::GovernmentMapper& governmentMapper,
+		 const mappers::SuccessionMapper& successionMapper,
+		 CultureManager& cultureManager,
+		 const RegionManager& regionManager);
+
+	[[nodiscard]] const auto& getCountries() const { return countries; }
+	[[nodiscard]] std::set<std::string> getTags() const;
+	[[nodiscard]] std::set<std::string> getCapitals() const;
+	[[nodiscard]] Localizations getLocalizations() const;
+
+	// The capital we had in mind, if the realm still owns it; otherwise its best guess among what it does own.
+	[[nodiscard]] static std::string pickCapital(const std::string& wantedCapital, const std::set<std::string>& ownedLocations);
+	// CK3 keeps the gender law next to the succession law. We need both to tell salic from cognatic.
+	[[nodiscard]] static std::optional<std::string> pickHeirSelection(const std::set<std::string>& laws, const mappers::SuccessionMapper& successionMapper);
+	[[nodiscard]] static std::string getTier(const CK3::Title& title);
+	// The school of vanilla's holder of the capital, if it shares the faith; otherwise the school most of the faith's land follows.
+	// vanillaSchools: location -> the faith and school of vanilla's country holding it.
+	[[nodiscard]] static std::optional<std::string> pickReligiousSchool(const std::string& religion,
+		 const std::string& capital,
+		 const std::map<std::string, std::pair<std::string, std::string>>& vanillaSchools);
+	// What the template map looks at: government, religion and its group, everything above the capital, and whether any of its land
+	// has a port.
+	[[nodiscard]] static mappers::CountryProfile getTemplateProfile(const Country& country,
+		 const std::map<std::string, std::string>& religionGroups,
+		 const RegionManager& regionManager,
+		 const DefaultMapParser& defaultMapParser);
+	// The dynasty's names for the realm and its adjective, if this realm goes by its dynasty.
+	[[nodiscard]] static std::optional<std::pair<std::map<std::string, std::string>, std::map<std::string, std::string>>> getDynasticNames(
+		 const CK3::Title& title,
+		 const std::string& governmentType,
+		 const std::map<long long, std::shared_ptr<CK3::House>>& houses);
+
+  private:
+	[[nodiscard]] static std::optional<std::string> getCapitalLocation(const CK3::Title& title, const mappers::ProvinceMapper& provinceMapper);
+
+	std::map<std::string, std::shared_ptr<Country>> countries;
+	std::map<std::string, std::string> wantedCapitals; // tag -> location
+};
+} // namespace EU5
+
+#endif // EU5_COUNTRY_MANAGER_H

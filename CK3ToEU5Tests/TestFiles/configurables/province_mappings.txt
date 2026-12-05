@@ -1,0 +1,5 @@
+# Vanilla test mappings
+0.0.0 = {
+	link = { ck3 = 1 eu5 = stockholm }
+	link = { ck3 = 2 ck3 = 3 eu5 = uppsala eu5 = enkoping }
+}

@@ -1,0 +1,47 @@
+## The FAQ
+
+== Frequently Asked Questions ==
+Q: Is this the official converter?''
+A: This converter has been done by the same team that specializes in other Paradox converters:
+CK2->EU5, CK3->EU5, EU5->Vic3, EU5->Vic3, Imperator->CK3
+It is not official, but it produces as accurate conversion as possible.
+
+Q: I have an ironman save. Can it be converted?
+A: Yes.
+
+Q: What about mods?
+A: Unless they change how cultures, religions or flags work, sure, use mods. Total map overhauls are not supported (of course), and whatever new cultures and religions are brought by the mod - you'll have to add manually in the files in configurables folder.
+
+Q: How can I customize my game after converting?
+A: Use the guide in after_converting.txt in the converter subdirectory. Scan through configurables/ folder and look into the myriad of configuration files - a great majority of these files is intended to be modified by users to achieve specific conversion results.
+
+Q: Is Linux supported?
+A: The converter does compile on Linux, and you need to compile it from source it to run it. Clone the GitHub repository + all submodules, and run build_linux.sh.
+
+Q: Is OSX supported?
+A: No, none of the developers has a Mac and we cannot do a port. If you have experience in coding and are willing to help us, we're always interested.
+
+Q: I have found errors / bugs / glitches / wrong provinces / culture mismaps / religion mismaps / broken names /...
+This is good! We need user input to see where we mapped stuff wrong. Please come to forum converter release thread and report any bugs. When reporting upload your ck3 save, converter's log.txt and describe in detail what is wrong. Screenshots always help. We fix user reported bugs as priority.
+https://forum.paradoxplaza.com/forum/threads/ck3-to-eu5-converter-thread.1866691/
+
+Q: I want to help!
+We always need help. Not only for this converter, but all others. As they share the same pool of developers we're often stretched thin. We need experienced coders, with working knowledge of C++ and git. We also need modders willing to scour through our mapping files, verify the events, triggers, general data files and so on. If you think you could contribute, please visit our development thread and say hello.
+https://forum.paradoxplaza.com/forum/threads/ck3-to-eu5-converter-thread.1866691/
+
+### Quick Troubleshooting:
+
+Q: The generated mod was in a different language than my savegame.
+A: At the moment, CK3ToEU5 only guarantees English localization, but German, French and Spanish are nominally supported.
+
+Q: Some/all country names appear as Z01, FRA etc.
+A: This is an issue with the localization. Only English is guaranteed, and you may be running EU5 in some other localization. Also, CK3 often lacks named and adjectives for various titles in non-English languages. We try to use English localization when this happens.
+
+Q: I loaded my mod, but nothing changed. What's wrong?
+A: Is the mod enabled in the launcher? If so, then EU5 refused to load it due to possible errors. Come to PDX forums and upload your save, log.txt and errors.txt so we may debug.
+
+Q: The country crashes upon selecting a country and pressing play (at map selection)
+A: Upload your save, log.txt and errors.txt to PDX forums for further study.
+
+Q: The game forbids me to select nations.
+A: Upload your save, log.txt and errors.txt to PDX forums for further study.

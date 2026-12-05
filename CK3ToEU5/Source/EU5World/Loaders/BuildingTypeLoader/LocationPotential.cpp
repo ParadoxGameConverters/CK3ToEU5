@@ -1,0 +1,156 @@
+#include "LocationPotential.h"
+#include <cctype>
+#include <vector>
+
+namespace
+{
+using Answer = std::optional<bool>;
+
+std::vector<std::string> tokenize(const std::string& text)
+{
+	std::vector<std::string> tokens;
+	std::string word;
+	const auto flush = [&tokens, &word] {
+		if (!word.empty())
+			tokens.emplace_back(word);
+		word.clear();
+	};
+	for (size_t position = 0; position < text.size(); ++position)
+	{
+		const auto character = text[position];
+		if (character == '#')
+		{
+			flush();
+			while (position < text.size() && text[position] != '\n')
+				++position;
+		}
+		else if (std::isspace(static_cast<unsigned char>(character)))
+			flush();
+		else if (character == '{' || character == '}')
+		{
+			flush();
+			tokens.emplace_back(1, character);
+		}
+		else if (character == '=' || character == '<' || character == '>' || character == '!' || character == '?')
+		{
+			flush();
+			std::string op(1, character);
+			if (position + 1 < text.size() && text[position + 1] == '=' && character != '=')
+				op += text[++position];
+			tokens.emplace_back(op);
+		}
+		else
+			word += character;
+	}
+	flush();
+	return tokens;
+}
+
+bool isOperator(const std::string& token)
+{
+	return token == "=" || token == "<" || token == ">" || token == "<=" || token == ">=" || token == "!=" || token == "?=";
+}
+
+Answer allOf(const std::vector<Answer>& answers)
+{
+	auto open = false;
+	for (const auto& answer: answers)
+		if (!answer)
+			open = true;
+		else if (!*answer)
+			return false;
+	if (open)
+		return std::nullopt;
+	return true;
+}
+
+Answer anyOf(const std::vector<Answer>& answers)
+{
+	auto open = false;
+	for (const auto& answer: answers)
+		if (!answer)
+			open = true;
+		else if (*answer)
+			return true;
+	if (open)
+		return std::nullopt;
+	return false;
+}
+
+Answer negate(const Answer& answer)
+{
+	if (!answer)
+		return std::nullopt;
+	return !*answer;
+}
+
+Answer answerLeaf(const std::string& key, const std::string& op, const std::string& value, const EU5::LocationFacts& facts)
+{
+	if (op != "=")
+		return std::nullopt;
+	if (key == "is_coastal")
+		return (value == "yes") == facts.coastal;
+	if (key != "topography" && key != "vegetation" && key != "climate" && key != "raw_material")
+		return std::nullopt;
+	const auto& traitItr = facts.traits.find(key);
+	if (traitItr == facts.traits.end())
+		return std::nullopt;
+	auto wanted = value;
+	if (const auto colon = wanted.find(':'); colon != std::string::npos)
+		wanted = wanted.substr(colon + 1); // goods:iron
+	return traitItr->second == wanted;
+}
+
+// The statements up to the closing brace (or the end), each answered.
+std::vector<Answer> answerBlock(const std::vector<std::string>& tokens, size_t& position, const EU5::LocationFacts& facts);
+
+Answer answerStatement(const std::vector<std::string>& tokens, size_t& position, const EU5::LocationFacts& facts)
+{
+	const auto& key = tokens[position++];
+	if (position >= tokens.size() || !isOperator(tokens[position]))
+		return std::nullopt; // a bare word; nothing we can read
+	const auto& op = tokens[position++];
+	if (position >= tokens.size())
+		return std::nullopt;
+	if (tokens[position] != "{")
+		return answerLeaf(key, op, tokens[position++], facts);
+
+	++position;
+	const auto& answers = answerBlock(tokens, position, facts);
+	if (key == "OR")
+		return anyOf(answers);
+	if (key == "AND")
+		return allOf(answers);
+	if (key == "NOT" || key == "NAND")
+		return negate(allOf(answers));
+	if (key == "NOR")
+		return negate(anyOf(answers));
+	return std::nullopt; // market = { ... }, any_neighbor_location = { ... }: another scope
+}
+
+std::vector<Answer> answerBlock(const std::vector<std::string>& tokens, size_t& position, const EU5::LocationFacts& facts)
+{
+	std::vector<Answer> answers;
+	while (position < tokens.size())
+	{
+		if (tokens[position] == "}")
+		{
+			++position;
+			break;
+		}
+		answers.emplace_back(answerStatement(tokens, position, facts));
+	}
+	return answers;
+}
+} // namespace
+
+std::optional<bool> EU5::LocationPotential::evaluate(const std::string& potential, const LocationFacts& facts)
+{
+	const auto& tokens = tokenize(potential);
+	size_t position = 0;
+	if (position < tokens.size() && tokens[position] == "=")
+		++position;
+	if (position < tokens.size() && tokens[position] == "{")
+		++position;
+	return allOf(answerBlock(tokens, position, facts));
+}

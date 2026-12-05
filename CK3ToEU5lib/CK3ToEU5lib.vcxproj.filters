@@ -1,0 +1,968 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="CK3World">
+      <UniqueIdentifier>{2c4bd703-99af-3eaa-d708-0459293dfac0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\ArtifactManager">
+      <UniqueIdentifier>{e5a3165c-0e39-de1e-4324-27743af0ba00}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\CharacterManager">
+      <UniqueIdentifier>{40a6fe4e-f2e9-9bfc-8fcb-c67651a62931}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\CoatOfArmsManager">
+      <UniqueIdentifier>{7b9e96a0-7df4-69fb-f125-c0c1b0695b91}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\ConfederationManager">
+      <UniqueIdentifier>{c87e7505-21f2-c065-0882-bb4aa89cb43f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\CountyManager">
+      <UniqueIdentifier>{dd00f4af-ec9b-c691-0ea7-0872475c0dda}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\CultureManager">
+      <UniqueIdentifier>{28bcbab9-1096-bc0d-5e5f-3434104c9779}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\DynastyManager">
+      <UniqueIdentifier>{1abf80ad-b12f-4013-e2a5-e63d1f52d543}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\Loaders">
+      <UniqueIdentifier>{32f147e1-e2b3-5a35-3a9b-08cef52dabda}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\Loaders\CK3LocalizationLoader">
+      <UniqueIdentifier>{8c7a5829-ddca-2c17-391f-03eaadb71372}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\Loaders\CK3NamedColorLoader">
+      <UniqueIdentifier>{1e24e20c-130f-f0e9-1dfb-cb07ee9c1dd1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\Loaders\CK3TraitLoader">
+      <UniqueIdentifier>{aff9207f-c49b-c439-cac1-80d883f7a64a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\Loaders\HouseNameLoader">
+      <UniqueIdentifier>{1a0f8307-6f7f-d377-21f0-d559e9632e59}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\Loaders\LandedTitlesLoader">
+      <UniqueIdentifier>{48f6f1e5-153a-0349-e1d6-4323b685e358}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\Loaders\NameListLoader">
+      <UniqueIdentifier>{7c00ad17-82bf-9d17-f590-b2c1a4677835}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\MilitaryManager">
+      <UniqueIdentifier>{0e14005f-e070-0ec1-07aa-3838921282ab}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\ProvinceManager">
+      <UniqueIdentifier>{4f7919ee-00b7-4a50-05c9-44b42d068c70}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\ReligionManager">
+      <UniqueIdentifier>{a1ac5e41-76d4-37c0-ed84-087b57da8877}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\TitleManager">
+      <UniqueIdentifier>{baf2024c-ade0-e8a4-153d-4cd0d4c60476}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="CK3World\VariableManager">
+      <UniqueIdentifier>{c2519e83-ba72-2b48-6398-32537ecfb035}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Configuration">
+      <UniqueIdentifier>{fa9162c2-76b1-7422-6631-a5c9103f8cc6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World">
+      <UniqueIdentifier>{28d6f7d2-afae-98b3-b7da-6795558072e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\ArmyManager">
+      <UniqueIdentifier>{53247828-cee7-b935-9130-9efe1f80eaf1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\ArtManager">
+      <UniqueIdentifier>{23086b04-ecee-464c-bfe4-bfe065d636f7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\CharacterManager">
+      <UniqueIdentifier>{eeb371aa-022b-6edf-6d4e-217cf67c3bc8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\CoatOfArmsManager">
+      <UniqueIdentifier>{169fbec1-489e-a48c-118f-e82ee4620cba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\CountryManager">
+      <UniqueIdentifier>{7da41931-7db3-31e8-99de-91216a8914ab}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\CultureManager">
+      <UniqueIdentifier>{622771a0-054d-cb3b-fa52-a12d6563fe27}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\DevelopmentManager">
+      <UniqueIdentifier>{f796748b-e76a-30cc-9a33-96eb1956cfd9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\DiplomacyManager">
+      <UniqueIdentifier>{279881c9-a10f-147d-0c92-a3fb6cefb5ec}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\DiscoveryManager">
+      <UniqueIdentifier>{d8866ee6-b895-bb83-6b3c-51fc52832afa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders">
+      <UniqueIdentifier>{66a3658d-5b97-120d-184a-29419ba3028b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\AgeLoader">
+      <UniqueIdentifier>{4c69fdf6-2540-014d-4e64-a3ecf294b15f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\BuildingTypeLoader">
+      <UniqueIdentifier>{9a0971e8-bb5a-74e6-0769-518c3100652d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\CountrySetupLoader">
+      <UniqueIdentifier>{e51d2e8f-ab10-91e0-8689-881ddebbf3be}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\DefaultMapParser">
+      <UniqueIdentifier>{07ff2bbe-fa04-9897-b37b-3c7c9bf45951}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\EU5CultureLoader">
+      <UniqueIdentifier>{2c51d340-eda2-b9c6-cd0c-6a63955de81d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\EU5LocalizationLoader">
+      <UniqueIdentifier>{c80c23a5-bc07-894b-38dd-05490e51bb9f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\EU5NamedColorLoader">
+      <UniqueIdentifier>{a4847460-33a9-3ec1-4970-99a0b6371723}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\EU5ReligionLoader">
+      <UniqueIdentifier>{7624055a-805b-cb13-f2c5-c013ffa9cc29}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\LocationTemplateLoader">
+      <UniqueIdentifier>{c0753944-4cd5-49a5-b977-a47212f3024b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\VanillaSetupLoader">
+      <UniqueIdentifier>{33b287cf-231d-43ff-5bef-23dfe44066c0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\LocationManager">
+      <UniqueIdentifier>{37df6e00-d441-e315-892e-e2509241960a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\RegionManager">
+      <UniqueIdentifier>{6656f88e-6282-f9b8-8f7b-6cd2163e1cb2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Helpers">
+      <UniqueIdentifier>{f61d0e0e-e465-b97f-318d-baa43a968e5e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers">
+      <UniqueIdentifier>{0c3decfe-6f2b-6099-3f9e-580553c2bc67}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ArtMapper">
+      <UniqueIdentifier>{ea1b51bb-f8a8-573b-d13a-ba757214b0a3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\BuildingMapper">
+      <UniqueIdentifier>{533cc1a5-7744-8ba3-2c68-f6eae8b56884}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CountryRankMapper">
+      <UniqueIdentifier>{74024e38-0336-3285-caf5-0547e9b141ad}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CountryTemplateMapper">
+      <UniqueIdentifier>{c6ed456a-29fc-a894-27b1-5116958d148a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\CultureMapper">
+      <UniqueIdentifier>{16aef298-cddb-7c28-287c-537589ea9511}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\DevWeightsMapper">
+      <UniqueIdentifier>{bd02c7c4-2c06-91f6-fa70-52f5ff7ad74a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\GovernmentMapper">
+      <UniqueIdentifier>{4ef24de3-30f3-606a-4821-294b0f896aaa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\HeritageMapper">
+      <UniqueIdentifier>{201b4c9d-e9df-6ef0-7a2e-6e7709d3ff08}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\IAmHreMapper">
+      <UniqueIdentifier>{b7c6a548-689e-ec3b-37b4-443540730197}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\LanguageMapper">
+      <UniqueIdentifier>{250f0f61-f46a-6295-9111-00f29ef32cce}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\LocationRankMapper">
+      <UniqueIdentifier>{b12a171e-1b77-75c5-cb0e-e602595a0f42}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ProvinceMapper">
+      <UniqueIdentifier>{340c0a22-2f96-8640-9652-d67d506c3791}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\RelationMapper">
+      <UniqueIdentifier>{235c0f7f-9678-a89c-d852-802fb016483f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ReligionGroupMapper">
+      <UniqueIdentifier>{fae0cf48-8f3e-7050-6dc1-667e461f43d4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ReligionMapper">
+      <UniqueIdentifier>{a65b3ef8-b675-ec2b-9911-c49912f414d4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\ShatterEmpiresMapper">
+      <UniqueIdentifier>{5f1c375c-b91a-07ee-3b1c-700dd9a7dcc7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\StartDateMapper">
+      <UniqueIdentifier>{65c4dcb4-4b9d-d488-370d-55cc9e75c1df}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\SuccessionMapper">
+      <UniqueIdentifier>{c3265b07-1813-7353-f1b0-4a3f1975520a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\TitleTagMapper">
+      <UniqueIdentifier>{cbc1a36f-0cc1-e1c3-5e02-8bd30b342e3a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\TraitMapper">
+      <UniqueIdentifier>{ed454a45-b674-f6cc-cb29-d4866fd6f9b7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Mappers\VassalSplitoffMapper">
+      <UniqueIdentifier>{667ffe4a-b115-8d30-0a70-1f2f32ab556d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output">
+      <UniqueIdentifier>{691da59f-da30-f129-8f8a-854d100689bb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outCharacters">
+      <UniqueIdentifier>{f2e1d835-2426-06ee-8b6f-29003132b97a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outCoatsOfArms">
+      <UniqueIdentifier>{7b151ffc-abdc-e699-53de-8ee247b60dd2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outCountries">
+      <UniqueIdentifier>{f3c71918-6fd1-bbb5-1302-f5e3aa1c48c0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outCultures">
+      <UniqueIdentifier>{70554bc8-1e07-5f51-fb01-50daacbd30ce}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outDiplomacy">
+      <UniqueIdentifier>{b7825e5d-6fc3-3df8-ca2c-9a1305200130}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outLocalizations">
+      <UniqueIdentifier>{d9a83b2b-eeb5-0226-f1ef-e54f355b54a7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outLocations">
+      <UniqueIdentifier>{cd78eced-8e29-9925-0477-d14927745b6b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outMetadataFile">
+      <UniqueIdentifier>{1a7159f3-90ba-1277-9e9e-e5112fb935db}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outSetup">
+      <UniqueIdentifier>{3bbfab2d-b9e7-606a-b8c1-62b60f61eb18}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Output\outVanilla">
+      <UniqueIdentifier>{0a2f7072-bb89-95a1-888e-bf0d6004f614}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3ToEU5Converter.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ArtifactManager\ArtifactManager.cpp">
+      <Filter>CK3World\ArtifactManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CharacterDomain.cpp">
+      <Filter>CK3World\CharacterManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3Character.cpp">
+      <Filter>CK3World\CharacterManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3CharacterManager.cpp">
+      <Filter>CK3World\CharacterManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3CoatOfArms.cpp">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3CoatOfArmsManager.cpp">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3Emblem.cpp">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3EmblemInstance.cpp">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ConfederationManager\Confederation.cpp">
+      <Filter>CK3World\ConfederationManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ConfederationManager\ConfederationManager.cpp">
+      <Filter>CK3World\ConfederationManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CountyManager\CountyDetail.cpp">
+      <Filter>CK3World\CountyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CountyManager\CountyManager.cpp">
+      <Filter>CK3World\CountyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CultureManager\CK3Culture.cpp">
+      <Filter>CK3World\CultureManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CultureManager\CK3CultureManager.cpp">
+      <Filter>CK3World\CultureManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3Dynasty.cpp">
+      <Filter>CK3World\DynastyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3DynastyManager.cpp">
+      <Filter>CK3World\DynastyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3House.cpp">
+      <Filter>CK3World\DynastyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3LocalizationLoader\CK3LocalizationLoader.cpp">
+      <Filter>CK3World\Loaders\CK3LocalizationLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3NamedColorLoader\CK3NamedColorLoader.cpp">
+      <Filter>CK3World\Loaders\CK3NamedColorLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3TraitLoader\CK3TraitLoader.cpp">
+      <Filter>CK3World\Loaders\CK3TraitLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseNameLoader.cpp">
+      <Filter>CK3World\Loaders\HouseNameLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitle.cpp">
+      <Filter>CK3World\Loaders\LandedTitlesLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.cpp">
+      <Filter>CK3World\Loaders\LandedTitlesLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameListLoader.cpp">
+      <Filter>CK3World\Loaders\NameListLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.cpp">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.cpp">
+      <Filter>CK3World\ProvinceManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3ProvinceManager.cpp">
+      <Filter>CK3World\ProvinceManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Faith.cpp">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Religion.cpp">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3ReligionManager.cpp">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Rite.cpp">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\TitleManager\Title.cpp">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\TitleManager\TitleManager.cpp">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3VariableManager.cpp">
+      <Filter>CK3World\VariableManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\World.cpp">
+      <Filter>CK3World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Configuration\Configuration.cpp">
+      <Filter>Configuration</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\ArmyManager\ArmyManager.cpp">
+      <Filter>EU5World\ArmyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\ArtManager\ArtManager.cpp">
+      <Filter>EU5World\ArtManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.cpp">
+      <Filter>EU5World\CharacterManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.cpp">
+      <Filter>EU5World\CoatOfArmsManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.cpp">
+      <Filter>EU5World\CountryManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CultureManager\EU5CultureManager.cpp">
+      <Filter>EU5World\CultureManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.cpp">
+      <Filter>EU5World\DevelopmentManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\DiplomacyManager\DiplomacyManager.cpp">
+      <Filter>EU5World\DiplomacyManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.cpp">
+      <Filter>EU5World\DiscoveryManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\EU5World.cpp">
+      <Filter>EU5World</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.cpp">
+      <Filter>EU5World\Loaders\AgeLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.cpp">
+      <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\LocationPotential.cpp">
+      <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.cpp">
+      <Filter>EU5World\Loaders\CountrySetupLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetupLoader.cpp">
+      <Filter>EU5World\Loaders\CountrySetupLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\DefaultMapParser\DefaultMapParser.cpp">
+      <Filter>EU5World\Loaders\DefaultMapParser</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureLoader.cpp">
+      <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureParser.cpp">
+      <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\LanguageParser.cpp">
+      <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5LocalizationLoader\EU5LocalizationLoader.cpp">
+      <Filter>EU5World\Loaders\EU5LocalizationLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5NamedColorLoader\NamedColorLoader.cpp">
+      <Filter>EU5World\Loaders\EU5NamedColorLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionEntry.cpp">
+      <Filter>EU5World\Loaders\EU5ReligionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionLoader.cpp">
+      <Filter>EU5World\Loaders\EU5ReligionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\LocationTemplateLoader\LocationTemplateLoader.cpp">
+      <Filter>EU5World\Loaders\LocationTemplateLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaBlock.cpp">
+      <Filter>EU5World\Loaders\VanillaSetupLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaCountry.cpp">
+      <Filter>EU5World\Loaders\VanillaSetupLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaSetupLoader.cpp">
+      <Filter>EU5World\Loaders\VanillaSetupLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\LocationManager\EU5Location.cpp">
+      <Filter>EU5World\LocationManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\LocationManager\LocationManager.cpp">
+      <Filter>EU5World\LocationManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Area.cpp">
+      <Filter>EU5World\RegionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Continent.cpp">
+      <Filter>EU5World\RegionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Province.cpp">
+      <Filter>EU5World\RegionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Region.cpp">
+      <Filter>EU5World\RegionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\RegionManager.cpp">
+      <Filter>EU5World\RegionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\SuperRegion.cpp">
+      <Filter>EU5World\RegionManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ArtMapper\ArtMapper.cpp">
+      <Filter>Mappers\ArtMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.cpp">
+      <Filter>Mappers\BuildingMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapping.cpp">
+      <Filter>Mappers\BuildingMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.cpp">
+      <Filter>Mappers\CountryRankMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapper.cpp">
+      <Filter>Mappers\CountryTemplateMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapping.cpp">
+      <Filter>Mappers\CountryTemplateMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMapper.cpp">
+      <Filter>Mappers\CultureMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMappingRule.cpp">
+      <Filter>Mappers\CultureMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\DevWeightsMapper\DevWeightsMapper.cpp">
+      <Filter>Mappers\DevWeightsMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\GovernmentMapper\GovernmentMapper.cpp">
+      <Filter>Mappers\GovernmentMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\GovernmentMapper\GovernmentMapping.cpp">
+      <Filter>Mappers\GovernmentMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\HeritageMapper\HeritageMapper.cpp">
+      <Filter>Mappers\HeritageMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\HeritageMapper\HeritageMapping.cpp">
+      <Filter>Mappers\HeritageMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\IAmHreMapper\IAmHreMapper.cpp">
+      <Filter>Mappers\IAmHreMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapper.cpp">
+      <Filter>Mappers\LanguageMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapping.cpp">
+      <Filter>Mappers\LanguageMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapper.cpp">
+      <Filter>Mappers\LocationRankMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapping.cpp">
+      <Filter>Mappers\LocationRankMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapper.cpp">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapping.cpp">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.cpp">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapper.cpp">
+      <Filter>Mappers\RelationMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapping.cpp">
+      <Filter>Mappers\RelationMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapper.cpp">
+      <Filter>Mappers\ReligionGroupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapping.cpp">
+      <Filter>Mappers\ReligionGroupMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapper.cpp">
+      <Filter>Mappers\ReligionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapping.cpp">
+      <Filter>Mappers\ReligionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ShatterEmpiresMapper\ShatterEmpiresMapper.cpp">
+      <Filter>Mappers\ShatterEmpiresMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\StartDateMapper\StartDateMapper.cpp">
+      <Filter>Mappers\StartDateMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\SuccessionMapper\SuccessionMapper.cpp">
+      <Filter>Mappers\SuccessionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\SuccessionMapper\SuccessionMapping.cpp">
+      <Filter>Mappers\SuccessionMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\TitleTagMapper\TitleTagMapper.cpp">
+      <Filter>Mappers\TitleTagMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\TitleTagMapper\TitleTagMapping.cpp">
+      <Filter>Mappers\TitleTagMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\TraitMapper\TraitMapper.cpp">
+      <Filter>Mappers\TraitMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\VassalSplitoffMapper\VassalSplitoffMapper.cpp">
+      <Filter>Mappers\VassalSplitoffMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outCharacters\outCharacters.cpp">
+      <Filter>Output\outCharacters</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outCoatsOfArms\outCoatsOfArms.cpp">
+      <Filter>Output\outCoatsOfArms</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outCountries\outCountries.cpp">
+      <Filter>Output\outCountries</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outCultures\outCultures.cpp">
+      <Filter>Output\outCultures</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outDiplomacy\outDiplomacy.cpp">
+      <Filter>Output\outDiplomacy</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outLocalizations\outLocalizations.cpp">
+      <Filter>Output\outLocalizations</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outLocations\outLocations.cpp">
+      <Filter>Output\outLocations</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outMetadataFile\outMetadataFile.cpp">
+      <Filter>Output\outMetadataFile</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outSetup\outSetup.cpp">
+      <Filter>Output\outSetup</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outVanilla\outVanilla.cpp">
+      <Filter>Output\outVanilla</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outWorld.cpp">
+      <Filter>Output</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3ToEU5Converter.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ArtifactManager\ArtifactManager.h">
+      <Filter>CK3World\ArtifactManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CharacterDomain.h">
+      <Filter>CK3World\CharacterManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3Character.h">
+      <Filter>CK3World\CharacterManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3CharacterManager.h">
+      <Filter>CK3World\CharacterManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3CoatOfArms.h">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3CoatOfArmsManager.h">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3Emblem.h">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3EmblemInstance.h">
+      <Filter>CK3World\CoatOfArmsManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ConfederationManager\Confederation.h">
+      <Filter>CK3World\ConfederationManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ConfederationManager\ConfederationManager.h">
+      <Filter>CK3World\ConfederationManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CountyManager\CountyDetail.h">
+      <Filter>CK3World\CountyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CountyManager\CountyManager.h">
+      <Filter>CK3World\CountyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CultureManager\CK3Culture.h">
+      <Filter>CK3World\CultureManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CultureManager\CK3CultureManager.h">
+      <Filter>CK3World\CultureManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3Dynasty.h">
+      <Filter>CK3World\DynastyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3DynastyManager.h">
+      <Filter>CK3World\DynastyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3House.h">
+      <Filter>CK3World\DynastyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3LocalizationLoader\CK3LocalizationLoader.h">
+      <Filter>CK3World\Loaders\CK3LocalizationLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3NamedColorLoader\CK3NamedColorLoader.h">
+      <Filter>CK3World\Loaders\CK3NamedColorLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3TraitLoader\CK3TraitLoader.h">
+      <Filter>CK3World\Loaders\CK3TraitLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseNameLoader.h">
+      <Filter>CK3World\Loaders\HouseNameLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitle.h">
+      <Filter>CK3World\Loaders\LandedTitlesLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.h">
+      <Filter>CK3World\Loaders\LandedTitlesLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameListLoader.h">
+      <Filter>CK3World\Loaders\NameListLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.h">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.h">
+      <Filter>CK3World\ProvinceManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3ProvinceManager.h">
+      <Filter>CK3World\ProvinceManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Faith.h">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Religion.h">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3ReligionManager.h">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Rite.h">
+      <Filter>CK3World\ReligionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\TitleManager\Title.h">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\TitleManager\TitleManager.h">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3VariableManager.h">
+      <Filter>CK3World\VariableManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\World.h">
+      <Filter>CK3World</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Configuration\Configuration.h">
+      <Filter>Configuration</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\ArmyManager\ArmyManager.h">
+      <Filter>EU5World\ArmyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\ArtManager\ArtManager.h">
+      <Filter>EU5World\ArtManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.h">
+      <Filter>EU5World\CharacterManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\EU5Character.h">
+      <Filter>EU5World\CharacterManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.h">
+      <Filter>EU5World\CoatOfArmsManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.h">
+      <Filter>EU5World\CountryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\EU5Country.h">
+      <Filter>EU5World\CountryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CultureManager\EU5CultureManager.h">
+      <Filter>EU5World\CultureManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.h">
+      <Filter>EU5World\DevelopmentManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiplomacyManager\DiplomacyManager.h">
+      <Filter>EU5World\DiplomacyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiplomacyManager\EU5Agreement.h">
+      <Filter>EU5World\DiplomacyManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\Discovery.h">
+      <Filter>EU5World\DiscoveryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.h">
+      <Filter>EU5World\DiscoveryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\EU5World.h">
+      <Filter>EU5World</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.h">
+      <Filter>EU5World\Loaders\AgeLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.h">
+      <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\LocationPotential.h">
+      <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.h">
+      <Filter>EU5World\Loaders\CountrySetupLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetupLoader.h">
+      <Filter>EU5World\Loaders\CountrySetupLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\DefaultMapParser\DefaultMapParser.h">
+      <Filter>EU5World\Loaders\DefaultMapParser</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureLoader.h">
+      <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureParser.h">
+      <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\LanguageParser.h">
+      <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5LocalizationLoader\EU5LocalizationLoader.h">
+      <Filter>EU5World\Loaders\EU5LocalizationLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5NamedColorLoader\NamedColorLoader.h">
+      <Filter>EU5World\Loaders\EU5NamedColorLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\Religion.h">
+      <Filter>EU5World\Loaders\EU5ReligionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionEntry.h">
+      <Filter>EU5World\Loaders\EU5ReligionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionLoader.h">
+      <Filter>EU5World\Loaders\EU5ReligionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\LocationTemplateLoader\LocationTemplateLoader.h">
+      <Filter>EU5World\Loaders\LocationTemplateLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaBlock.h">
+      <Filter>EU5World\Loaders\VanillaSetupLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaCountry.h">
+      <Filter>EU5World\Loaders\VanillaSetupLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaSetupLoader.h">
+      <Filter>EU5World\Loaders\VanillaSetupLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\LocationManager\EU5Location.h">
+      <Filter>EU5World\LocationManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\LocationManager\LocationManager.h">
+      <Filter>EU5World\LocationManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Area.h">
+      <Filter>EU5World\RegionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Continent.h">
+      <Filter>EU5World\RegionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Province.h">
+      <Filter>EU5World\RegionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Region.h">
+      <Filter>EU5World\RegionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\RegionManager.h">
+      <Filter>EU5World\RegionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\SuperRegion.h">
+      <Filter>EU5World\RegionManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Helpers\rakaly.h">
+      <Filter>Helpers</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ArtMapper\ArtMapper.h">
+      <Filter>Mappers\ArtMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.h">
+      <Filter>Mappers\BuildingMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapping.h">
+      <Filter>Mappers\BuildingMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.h">
+      <Filter>Mappers\CountryRankMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapper.h">
+      <Filter>Mappers\CountryTemplateMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapping.h">
+      <Filter>Mappers\CountryTemplateMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMapper.h">
+      <Filter>Mappers\CultureMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMappingRule.h">
+      <Filter>Mappers\CultureMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\DevWeightsMapper\DevWeightsMapper.h">
+      <Filter>Mappers\DevWeightsMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\GovernmentMapper\GovernmentMapper.h">
+      <Filter>Mappers\GovernmentMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\GovernmentMapper\GovernmentMapping.h">
+      <Filter>Mappers\GovernmentMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\HeritageMapper\HeritageMapper.h">
+      <Filter>Mappers\HeritageMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\HeritageMapper\HeritageMapping.h">
+      <Filter>Mappers\HeritageMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\IAmHreMapper\IAmHreMapper.h">
+      <Filter>Mappers\IAmHreMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapper.h">
+      <Filter>Mappers\LanguageMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapping.h">
+      <Filter>Mappers\LanguageMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapper.h">
+      <Filter>Mappers\LocationRankMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapping.h">
+      <Filter>Mappers\LocationRankMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapper.h">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapping.h">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.h">
+      <Filter>Mappers\ProvinceMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapper.h">
+      <Filter>Mappers\RelationMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapping.h">
+      <Filter>Mappers\RelationMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapper.h">
+      <Filter>Mappers\ReligionGroupMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapping.h">
+      <Filter>Mappers\ReligionGroupMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapper.h">
+      <Filter>Mappers\ReligionMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapping.h">
+      <Filter>Mappers\ReligionMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ShatterEmpiresMapper\ShatterEmpiresMapper.h">
+      <Filter>Mappers\ShatterEmpiresMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\StartDateMapper\StartDateMapper.h">
+      <Filter>Mappers\StartDateMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\SuccessionMapper\SuccessionMapper.h">
+      <Filter>Mappers\SuccessionMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\SuccessionMapper\SuccessionMapping.h">
+      <Filter>Mappers\SuccessionMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\TitleTagMapper\TitleTagMapper.h">
+      <Filter>Mappers\TitleTagMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\TitleTagMapper\TitleTagMapping.h">
+      <Filter>Mappers\TitleTagMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\TraitMapper\TraitMapper.h">
+      <Filter>Mappers\TraitMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\VassalSplitoffMapper\VassalSplitoffMapper.h">
+      <Filter>Mappers\VassalSplitoffMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outCharacters\outCharacters.h">
+      <Filter>Output\outCharacters</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outCoatsOfArms\outCoatsOfArms.h">
+      <Filter>Output\outCoatsOfArms</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outCountries\outCountries.h">
+      <Filter>Output\outCountries</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outCultures\outCultures.h">
+      <Filter>Output\outCultures</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outDiplomacy\outDiplomacy.h">
+      <Filter>Output\outDiplomacy</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outFile.h">
+      <Filter>Output</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outLocalizations\outLocalizations.h">
+      <Filter>Output\outLocalizations</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outLocations\outLocations.h">
+      <Filter>Output\outLocations</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outMetadataFile\outMetadataFile.h">
+      <Filter>Output\outMetadataFile</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outSetup\outSetup.h">
+      <Filter>Output\outSetup</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outVanilla\outVanilla.h">
+      <Filter>Output\outVanilla</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outWorld.h">
+      <Filter>Output</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

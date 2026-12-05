@@ -1,0 +1,102 @@
+#ifndef EU5_VANILLA_SETUP_LOADER_H
+#define EU5_VANILLA_SETUP_LOADER_H
+#include "ModLoader/ModFilesystem.h"
+#include "VanillaBlock.h"
+#include "VanillaCountry.h"
+#include <map>
+#include <set>
+#include <vector>
+
+/* EU5 starts the world from main_menu/setup/1337, one file per topic. CK3's map covers the Old World; the Americas, much of Africa,
+ * Siberia and Oceania it does not. There, vanilla stays as it is, so we load the vanilla setup, cut out every location CK3 takes
+ * over, and write back what's left together with what we converted.
+ *
+ * Files that only talk about locations (markets, roads, institutions, diseases...) we don't load at all: our setup includes
+ * them as they are. Files that talk about countries and characters we load here, so we can drop what belongs to countries that
+ * are gone.
+ */
+
+namespace EU5
+{
+class VanillaSetupLoader
+{
+  public:
+	VanillaSetupLoader() = default;
+
+	void loadVanillaSetup(const commonItems::ModFilesystem& modFS, const std::string& setupFolder = "main_menu/setup/1337");
+
+	// for testing
+	void loadCountries(std::istream& theStream);
+	void loadCharacters(std::istream& theStream);
+	void loadPops(std::istream& theStream);
+	void loadCitiesAndBuildings(std::istream& theStream);
+	void loadDiplomacy(std::istream& theStream);
+	void loadInternationalOrganizations(std::istream& theStream);
+	void loadColonies(std::istream& theStream);
+	void loadArmies(std::istream& theStream);
+	void loadReligiousBuildings(std::istream& theStream);
+	void loadDevelopment(std::istream& theStream);
+	void loadArt(std::istream& theStream);
+	void loadWars(std::istream& theStream);
+	void loadOpinions(std::istream& theStream);
+	void loadRivals(std::istream& theStream);
+	void loadAreaPreferences(std::istream& theStream);
+	void loadAIPersonalities(std::istream& theStream);
+
+	[[nodiscard]] const auto& getCountries() const { return countries; }
+	[[nodiscard]] auto& getCountries() { return countries; }
+	[[nodiscard]] const auto& getAbsentCountries() const { return absentCountries; }			// Lost all their land to CK3. Tag -> what is left.
+	[[nodiscard]] const auto& getCharacters() const { return characters; }						// in file order, parents before children
+	[[nodiscard]] const auto& getPops() const { return pops; }										// location -> define_pop block
+	[[nodiscard]] const auto& getLocationSetups() const { return locationSetups; }			// location -> rank, town_setup, prosperity
+	[[nodiscard]] const auto& getBuildings() const { return buildings; }							// building type -> { tag level location }
+	[[nodiscard]] const auto& getReligiousBuildings() const { return religiousBuildings; } // building_manager: seats of cardinals and such
+	[[nodiscard]] const auto& getDiplomacy() const { return diplomacy; }							// dependency/opinion/rival... -> { first second ... }
+	[[nodiscard]] const auto& getInternationalOrganizations() const { return internationalOrganizations; }
+	[[nodiscard]] const auto& getColonies() const { return colonies; }		 // province -> { tag category reason }
+	[[nodiscard]] const auto& getArmies() const { return armies; }				 // army/levy/navy -> { country location ... }
+	[[nodiscard]] const auto& getDevelopment() const { return development; } // the development = { ... } formula
+	[[nodiscard]] const auto& getReligions() const { return religions; }		 // religion -> { timed_modifier saint ... }
+	[[nodiscard]] const auto& getArt() const { return art; }						 // painting/regalia... -> { location artist ... }
+	[[nodiscard]] const auto& getWars() const { return wars; }
+	[[nodiscard]] const auto& getOpinions() const { return opinions; }
+	[[nodiscard]] const auto& getRivals() const { return rivals; }
+	[[nodiscard]] const auto& getAreaPreferences() const { return areaPreferences; } // tag -> { area_preferences = { ... } }
+	[[nodiscard]] const auto& getAIPersonalities() const { return aiPersonalities; } // tag -> { ai_personality = ... }
+
+	// Cuts out every location CK3 took over and every country that is gone with them, or whose tag we reuse for a CK3 realm. Then
+	// everything that talks about those countries: their characters, buildings, relations, organizations, armies. What is left is
+	// vanilla as it stands outside CK3's map. Returns the tags that survived.
+	std::set<std::string> filterSetup(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags);
+
+  private:
+	void filterCharacters(const std::set<std::string>& keptTags);
+
+	void loadFile(const commonItems::ModFilesystem& modFS,
+		 const std::string& setupFolder,
+		 const std::string& fileName,
+		 void (VanillaSetupLoader::*loader)(std::istream&));
+
+	std::map<std::string, VanillaCountry> countries;
+	std::map<std::string, VanillaCountry> absentCountries;
+	std::vector<std::pair<std::string, VanillaBlock>> characters;
+	std::map<std::string, VanillaBlock> pops;
+	std::map<std::string, VanillaBlock> locationSetups;
+	std::vector<std::pair<std::string, VanillaBlock>> buildings;
+	std::vector<std::pair<std::string, VanillaBlock>> religiousBuildings;
+	std::vector<std::pair<std::string, VanillaBlock>> diplomacy;
+	std::vector<VanillaBlock> internationalOrganizations;
+	std::vector<std::pair<std::string, VanillaBlock>> colonies;
+	std::vector<std::pair<std::string, VanillaBlock>> armies;
+	VanillaBlock development;
+	std::vector<std::pair<std::string, VanillaBlock>> religions;
+	std::vector<std::pair<std::string, VanillaBlock>> art;
+	std::vector<std::pair<std::string, VanillaBlock>> wars;
+	std::vector<std::pair<std::string, VanillaBlock>> opinions;
+	std::vector<std::pair<std::string, VanillaBlock>> rivals;
+	std::map<std::string, VanillaBlock> areaPreferences;
+	std::map<std::string, VanillaBlock> aiPersonalities;
+};
+} // namespace EU5
+
+#endif // EU5_VANILLA_SETUP_LOADER_H

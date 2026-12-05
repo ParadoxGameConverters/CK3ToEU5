@@ -1,0 +1,382 @@
+#include "CountryManager.h"
+#include "CharacterManager/CK3Character.h"
+#include "CultureManager/CK3Culture.h"
+#include "DynastyManager/CK3Dynasty.h"
+#include "DynastyManager/CK3House.h"
+#include "LandedTitlesLoader/LandedTitle.h"
+#include "Log.h"
+#include "ProvinceManager/CK3Province.h"
+#include "ReligionManager/CK3Faith.h"
+#include "ReligionManager/CK3Rite.h"
+#include "TitleManager/Title.h"
+#include <algorithm>
+#include <ranges>
+
+namespace
+{
+const std::set<std::string> genderLaws{"male_only_law", "male_preference_law", "equal_law", "female_preference_law", "female_only_law"};
+}
+
+void EU5::CountryManager::importCK3Realms(const std::map<std::string, std::shared_ptr<CK3::Title>>& independentTitles,
+	 mappers::TitleTagMapper& titleTagMapper,
+	 const mappers::ProvinceMapper& provinceMapper)
+{
+	Log(LogLevel::Info) << "-> Making countries of CK3's realms.";
+	for (const auto& [name, title]: independentTitles)
+	{
+		if (!title || title->getOwnedDFCounties().empty())
+			continue; // Titular, or a landless adventurer. Neither has a place on EU5's map.
+
+		const auto& capital = getCapitalLocation(*title, provinceMapper);
+		std::string englishName;
+		if (const auto& nameItr = title->getLocalizedNames().find("english"); nameItr != title->getLocalizedNames().end())
+			englishName = nameItr->second;
+		const auto& tag = titleTagMapper.getTagForTitle(name, capital.value_or(""), englishName);
+		if (!tag)
+		{
+			Log(LogLevel::Warning) << "No tag for " << name << ". It will not be a country.";
+			continue;
+		}
+		if (countries.contains(*tag))
+		{
+			Log(LogLevel::Warning) << name << " got " << *tag << ", which " << countries.at(*tag)->getSourceTitle()->getName() << " already has. Skipping it.";
+			continue;
+		}
+		const auto country = std::make_shared<Country>(*tag);
+		country->setSourceTitle(title);
+		countries.emplace(*tag, country);
+		if (capital)
+			wantedCapitals.emplace(*tag, *capital);
+	}
+	Log(LogLevel::Info) << "<> " << countries.size() << " realms made countries.";
+}
+
+std::optional<std::string> EU5::CountryManager::getCapitalLocation(const CK3::Title& title, const mappers::ProvinceMapper& provinceMapper)
+{
+	// The capital county's capital barony, or any barony of it that lands somewhere.
+	const auto& county = title.getCapital();
+	if (!county)
+		return std::nullopt;
+	std::optional<std::string> fallback;
+	for (const auto& barony: county->getDJVassals() | std::views::values)
+	{
+		if (!barony || !barony->getProvince())
+			continue;
+		const auto& locations = provinceMapper.getEU5Locations(barony->getProvince()->getID());
+		if (locations.empty())
+			continue;
+		if (barony->isCountyCapitalBarony())
+			return locations.front();
+		if (!fallback)
+			fallback = locations.front();
+	}
+	return fallback;
+}
+
+void EU5::CountryManager::dropLandless()
+{
+	// A count whose county went to someone else's location, or onto wasteland. Expected, and nothing anyone can act on.
+	const auto dropped = std::erase_if(countries, [](const auto& country) {
+		if (!country.second->getLocations().empty())
+			return false;
+		Log(LogLevel::Debug) << country.first << " (" << country.second->getSourceTitle()->getName() << ") got no location in the end.";
+		return true;
+	});
+	if (dropped > 0)
+		Log(LogLevel::Info) << "<> " << dropped << " realms got no location in the end and will not be countries.";
+}
+
+std::set<std::string> EU5::CountryManager::getTags() const
+{
+	const auto& tags = countries | std::views::keys;
+	return {tags.begin(), tags.end()};
+}
+
+std::set<std::string> EU5::CountryManager::getCapitals() const
+{
+	std::set<std::string> capitals;
+	for (const auto& country: countries | std::views::values)
+		if (!country->getDetails().capital.empty())
+			capitals.emplace(country->getDetails().capital);
+	return capitals;
+}
+
+std::string EU5::CountryManager::pickCapital(const std::string& wantedCapital, const std::set<std::string>& ownedLocations)
+{
+	if (ownedLocations.contains(wantedCapital))
+		return wantedCapital;
+	if (ownedLocations.empty())
+		return {};
+	return *ownedLocations.begin();
+}
+
+std::optional<std::string> EU5::CountryManager::pickHeirSelection(const std::set<std::string>& laws, const mappers::SuccessionMapper& successionMapper)
+{
+	std::string genderLaw;
+	for (const auto& law: laws)
+		if (genderLaws.contains(law))
+			genderLaw = law;
+	for (const auto& law: laws)
+		if (!genderLaws.contains(law))
+			if (const auto& match = successionMapper.getHeirSelection(law, genderLaw))
+				return match;
+	return std::nullopt;
+}
+
+std::string EU5::CountryManager::getTier(const CK3::Title& title)
+{
+	switch (title.getLevel())
+	{
+		case CK3::LEVEL::BARONY:
+			return "barony";
+		case CK3::LEVEL::COUNTY:
+			return "county";
+		case CK3::LEVEL::DUCHY:
+			return "duchy";
+		case CK3::LEVEL::KINGDOM:
+			return "kingdom";
+		case CK3::LEVEL::EMPIRE:
+			return "empire";
+		case CK3::LEVEL::HEGEMONY:
+			return "hegemony";
+	}
+	return "county";
+}
+
+void EU5::CountryManager::convertCountries(const LocationManager& locationManager,
+	 const mappers::CountryRankMapper& countryRankMapper,
+	 const mappers::GovernmentMapper& governmentMapper,
+	 const mappers::SuccessionMapper& successionMapper,
+	 CultureManager& cultureManager,
+	 const RegionManager& regionManager)
+{
+	Log(LogLevel::Info) << "-> Dressing up the countries.";
+	for (const auto& [tag, country]: countries)
+	{
+		const auto& title = country->getSourceTitle();
+		auto& details = country->getDetails();
+		details.capital = pickCapital(wantedCapitals.contains(tag) ? wantedCapitals.at(tag) : std::string(), country->getLocations());
+		details.rank = countryRankMapper.getEU5CountryRank(getTier(*title)).value_or("rank_county");
+		details.color = title->getColor();
+
+		const auto& government = governmentMapper.matchGovernment(title->getHolderGovernment(), title->getName());
+		if (government)
+		{
+			details.governmentType = government->getEU5GovernmentType();
+			details.reforms.insert(government->getReforms().begin(), government->getReforms().end());
+			details.heirSelection = government->getHeirSelection().value_or("");
+		}
+		else
+			Log(LogLevel::Warning) << tag << ": no government for " << title->getName() << "'s " << title->getHolderGovernment() << ". EU5 will pick one.";
+		// The title's own succession law knows better than a default, unless the title's own government link says otherwise.
+		if (!government || !government->getCK3Title())
+			if (const auto& heirSelection = pickHeirSelection(title->getLaws(), successionMapper))
+				details.heirSelection = *heirSelection;
+
+		// The ruler's faith and culture are the country's. Failing that, its people's.
+		if (const auto& holder = title->getHolder())
+		{
+			if (const auto& rite = holder->getRite(); rite && rite->getFaith())
+				details.religion = cultureManager.matchReligion(*rite->getFaith()).value_or("");
+			if (const auto& culture = holder->getCulture(); culture && !details.capital.empty())
+				details.culture =
+					 cultureManager.matchCulture(*culture, details.religion, LocationManager::getGeography(details.capital, regionManager), tag).value_or("");
+		}
+		if ((details.culture.empty() || details.religion.empty()) && locationManager.getLocations().contains(details.capital))
+		{
+			const auto& pops = locationManager.getLocations().at(details.capital)->getPops();
+			const auto& biggest = std::ranges::max_element(pops, {}, &Pop::size);
+			if (biggest != pops.end())
+			{
+				if (details.culture.empty())
+					details.culture = biggest->culture;
+				if (details.religion.empty())
+					details.religion = biggest->religion;
+			}
+		}
+		if (details.culture.empty() || details.religion.empty())
+			Log(LogLevel::Warning) << tag << " (" << title->getName() << ") has no culture or no religion. EU5 will be upset.";
+		// Said outright: a template may bring a court language of its own (lithuanian_monarchy speaks Belarusian).
+		if (const auto& language = cultureManager.getCultureLanguage(details.culture))
+			details.courtLanguage = *language;
+
+		for (const auto& [language, name]: title->getLocalizedNames())
+			details.names.emplace(language, name);
+		for (const auto& [language, adjective]: title->getLocalizedAdjectives())
+			details.adjectives.emplace(language, adjective);
+	}
+	Log(LogLevel::Info) << "<> " << countries.size() << " countries dressed.";
+}
+
+void EU5::CountryManager::assignReligiousSchools(const std::map<std::string, VanillaCountry>& vanillaCountries,
+	 const std::map<std::string, std::string>& religions)
+{
+	std::map<std::string, std::pair<std::string, std::string>> vanillaSchools;
+	for (const auto& [tag, vanillaCountry]: vanillaCountries)
+	{
+		const auto& religionItr = religions.find(tag);
+		if (religionItr == religions.end())
+			continue;
+		for (const auto& [key, raw]: vanillaCountry.getItems())
+		{
+			if (key != "religious_school" || !raw.starts_with("= "))
+				continue;
+			for (const auto& location: vanillaCountry.getLocations())
+				vanillaSchools.emplace(location, std::pair{religionItr->second, raw.substr(2)});
+		}
+	}
+
+	auto count = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		auto& details = country->getDetails();
+		if (country->isVanilla() || details.religion.empty())
+			continue;
+		if (const auto& school = pickReligiousSchool(details.religion, details.capital, vanillaSchools))
+		{
+			details.religiousSchool = *school;
+			++count;
+		}
+	}
+	Log(LogLevel::Info) << "<> " << count << " countries follow a religious school.";
+}
+
+std::optional<std::string> EU5::CountryManager::pickReligiousSchool(const std::string& religion,
+	 const std::string& capital,
+	 const std::map<std::string, std::pair<std::string, std::string>>& vanillaSchools)
+{
+	if (const auto& capitalItr = vanillaSchools.find(capital); capitalItr != vanillaSchools.end() && capitalItr->second.first == religion)
+		return capitalItr->second.second;
+
+	std::map<std::string, int> followers;
+	for (const auto& [faith, school]: vanillaSchools | std::views::values)
+		if (faith == religion)
+			++followers[school];
+	if (followers.empty())
+		return std::nullopt;
+	return std::ranges::max_element(followers, {}, [](const auto& entry) {
+		return entry.second;
+	})->first;
+}
+
+EU5::Localizations EU5::CountryManager::getLocalizations() const
+{
+	Localizations localizations;
+	for (const auto& [tag, country]: countries)
+	{
+		if (!country->getDetails().names.empty())
+			localizations.emplace(tag, country->getDetails().names);
+		if (!country->getDetails().adjectives.empty())
+			localizations.emplace(tag + "_ADJ", country->getDetails().adjectives);
+	}
+	return localizations;
+}
+
+std::optional<std::pair<std::map<std::string, std::string>, std::map<std::string, std::string>>> EU5::CountryManager::getDynasticNames(const CK3::Title& title,
+	 const std::string& governmentType,
+	 const std::map<long long, std::shared_ptr<CK3::House>>& houses)
+{
+	// Titles whose own name outshines any dynasty's, as CK3ToEU4 has them.
+	static const std::set<std::string> exclusions =
+		 {"k_rum", "k_israel", "e_india", "e_ilkhanate", "e_persia", "e_mali", "k_mali", "k_ghana", "k_songhay", "e_hre", "e_roman_empire", "e_byzantium"};
+	if (governmentType != "monarchy" || exclusions.contains(title.getName()))
+		return std::nullopt;
+	// Kingdoms and empires; a hegemony (China, Rome) is bigger than any family.
+	if (title.getLevel() != CK3::LEVEL::KINGDOM && title.getLevel() != CK3::LEVEL::EMPIRE)
+		return std::nullopt;
+	if (!title.getLandedTitle() || !title.getLandedTitle()->canBeNamedAfterDynasty())
+		return std::nullopt;
+	const auto& holder = title.getHolder();
+	if (!holder || !holder->getHouse() || !holder->getHouse()->getDynasty() || !holder->getHouse()->getDynasty()->isGoodForRealmName())
+		return std::nullopt;
+
+	// The realm takes the dynasty's name, which is its first house's: the Ghaznavids, not the Vemulavada Ghaznavids.
+	auto house = holder->getHouse();
+	const auto dynastyID = house->getDynasty()->getID();
+	for (const auto& candidate: houses | std::views::values)
+		if (candidate && candidate->getDynasty() && candidate->getDynasty()->getID() == dynastyID)
+		{
+			house = candidate;
+			break;
+		}
+	const auto& houseNames = house->getLocalizedNames();
+	if (houseNames.empty())
+		return std::nullopt;
+	// A typed name full of CK3's link markup is no name for a realm.
+	for (const auto& name: houseNames | std::views::values)
+		if (name.empty() || name.find_first_of(":$[]!") != std::string::npos)
+			return std::nullopt;
+
+	// The Ottomans of the Ottoman realm: English names the realm in the plural; other languages keep the house's name.
+	auto names = houseNames;
+	if (const auto& englishItr = names.find("english"); englishItr != names.end() && !englishItr->second.ends_with('s'))
+		englishItr->second += "s";
+	return std::make_pair(names, houseNames);
+}
+
+void EU5::CountryManager::applyTemplates(const mappers::CountryTemplateMapper& templateMapper,
+	 const std::map<std::string, std::string>& religionGroups,
+	 const RegionManager& regionManager,
+	 const DefaultMapParser& defaultMapParser)
+{
+	auto templated = 0;
+	std::vector<std::string> untemplated;
+	for (const auto& [tag, country]: countries)
+	{
+		if (country->isVanilla() || country->getLocations().empty()) // Vanilla's keep their own; the landless aren't set up.
+			continue;
+		auto& details = country->getDetails();
+		const auto& profile = getTemplateProfile(*country, religionGroups, regionManager, defaultMapParser);
+		if (const auto& countryTemplate = templateMapper.getTemplate(profile))
+		{
+			details.includes = {*countryTemplate};
+			++templated;
+			continue;
+		}
+		untemplated.emplace_back(tag);
+		Log(LogLevel::Debug) << tag << " (" << profile.government << ", " << profile.religion << ", " << details.capital << ") fits no country template.";
+	}
+	Log(LogLevel::Info) << "<> " << templated << " countries take a vanilla setup template.";
+	if (!untemplated.empty())
+		Log(LogLevel::Warning)
+			 << untemplated.size()
+			 << " countries fit no link of country_template_map.txt and go without laws, parliament and societal values. The debug log names them.";
+}
+
+mappers::CountryProfile EU5::CountryManager::getTemplateProfile(const Country& country,
+	 const std::map<std::string, std::string>& religionGroups,
+	 const RegionManager& regionManager,
+	 const DefaultMapParser& defaultMapParser)
+{
+	const auto& details = country.getDetails();
+	mappers::CountryProfile profile;
+	profile.government = details.governmentType;
+	profile.religion = details.religion;
+	if (const auto& groupItr = religionGroups.find(details.religion); groupItr != religionGroups.end())
+		profile.religionGroup = groupItr->second;
+	if (!details.capital.empty())
+		profile.geography = LocationManager::getGeography(details.capital, regionManager);
+	profile.coastal = std::ranges::any_of(country.getLocations(), [&defaultMapParser](const std::string& location) {
+		return defaultMapParser.isCoastal(location);
+	});
+	return profile;
+}
+
+void EU5::CountryManager::applyDynasticNames(const std::map<long long, std::shared_ptr<CK3::House>>& houses)
+{
+	auto renamed = 0;
+	for (const auto& [tag, country]: countries)
+	{
+		const auto& title = country->getSourceTitle();
+		if (!title)
+			continue;
+		const auto& dynasticNames = getDynasticNames(*title, country->getDetails().governmentType, houses);
+		if (!dynasticNames)
+			continue;
+		Log(LogLevel::Debug) << tag << " (" << title->getName() << ") goes by its dynasty: " << dynasticNames->first.begin()->second;
+		country->getDetails().names = dynasticNames->first;
+		country->getDetails().adjectives = dynasticNames->second;
+		++renamed;
+	}
+	Log(LogLevel::Info) << "<> " << renamed << " realms go by their dynasty's name.";
+}

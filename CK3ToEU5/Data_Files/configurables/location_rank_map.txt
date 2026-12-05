@@ -1,0 +1,31 @@
+# CK3 holdings -> EU5 location rank.
+#
+# Usage:
+# link = { eu5 = <EU5 location_rank> [ck3 = <CK3 holding type>] [ck3 = ...] [min_buildings = <N>] [capital = yes] }
+#
+# - eu5: in_game/common/location_ranks (rural_settlement, town, city, megalopolis).
+# - ck3: holding type of the barony (castle_holding, city_holding, church_holding, tribal_holding, temple_citadel_holding,
+#   nomad_holding, herder_holding). No ck3 means any holding.
+# - min_buildings: sum of the barony's building levels (holding building included) must be at least this.
+# - min_prosperity: the prosperity of the barony's CK3 county (0-100) must be at least this.
+# - capital = yes: only the realm capital barony of a country matches.
+# - Capitals and the rest share EU5's own count of towns and cities in the converted land: past it, a wanted city becomes a town and a
+#   wanted town stays rural. Capitals go first, then the bigger wanted rank, then prosperity, then building levels.
+# - First match wins, so the bigger ranks go first. A link with no conditions at the end catches the rest.
+# - A CK3 barony may map to several EU5 locations; the converter gives the rank to the location the barony maps to first and
+#   leaves its siblings rural. (EU5's 1337 setup has ~1000 towns and cities; CK3 has 5000+ city holdings in its history.)
+#
+# Example: link = { eu5 = city ck3 = city_holding min_buildings = 30 }
+#
+# The numbers are a first guess: a fully built CK3 1.21 barony has 20-40 building levels. Calibrate on real saves.
+# Lines marked "# CHECK:" are guesses Ivo should look at.
+
+# Megalopolis is an EU5 late game thing. Nobody gets one at conversion.
+link = { eu5 = city capital = yes min_buildings = 20 } # CHECK
+link = { eu5 = city ck3 = city_holding min_buildings = 30 } # CHECK
+link = { eu5 = city ck3 = city_holding min_buildings = 20 min_prosperity = 60 } # CHECK: a thriving city needs fewer buildings
+link = { eu5 = town capital = yes }
+link = { eu5 = town ck3 = city_holding min_buildings = 12 } # CHECK
+link = { eu5 = town min_buildings = 12 min_prosperity = 60 } # CHECK: a thriving castle or temple town
+link = { eu5 = town ck3 = church_holding ck3 = temple_citadel_holding min_buildings = 20 } # CHECK: cathedral cities
+link = { eu5 = rural_settlement }

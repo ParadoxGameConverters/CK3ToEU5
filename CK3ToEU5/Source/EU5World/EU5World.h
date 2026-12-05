@@ -1,0 +1,131 @@
+#ifndef EU5_WORLD_H
+#define EU5_WORLD_H
+#include "AgeLoader/AgeLoader.h"
+#include "ArmyManager/ArmyManager.h"
+#include "ArtManager/ArtManager.h"
+#include "BuildingTypeLoader/BuildingTypeLoader.h"
+#include "CK3World/World.h"
+#include "CharacterManager/CharacterManager.h"
+#include "CharacterManager/EU5Character.h"
+#include "CoatOfArmsManager/CoatOfArmsManager.h"
+#include "Configuration.h"
+#include "CountryManager/CountryManager.h"
+#include "CountryManager/EU5Country.h"
+#include "CountrySetupLoader/CountrySetupLoader.h"
+#include "CultureManager/EU5CultureManager.h"
+#include "Date.h"
+#include "DefaultMapParser/DefaultMapParser.h"
+#include "DevelopmentManager/DevelopmentManager.h"
+#include "DiplomacyManager/DiplomacyManager.h"
+#include "DiplomacyManager/EU5Agreement.h"
+#include "DiscoveryManager/DiscoveryManager.h"
+#include "EU5CultureLoader/CultureLoader.h"
+#include "EU5LocalizationLoader/EU5LocalizationLoader.h"
+#include "EU5NamedColorLoader/NamedColorLoader.h"
+#include "EU5ReligionLoader/ReligionLoader.h"
+#include "LocationManager/EU5Location.h"
+#include "LocationManager/LocationManager.h"
+#include "LocationTemplateLoader/LocationTemplateLoader.h"
+#include "ModLoader/ModFilesystem.h"
+#include "RegionManager/RegionManager.h"
+#include "StartDateMapper/StartDateMapper.h"
+#include "VanillaSetupLoader/VanillaSetupLoader.h"
+
+/* The EU5 side. We load what EU5 has (map, cultures, religions, tags, the vanilla 1337 setup), then build countries, locations,
+ * characters and relations from the CK3 world on top of it. What CK3's map doesn't cover stays vanilla.
+ */
+
+namespace EU5
+{
+class World
+{
+  public:
+	World(const Configuration& configuration, const CK3::World& sourceWorld);
+
+	[[nodiscard]] const auto& getStartDate() const { return startDate; }
+	[[nodiscard]] const auto& getPlayerTag() const { return playerTag; }
+	[[nodiscard]] const auto& getCurrentAge() const { return currentAge; }
+	[[nodiscard]] const auto& getCountries() const { return countries; }
+	[[nodiscard]] const auto& getLocations() const { return locations; }
+	[[nodiscard]] const auto& getCharacters() const { return characters; }
+	[[nodiscard]] const auto& getDynasties() const { return dynasties; }
+	[[nodiscard]] const auto& getAgreements() const { return agreements; }
+	[[nodiscard]] const auto& getArmies() const { return armyManager.getArmies(); }
+	[[nodiscard]] const auto& getInternationalOrganizations() const { return internationalOrganizations; }
+	[[nodiscard]] const auto& getWars() const { return wars; }
+	[[nodiscard]] const auto& getTruces() const { return truces; }
+	[[nodiscard]] const auto& getOpinions() const { return opinions; }
+	[[nodiscard]] const auto& getRivalries() const { return rivalries; }
+	[[nodiscard]] const auto& getWorksOfArt() const { return worksOfArt; }
+	[[nodiscard]] const auto& getDevelopmentManager() const { return developmentManager; }
+	[[nodiscard]] const auto& getLocalizations() const { return localizations; }
+	[[nodiscard]] const auto& getVanillaSetup() const { return vanillaSetup; }
+	[[nodiscard]] const auto& getNewCultures() const { return cultureManager.getNewCultures(); }
+	[[nodiscard]] const auto& getNewDialects() const { return cultureManager.getNewDialects(); }
+	[[nodiscard]] const auto& getNewReligions() const { return cultureManager.getNewReligions(); }
+	[[nodiscard]] const auto& getReligionIcons() const { return religionIcons; }
+	[[nodiscard]] const auto& getLanguageBlocks() const { return cultureLoader.getLanguageBlocks(); }
+	[[nodiscard]] const auto& getLanguageFiles() const { return cultureLoader.getLanguageFiles(); }
+	[[nodiscard]] const auto& getCountryDefinitions() const { return countrySetupLoader.getCountrySetups(); }
+	[[nodiscard]] const auto& getCoatTexturesToCopy() const { return coatOfArmsManager.getTexturesToCopy(); }
+
+  private:
+	void loadEU5Installation(const Configuration& configuration);
+	void loadMappers(const CK3::World& sourceWorld, Configuration::CULTURES cultures);
+	void setStartDate(const Configuration& configuration, const CK3::World& sourceWorld);
+	void convertCK3World(const CK3::World& sourceWorld, const Configuration::ConfigBlock& config);
+	void importVanillaWorld(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags);
+	void assignDiscovery(const std::set<std::string>& convertedLocations, Configuration::DISCOVEREDBY discoveredBy);
+
+	commonItems::ModFilesystem eu5FS;
+	RegionManager regionManager;
+	DefaultMapParser defaultMapParser;
+	NamedColorLoader namedColorLoader;
+	CultureLoader cultureLoader;
+	ReligionLoader religionLoader;
+	CountrySetupLoader countrySetupLoader;
+	EU5LocalizationLoader localizationLoader;
+	AgeLoader ageLoader;
+	BuildingTypeLoader buildingTypeLoader;
+	LocationTemplateLoader locationTemplateLoader;
+	VanillaSetupLoader vanillaSetup;
+	DevelopmentManager developmentManager;
+	DiscoveryManager discoveryManager;
+	CountryManager countryManager;
+	LocationManager locationManager;
+	CultureManager cultureManager;
+	CharacterManager characterManager;
+	CoatOfArmsManager coatOfArmsManager;
+	DiplomacyManager diplomacyManager;
+	ArmyManager armyManager;
+
+	mappers::ProvinceMapper provinceMapper;
+	mappers::TitleTagMapper titleTagMapper;
+	mappers::CountryRankMapper countryRankMapper;
+	mappers::GovernmentMapper governmentMapper;
+	mappers::SuccessionMapper successionMapper;
+	mappers::LocationRankMapper locationRankMapper;
+	mappers::BuildingMapper buildingMapper;
+	mappers::DevWeightsMapper devWeightsMapper;
+	mappers::TraitMapper traitMapper;
+
+	date startDate = date("1337.4.1");
+	std::string playerTag;
+	std::string currentAge = "age_1_traditions";
+	std::map<std::string, std::shared_ptr<Country>> countries;
+	std::map<std::string, std::shared_ptr<Location>> locations;
+	std::vector<std::shared_ptr<Character>> characters; // parents before children
+	std::vector<Dynasty> dynasties;
+	std::vector<Agreement> agreements;
+	std::vector<InternationalOrganization> internationalOrganizations;
+	std::vector<War> wars;
+	std::vector<Truce> truces;
+	std::vector<Opinion> opinions;
+	std::vector<Rivalry> rivalries;
+	std::vector<WorkOfArt> worksOfArt;
+	std::map<std::string, std::map<std::string, std::string>> localizations; // key -> language -> text
+	std::map<std::filesystem::path, std::filesystem::path> religionIcons;	 // mod path -> CK3 or EU5 icon
+};
+} // namespace EU5
+
+#endif // EU5_WORLD_H

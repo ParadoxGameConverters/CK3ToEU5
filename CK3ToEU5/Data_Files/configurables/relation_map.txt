@@ -1,0 +1,15 @@
+# CK3 scripted relations between rulers -> what their realms feel for each other in EU5.
+#
+# Usage:
+# link = { eu5 = <rival, or an opinion type from in_game/common/biases> ck3 = <CK3 scripted relation> [ck3 = ...] [one_way = yes] }
+# Multiple ck3 entries are allowed, a single eu5 per link.
+#
+# Example: link = { eu5 = rival ck3 = rival ck3 = nemesis }
+#
+# eu5 = rival writes a rivalry (20_rivals.txt), anything else an opinion (18_opinions.txt). CK3's rivalries and friendships
+# are mutual, and both realms get them. A one_way relation is only felt by the realm of the character holding it.
+# Only relations between the rulers of two different realms carry over.
+
+link = { eu5 = rival ck3 = rival ck3 = nemesis }
+link = { eu5 = opinion_good_relations ck3 = friend ck3 = best_friend ck3 = soulmate }
+link = { eu5 = opinion_angry ck3 = grudge one_way = yes }

@@ -1,0 +1,49 @@
+# CK3 succession laws -> EU5 heir selection.
+#
+# Usage:
+# link = { eu5 = <EU5 heir_selection> ck3 = <CK3 succession law> [ck3 = ...] [gender = <CK3 gender law>] [gender = ...] }
+#
+# - ck3: the succession law of the ruler's primary title (common/laws, partition_succession_law, feudal_elective_succession_law ...).
+# - gender: the ruler's realm gender law (male_only_law, male_preference_law, equal_law, female_preference_law, female_only_law).
+#   A link with gender only matches those; a link without gender matches any.
+# - First match wins. No match means the government's default from government_map.txt.
+# - EU5 heir selections have their own potentials (government type, religion). The converter should check the chosen one fits the
+#   EU5 government, and otherwise fall back to the government default.
+#
+# Example: link = { eu5 = semi_salic_law ck3 = single_heir_succession_law gender = male_preference_law }
+#
+# Lines marked "# CHECK:" are guesses Ivo should look at.
+
+# Primogeniture, by gender law
+link = { eu5 = salic_law ck3 = single_heir_succession_law ck3 = single_heir_dynasty_house gender = male_only_law }
+link = { eu5 = semi_salic_law ck3 = single_heir_succession_law ck3 = single_heir_dynasty_house gender = male_preference_law }
+link = { eu5 = absolute_cognatic_primogeniture ck3 = single_heir_succession_law ck3 = single_heir_dynasty_house gender = equal_law }
+link = { eu5 = matrilineal_salic_law ck3 = single_heir_succession_law ck3 = single_heir_dynasty_house gender = female_only_law } # CHECK
+link = { eu5 = cognatic_primogeniture ck3 = single_heir_succession_law ck3 = single_heir_dynasty_house }
+link = { eu5 = cognatic_primogeniture ck3 = landless_adventurer_succession_law } # Landed at conversion, the band settles down.
+link = { eu5 = youngest_son_of_ruler ck3 = single_heir_succession_law_youngest }
+link = { eu5 = tribal_oldest_male ck3 = single_heir_succession_kurultai_law } # CHECK: kurultai picks among the dynasty
+
+# Partition
+link = { eu5 = partition_inheritance ck3 = partition_succession_law ck3 = high_partition_succession_law ck3 = clan_antagonistic_partition_succession_law ck3 = clan_competitive_partition_succession_law ck3 = clan_impassive_partition_succession_law ck3 = clan_friendly_partition_succession_law ck3 = clan_harmonious_partition_succession_law ck3 = confederate_partition_succession_law }
+
+# Elective
+link = { eu5 = tanistry_elective ck3 = gaelic_elective_succession_law }
+link = { eu5 = elective_succession ck3 = feudal_elective_succession_law ck3 = princely_elective_succession_law ck3 = saxon_elective_succession_law ck3 = scandinavian_elective_succession_law ck3 = confederation_elective_succession_law }
+link = { eu5 = tribal_oldest_male ck3 = tribal_elective_succession_law ck3 = herder_succession_law }
+link = { eu5 = dynastic_elective_succession ck3 = noble_family_succession_law ck3 = acclamation_succession_law } # CHECK
+
+# Theocratic
+link = { eu5 = papal_election ck3 = temporal_head_of_faith_succession_law }
+link = { eu5 = theocratic_elective ck3 = theocratic_elective_succession_law ck3 = clerical_appointment_law ck3 = same_faith_theocratic_succession_law }
+link = { eu5 = bishopric_elective ck3 = bishop_theocratic_succession_law }
+link = { eu5 = grandmaster_elective ck3 = holy_order_succession_law ck3 = cultural_holy_order_succession_law }
+link = { eu5 = abbot_elective ck3 = monastic_holy_order_succession_law ck3 = male_monastic_holy_order_succession_law }
+link = { eu5 = abbess_elective_female ck3 = female_monastic_holy_order_succession_law }
+
+# Republics
+link = { eu5 = oligarchic_elective ck3 = merchant_succession_law ck3 = city_succession_law ck3 = republican_elective_succession_law ck3 = republican_appointment_succession_law ck3 = mercenary_company_succession_law }
+link = { eu5 = signoria_selection ck3 = republican_despot_succession_law } # CHECK
+
+# Appointment (administrative, Chinese, Japanese, mandala). EU5 has no appointment, a court picks the heir: closest is primogeniture.
+link = { eu5 = cognatic_primogeniture ck3 = appointment_succession_law ck3 = celestial_appointment_succession_law ck3 = celestial_military_appointment_succession_law ck3 = celestial_ministry_appointment_succession_law ck3 = celestial_grand_marshal_appointment_succession_law ck3 = meritocratic_appointment_succession_law ck3 = meritocratic_military_appointment_succession_law ck3 = meritocratic_regency_succession_law ck3 = japanese_regency_succession_law ck3 = japanese_appointment_succession_law ck3 = japanese_military_appointment_succession_law ck3 = mandala_succession_law ck3 = law_of_the_land_succession_law } # CHECK

@@ -1,0 +1,327 @@
+# CK3 faiths and rites -> EU5 religions.
+#
+# Usage:
+# link = { eu5 = <EU5 religion> ck3 = <CK3 faith or rite> [ck3 = ...] [school = <EU5 religious_school>] }
+# link = { eu5 = <EU5 religion> religious_head = <CK3 title> [school = ...] }
+# Multiple ck3 entries are allowed (and encouraged), a single eu5 per link. First link that names a ck3 key wins.
+#
+# Example: link = { eu5 = sunni ck3 = hanafi school = hanafi_school }
+#
+# Lookup order: the faith's religious head title first (head links), then the name of the rite/faith itself.
+#
+# Since CK3 1.20/1.21 characters and counties follow RITES (common/religion/rite_types, e.g. roman_rite, hanafi), which belong to
+# FAITHS (common/religion/faith_types, e.g. christian_faith, sunni), which belong to RELIGIONS (religion_types, e.g. islam_religion).
+# Every vanilla 1.21 faith and every rite is listed here explicitly. Rites of a mainline faith go where their faith goes.
+# Heresy rites (01_christian_heresy_rite_types.txt) go to their heresy and NEVER back to catholic/orthodox.
+#
+# What isn't mapped here (custom/reformed faiths, mod faiths, heresies EU5 doesn't know) is NOT folded into its parent:
+# it becomes a generated EU5 religion, whose EU5 religion group comes from religion_group_map.txt. Those are listed below
+# as "# dynamic:" comments so you can see they are left out on purpose. If you'd rather fold one into an existing EU5 religion,
+# just add a link.
+#
+# school: EU5 religious_schools (in_game/common/religious_schools). Muslim, Hindu, Jain and Ibadi schools only make sense
+# for their own religion.
+#
+# Lines marked "# CHECK:" are guesses Ivo should look at.
+
+#############
+# Religious heads (these win over the faith/rite name)
+#############
+link = { eu5 = catholic religious_head = k_papal_state }
+link = { eu5 = orthodox religious_head = k_orthodox }
+link = { eu5 = miaphysite religious_head = d_coptic_papacy }
+link = { eu5 = miaphysite religious_head = d_apostolic_church }
+link = { eu5 = nestorianism religious_head = d_patriarchate_in_the_east }
+link = { eu5 = sunni religious_head = d_sunni }
+link = { eu5 = shia religious_head = d_shiite }
+link = { eu5 = bon religious_head = d_yungdrung_bon }
+link = { eu5 = manichaeism religious_head = d_manichean }
+link = { eu5 = zoroastrian religious_head = d_mazdayasna }
+# d_iconoclast, d_masmudi, d_karaism, d_haymanot, d_malabarism, d_samaritan, d_kabarism, d_zurvanism, d_mazdakism, d_khurramism and
+# d_urartuism are deliberately not here: their faiths are mapped (or left dynamic) by name below.
+
+#############
+# Christianity (christianity_religion)
+#############
+# Catholic and the western rites of the Chalcedonian christian_faith. insular_celtic is a mainline rite of christian_faith in 1.21,
+# not a heresy, so it is catholic. # CHECK: a reformed (custom) insular faith is a separate faith and comes out dynamic, not catholic.
+link = { eu5 = catholic ck3 = catholic ck3 = christian_faith ck3 = roman_rite ck3 = carolingian_christianity ck3 = ambrosian_rite ck3 = beneventan_rite ck3 = mozarabic_church ck3 = insular_celtic ck3 = conversos }
+# Orthodox and the eastern rites of christian_faith.
+link = { eu5 = orthodox ck3 = orthodox ck3 = byzantine_rite ck3 = georgian_rite ck3 = slavic_rite }
+link = { eu5 = miaphysite ck3 = miaphysitism ck3 = coptic_rite ck3 = antiochian_rite ck3 = ethiopian_rite ck3 = armenian_apostolic ck3 = armenian_rite }
+link = { eu5 = nestorianism ck3 = nestorian }
+link = { eu5 = catharism ck3 = cathar ck3 = cathar_rite }
+link = { eu5 = waldensian ck3 = waldensian ck3 = waldensian_rite }
+link = { eu5 = waldensian ck3 = joachimite ck3 = joachimite_rite } # CHECK: Spiritual Franciscan poverty heresy, waldensian is the nearest EU5 poverty movement (CK3ToEU4 did the same).
+link = { eu5 = lollardy ck3 = lollard ck3 = lollard_rite }
+link = { eu5 = hussite ck3 = hussite ck3 = hussite_rite }
+link = { eu5 = bogomilism ck3 = bogomilist ck3 = bogomilist_rite }
+link = { eu5 = bogomilism ck3 = messalian ck3 = messalian_rite } # CHECK: Byzantine sources called the Bogomils "Messalians"; EU5 has no Messalian church.
+link = { eu5 = paulicianism ck3 = paulician ck3 = paulician_rite }
+link = { eu5 = bosnian_church ck3 = bosnian_church }
+# dynamic: iconoclast, iconoclast_rite (EU5 has no iconoclasm; folding it into orthodox was flookie's bug #5)
+# dynamic: adamites, adoptionist, adoptionist_rite (no EU5 counterpart)
+
+#############
+# Islam (islam_religion)
+#############
+link = { eu5 = sunni ck3 = hanafi school = hanafi_school }
+link = { eu5 = sunni ck3 = hanbali school = hanbali_school }
+link = { eu5 = sunni ck3 = maliki school = maliki_school }
+link = { eu5 = sunni ck3 = shafii school = shafii_school }
+link = { eu5 = sunni ck3 = sunni ck3 = sahabah ck3 = tabiun }
+link = { eu5 = sunni ck3 = sadr_al_islam ck3 = nabi } # Early, undivided Islam.
+link = { eu5 = shia ck3 = ismaili school = ismaili_school }
+link = { eu5 = shia ck3 = hafizi school = mustali_school } # Hafizi are a Musta'li branch.
+link = { eu5 = shia ck3 = nizari school = nizari_school }
+link = { eu5 = shia ck3 = zayidi school = zaidi_school }
+link = { eu5 = shia ck3 = imami school = imamiya_school }
+link = { eu5 = shia ck3 = alawite school = alawi_school }
+link = { eu5 = shia ck3 = alevi school = alevism_school }
+link = { eu5 = shia ck3 = shia ck3 = ghulat }
+link = { eu5 = ibadi ck3 = kharijite ck3 = ibadi school = ibadi_school }
+link = { eu5 = ibadi ck3 = azariqa ck3 = najdat ck3 = sufri } # Rites of the kharijite faith, whose main rite is ibadi.
+link = { eu5 = druzism ck3 = druze }
+# dynamic: masmudi, quranist, qarmatian (heterodox movements EU5 doesn't have)
+
+#############
+# Judaism (judaism_religion)
+#############
+link = { eu5 = judaism ck3 = rabbinic_faith ck3 = rabbinism ck3 = merkabah ck3 = haymanot ck3 = malabarism ck3 = kabarism }
+link = { eu5 = samaritanism ck3 = samaritan }
+# dynamic: karaism (EU5 has no Karaites)
+
+#############
+# Dualism (dualism_religion)
+#############
+link = { eu5 = manichaeism ck3 = manichaean_faith ck3 = manichean ck3 = mingism }
+link = { eu5 = mandeaism ck3 = mandaean_faith ck3 = mandeaism ck3 = sabianism }
+# dynamic: gnostic_faith, valentinianism, cainitism, priscillianism, sethianism (no Gnostic religion in EU5)
+
+#############
+# Zoroastrianism (zoroastrianism_religion)
+#############
+link = { eu5 = zoroastrian ck3 = mazdayasna ck3 = zurvanism ck3 = gayomarthianism ck3 = khurmazta }
+# dynamic: mazdakism, khurramism, afridunism, urartuism (heterodox movements, EU5 has only one Zoroastrian religion)
+
+#############
+# Yazidi (yazidi_religion)
+#############
+link = { eu5 = yazidism ck3 = yazidi_faith ck3 = yazidi ck3 = meshefaresism ck3 = kitebacilweism }
+
+#############
+# Dharmic
+#############
+link = { eu5 = hindu ck3 = vaishnava_faith ck3 = vaishnavism ck3 = krishnaism ck3 = shaiva_faith ck3 = shaivism ck3 = advaitism ck3 = shakta_faith ck3 = srikula_shaktism ck3 = kalikula_shaktism ck3 = smartism ck3 = saura }
+link = { eu5 = jain ck3 = jain_faith ck3 = digambara ck3 = svetambara ck3 = yapaniya }
+
+#############
+# Buddhism (buddhism_religion), Bon, Shinto
+#############
+link = { eu5 = theravada ck3 = theravada_faith ck3 = theravada }
+link = { eu5 = theravada ck3 = ari } # CHECK: Burmese Ari is a vajrayana rite in CK3, but Burma is theravada in EU5.
+link = { eu5 = mahayana ck3 = mahayana_faith ck3 = mahayana ck3 = pundarika ck3 = dhyana ck3 = sukhavati ck3 = avatamsaka ck3 = vinaya ck3 = yogacara }
+link = { eu5 = mahayana ck3 = maitreya_faith ck3 = maitreya } # CHECK: messianic Maitreya movement; sanjiao would be the Chinese folk alternative.
+link = { eu5 = mahayana ck3 = mantrayana } # CHECK: esoteric (Javanese/Srivijayan) Buddhism; EU5 has no esoteric school outside Tibet.
+link = { eu5 = tibetan_buddhism ck3 = vajrayana_faith ck3 = vajrayana ck3 = lamaism ck3 = acharya }
+link = { eu5 = bon ck3 = bon_faith ck3 = bon ck3 = old_bon }
+link = { eu5 = shinto ck3 = shinto_faith ck3 = shinto ck3 = shugendo }
+
+#############
+# Sinitic (confucianism_religion, taoism_religion)
+#############
+# EU5's Chinese pops follow sanjiao (Three Teachings: Confucianism, Daoism, Buddhism).
+link = { eu5 = sanjiao ck3 = confucian_faith ck3 = jingxue ck3 = daoxue }
+link = { eu5 = sanjiao ck3 = shangqing_faith ck3 = shangqing ck3 = quanzhen ck3 = zhengyi }
+
+#############
+# Pagans and folk religions
+#############
+# Europe
+link = { eu5 = norse ck3 = norse_pagan }
+link = { eu5 = romuva ck3 = baltic_pagan }
+link = { eu5 = muinaisusko ck3 = finnish_pagan }
+link = { eu5 = obian_paganism ck3 = siberian_pagan } # CK3's siberian pagans are the Ob-Ugric Khanty and Mansi.
+link = { eu5 = hellenism_religion ck3 = hellenic_pagan }
+link = { eu5 = tengri ck3 = tengri_pagan }
+# dynamic: slavic_pagan, magyar_pagan, basque_pagan, pagan (EU5 has no Slavic, Magyar or Basque paganism)
+
+# Africa
+link = { eu5 = akan_religion ck3 = akom_pagan }
+link = { eu5 = nyama_religion ck3 = west_african_pagan } # Mande pagans.
+link = { eu5 = nyama_religion ck3 = west_african_bidu_pagan } # CHECK: Bida serpent cult of Wagadu, Soninke are Mande.
+link = { eu5 = bori_religion ck3 = west_african_bori_pagan } # Hausa
+link = { eu5 = isese_religion ck3 = west_african_orisha_pagan } # Yoruba
+link = { eu5 = a_fat_roog_religion ck3 = west_african_roog_pagan } # Serer
+link = { eu5 = waaqeffanna_religion ck3 = waaqism_pagan } # Oromo
+link = { eu5 = maasai_religion ck3 = ngaiism_pagan } # CHECK: Ngai/Enkai, Kikuyu and Maasai high god.
+link = { eu5 = muonyjang_religion ck3 = kushitism_pagan } # CHECK: Nilotic (Dinka) is the closest EU5 has for CK3's Nubian/Sudanese pagans.
+link = { eu5 = guanche_religion ck3 = north_african_acham_pagan } # CHECK: Saharan/Berber paganism, guanche is the only Berber folk religion EU5 has.
+
+# Asia
+link = { eu5 = bimoism ck3 = bimoism }
+link = { eu5 = hmongism ck3 = dab_qhuas } # CK3 file is named hmongism.
+link = { eu5 = moism ck3 = moism }
+link = { eu5 = rmaism ck3 = rrmeaism }
+link = { eu5 = rmaism ck3 = melieism } # CHECK: the other Qiangic faith, EU5 only has Qiang rmaism.
+link = { eu5 = donyi_polo_religion ck3 = donyipoloism ck3 = sedism }
+link = { eu5 = kirat_mundhum_religion ck3 = kiratism ck3 = yumaism }
+link = { eu5 = andamanese_religion ck3 = bilikuism ck3 = pulugaism }
+link = { eu5 = shamanism ck3 = shamanism }
+link = { eu5 = shamanism ck3 = mu } # CHECK: Korean Muism, EU5 has no Korean folk religion.
+link = { eu5 = ainu_religion ck3 = kamuyism_pagan }
+link = { eu5 = utaki_religion ck3 = utaki }
+link = { eu5 = satsana_phi ck3 = satsana_phi }
+link = { eu5 = anitism_religion ck3 = dayawism } # Philippines
+link = { eu5 = aluk_religion ck3 = aluk }
+link = { eu5 = tolotang_religion ck3 = tolotang }
+link = { eu5 = kaharingan_religion ck3 = kaharingan }
+link = { eu5 = orang_asli_religion ck3 = hantuism } # CHECK: Malay hantu spirit worship; orang_asli is EU5's Malay peninsula folk religion.
+# dynamic: zun_pagan (Zunbil sun cult, no EU5 counterpart)
+
+#############
+# Older CK3 faith names (pre-1.20 saves) - still mapped so old and chained saves work.
+#############
+link = { eu5 = sunni ck3 = ashari school = ashari_school }
+link = { eu5 = sunni ck3 = maturidi school = maturidi_school }
+link = { eu5 = sunni ck3 = muwalladi school = maliki_school }
+link = { eu5 = sunni ck3 = mutazila school = mutazili_school }
+link = { eu5 = miaphysite ck3 = coptic }
+link = { eu5 = hindu ck3 = munda_pagan }
+link = { eu5 = muinaisusko ck3 = sami_pagan }
+link = { eu5 = erzya_religion ck3 = erzya_pagan }
+link = { eu5 = moksha_religion ck3 = moksha_pagan }
+link = { eu5 = mari_paganism ck3 = mari_pagan }
+link = { eu5 = udmurt_paganism ck3 = udmurt_pagan }
+link = { eu5 = komi_paganism ck3 = komi_pagan }
+link = { eu5 = norse ck3 = germanic_pagan ck3 = anglo_pagan }
+link = { eu5 = hellenism_religion ck3 = eleusinian_mysteries }
+link = { eu5 = manichaeism ck3 = chinese_manichean }
+link = { eu5 = zoroastrian ck3 = hepthalitism }
+link = { eu5 = kirat_mundhum_religion ck3 = kinnaur_pagan }
+# dynamic: makonde_pagan, makua_pagan, mijikenda_pagan (EU5 1.4 has no Swahili-coast Bantu religion)
+
+#############
+# IRToCK3 (ImperatorToCK3 output) faiths
+#############
+link = { eu5 = hellenism_religion ck3 = roman_pagan ck3 = sol_invictus ck3 = palmyrene_pagan }
+link = { eu5 = guanche_religion ck3 = berber_pagan ck3 = berber_pagan_old ck3 = gurzil ck3 = african_solar ck3 = msoura ck3 = mastimani } # CHECK: see north_african_acham_pagan
+link = { eu5 = khabzeism ck3 = caucasian_pagan ck3 = caucasian_pagan_old } # CHECK: Circassian paganism as the Caucasian stand-in.
+link = { eu5 = zoroastrian ck3 = armaz ck3 = magousaian }
+link = { eu5 = alan_paganism ck3 = scythian_pagan ck3 = scythian_pagan_old } # Alans descend from the Sarmatians.
+link = { eu5 = sanjiao ck3 = mohism }
+# dynamic: celtic_pagan, celtic_pagan_old, briton_paganism, gallic_celtic, gaelic_paganism, celtiberian_paganism, canaanite_pagan,
+# canaanite_pagan_old, bosporan_faith, carthage_pagan, arabic_pagan, arabic_pagan_old, semitic_pagan, mesopotamian_pagan,
+# mesopotamian_pagan_old, assyrian_pagan, elamite_faith, mithraic_mysteries, mithra_religion, armenian_pagan, armenian_pagan_old,
+# urartian_pagan, georgian_pagan, egyptian_pagan, egyptian_pagan_old, atenist_pagan, makkhalist, nandanist, puranist,
+# anatolian_pagan, anatolian_pagan_old, dacian_pagan, dacian_pagan_old, thracian_pagan, iberian_pagan, iberian_pagan_old,
+# illyrian_pagan, hattian_faith, burmic (Natkokwe), khmu_pagan, shenic, baiyue_faith
+
+#############
+# Mods
+#############
+# Mod: East Asia Reboot
+link = { eu5 = lutheran ck3 = protestant }
+link = { eu5 = calvinist ck3 = reformed }
+link = { eu5 = sanjiao ck3 = tianrenganying ck3 = sanjiaoheliu ck3 = lixue }
+link = { eu5 = ainu_religion ck3 = ainuism ck3 = ainu_paganism }
+
+# Mod: RICE
+link = { eu5 = guanche_religion ck3 = guanche_pagan ck3 = tuareg_pagan ck3 = amazigh_pagan }
+link = { eu5 = fomba_gasy_religion ck3 = malagasy_pagan }
+link = { eu5 = omo_religion ck3 = welayta_pagan ck3 = south_omotic_pagan }
+link = { eu5 = waaqeffanna_religion ck3 = sidama_pagan ck3 = damot_pagan ck3 = fandaanano }
+link = { eu5 = muonyjang_religion ck3 = dinka_pagan }
+link = { eu5 = badimo_religion ck3 = shona_pagan ck3 = nguni_pagan ck3 = sotho_pagan ck3 = tsonga_pagan }
+link = { eu5 = odinala_religion ck3 = odinala_pagan }
+link = { eu5 = midewiwin_religion ck3 = algonquian_pagan }
+link = { eu5 = inuit_religion ck3 = inuit_pagan }
+link = { eu5 = iroquoian_totemism ck3 = iroquoian_pagan }
+link = { eu5 = vedda_religion ck3 = vedda_pagan }
+link = { eu5 = anitism_religion ck3 = dayaw ck3 = kabunian }
+link = { eu5 = nuo_religion ck3 = nuo }
+link = { eu5 = satsana_phi ck3 = ban_phi }
+link = { eu5 = orang_asli_religion ck3 = semang_pagan ck3 = senoi_pagan }
+link = { eu5 = bahnar_religion ck3 = bahnar_pagan }
+link = { eu5 = inti ck3 = inti_religion ck3 = pachamama_religion }
+link = { eu5 = muisca_religion ck3 = chiminigagua }
+link = { eu5 = dreamtime_religion ck3 = yolngu_pagan ck3 = bininj_pagan ck3 = tiwi_pagan }
+link = { eu5 = itaukei_religion ck3 = fiji_pagan }
+link = { eu5 = puntan_religion ck3 = chamorro_pagan }
+link = { eu5 = tapu_religion ck3 = polynesian_pagan }
+
+# Mod: The Fallen Eagle
+link = { eu5 = sunni ck3 = united_islam }
+link = { eu5 = ibadi ck3 = khawariji }
+link = { eu5 = theravada ck3 = pudgalavada ck3 = dharmaguptaka ck3 = sarvastivada ck3 = vibhajjavada ck3 = mahasanghika ck3 = vibhajyavada }
+link = { eu5 = orthodox ck3 = nicene ck3 = hesychasm ck3 = chalcedonian }
+link = { eu5 = miaphysite ck3 = syriac }
+link = { eu5 = catholic ck3 = abelian ck3 = novatianism ck3 = collyridian } # Same guesses CK3ToEU4 made.
+link = { eu5 = catharism ck3 = donatism ck3 = rogatism ck3 = encratite } # Same guesses CK3ToEU4 made.
+link = { eu5 = waldensian ck3 = pelagianism ck3 = marcionite }
+link = { eu5 = judaism ck3 = rahmanani ck3 = nazarene ck3 = ebionite ck3 = elkesaite ck3 = hypsistarian_pagan }
+link = { eu5 = lutheran ck3 = jovinian } # CK3ToEU4 sent it to protestant.
+link = { eu5 = hindu ck3 = yaksha_naga ck3 = narasimha ck3 = dravida_saiva ck3 = kaula_kapalika ck3 = pashupata ck3 = kalamukha ck3 = dharni ck3 = gosain }
+link = { eu5 = mandeaism ck3 = quqite ck3 = basilidianism }
+link = { eu5 = norse ck3 = gothic_pagan ck3 = central_pagan ck3 = saxon_pagan }
+link = { eu5 = zoroastrian ck3 = isfahani }
+# dynamic: arianism, macedonianism, montanist, bardaisanism, carpocratian, druidism, pictish_druidism, briton_pagan, britano_roman_pagan,
+# celto_hellenic_syncretism, irish_druidism, gaulish_pagan, bjarmian_pagan, koyapunem, cheu_champa, greco_egyptian_pagan, ammon_pagan,
+# beja_pagan, sardinian_pagan, hurrian
+
+# Mod: More Bookmarks Plus
+link = { eu5 = bon ck3 = dongba } # CHECK: EU5 has dongba_religion for the Naxi, but MB+ treats it as Bon.
+link = { eu5 = mahayana ck3 = phat_giao ck3 = zenzong ck3 = kegon ck3 = tiantai ck3 = jingtu ck3 = shin ck3 = vijna ck3 = chan }
+link = { eu5 = tibetan_buddhism ck3 = azhaliism ck3 = kagyu ck3 = sakya ck3 = gelug }
+link = { eu5 = catholic ck3 = african_church ck3 = ambrosian ck3 = aquileian_church ck3 = bohemian_catholic ck3 = maronite ck3 = cilician_uniate ck3 = uniate ck3 = melkite ck3 = alexandrian_melkite ck3 = irenopolis_melkite ck3 = jerusalem_melkite ck3 = romagyris_melkite ck3 = collyridianism }
+link = { eu5 = orthodox ck3 = baltic_orthodox ck3 = bulgarian_orthodox ck3 = circassian_christianity ck3 = cyprus_orthodox ck3 = finnish_orthodox ck3 = georgian_orthodox ck3 = ivirs ck3 = polish_orthodox ck3 = roman_orthodox ck3 = serbian_orthodox ck3 = slavic_orthodox ck3 = tsat ck3 = vlach_orthodox ck3 = albanian_apostolic ck3 = monothelitism ck3 = horoms }
+link = { eu5 = miaphysite ck3 = ethiopian_orthodox ck3 = nubian_orthodox ck3 = jacobite ck3 = maphrianate ck3 = malankaran ck3 = gaianites }
+link = { eu5 = catharism ck3 = donatists ck3 = amalricians ck3 = free_spirit }
+link = { eu5 = waldensian ck3 = fraticelli }
+link = { eu5 = bogomilism ck3 = stephanites ck3 = tascodrugites }
+link = { eu5 = paulicianism ck3 = tondrakian }
+link = { eu5 = nestorianism ck3 = chazinzarians }
+link = { eu5 = hussite ck3 = taborites ck3 = ultraquist }
+link = { eu5 = manichaeism ck3 = manichean_babylon ck3 = matari ck3 = dayhurianism ck3 = marcionism ck3 = athinganoi }
+link = { eu5 = mandeaism ck3 = elcesaites }
+link = { eu5 = muinaisusko ck3 = estonian_pagan ck3 = osilian_pagan }
+link = { eu5 = samoyedic_paganism ck3 = nenets_pagan }
+link = { eu5 = hindu ck3 = kambuja_devaraja ck3 = chamic_shaivism ck3 = trika_shaivism ck3 = ganaptism ck3 = shrautism ck3 = kaumaram }
+link = { eu5 = sunni ck3 = african_folk_islam school = maliki_school } # Most African Sunnis follow the Maliki school.
+link = { eu5 = sunni ck3 = ghomara_pagan school = maliki_school }
+link = { eu5 = sunni ck3 = salihi school = shafii_school }
+link = { eu5 = sunni ck3 = ns_islam school = hanafi_school } # 'Ahl al-Bayt', not a convertible faith.
+link = { eu5 = shia ck3 = kutama_pagan school = ismaili_school }
+link = { eu5 = shia ck3 = ns_islam_shia school = jafari_school } # "Shi'at 'Ali", not a convertible faith.
+link = { eu5 = ibadi ck3 = nukkari ck3 = wahbiya ck3 = ishaqiya }
+link = { eu5 = judaism ck3 = himyarites ck3 = isawites ck3 = yudghanites ck3 = menahemists ck3 = teimanim ck3 = ebionites }
+link = { eu5 = samaritanism ck3 = dositheans ck3 = simonians }
+link = { eu5 = sanamahism ck3 = sanamahi_pagan }
+link = { eu5 = obian_paganism ck3 = kuptyng }
+link = { eu5 = sanjiao ck3 = shendao ck3 = xinxue ck3 = jingshi ck3 = rangyi }
+link = { eu5 = alan_paganism ck3 = alan_pagan }
+link = { eu5 = tengri ck3 = eastern_tengri ck3 = ulganism }
+link = { eu5 = songhai_religion ck3 = songhai_pagan }
+link = { eu5 = isese_religion ck3 = oloku_pagan }
+link = { eu5 = khabzeism ck3 = khabzism }
+link = { eu5 = vainakh_paganism ck3 = nakh_pagan }
+link = { eu5 = pelebegu_religion ck3 = batak_animism }
+link = { eu5 = arat_sabulungan_religion ck3 = mentawai_animism }
+link = { eu5 = aluk_religion ck3 = alukta }
+link = { eu5 = malesung_religion ck3 = malesung }
+link = { eu5 = marapu_religion ck3 = marapu }
+link = { eu5 = momolianism_religion ck3 = momolianism }
+link = { eu5 = formosan_religion ck3 = formosa_animism }
+link = { eu5 = hmongism ck3 = hmongism }
+link = { eu5 = ka_niam_khasi_religion ck3 = khasi_animism }
+link = { eu5 = utaki_religion ck3 = ryukyu_animism }
+link = { eu5 = wa_religion ck3 = wa_animism }
+link = { eu5 = tungusic_shamanism ck3 = tungusic_shamanism }
+link = { eu5 = sarna_religion ck3 = sarnaism }
+link = { eu5 = bathou_religion ck3 = bathouism }
+link = { eu5 = ijaw_religion ck3 = ijaw_pagan }
+link = { eu5 = vodun_religion ck3 = vodun_pagan }
+# dynamic: everything else MB+ adds (CK3ToEU4 sent most of them to animism/shamanism, which EU5 doesn't have as catch-alls)
+
+# Mod: Rajas of Asia
+link = { eu5 = dreamtime_religion ck3 = tagai ck3 = tagai_old }

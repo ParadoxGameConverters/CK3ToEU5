@@ -1,4 +1,4 @@
-BasedOnStyle: Google
+BasedOnStyle: Microsoft
 Language: Cpp
 
 AccessModifierOffset: -1
@@ -16,26 +16,11 @@ AlwaysBreakAfterReturnType: None
 AlwaysBreakBeforeMultilineStrings: true
 BinPackArguments: false
 BinPackParameters: false
-BraceWrapping:
-  AfterCaseLabel: true
-  AfterClass: true
-  AfterControlStatement: true
-  AfterEnum: true
-  AfterFunction: true
-  AfterNamespace: true
-  AfterObjCDeclaration: true
-  AfterStruct: true
-  AfterUnion: true
-  AfterExternBlock: true
-  BeforeCatch: true
-  BeforeElse: true
-  IndentBraces: false
-  SplitEmptyFunction: true
-  SplitEmptyRecord: true
-  SplitEmptyNamespace: true
+BraceWrapping:                         
+  BeforeLambdaBody: false
 BreakBeforeBraces: Custom
 BreakConstructorInitializers: AfterColon
-ColumnLimit: 120
+ColumnLimit: 160
 Cpp11BracedListStyle: true
 IndentCaseLabels: true
 IndentWidth: 3
@@ -48,3 +33,6 @@ SpaceBeforeAssignmentOperators: true
 SpaceBeforeCtorInitializerColon: false
 SpaceBeforeInheritanceColon: false
 SpaceBeforeRangeBasedForLoopColon: false
+TabWidth: 3
+UseTab: Always
+PackConstructorInitializers: CurrentLine

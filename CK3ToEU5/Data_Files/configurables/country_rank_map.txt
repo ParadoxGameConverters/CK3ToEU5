@@ -1,0 +1,17 @@
+# CK3 title tier -> EU5 country rank.
+#
+# Usage:
+# link = { eu5 = <EU5 country_rank> ck3 = <CK3 tier> [ck3 = ...] }
+#
+# - ck3: tier of the country's primary title: hegemony (h_), empire (e_), kingdom (k_), duchy (d_), county (c_), barony (b_).
+# - eu5: in_game/common/country_ranks (rank_empire, rank_kingdom, rank_duchy, rank_county).
+# - First match wins.
+#
+# Example: link = { eu5 = rank_empire ck3 = hegemony ck3 = empire }
+#
+# EU5's 1337 setup has 20 empires, ~100 kingdoms, ~160 duchies and ~430 counties, which lines up with CK3's tiers well enough.
+
+link = { eu5 = rank_empire ck3 = hegemony ck3 = empire }
+link = { eu5 = rank_kingdom ck3 = kingdom }
+link = { eu5 = rank_duchy ck3 = duchy }
+link = { eu5 = rank_county ck3 = county ck3 = barony } # A barony-tier country is a city republic or a holy order chapter house.

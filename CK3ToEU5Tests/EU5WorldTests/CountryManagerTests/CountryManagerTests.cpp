@@ -1,0 +1,192 @@
+#include "CharacterManager/CK3Character.h"
+#include "Color.h"
+#include "CountryManager/CountryManager.h"
+#include "DynastyManager/CK3Dynasty.h"
+#include "DynastyManager/CK3House.h"
+#include "LandedTitlesLoader/LandedTitle.h"
+#include "TitleManager/Title.h"
+#include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
+
+TEST(EU5World_CountryManagerTests, capitalStaysWhereTheRealmWantedIt)
+{
+	EXPECT_EQ("paris", EU5::CountryManager::pickCapital("paris", {"orleans", "paris"}));
+}
+
+TEST(EU5World_CountryManagerTests, aLostCapitalMovesToWhatTheRealmOwns)
+{
+	EXPECT_EQ("orleans", EU5::CountryManager::pickCapital("paris", {"orleans", "tours"}));
+	EXPECT_EQ("orleans", EU5::CountryManager::pickCapital("", {"orleans", "tours"}));
+}
+
+TEST(EU5World_CountryManagerTests, noLandNoCapital)
+{
+	EXPECT_TRUE(EU5::CountryManager::pickCapital("paris", {}).empty());
+}
+
+TEST(EU5World_CountryManagerTests, genderLawDecidesTheHeirSelection)
+{
+	std::stringstream input;
+	input << "link = { eu5 = salic_law ck3 = single_heir_succession_law gender = male_only_law }\n";
+	input << "link = { eu5 = cognatic_primogeniture ck3 = single_heir_succession_law }\n";
+	input << "link = { eu5 = partition_inheritance ck3 = partition_succession_law }\n";
+	mappers::SuccessionMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_EQ("salic_law", EU5::CountryManager::pickHeirSelection({"male_only_law", "single_heir_succession_law", "crown_authority_2"}, mapper));
+	EXPECT_EQ("cognatic_primogeniture", EU5::CountryManager::pickHeirSelection({"equal_law", "single_heir_succession_law"}, mapper));
+	EXPECT_EQ("partition_inheritance", EU5::CountryManager::pickHeirSelection({"male_preference_law", "partition_succession_law"}, mapper));
+	EXPECT_FALSE(EU5::CountryManager::pickHeirSelection({"crown_authority_2"}, mapper));
+}
+
+namespace
+{
+std::shared_ptr<CK3::Title> makeDynasticTitle(const std::string& name, const bool goodForRealmName, const bool titleAllows = true)
+{
+	std::stringstream dynastyInput(goodForRealmName ? "good_for_realm_name=yes" : "");
+	auto house = std::make_shared<CK3::House>();
+	house->setDynasty(std::make_shared<CK3::Dynasty>(dynastyInput, 1));
+	house->setLocalizedNames({{"english", "Ottoman"}, {"german", "Osmanen"}});
+	std::stringstream characterInput;
+	auto holder = std::make_shared<CK3::Character>(characterInput, 1);
+	holder->setHouse(house);
+
+	std::stringstream titleInput("key=" + name);
+	auto title = std::make_shared<CK3::Title>(titleInput, 1, commonItems::Color::Factory());
+	std::stringstream landedInput(titleAllows ? "" : "can_be_named_after_dynasty=no");
+	title->setLandedTitle(std::make_shared<CK3::LandedTitle>(landedInput, name, commonItems::Color::Factory()));
+	title->setHolder(holder);
+	return title;
+}
+} // namespace
+
+TEST(EU5World_CountryManagerTests, monarchiesOfRealmNamingDynastiesGoByTheirDynasty)
+{
+	const auto& names = EU5::CountryManager::getDynasticNames(*makeDynasticTitle("e_anatolia", true), "monarchy", {});
+
+	ASSERT_TRUE(names);
+	EXPECT_THAT(names->first, testing::UnorderedElementsAre(testing::Pair("english", "Ottomans"), testing::Pair("german", "Osmanen")));
+	EXPECT_THAT(names->second, testing::UnorderedElementsAre(testing::Pair("english", "Ottoman"), testing::Pair("german", "Osmanen")));
+}
+
+TEST(EU5World_CountryManagerTests, dynasticNamesNeedAMonarchyAKingdomAWillingTitleAndAWillingDynasty)
+{
+	EXPECT_FALSE(EU5::CountryManager::getDynasticNames(*makeDynasticTitle("e_anatolia", true), "republic", {}));
+	EXPECT_FALSE(EU5::CountryManager::getDynasticNames(*makeDynasticTitle("d_sogut", true), "monarchy", {}));
+	EXPECT_FALSE(EU5::CountryManager::getDynasticNames(*makeDynasticTitle("e_anatolia", false), "monarchy", {}));
+	EXPECT_FALSE(EU5::CountryManager::getDynasticNames(*makeDynasticTitle("e_anatolia", true, false), "monarchy", {}));
+	EXPECT_FALSE(EU5::CountryManager::getDynasticNames(*makeDynasticTitle("e_byzantium", true), "monarchy", {}));
+}
+
+TEST(EU5World_CountryManagerTests, aCadetBranchRulesUnderItsDynastysFirstName)
+{
+	const auto& title = makeDynasticTitle("k_ghazna", true);
+	auto founders = std::make_shared<CK3::House>();
+	founders->setDynasty(title->getHolder()->getHouse()->getDynasty());
+	founders->setLocalizedNames({{"english", "Ghaznavid"}});
+	title->getHolder()->getHouse()->setLocalizedNames({{"english", "Vemulavada Ghaznavid"}});
+	const std::map<long long, std::shared_ptr<CK3::House>> houses{{5, founders}, {9, title->getHolder()->getHouse()}};
+
+	const auto& names = EU5::CountryManager::getDynasticNames(*title, "monarchy", houses);
+
+	ASSERT_TRUE(names);
+	EXPECT_EQ("Ghaznavids", names->first.at("english"));
+	EXPECT_EQ("Ghaznavid", names->second.at("english"));
+}
+
+TEST(EU5World_CountryManagerTests, hegemoniesAndMarkupNamesKeepTheTitlesName)
+{
+	EXPECT_FALSE(EU5::CountryManager::getDynasticNames(*makeDynasticTitle("h_china", true), "monarchy", {}));
+
+	const auto& title = makeDynasticTitle("e_japan", true);
+	title->getHolder()->getHouse()->setLocalizedNames({{"english", "ONCLICK:DYNASTY_HOUSE,25556 L; Ononomiya-ryu!!!"}});
+	EXPECT_FALSE(EU5::CountryManager::getDynasticNames(*title, "monarchy", {}));
+}
+
+namespace
+{
+EU5::RegionManager prepareIberia()
+{
+	EU5::RegionManager regionManager;
+	std::stringstream input;
+	input << "europe = { western_europe = { iberia_region = { castille_area = { toledo_province = { toledo madrid } } ";
+	input << "portugal_area = { lisboa_province = { lisboa } } } } }\n";
+	regionManager.loadRegions(input);
+	return regionManager;
+}
+
+EU5::DefaultMapParser preparePorts()
+{
+	EU5::DefaultMapParser parser;
+	std::stringstream input;
+	input << "LandProvince;SeaZone;x;y;\n";
+	input << "lisboa;tagus_estuary;1;2;x\n";
+	parser.loadPorts(input);
+	return parser;
+}
+
+EU5::Country prepareKingdom(const std::set<std::string>& locations, const std::string& capital, const std::string& religion)
+{
+	EU5::Country country("CAS");
+	country.setLocations(locations);
+	country.getDetails().governmentType = "monarchy";
+	country.getDetails().capital = capital;
+	country.getDetails().religion = religion;
+	return country;
+}
+} // namespace
+
+TEST(EU5World_CountryManagerTests, theTemplateProfileTellsGovernmentReligionWhereaboutsAndCoast)
+{
+	const auto country = prepareKingdom({"toledo", "lisboa"}, "toledo", "catholic");
+
+	const auto& profile = EU5::CountryManager::getTemplateProfile(country, {{"catholic", "christian"}}, prepareIberia(), preparePorts());
+
+	EXPECT_EQ("monarchy", profile.government);
+	EXPECT_EQ("catholic", profile.religion);
+	EXPECT_EQ("christian", profile.religionGroup);
+	EXPECT_THAT(profile.geography, testing::UnorderedElementsAre("toledo", "toledo_province", "castille_area", "iberia_region", "western_europe", "europe"));
+	EXPECT_TRUE(profile.coastal); // Lisboa has a port, though the capital doesn't.
+}
+
+TEST(EU5World_CountryManagerTests, aRealmWithoutPortsIsLandlockedAndAnUnknownReligionHasNoGroup)
+{
+	const auto country = prepareKingdom({"toledo", "madrid"}, "toledo", "ck3_mystery_faith");
+
+	const auto& profile = EU5::CountryManager::getTemplateProfile(country, {{"catholic", "christian"}}, prepareIberia(), preparePorts());
+
+	EXPECT_FALSE(profile.coastal);
+	EXPECT_TRUE(profile.religionGroup.empty());
+}
+
+TEST(EU5World_CountryManagerTests, aCatholicKingdomInIberiaTakesTheIberianTemplateForItsCoast)
+{
+	std::stringstream rules;
+	rules << "link = { template = iberian_monarchy religion = catholic geography = iberia_region coastal = yes }\n";
+	rules << "link = { template = iberian_monarchy_no_coast religion = catholic geography = iberia_region }\n";
+	mappers::CountryTemplateMapper templateMapper;
+	templateMapper.loadMappingRules(rules);
+	const std::map<std::string, std::string> religionGroups{{"catholic", "christian"}};
+	const auto regions = prepareIberia();
+	const auto ports = preparePorts();
+
+	const auto portugal = prepareKingdom({"lisboa"}, "lisboa", "catholic");
+	const auto castile = prepareKingdom({"toledo", "madrid"}, "toledo", "catholic");
+
+	EXPECT_EQ("iberian_monarchy", templateMapper.getTemplate(EU5::CountryManager::getTemplateProfile(portugal, religionGroups, regions, ports)));
+	EXPECT_EQ("iberian_monarchy_no_coast", templateMapper.getTemplate(EU5::CountryManager::getTemplateProfile(castile, religionGroups, regions, ports)));
+}
+
+TEST(EU5World_CountryManagerTests, aCountryFollowsTheSchoolOfItsCapitalOrOfMostOfItsFaith)
+{
+	// Vanilla's Granada is Maliki in Granada; Ottoman land is Hanafi, more of it than Granada's; Delhi is Hindu.
+	const std::map<std::string, std::pair<std::string, std::string>> vanillaSchools{{"granada", {"sunni", "maliki_school"}},
+		 {"bursa", {"sunni", "hanafi_school"}},
+		 {"iznik", {"sunni", "hanafi_school"}},
+		 {"delhi", {"hindu", "yoga_school"}}};
+
+	EXPECT_EQ("maliki_school", EU5::CountryManager::pickReligiousSchool("sunni", "granada", vanillaSchools));
+	EXPECT_EQ("hanafi_school", EU5::CountryManager::pickReligiousSchool("sunni", "toledo", vanillaSchools)); // nobody's there
+	EXPECT_EQ("hanafi_school", EU5::CountryManager::pickReligiousSchool("sunni", "delhi", vanillaSchools));	// not a Sunni there
+	EXPECT_FALSE(EU5::CountryManager::pickReligiousSchool("catholic", "granada", vanillaSchools));
+}

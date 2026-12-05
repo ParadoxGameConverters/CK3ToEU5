@@ -1,0 +1,14 @@
+@pos_compat_high = 30
+
+brave = {
+	category = personality
+	opposites = { craven }
+}
+
+craven = {
+	category = personality
+}
+
+education_intrigue_1 = {
+	category = education
+}

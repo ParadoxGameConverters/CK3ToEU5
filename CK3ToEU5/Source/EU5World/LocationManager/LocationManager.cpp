@@ -1,0 +1,484 @@
+#include "LocationManager.h"
+#include "CommonFunctions.h"
+#include "CountryManager/EU5Country.h"
+#include "CountyManager/CountyDetail.h"
+#include "CultureManager/CK3Culture.h"
+#include "Log.h"
+#include "ProvinceManager/CK3Province.h"
+#include "ReligionManager/CK3Faith.h"
+#include "ReligionManager/CK3Rite.h"
+#include "TitleManager/Title.h"
+#include <algorithm>
+#include <functional>
+#include <numeric>
+#include <ranges>
+
+void EU5::LocationManager::assignLocations(const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const mappers::ProvinceMapper& provinceMapper,
+	 const RegionManager& regionManager,
+	 const DefaultMapParser& defaultMap)
+{
+	Log(LogLevel::Info) << "-> Laying CK3's baronies over EU5's locations.";
+
+	std::map<std::string, std::map<std::string, int>> realmVotes;																// location -> tag -> baronies
+	std::map<std::string, std::map<std::string, std::map<std::string, int>>> countyVotes;								// location -> tag -> county -> baronies
+	std::map<std::string, std::map<std::string, std::vector<std::shared_ptr<CK3::Province>>>> provincesByRealm; // location -> tag -> baronies
+	std::map<std::string, std::shared_ptr<CK3::Title>> counties;
+	auto unmappedProvinces = 0;
+
+	for (const auto& [tag, country]: countries)
+	{
+		const auto& title = country->getSourceTitle();
+		if (!title)
+			continue;
+		for (const auto& [countyName, county]: title->getOwnedDFCounties())
+		{
+			if (!county)
+				continue;
+			counties.emplace(countyName, county);
+			for (const auto& barony: county->getDJVassals() | std::views::values)
+			{
+				if (!barony || !barony->getProvince())
+					continue;
+				const auto& province = barony->getProvince();
+				const auto& eu5Locations = provinceMapper.getEU5Locations(province->getID());
+				if (eu5Locations.empty())
+					++unmappedProvinces;
+				for (const auto& location: eu5Locations)
+				{
+					if (!regionManager.locationIsValid(location) || defaultMap.isSea(location) || defaultMap.isLake(location) || defaultMap.isImpassable(location) ||
+						 defaultMap.isNonOwnable(location))
+						continue;
+					++realmVotes[location][tag];
+					++countyVotes[location][tag][countyName];
+					provincesByRealm[location][tag].emplace_back(province);
+				}
+			}
+		}
+	}
+
+	for (const auto& [locationName, votes]: realmVotes)
+	{
+		const auto& winner = pickWinner(votes);
+		if (!winner)
+			continue;
+		const auto location = std::make_shared<Location>(locationName);
+		location->setOwner(*winner);
+		std::vector<long long> provinceIDs;
+		for (const auto& province: provincesByRealm.at(locationName).at(*winner))
+			provinceIDs.emplace_back(province->getID());
+		location->setSourceProvinces(provinceIDs);
+		locations.emplace(locationName, location);
+		sourceProvinces.emplace(locationName, provincesByRealm.at(locationName).at(*winner));
+		if (const auto& county = pickWinner(countyVotes.at(locationName).at(*winner)))
+			sourceCounties.emplace(locationName, counties.at(*county));
+		countries.at(*winner)->addLocation(locationName);
+	}
+
+	if (unmappedProvinces > 0)
+		Log(LogLevel::Warning) << unmappedProvinces << " held CK3 baronies have no EU5 location in province_mappings.txt.";
+	Log(LogLevel::Info) << "<> " << locations.size() << " EU5 locations now belong to CK3's realms.";
+}
+
+void EU5::LocationManager::assignDeJureCores(const std::map<std::string, std::shared_ptr<Country>>& countries) const
+{
+	std::map<std::string, HeldLocation> heldLocations;
+	for (const auto& [locationName, county]: sourceCounties)
+		if (county)
+			heldLocations.emplace(locationName, HeldLocation{county->getName(), locations.at(locationName)->getOwner()});
+
+	auto cores = 0;
+	for (const auto& [tag, country]: countries)
+	{
+		const auto& title = country->getSourceTitle();
+		if (!title || country->isVanilla())
+			continue;
+		const auto& deJureCores = pickDeJureCores(tag, title->getOwnedDJCounties(), heldLocations);
+		cores += static_cast<int>(deJureCores.size());
+		country->setDeJureCores(deJureCores);
+	}
+	Log(LogLevel::Info) << "<> " << cores << " cores on de jure land held by others.";
+}
+
+std::set<std::string> EU5::LocationManager::pickDeJureCores(const std::string& tag,
+	 const std::map<std::string, std::shared_ptr<CK3::Title>>& deJureCounties,
+	 const std::map<std::string, HeldLocation>& heldLocations)
+{
+	std::set<std::string> cores;
+	for (const auto& [locationName, held]: heldLocations)
+		if (held.owner != tag && deJureCounties.contains(held.county))
+			cores.emplace(locationName);
+	return cores;
+}
+
+std::optional<std::string> EU5::LocationManager::pickWinner(const std::map<std::string, int>& votes)
+{
+	std::optional<std::string> winner;
+	auto best = 0;
+	for (const auto& [candidate, count]: votes) // map order: alphabetical, so the first of the tied stays.
+		if (count > best)
+		{
+			winner = candidate;
+			best = count;
+		}
+	return winner;
+}
+
+std::set<std::string> EU5::LocationManager::getLocationNames() const
+{
+	const auto& names = locations | std::views::keys;
+	return {names.begin(), names.end()};
+}
+
+std::shared_ptr<CK3::Title> EU5::LocationManager::getSourceCounty(const std::string& location) const
+{
+	if (const auto& countyItr = sourceCounties.find(location); countyItr != sourceCounties.end())
+		return countyItr->second;
+	return nullptr;
+}
+
+int EU5::LocationManager::getProsperity(const std::string& location) const
+{
+	if (const auto& county = getSourceCounty(location); county && county->getCountyDetail())
+		return std::clamp(county->getCountyDetail()->getProsperity(), 0, 100);
+	return 0;
+}
+
+std::set<std::string> EU5::LocationManager::getGeography(const std::string& location, const RegionManager& regionManager)
+{
+	std::set<std::string> geography{location};
+	for (const auto& parent: {regionManager.getParentProvinceName(location),
+				regionManager.getParentAreaName(location),
+				regionManager.getParentRegionName(location),
+				regionManager.getParentSuperRegionName(location),
+				regionManager.getParentContinentName(location)})
+		if (parent)
+			geography.emplace(*parent);
+	return geography;
+}
+
+std::vector<EU5::Pop> EU5::LocationManager::convertPops(const VanillaBlock& vanillaPops, const std::string& culture, const std::string& religion)
+{
+	std::vector<Pop> pops;
+	for (const auto& [key, raw]: vanillaPops.getItems())
+	{
+		if (key != "define_pop")
+			continue;
+		std::stringstream popStream(raw);
+		const VanillaBlock popBlock(popStream);
+		Pop pop;
+		pop.type = popBlock.getValue("type").value_or("");
+		pop.culture = culture.empty() ? popBlock.getValue("culture").value_or("") : culture;
+		pop.religion = religion.empty() ? popBlock.getValue("religion").value_or("") : religion;
+		try
+		{
+			pop.size = std::stod(popBlock.getValue("size").value_or("0"));
+		}
+		catch (...)
+		{
+			Log(LogLevel::Warning) << "A vanilla pop has a size of " << popBlock.getValue("size").value_or("") << ". Skipping it.";
+			continue;
+		}
+		if (pop.type.empty() || pop.culture.empty() || pop.religion.empty() || pop.size <= 0.0)
+			continue;
+
+		// Vanilla splits a town by culture: 0.9 swedish burghers, 0.7 holsatian ones. In one culture that is one pop.
+		const auto& sameItr = std::ranges::find_if(pops, [&pop](const Pop& existing) {
+			return existing.type == pop.type && existing.culture == pop.culture && existing.religion == pop.religion;
+		});
+		if (sameItr != pops.end())
+			sameItr->size += pop.size;
+		else
+			pops.emplace_back(pop);
+	}
+	return pops;
+}
+
+void EU5::LocationManager::importPops(const std::map<std::string, VanillaBlock>& vanillaPops,
+	 CultureManager& cultureManager,
+	 const RegionManager& regionManager,
+	 const bool keepVanillaPeoples)
+{
+	Log(LogLevel::Info) << "-> Moving CK3's peoples in.";
+	auto empty = 0;
+
+	for (const auto& [name, location]: locations)
+	{
+		const auto& vanillaItr = vanillaPops.find(name);
+		if (vanillaItr == vanillaPops.end())
+		{
+			++empty; // Vanilla left it empty; so do we.
+			continue;
+		}
+
+		// Whatever we can't tell, vanilla's people keep.
+		std::string religion;
+		std::string culture;
+		if (const auto& county = getSourceCounty(name); !keepVanillaPeoples && county && county->getCountyDetail())
+		{
+			const auto& detail = county->getCountyDetail();
+			if (const auto& rite = detail->getRite(); rite && rite->getFaith())
+				religion = cultureManager.matchReligion(*rite->getFaith()).value_or("");
+			if (const auto& ck3Culture = detail->getCulture())
+				culture = cultureManager.matchCulture(*ck3Culture, religion, getGeography(name, regionManager), location->getOwner()).value_or("");
+		}
+		location->setPops(convertPops(vanillaItr->second, culture, religion));
+	}
+	Log(LogLevel::Info) << "<> " << locations.size() - empty << " locations peopled, " << empty << " left as empty as vanilla had them.";
+}
+
+std::map<std::string, std::string> EU5::LocationManager::allotRanks(std::vector<TownCandidate> candidates, int cities, int towns)
+{
+	// Capitals first: a realm is ruled from somewhere, and that somewhere counts against the quota like any other town. Then the
+	// biggest, the most prosperous, the most built up.
+	std::ranges::sort(candidates, [](const TownCandidate& lhs, const TownCandidate& rhs) {
+		return std::tie(rhs.capital, rhs.wantedRank, rhs.prosperity, rhs.buildings, lhs.location) <
+				 std::tie(lhs.capital, lhs.wantedRank, lhs.prosperity, lhs.buildings, rhs.location);
+	});
+
+	std::map<std::string, std::string> ranks;
+	for (const auto& candidate: candidates)
+	{
+		if (candidate.wantedRank >= 2 && cities > 0)
+		{
+			ranks.emplace(candidate.location, "city");
+			--cities;
+		}
+		else if ((candidate.wantedRank >= 1 && towns > 0) || candidate.capital)
+		{
+			ranks.emplace(candidate.location, "town");
+			--towns; // More capitals than towns would leave the quota below zero: then only capitals are towns.
+		}
+	}
+	return ranks;
+}
+
+void EU5::LocationManager::importTowns(const std::map<std::string, VanillaBlock>& vanillaLocationSetups,
+	 const mappers::LocationRankMapper& locationRankMapper,
+	 const std::set<std::string>& capitals)
+{
+	Log(LogLevel::Info) << "-> Raising towns where CK3 built them.";
+	static const std::map<std::string, int> order{{"rural_settlement", 0}, {"town", 1}, {"city", 2}, {"megalopolis", 2}};
+	const auto rankOrder = [](const std::optional<std::string>& rank) {
+		if (!rank)
+			return 0;
+		const auto& orderItr = order.find(*rank);
+		return orderItr == order.end() ? 0 : orderItr->second;
+	};
+
+	// CK3 says where the towns are, vanilla says how many there may be. CK3 builds everywhere; EU5 keeps towns rare, and its
+	// economy counts on that.
+	auto vanillaCities = 0;
+	auto vanillaTowns = 0;
+	std::vector<TownCandidate> candidates;
+	for (const auto& name: locations | std::views::keys)
+	{
+		if (const auto& setupItr = vanillaLocationSetups.find(name); setupItr != vanillaLocationSetups.end())
+		{
+			const auto vanillaRank = rankOrder(setupItr->second.getValue("rank"));
+			vanillaCities += vanillaRank == 2;
+			vanillaTowns += vanillaRank == 1;
+		}
+
+		TownCandidate candidate{name, 0, 0, capitals.contains(name), getProsperity(name)};
+		for (const auto& province: sourceProvinces.at(name))
+		{
+			const auto buildings = province->countBuildings();
+			candidate.wantedRank = std::max(candidate.wantedRank,
+				 rankOrder(locationRankMapper.getEU5LocationRank(province->getHoldingType(), buildings, candidate.capital, candidate.prosperity)));
+			candidate.buildings = std::max(candidate.buildings, buildings);
+		}
+		candidates.emplace_back(candidate);
+	}
+
+	const auto& ranks = allotRanks(candidates, vanillaCities, vanillaTowns);
+	for (const auto& [name, rank]: ranks)
+	{
+		const auto& location = locations.at(name);
+		location->setRank(rank);
+		// Vanilla's look for the place, if vanilla thought it as big as we do. A paris_city town setup on a CK3 village would be odd.
+		if (const auto& setupItr = vanillaLocationSetups.find(name); setupItr != vanillaLocationSetups.end() && setupItr->second.getValue("rank") == rank)
+			if (const auto& townSetup = setupItr->second.getValue("town_setup"))
+				location->setTownSetup(*townSetup);
+	}
+	Log(LogLevel::Info) << "<> " << ranks.size() << " towns and cities, where vanilla had " << vanillaTowns << " towns and " << vanillaCities << " cities.";
+}
+
+void EU5::LocationManager::importBuildings(const mappers::BuildingMapper& buildingMapper,
+	 const BuildingTypeLoader& buildingTypes,
+	 const LocationTemplateLoader& locationTemplates,
+	 const DefaultMapParser& defaultMap)
+{
+	Log(LogLevel::Info) << "-> Rebuilding what CK3 built.";
+	// Vanilla sets up a couple of buildings per town and nothing in the countryside. Every CK3 barony has half a dozen; brought over
+	// whole, they would bankrupt every realm in upkeep. So: towns and cities only, and only what CK3 built the most of.
+	constexpr size_t maxBuildings = 3;
+	auto count = 0;
+	auto misplaced = 0;
+	for (const auto& [name, location]: locations)
+	{
+		if (location->getRank().empty() || location->getRank() == "rural_settlement")
+			continue;
+		auto built = tallyBuildings(sourceProvinces.at(name), buildingMapper);
+		// A granary feeds villages; in a town EU5 won't have it, nor a quarry on the plains. Whatever can't stand here makes room for
+		// what can.
+		const LocationFacts facts{locationTemplates.getTraits(name).value_or(std::map<std::string, std::string>{}), defaultMap.isCoastal(name)};
+		misplaced += static_cast<int>(std::erase_if(built, [&buildingTypes, &location, &facts](const auto& building) {
+			return !buildingTypes.isAllowed(building.first, location->getRank()) || buildingTypes.isRuledOut(building.first, facts);
+		}));
+		for (const auto& building: pickBuildings(built, maxBuildings))
+		{
+			location->addBuilding(Building{building, 1});
+			++count;
+		}
+	}
+	Log(LogLevel::Info) << "<> " << count << " buildings stand. " << misplaced << " would not stand where CK3 had them.";
+}
+
+void EU5::LocationManager::fillEmptyTowns(const std::map<std::string, VanillaBlock>& vanillaLocationSetups,
+	 const RegionManager& regionManager,
+	 const DefaultMapParser& defaultMap)
+{
+	std::map<std::string, std::pair<std::string, std::string>> vanillaTowns;
+	for (const auto& [name, setup]: vanillaLocationSetups)
+		if (const auto &rank = setup.getValue("rank"), townSetup = setup.getValue("town_setup"); rank && townSetup)
+			vanillaTowns.emplace(name, std::pair{*rank, *townSetup});
+
+	auto filled = 0;
+	auto empty = 0;
+	for (const auto& [name, location]: locations)
+	{
+		if (location->getRank().empty() || location->getRank() == "rural_settlement" || !location->getTownSetup().empty() || !location->getBuildings().empty())
+			continue;
+		if (const auto& townSetup = pickTownSetup(name, location->getRank(), vanillaTowns, regionManager, defaultMap))
+		{
+			location->setTownSetup(*townSetup);
+			++filled;
+		}
+		else
+			++empty;
+	}
+	Log(LogLevel::Info) << "<> " << filled << " empty towns take the look of their neighbors.";
+	if (empty > 0)
+		Log(LogLevel::Warning) << empty << " towns have no buildings and no vanilla town anywhere near to look like. EU5 will complain.";
+}
+
+std::optional<std::string> EU5::LocationManager::pickTownSetup(const std::string& location,
+	 const std::string& rank,
+	 const std::map<std::string, std::pair<std::string, std::string>>& vanillaTowns,
+	 const RegionManager& regionManager,
+	 const DefaultMapParser& defaultMap)
+{
+	const std::vector<std::function<std::optional<std::string>(const std::string&)>> parents{[&regionManager](const std::string& name) {
+																															  return regionManager.getParentProvinceName(name);
+																														  },
+		 [&regionManager](const std::string& name) {
+			 return regionManager.getParentAreaName(name);
+		 },
+		 [&regionManager](const std::string& name) {
+			 return regionManager.getParentRegionName(name);
+		 },
+		 [&regionManager](const std::string& name) {
+			 return regionManager.getParentSuperRegionName(name);
+		 }};
+	const auto coastal = defaultMap.isCoastal(location);
+	const std::vector<std::function<bool(const std::string&, const std::string&)>> fits{
+		 [&rank, &defaultMap, coastal](const std::string& town, const std::string& townRank) {
+			 return townRank == rank && defaultMap.isCoastal(town) == coastal;
+		 },
+		 [&rank](const std::string&, const std::string& townRank) {
+			 return townRank == rank;
+		 },
+		 [](const std::string&, const std::string&) {
+			 return true;
+		 }};
+
+	// A port's setup has a wharf, which won't stand inland: inland, only setups vanilla gives some inland town, while there are any.
+	std::set<std::string> inlandSetups;
+	for (const auto& [town, setup]: vanillaTowns)
+		if (!defaultMap.isCoastal(town))
+			inlandSetups.insert(setup.second);
+
+	// Its rank anywhere around beats another rank next door; the coast only picks among the nearest of its rank.
+	const std::vector<std::vector<size_t>> rounds{{0, 1}, {2}};
+	for (const auto inlandOnly: {!coastal, false})
+		for (const auto& round: rounds)
+			for (const auto& parentOf: parents)
+			{
+				const auto& parent = parentOf(location);
+				if (!parent)
+					continue;
+				for (const auto fitIndex: round)
+				{
+					std::map<std::string, int> used;
+					for (const auto& [town, setup]: vanillaTowns)
+						if (fits[fitIndex](town, setup.first) && parentOf(town) == parent && (!inlandOnly || inlandSetups.contains(setup.second)))
+							++used[setup.second];
+					if (!used.empty()) // map order: of the most used, the alphabetically first.
+						return std::ranges::max_element(used, [](const auto& a, const auto& b) {
+							return a.second < b.second;
+						})->first;
+				}
+			}
+	return std::nullopt;
+}
+
+std::map<std::string, int> EU5::LocationManager::tallyBuildings(const std::vector<std::shared_ptr<CK3::Province>>& provinces,
+	 const mappers::BuildingMapper& buildingMapper)
+{
+	// A university or Zanzibar's port has no level, and there's one of it in the world. It outranks any pile of farm levels.
+	constexpr auto landmarkLevel = 1000;
+	std::map<std::string, int> built;
+	for (const auto& province: provinces)
+	{
+		if (!province)
+			continue;
+		for (const auto& ck3Building: province->getBuildings())
+			if (const auto& eu5Building = buildingMapper.getEU5Building(ck3Building))
+				built[*eu5Building] = std::max(built[*eu5Building], CK3::Province::getBuildingLevel(ck3Building));
+		for (const auto& ck3Building: province->getSpecialBuildings())
+			if (const auto& eu5Building = buildingMapper.getEU5Building(ck3Building))
+				built[*eu5Building] = landmarkLevel;
+	}
+	return built;
+}
+
+std::vector<std::string> EU5::LocationManager::pickBuildings(const std::map<std::string, int>& built, const size_t maxBuildings)
+{
+	std::vector<std::pair<std::string, int>> sorted(built.begin(), built.end());
+	std::ranges::stable_sort(sorted, [](const auto& lhs, const auto& rhs) {
+		return lhs.second > rhs.second;
+	});
+	std::vector<std::string> picked;
+	for (const auto& building: sorted | std::views::keys)
+	{
+		if (picked.size() >= maxBuildings)
+			break;
+		picked.emplace_back(building);
+	}
+	return picked;
+}
+
+void EU5::LocationManager::importDevelopment(const mappers::DevWeightsMapper& devWeightsMapper,
+	 DevelopmentManager& developmentManager,
+	 const RegionManager& regionManager)
+{
+	Log(LogLevel::Info) << "-> Weighing CK3's development.";
+	for (const auto& [name, location]: locations)
+	{
+		const auto& provinces = sourceProvinces.at(name);
+		if (provinces.empty())
+			continue;
+		// Several baronies on one location are one bigger place, not several places on top of each other: we take their average.
+		const auto total = std::accumulate(provinces.begin(), provinces.end(), 0.0, [&devWeightsMapper](double sum, const auto& province) {
+			// An empty barony is land, not a holding.
+			const auto holdingless = province->getHoldingType().empty() ? devWeightsMapper.getDevFromHolding() : 0.0;
+			return sum + devWeightsMapper.getBaronyDevelopment(province->getProvinceSize(), province->countBuildings()) - holdingless;
+		});
+		// Prosperity is the county's, and counts once however many baronies the location has.
+		const auto development = total / static_cast<double>(provinces.size()) + getProsperity(name) * devWeightsMapper.getDevFromProsperity();
+		location->setDevelopment(development);
+		developmentManager.setGeographicDevelopment(name, development, regionManager);
+	}
+	Log(LogLevel::Info) << "<> " << locations.size() << " locations weighed.";
+}

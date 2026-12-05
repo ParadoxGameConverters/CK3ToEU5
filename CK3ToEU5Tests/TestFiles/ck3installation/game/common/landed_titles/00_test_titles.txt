@@ -1,0 +1,33 @@
+@correct_culture_primary_score = 100
+
+e_test = {
+	color = { 10 20 30 }
+	capital = c_alpha
+	k_test = {
+		color = ck3_red
+		d_test = {
+			c_alpha = {
+				color = { 1 2 3 }
+				b_alpha_one = {
+					province = 1
+				}
+				b_alpha_two = {
+					province = 2
+				}
+				cultural_names = { name_list_french = cn_alpha }
+			}
+			c_beta = {
+				b_beta_one = {
+					province = 3
+				}
+			}
+		}
+	}
+}
+
+d_landless_order = {
+	color = ck3_blue
+	landless = yes
+	definite_form = yes
+	can_be_named_after_dynasty = no
+}

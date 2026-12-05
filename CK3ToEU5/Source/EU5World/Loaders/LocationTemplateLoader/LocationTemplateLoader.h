@@ -1,0 +1,30 @@
+#ifndef EU5_LOCATION_TEMPLATE_LOADER_H
+#define EU5_LOCATION_TEMPLATE_LOADER_H
+#include "ModLoader/ModFilesystem.h"
+#include <istream>
+#include <map>
+#include <optional>
+#include <string>
+
+/* What the land is like where, from in_game/map_data/location_templates.txt:
+ * stockholm = { topography = flatland vegetation = grasslands climate = continental religion = catholic culture = swedish raw_material = clay }
+ * We keep the lay of the land - topography, vegetation, climate, raw_material - which is what buildings ask of a location.
+ */
+
+namespace EU5
+{
+class LocationTemplateLoader
+{
+  public:
+	void loadLocationTemplates(const commonItems::ModFilesystem& modFS);
+	void loadLocationTemplates(std::istream& theStream);
+
+	// topography, vegetation, climate, raw_material -> what the location has. Nothing for a location we don't know.
+	[[nodiscard]] std::optional<std::map<std::string, std::string>> getTraits(const std::string& location) const;
+
+  private:
+	std::map<std::string, std::map<std::string, std::string>> traits;
+};
+} // namespace EU5
+
+#endif // EU5_LOCATION_TEMPLATE_LOADER_H

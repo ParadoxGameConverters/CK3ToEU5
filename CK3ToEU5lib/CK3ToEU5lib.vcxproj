@@ -1,0 +1,312 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3ToEU5Converter.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ArtifactManager\ArtifactManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CharacterDomain.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3Character.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3CharacterManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3CoatOfArms.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3CoatOfArmsManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3Emblem.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3EmblemInstance.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ConfederationManager\Confederation.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ConfederationManager\ConfederationManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CountyManager\CountyDetail.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CountyManager\CountyManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CultureManager\CK3Culture.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CultureManager\CK3CultureManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3Dynasty.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3DynastyManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3House.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3LocalizationLoader\CK3LocalizationLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3NamedColorLoader\CK3NamedColorLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3TraitLoader\CK3TraitLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseNameLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitle.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameListLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3ProvinceManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Faith.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Religion.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3ReligionManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Rite.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\TitleManager\Title.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\TitleManager\TitleManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3VariableManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\World.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Configuration\Configuration.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\ArmyManager\ArmyManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\ArtManager\ArtManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CultureManager\EU5CultureManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\DiplomacyManager\DiplomacyManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\EU5World.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\LocationPotential.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetupLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\DefaultMapParser\DefaultMapParser.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureParser.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\LanguageParser.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5LocalizationLoader\EU5LocalizationLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5NamedColorLoader\NamedColorLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionEntry.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\LocationTemplateLoader\LocationTemplateLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaBlock.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaCountry.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaSetupLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\LocationManager\EU5Location.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\LocationManager\LocationManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Area.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Continent.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Province.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\Region.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\RegionManager.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\RegionManager\SuperRegion.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ArtMapper\ArtMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMappingRule.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\DevWeightsMapper\DevWeightsMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\GovernmentMapper\GovernmentMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\GovernmentMapper\GovernmentMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\HeritageMapper\HeritageMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\HeritageMapper\HeritageMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\IAmHreMapper\IAmHreMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ShatterEmpiresMapper\ShatterEmpiresMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\StartDateMapper\StartDateMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\SuccessionMapper\SuccessionMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\SuccessionMapper\SuccessionMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\TitleTagMapper\TitleTagMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\TitleTagMapper\TitleTagMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\TraitMapper\TraitMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\VassalSplitoffMapper\VassalSplitoffMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outCharacters\outCharacters.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outCoatsOfArms\outCoatsOfArms.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outCountries\outCountries.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outCultures\outCultures.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outDiplomacy\outDiplomacy.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outLocalizations\outLocalizations.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outLocations\outLocations.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outMetadataFile\outMetadataFile.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outSetup\outSetup.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outVanilla\outVanilla.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Output\outWorld.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3ToEU5Converter.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ArtifactManager\ArtifactManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CharacterDomain.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3Character.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CK3CharacterManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3CoatOfArms.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3CoatOfArmsManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3Emblem.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CoatOfArmsManager\CK3EmblemInstance.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ConfederationManager\Confederation.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ConfederationManager\ConfederationManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CountyManager\CountyDetail.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CountyManager\CountyManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CultureManager\CK3Culture.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CultureManager\CK3CultureManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3Dynasty.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3DynastyManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\DynastyManager\CK3House.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3LocalizationLoader\CK3LocalizationLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3NamedColorLoader\CK3NamedColorLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3TraitLoader\CK3TraitLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseNameLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitle.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitlesLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameListLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3ProvinceManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Faith.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Religion.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3ReligionManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ReligionManager\CK3Rite.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\TitleManager\Title.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\TitleManager\TitleManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3VariableManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\World.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Configuration\Configuration.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\ArmyManager\ArmyManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\ArtManager\ArtManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\CharacterManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CharacterManager\EU5Character.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\EU5Country.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CultureManager\EU5CultureManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DevelopmentManager\DevelopmentManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiplomacyManager\DiplomacyManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiplomacyManager\EU5Agreement.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\Discovery.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\EU5World.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\LocationPotential.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetupLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\DefaultMapParser\DefaultMapParser.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureParser.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\LanguageParser.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5LocalizationLoader\EU5LocalizationLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5NamedColorLoader\NamedColorLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\Religion.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionEntry.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\LocationTemplateLoader\LocationTemplateLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaBlock.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaCountry.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaSetupLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\LocationManager\EU5Location.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\LocationManager\LocationManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Area.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Continent.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Province.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\Region.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\RegionManager.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\RegionManager\SuperRegion.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Helpers\rakaly.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ArtMapper\ArtMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CultureMapper\CultureMappingRule.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\DevWeightsMapper\DevWeightsMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\GovernmentMapper\GovernmentMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\GovernmentMapper\GovernmentMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\HeritageMapper\HeritageMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\HeritageMapper\HeritageMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\IAmHreMapper\IAmHreMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionGroupMapper\ReligionGroupMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ReligionMapper\ReligionMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ShatterEmpiresMapper\ShatterEmpiresMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\StartDateMapper\StartDateMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\SuccessionMapper\SuccessionMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\SuccessionMapper\SuccessionMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\TitleTagMapper\TitleTagMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\TitleTagMapper\TitleTagMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\TraitMapper\TraitMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\VassalSplitoffMapper\VassalSplitoffMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outCharacters\outCharacters.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outCoatsOfArms\outCoatsOfArms.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outCountries\outCountries.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outCultures\outCultures.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outDiplomacy\outDiplomacy.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outFile.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outLocalizations\outLocalizations.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outLocations\outLocations.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outMetadataFile\outMetadataFile.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outSetup\outSetup.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outVanilla\outVanilla.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Output\outWorld.h" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{6c1f2a6e-3b7d-4f8e-9a51-2d0c8e4b7a13}</ProjectGuid>
+    <RootNamespace>CK3ToEU5lib</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(SolutionDir)lib\</OutDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+      <AdditionalIncludeDirectories>..\commonItems;..\commonItems\external\zip\src;$(SolutionDir)CK3ToEU5\Source\Mappers;$(SolutionDir)CK3ToEU5\Source;$(SolutionDir)CK3ToEU5\Source\CK3World;$(SolutionDir)CK3ToEU5\Source\CK3World\Loaders;$(SolutionDir)CK3ToEU5\Source\EU5World;$(SolutionDir)CK3ToEU5\Source\EU5World\Loaders;$(SolutionDir)CK3ToEU5\Source\Helpers;$(SolutionDir)CK3ToEU5\Source\Configuration;$(SolutionDir)CK3ToEU5\Source\Output;$(SolutionDir);$(SolutionDir)lib;$(SolutionDir)commonItems\pch</AdditionalIncludeDirectories>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <PrecompiledHeaderOutputFile>$(SolutionDir)lib\pch.pch</PrecompiledHeaderOutputFile>
+      <ProgramDataBaseFileName>$(SolutionDir)lib\common.pdb</ProgramDataBaseFileName>
+      <ForcedIncludeFiles>pch.h</ForcedIncludeFiles>
+    </ClCompile>
+    <Link>
+      <SubSystem>
+      </SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+    <Lib>
+      <AdditionalDependencies>pch.lib;CommonItems.lib;zip.lib</AdditionalDependencies>
+    </Lib>
+    <Lib>
+      <AdditionalLibraryDirectories>$(SolutionDir)lib</AdditionalLibraryDirectories>
+    </Lib>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

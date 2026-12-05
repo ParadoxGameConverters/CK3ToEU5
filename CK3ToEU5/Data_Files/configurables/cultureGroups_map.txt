@@ -1,0 +1,157 @@
+# CK3 heritage -> EU5 culture group(s), used for dynamic (converter-generated) cultures.
+#
+# Format:   link = { heritage = <CK3 heritage> eu5 = <EU5 culture_group> [eu5 = <more groups>] }
+# Example:  link = { heritage = heritage_east_slavic eu5 = russian_group eu5 = slavic_group }
+#
+# - Exactly one heritage per link, one or more eu5 groups. The new culture joins every listed group.
+# - List the more specific group first (russian_group before slavic_group).
+# - Groups were picked from the EU5 groups of the cultures culture_map.txt sends that heritage's CK3 cultures to.
+# - Commented links: EU5 itself gives the matching cultures no group (ainu_culture, albanian, coptic_culture,
+#   nivkh_culture, ket_culture, ryukyu_culture ...), so the dynamic culture stays groupless as well.
+# - "# CHECK: <why>" marks a guess that should be looked at.
+
+# ---- CK3 1.21 heritages ----
+link = { heritage = heritage_akan eu5 = kwa_group } # CHECK: CK3 akan heritage also holds kru (EU5 kru_group) and guan (west_african_group)
+#link = { heritage = heritage_ainuic } # ainu_culture has no group in EU5
+#link = { heritage = heritage_albanian } # albanian has no group in EU5
+link = { heritage = heritage_ancient_greek eu5 = greek_group }
+link = { heritage = heritage_arabic eu5 = arabic_group }
+link = { heritage = heritage_austronesian eu5 = austronesian_group }
+link = { heritage = heritage_baltic eu5 = baltic_group }
+link = { heritage = heritage_balto_finnic eu5 = finnic_group }
+link = { heritage = heritage_bantu eu5 = bantu_group }
+link = { heritage = heritage_berber eu5 = amazigh_group eu5 = maghrebi_group }
+link = { heritage = heritage_brythonic eu5 = celtic_group eu5 = british_group } # EU5 welsh and cornish are in both
+link = { heritage = heritage_burman eu5 = tibeto_burman_group }
+link = { heritage = heritage_buyeo eu5 = confucian_group } # CHECK: balhae goes to jurchen (jurchen_group/tungusic_group) in culture_map
+link = { heritage = heritage_byzantine eu5 = greek_group }
+link = { heritage = heritage_caucasian eu5 = caucasian_group }
+link = { heritage = heritage_central_african eu5 = west_african_group } # CK3 kanuri/hausa/sao/nupe; EU5 central_african_group is Cameroon/Ubangi
+link = { heritage = heritage_central_germanic eu5 = german_group }
+link = { heritage = heritage_chinese eu5 = chinese_group eu5 = confucian_group }
+link = { heritage = heritage_dravidian eu5 = dravidian_group eu5 = indian_group }
+link = { heritage = heritage_east_african eu5 = ethiopian_group } # CHECK: also holds nubian (no group), beja (cushitic_group), daju (nilosahelian_group)
+link = { heritage = heritage_east_slavic eu5 = russian_group eu5 = slavic_group }
+#link = { heritage = heritage_egyptian } # coptic_culture has no group in EU5
+link = { heritage = heritage_frankish eu5 = french_group }
+link = { heritage = heritage_goidelic eu5 = celtic_group }
+link = { heritage = heritage_gothic eu5 = greek_group } # EU5 gothic_culture (Crimean Goths) is in greek_group
+link = { heritage = heritage_hmongic eu5 = hmong_mien_group }
+link = { heritage = heritage_hunnic eu5 = steppe_group } # CHECK: no Hunnic culture in EU5; steppe_group = Mongol and Tatar steppe peoples
+link = { heritage = heritage_iberian eu5 = iberian_group }
+link = { heritage = heritage_indo_aryan eu5 = indo_aryan_group eu5 = indian_group }
+link = { heritage = heritage_iranian eu5 = iranian_group }
+link = { heritage = heritage_israelite eu5 = jewish_group }
+link = { heritage = heritage_japonic eu5 = japanese_group eu5 = confucian_group }
+link = { heritage = heritage_korean eu5 = confucian_group }
+link = { heritage = heritage_latin eu5 = italian_group }
+link = { heritage = heritage_magyar eu5 = hungarian_group eu5 = carpathian_group }
+link = { heritage = heritage_mon_khmer eu5 = austroasiatic_group }
+link = { heritage = heritage_mongolic eu5 = mongolian_group eu5 = steppe_group }
+#link = { heritage = heritage_nivkh } # nivkh_culture has no group in EU5
+link = { heritage = heritage_north_germanic eu5 = scandinavian_group }
+link = { heritage = heritage_phoenician eu5 = arabic_group } # CHECK: no Punic culture in EU5; Semitic like heritage_syriac. Antiquity mods (Invictus) still have them.
+link = { heritage = heritage_qiangic eu5 = tibeto_burman_group }
+link = { heritage = heritage_sahelian eu5 = west_african_group }
+link = { heritage = heritage_senegambian eu5 = atlantic_group }
+link = { heritage = heritage_somalian eu5 = cushitic_group eu5 = east_african_nomad_group }
+link = { heritage = heritage_south_slavic eu5 = south_slavic_group eu5 = slavic_group }
+link = { heritage = heritage_syriac eu5 = arabic_group } # CHECK: EU5 puts syriac_culture in arabic_group; mandean_culture has no group
+link = { heritage = heritage_tai eu5 = thai_group }
+link = { heritage = heritage_tibetan eu5 = tibetan_group eu5 = tibeto_burman_group }
+link = { heritage = heritage_tocharian eu5 = turkic_group } # CHECK: no Tocharian culture in EU5; the Uyghurs took in the Tarim basin.
+link = { heritage = heritage_tungusic eu5 = tungusic_group }
+link = { heritage = heritage_turkic eu5 = turkic_group }
+link = { heritage = heritage_ugro_permian eu5 = permic_group } # CHECK: heritage also holds khanty (ob_ugric_group) and samoyed (samoyedic_group)
+link = { heritage = heritage_viet eu5 = austroasiatic_group eu5 = confucian_group }
+link = { heritage = heritage_vlach eu5 = romanian_group eu5 = carpathian_group }
+link = { heritage = heritage_volga_finnic eu5 = mordvinic_group } # CHECK: mari_culture and merya_culture have no group in EU5
+link = { heritage = heritage_west_african eu5 = west_african_group }
+link = { heritage = heritage_west_germanic eu5 = british_group } # CHECK: old_saxon goes to German cultures in culture_map
+link = { heritage = heritage_west_slavic eu5 = slavic_group } # Polish/Bohemian/Sorbian split is by culture, not heritage
+link = { heritage = heritage_yoruba eu5 = volta_niger_group } # CHECK: ewe is kwa_group in EU5
+
+# ---- ImperatorToCK3 heritages (from CK3ToEU4 heritage_map.txt) ----
+link = { heritage = heritage_east_germanic eu5 = german_group }
+link = { heritage = heritage_celtic eu5 = celtic_group }
+link = { heritage = heritage_gaulish eu5 = celtic_group }
+link = { heritage = heritage_continental_celtic eu5 = celtic_group }
+link = { heritage = heritage_iberian_celtic eu5 = iberian_group }
+link = { heritage = heritage_vasconic eu5 = pyrenean_group } # EU5 basque is in pyrenean_group only
+link = { heritage = heritage_paleo_iberian eu5 = iberian_group }
+link = { heritage = heritage_yugrian eu5 = ob_ugric_group }
+#link = { heritage = heritage_yeniseian } # ket_culture has no group in EU5
+link = { heritage = heritage_proto_carpathian eu5 = carpathian_group }
+#link = { heritage = heritage_arberian } # albanian has no group in EU5
+link = { heritage = heritage_anatolian eu5 = greek_group } # CHECK: CK3ToEU4 used byzantine
+link = { heritage = heritage_aramaic eu5 = arabic_group } # same as heritage_syriac
+link = { heritage = heritage_aramean eu5 = arabic_group } # same as heritage_syriac
+link = { heritage = heritage_chaldean eu5 = arabic_group } # same as heritage_syriac
+link = { heritage = heritage_levantine eu5 = arabic_group }
+link = { heritage = heritage_semitic eu5 = arabic_group }
+link = { heritage = heritage_south_arabian eu5 = arabian_group eu5 = arabic_group }
+link = { heritage = heritage_south_semitic eu5 = ethiopian_group }
+#link = { heritage = heritage_coptic } # coptic_culture has no group in EU5
+link = { heritage = heritage_punic eu5 = arabic_group } # CHECK: same as heritage_phoenician
+#link = { heritage = heritage_alasiyan } # Bronze Age Cypriots; no EU5 equivalent
+link = { heritage = heritage_daco_thracian eu5 = carpathian_group } # CHECK: CK3ToEU4 used punic_group, which looks like a mistake
+link = { heritage = heritage_thracian eu5 = carpathian_group } # CHECK: same as daco_thracian
+link = { heritage = heritage_guanche eu5 = amazigh_group eu5 = maghrebi_group }
+link = { heritage = heritage_armenian eu5 = caucasian_group }
+link = { heritage = heritage_east_iranian eu5 = iranian_group }
+link = { heritage = heritage_elamite eu5 = iranian_group } # CHECK: Elamite is not Iranian; kept CK3ToEU4's choice
+link = { heritage = heritage_peristani eu5 = iranian_group }
+link = { heritage = heritage_sakan eu5 = iranian_group }
+link = { heritage = heritage_sarmatian eu5 = iranian_group } # alan_culture has no group in EU5
+link = { heritage = heritage_gur eu5 = west_african_group }
+link = { heritage = heritage_nuragic eu5 = italian_group } # CHECK: CK3ToEU4 used lost_cultures_group
+link = { heritage = heritage_venetic eu5 = italian_group }
+link = { heritage = heritage_italic eu5 = italian_group }
+link = { heritage = heritage_tyrrhenian eu5 = italian_group }
+link = { heritage = heritage_romano_british eu5 = british_group }
+link = { heritage = heritage_romano_germanic eu5 = german_group }
+link = { heritage = heritage_baiyue eu5 = thai_group } # CHECK: Baiyue as early Kra-Dai; CK3ToEU4 used southeastasian_group
+link = { heritage = heritage_dongyi eu5 = chinese_group eu5 = confucian_group }
+
+# ---- Mod: RICE ----
+link = { heritage = heritage_algonquian eu5 = algic_group } # CHECK: EU5 splits Algonquians into many groups (anishinabe, cree, lenape ...)
+link = { heritage = heritage_iroquoian eu5 = iroquoian_group }
+link = { heritage = heritage_paleo_inuit eu5 = inuit_group }
+link = { heritage = heritage_inuit eu5 = inuit_group }
+link = { heritage = heritage_east_bantu eu5 = bantu_group }
+link = { heritage = heritage_south_bantu eu5 = bantu_group }
+link = { heritage = heritage_siberian eu5 = tungusic_group } # CHECK: CK3ToEU4 used evenks
+link = { heritage = heritage_vietic eu5 = austroasiatic_group eu5 = confucian_group }
+link = { heritage = heritage_malayic eu5 = austronesian_group }
+link = { heritage = heritage_chamic eu5 = austronesian_group }
+link = { heritage = heritage_sulawesi eu5 = austronesian_group }
+link = { heritage = heritage_yamato eu5 = japanese_group eu5 = confucian_group }
+link = { heritage = heritage_loloish eu5 = tibeto_burman_group }
+link = { heritage = heritage_khmer eu5 = austroasiatic_group }
+
+# ---- Mod: Fallen Eagle ----
+link = { heritage = heritage_hellenistic eu5 = greek_group }
+link = { heritage = heritage_slavic eu5 = slavic_group }
+
+# ---- Mod: More Bookmarks Plus ----
+link = { heritage = heritage_katuic eu5 = austroasiatic_group }
+link = { heritage = heritage_mon eu5 = austroasiatic_group }
+link = { heritage = heritage_palaungic eu5 = austroasiatic_group }
+link = { heritage = heritage_aslianic eu5 = austroasiatic_group }
+link = { heritage = heritage_oceanic eu5 = polynesian_group } # CHECK: Oceanic also covers Melanesia and Micronesia
+link = { heritage = heritage_papuan eu5 = papuan_group }
+link = { heritage = heritage_melanesian eu5 = papuan_group } # CHECK: Melanesian Austronesians, closest EU5 group by location
+link = { heritage = heritage_micronesian eu5 = micronesian_group }
+link = { heritage = heritage_formosan eu5 = austronesian_group }
+link = { heritage = heritage_moluccan eu5 = austronesian_group }
+link = { heritage = heritage_filipino eu5 = austronesian_group }
+link = { heritage = heritage_dayak eu5 = austronesian_group }
+link = { heritage = heritage_kadazan eu5 = austronesian_group }
+#link = { heritage = heritage_ryukyu } # ryukyu_culture has no group in EU5
+link = { heritage = heritage_on_oq eu5 = turkic_group }
+link = { heritage = heritage_toquz_oghuz eu5 = turkic_group }
+link = { heritage = heritage_sayan_altaic eu5 = turkic_group } # CHECK: CK3ToEU4 used altaic (Mongol); Sayan-Altai peoples are Turkic-speaking
+link = { heritage = heritage_mien eu5 = hmong_mien_group }
+link = { heritage = heritage_hmong eu5 = hmong_mien_group }
+link = { heritage = heritage_kam eu5 = thai_group }
+link = { heritage = heritage_hlai eu5 = thai_group }

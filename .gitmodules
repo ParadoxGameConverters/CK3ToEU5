@@ -1,6 +1,6 @@
-[submodule "external/commonItems"]
-	path = external/commonItems
+[submodule "commonItems"]
+	path = commonItems
 	url = https://github.com/ParadoxGameConverters/commonItems.git
-[submodule "external/Fronter"]
-	path = external/Fronter
-	url = https://github.com/ParadoxGameConverters/Fronter
+[submodule "Fronter"]
+	path = Fronter
+	url = https://github.com/ParadoxGameConverters/Fronter.git
