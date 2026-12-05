@@ -121,6 +121,9 @@
     <Filter Include="EU5World\Loaders\EU5ReligionLoader">
       <UniqueIdentifier>{7624055a-805b-cb13-f2c5-c013ffa9cc29}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5World\Loaders\LocationTemplateLoader">
+      <UniqueIdentifier>{c0753944-4cd5-49a5-b977-a47212f3024b}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5World\Loaders\VanillaSetupLoader">
       <UniqueIdentifier>{33b287cf-231d-43ff-5bef-23dfe44066c0}</UniqueIdentifier>
     </Filter>
@@ -379,6 +382,9 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.cpp">
       <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\LocationPotential.cpp">
+      <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.cpp">
       <Filter>EU5World\Loaders\CountrySetupLoader</Filter>
     </ClCompile>
@@ -408,6 +414,9 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionLoader.cpp">
       <Filter>EU5World\Loaders\EU5ReligionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\LocationTemplateLoader\LocationTemplateLoader.cpp">
+      <Filter>EU5World\Loaders\LocationTemplateLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaBlock.cpp">
       <Filter>EU5World\Loaders\VanillaSetupLoader</Filter>
@@ -739,6 +748,9 @@
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.h">
       <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
     </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\LocationPotential.h">
+      <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.h">
       <Filter>EU5World\Loaders\CountrySetupLoader</Filter>
     </ClInclude>
@@ -771,6 +783,9 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5ReligionLoader\ReligionLoader.h">
       <Filter>EU5World\Loaders\EU5ReligionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\LocationTemplateLoader\LocationTemplateLoader.h">
+      <Filter>EU5World\Loaders\LocationTemplateLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaBlock.h">
       <Filter>EU5World\Loaders\VanillaSetupLoader</Filter>

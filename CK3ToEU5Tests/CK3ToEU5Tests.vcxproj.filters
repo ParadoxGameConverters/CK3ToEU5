@@ -67,6 +67,9 @@
     <Filter Include="EU5WorldTests\LoaderTests\EU5ReligionLoaderTests">
       <UniqueIdentifier>{6b4c94e2-6410-f3ef-461a-2d06afa81b3c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\LocationTemplateLoaderTests">
+      <UniqueIdentifier>{0927cec6-3df2-42c4-8816-e4ac79a1ae71}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests">
       <UniqueIdentifier>{fcff9e92-c1d1-9e77-ed73-808b076dd2eb}</UniqueIdentifier>
     </Filter>
@@ -219,6 +222,9 @@
     <ClCompile Include="EU5WorldTests\LoaderTests\BuildingTypeLoaderTests\BuildingTypeLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\BuildingTypeLoaderTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\BuildingTypeLoaderTests\LocationPotentialTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\BuildingTypeLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests\CountrySetupLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\CountrySetupLoaderTests</Filter>
     </ClCompile>
@@ -248,6 +254,9 @@
     </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\EU5ReligionLoaderTests\ReligionLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\EU5ReligionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\LocationTemplateLoaderTests\LocationTemplateLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\LocationTemplateLoaderTests</Filter>
     </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests\VanillaBlockTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\VanillaSetupLoaderTests</Filter>

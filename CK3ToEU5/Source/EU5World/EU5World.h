@@ -25,6 +25,7 @@
 #include "EU5ReligionLoader/ReligionLoader.h"
 #include "LocationManager/EU5Location.h"
 #include "LocationManager/LocationManager.h"
+#include "LocationTemplateLoader/LocationTemplateLoader.h"
 #include "ModLoader/ModFilesystem.h"
 #include "RegionManager/RegionManager.h"
 #include "StartDateMapper/StartDateMapper.h"
@@ -86,6 +87,7 @@ class World
 	EU5LocalizationLoader localizationLoader;
 	AgeLoader ageLoader;
 	BuildingTypeLoader buildingTypeLoader;
+	LocationTemplateLoader locationTemplateLoader;
 	VanillaSetupLoader vanillaSetup;
 	DevelopmentManager developmentManager;
 	DiscoveryManager discoveryManager;

@@ -32,7 +32,11 @@ void EU5::BuildingTypeLoader::registerKeys()
 			return;
 		}
 		std::map<std::string, std::string> said; // rank -> yes, no, setup_only
+		std::string potential;
 		parser buildingParser;
+		buildingParser.registerKeyword("location_potential", [&potential](std::istream& potentialStream) {
+			potential = commonItems::stringOfItem(potentialStream).getString();
+		});
 		for (const std::string rank: {"rural_settlement", "town", "city"})
 			buildingParser.registerKeyword(rank, [&said, rank](std::istream& rankStream) {
 				said[rank] = commonItems::getString(rankStream);
@@ -47,7 +51,20 @@ void EU5::BuildingTypeLoader::registerKeys()
 		if (said.size() == 1 && said.contains("rural_settlement") && said.at("rural_settlement") == "yes")
 			forbidden.insert({"town", "city"});
 		forbiddenRanks[building] = forbidden; // A later file redefining a building replaces it, as in the game.
+		if (potential.empty())
+			potentials.erase(building);
+		else
+			potentials[building] = potential;
 	});
+}
+
+bool EU5::BuildingTypeLoader::isRuledOut(const std::string& building, const LocationFacts& facts) const
+{
+	const auto& potentialItr = potentials.find(building);
+	if (potentialItr == potentials.end())
+		return false;
+	const auto& answer = LocationPotential::evaluate(potentialItr->second, facts);
+	return answer && !*answer;
 }
 
 bool EU5::BuildingTypeLoader::isAllowed(const std::string& building, const std::string& rank) const

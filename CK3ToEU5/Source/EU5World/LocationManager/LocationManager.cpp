@@ -302,7 +302,10 @@ void EU5::LocationManager::importTowns(const std::map<std::string, VanillaBlock>
 	Log(LogLevel::Info) << "<> " << ranks.size() << " towns and cities, where vanilla had " << vanillaTowns << " towns and " << vanillaCities << " cities.";
 }
 
-void EU5::LocationManager::importBuildings(const mappers::BuildingMapper& buildingMapper, const BuildingTypeLoader& buildingTypes)
+void EU5::LocationManager::importBuildings(const mappers::BuildingMapper& buildingMapper,
+	 const BuildingTypeLoader& buildingTypes,
+	 const LocationTemplateLoader& locationTemplates,
+	 const DefaultMapParser& defaultMap)
 {
 	Log(LogLevel::Info) << "-> Rebuilding what CK3 built.";
 	// Vanilla sets up a couple of buildings per town and nothing in the countryside. Every CK3 barony has half a dozen; brought over
@@ -315,9 +318,11 @@ void EU5::LocationManager::importBuildings(const mappers::BuildingMapper& buildi
 		if (location->getRank().empty() || location->getRank() == "rural_settlement")
 			continue;
 		auto built = tallyBuildings(sourceProvinces.at(name), buildingMapper);
-		// A granary feeds villages; in a town EU5 won't have it. Whatever can't stand here makes room for what can.
-		misplaced += static_cast<int>(std::erase_if(built, [&buildingTypes, &location](const auto& building) {
-			return !buildingTypes.isAllowed(building.first, location->getRank());
+		// A granary feeds villages; in a town EU5 won't have it, nor a quarry on the plains. Whatever can't stand here makes room for
+		// what can.
+		const LocationFacts facts{locationTemplates.getTraits(name).value_or(std::map<std::string, std::string>{}), defaultMap.isCoastal(name)};
+		misplaced += static_cast<int>(std::erase_if(built, [&buildingTypes, &location, &facts](const auto& building) {
+			return !buildingTypes.isAllowed(building.first, location->getRank()) || buildingTypes.isRuledOut(building.first, facts);
 		}));
 		for (const auto& building: pickBuildings(built, maxBuildings))
 		{

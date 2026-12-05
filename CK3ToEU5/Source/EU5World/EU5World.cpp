@@ -43,6 +43,7 @@ void EU5::World::loadEU5Installation(const Configuration& configuration)
 	localizationLoader.loadLocalizations(eu5FS);
 	ageLoader.loadAges(eu5FS);
 	buildingTypeLoader.loadBuildingTypes(eu5FS);
+	locationTemplateLoader.loadLocationTemplates(eu5FS);
 	vanillaSetup.loadVanillaSetup(eu5FS);
 	developmentManager.loadVanillaFormula(vanillaSetup.getDevelopment());
 	discoveryManager.loadVanillaDiscovery(vanillaSetup.getCountries()); // before CK3 cuts into them
@@ -172,7 +173,7 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 	if (config.dynasticNames == Configuration::DYNASTICNAMES::Enabled)
 		countryManager.applyDynasticNames(sourceWorld.getDynastyManager().getHouses());
 	locationManager.importTowns(vanillaSetup.getLocationSetups(), locationRankMapper, countryManager.getCapitals());
-	locationManager.importBuildings(buildingMapper, buildingTypeLoader);
+	locationManager.importBuildings(buildingMapper, buildingTypeLoader, locationTemplateLoader, defaultMapParser);
 	if (config.development == Configuration::DEVELOPMENT::Import)
 		locationManager.importDevelopment(devWeightsMapper, developmentManager, regionManager);
 	else

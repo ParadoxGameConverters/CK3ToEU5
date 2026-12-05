@@ -8,6 +8,7 @@
 #include "DevelopmentManager/DevelopmentManager.h"
 #include "EU5Location.h"
 #include "LocationRankMapper/LocationRankMapper.h"
+#include "LocationTemplateLoader/LocationTemplateLoader.h"
 #include "ProvinceMapper/ProvinceMapper.h"
 #include "RegionManager/RegionManager.h"
 #include "VanillaSetupLoader/VanillaBlock.h"
@@ -65,7 +66,10 @@ class LocationManager
 		 const std::set<std::string>& capitals);
 	// A country gets cores on its title's de jure land that others hold: where the county that took the location is de jure its.
 	void assignDeJureCores(const std::map<std::string, std::shared_ptr<Country>>& countries) const;
-	void importBuildings(const mappers::BuildingMapper& buildingMapper, const BuildingTypeLoader& buildingTypes);
+	void importBuildings(const mappers::BuildingMapper& buildingMapper,
+		 const BuildingTypeLoader& buildingTypes,
+		 const LocationTemplateLoader& locationTemplates,
+		 const DefaultMapParser& defaultMap);
 	void importDevelopment(const mappers::DevWeightsMapper& devWeightsMapper, DevelopmentManager& developmentManager, const RegionManager& regionManager);
 
 	[[nodiscard]] const auto& getLocations() const { return locations; }

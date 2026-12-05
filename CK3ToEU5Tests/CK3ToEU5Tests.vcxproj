@@ -80,6 +80,7 @@
     <ClCompile Include="EU5WorldTests\DiscoveryManagerTests\DiscoveryManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\AgeLoaderTests\AgeLoaderTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\BuildingTypeLoaderTests\BuildingTypeLoaderTests.cpp" />
+    <ClCompile Include="EU5WorldTests\LoaderTests\BuildingTypeLoaderTests\LocationPotentialTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests\CountrySetupLoaderTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests\CountrySetupTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\DefaultMapParserTests\DefaultMapParserTests.cpp" />
@@ -90,6 +91,7 @@
     <ClCompile Include="EU5WorldTests\LoaderTests\EU5NamedColorLoaderTests\NamedColorLoaderTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\EU5ReligionLoaderTests\ReligionEntryTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\EU5ReligionLoaderTests\ReligionLoaderTests.cpp" />
+    <ClCompile Include="EU5WorldTests\LoaderTests\LocationTemplateLoaderTests\LocationTemplateLoaderTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests\VanillaBlockTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests\VanillaCountryTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\VanillaSetupLoaderTests\VanillaSetupLoaderTests.cpp" />
