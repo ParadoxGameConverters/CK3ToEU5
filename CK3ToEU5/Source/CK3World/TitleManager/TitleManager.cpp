@@ -9,6 +9,7 @@
 #include "ParserHelpers.h"
 #include "ProvinceManager/CK3ProvinceManager.h"
 #include "ShatterEmpiresMapper/ShatterEmpiresMapper.h"
+#include <algorithm>
 #include <ranges>
 
 void CK3::TitleManager::loadTitles(std::istream& theStream, const commonItems::Color::Factory& colorFactory)

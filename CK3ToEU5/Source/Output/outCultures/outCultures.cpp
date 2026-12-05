@@ -2,6 +2,7 @@
 #include "CommonFunctions.h"
 #include "Log.h"
 #include "outFile.h"
+#include <algorithm>
 
 void OUT::outCulture(std::ostream& output, const EU5::NewCulture& culture)
 {

@@ -8,6 +8,7 @@
 #include "ReligionManager/CK3Faith.h"
 #include "ReligionManager/CK3Rite.h"
 #include "TitleManager/Title.h"
+#include <algorithm>
 #include <functional>
 #include <numeric>
 #include <ranges>

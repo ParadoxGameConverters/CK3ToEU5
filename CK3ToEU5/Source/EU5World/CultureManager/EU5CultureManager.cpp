@@ -4,6 +4,7 @@
 #include "Log.h"
 #include "ReligionManager/CK3Faith.h"
 #include "ReligionManager/CK3Religion.h"
+#include <algorithm>
 #include <ranges>
 
 void EU5::CultureManager::loadMappers(const mappers::CultureMapper& theCultureMapper,
