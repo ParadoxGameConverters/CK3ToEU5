@@ -3,6 +3,7 @@
 #include "Color.h"
 #include "Parser.h"
 #include "Title.h"
+#include <functional>
 #include <map>
 
 /* landed_titles={ dynamic_templates={ { key="x_d_mc_0" tier=duchy } } landed_titles={ 202={ ... } 203=none } }
@@ -58,6 +59,9 @@ class TitleManager: commonItems::parser
 	void filterIndependentTitles();
 	void splitVassals(double splitoffFactor);
 	void splitDukesAndUp(); // instead of splitVassals
+	// A ruler's independent titles become one realm, his primary title's. A crown that isn't de jure part of it - a king of Castile
+	// who is king of Sicily - stays a country of its own with its land, in personal union, if the caller allows the realm unions.
+	void formPersonalUnions(const std::function<bool(const Title& realm)>& allowsUnions);
 	void gatherCourtierNames(const CharacterManager& characterManager) const;
 	void congregateDFCounties() const;
 	void congregateDJCounties() const;

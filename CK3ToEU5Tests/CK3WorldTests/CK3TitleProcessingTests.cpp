@@ -371,3 +371,75 @@ TEST(CK3World_TitleProcessingTests, landlessIndependentsAreDropped)
 
 	EXPECT_THAT(world.independentNames(), testing::UnorderedElementsAre("c_land"));
 }
+
+TEST(CK3World_TitleProcessingTests, aForeignCrownOfTheRulerBecomesAPersonalUnionWithItsLand)
+{
+	// The king of Castile is king of Sicily and of Aragon too; the save gives none of the crowns a liege. Palermo's duke and
+	// Messina's count are his vassals under Castile, on Sicilian de jure land; Toledo, Castilian, is his own. Aragon has no land
+	// of his: no union there, just a title of the king of Castile.
+	const std::string titles =
+		 "1={ key=k_castile holder=1 } 2={ key=k_sicily holder=1 } 3={ key=k_aragon holder=1 }"
+		 "10={ key=d_toledo holder=1 de_facto_liege=1 de_jure_liege=1 } 11={ key=c_toledo holder=1 de_facto_liege=10 de_jure_liege=10 }"
+		 "20={ key=d_palermo holder=5 de_facto_liege=1 de_jure_liege=2 } 21={ key=c_palermo holder=5 de_facto_liege=20 de_jure_liege=20 }"
+		 "22={ key=d_messina de_jure_liege=2 } 23={ key=c_messina holder=6 de_facto_liege=1 de_jure_liege=22 }";
+	ProcessedWorld world(
+		 "1={ landed_data={ domain={ 1 2 3 10 11 } government=feudal_government } } 5={ landed_data={ domain={ 20 21 } } } "
+		 "6={ landed_data={ domain={ 23 } } }",
+		 titles,
+		 "",
+		 "");
+	world.titles.filterIndependentTitles();
+	world.titles.formPersonalUnions([](const CK3::Title&) {
+		return true;
+	});
+	world.titles.congregateDFCounties();
+	world.titles.filterLandlessTitles();
+
+	EXPECT_THAT(world.independentNames(), testing::UnorderedElementsAre("k_castile", "k_sicily"));
+	EXPECT_EQ("k_sicily", world.title("d_palermo")->getDFLiege()->getName());
+	EXPECT_EQ("k_sicily", world.title("c_messina")->getDFLiege()->getName());
+	EXPECT_EQ("k_castile", world.title("k_aragon")->getDFLiege()->getName());
+	EXPECT_THAT(world.title("k_sicily")->getOwnedDFCounties(), testing::UnorderedElementsAre(testing::Key("c_palermo"), testing::Key("c_messina")));
+	EXPECT_THAT(world.title("k_castile")->getOwnedDFCounties(), testing::ElementsAre(testing::Key("c_toledo")));
+}
+
+TEST(CK3World_TitleProcessingTests, aRulersOtherTitlesJoinHisRealm)
+{
+	// The emperor of Spain is king of Castile, de jure part of his empire. The tribal king of Castile and Sicily isn't one for
+	// unions. The duke of Dali holds Huichuan too. None of the secondary titles has a liege in the save, all end up in the realm.
+	const std::string empireTitles =
+		 "1={ key=e_spain holder=1 } 2={ key=k_castile holder=1 de_jure_liege=1 }"
+		 "10={ key=d_toledo holder=5 de_facto_liege=2 de_jure_liege=2 } 11={ key=c_toledo holder=5 de_facto_liege=10 de_jure_liege=10 }"
+		 "12={ key=c_madrid holder=1 de_facto_liege=1 de_jure_liege=1 }";
+	ProcessedWorld empire("1={ landed_data={ domain={ 1 2 12 } government=feudal_government } } 5={ landed_data={ domain={ 10 11 } } }", empireTitles, "", "");
+	empire.titles.filterIndependentTitles();
+	empire.titles.formPersonalUnions([](const CK3::Title&) {
+		return true;
+	});
+	EXPECT_THAT(empire.independentNames(), testing::ElementsAre("e_spain"));
+	EXPECT_EQ("e_spain", empire.title("k_castile")->getDFLiege()->getName());
+
+	const std::string tribalTitles =
+		 "1={ key=k_castile holder=1 } 2={ key=k_sicily holder=1 }"
+		 "20={ key=d_palermo holder=5 de_facto_liege=2 de_jure_liege=2 } 21={ key=c_palermo holder=5 de_facto_liege=20 de_jure_liege=20 }"
+		 "12={ key=c_madrid holder=1 de_facto_liege=1 de_jure_liege=1 }";
+	ProcessedWorld tribal("1={ landed_data={ domain={ 1 2 12 } government=tribal_government } } 5={ landed_data={ domain={ 20 21 } } }", tribalTitles, "", "");
+	tribal.titles.filterIndependentTitles();
+	tribal.titles.formPersonalUnions([](const CK3::Title& realm) {
+		return realm.getHolderGovernment() != "tribal_government";
+	});
+	EXPECT_THAT(tribal.independentNames(), testing::ElementsAre("k_castile"));
+	EXPECT_EQ("k_castile", tribal.title("k_sicily")->getDFLiege()->getName());
+
+	const std::string daliTitles =
+		 "1={ key=d_dali holder=1 } 2={ key=d_huichuan holder=1 }"
+		 "11={ key=c_dali holder=1 de_facto_liege=1 de_jure_liege=1 } 21={ key=c_huichuan holder=1 de_facto_liege=2 de_jure_liege=2 }";
+	ProcessedWorld dali("1={ landed_data={ domain={ 1 2 11 21 } government=feudal_government } }", daliTitles, "", "");
+	dali.titles.filterIndependentTitles();
+	dali.titles.formPersonalUnions([](const CK3::Title&) {
+		return true;
+	});
+	dali.titles.congregateDFCounties();
+	EXPECT_THAT(dali.independentNames(), testing::ElementsAre("d_dali"));
+	EXPECT_THAT(dali.title("d_dali")->getOwnedDFCounties(), testing::UnorderedElementsAre(testing::Key("c_dali"), testing::Key("c_huichuan")));
+}

@@ -38,6 +38,11 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 		if (!ruler || ruler->isDead())
 			continue;
 		details.ruler = importCharacter(*ruler, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift);
+		// A ruler of several realms (a personal union) belongs to the one of their primary title.
+		if (const auto& primary = ruler->getPrimaryTitle(); primary && primary->getName() == title->getName())
+			for (const auto& character: characters)
+				if (character->getKey() == details.ruler)
+					character->getDetails().tag = tag;
 		// CK3's title date is when its holder got it. EU5 grants a ruler traits by the years of their reign, and wants no more.
 		auto slots = 0;
 		if (title->getCreationDate() != date())

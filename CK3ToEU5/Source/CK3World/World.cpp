@@ -1,5 +1,6 @@
 #include "World.h"
 #include "CommonRegexes.h"
+#include "GovernmentMapper/GovernmentMapper.h"
 #include "IAmHreMapper/IAmHreMapper.h"
 #include "Log.h"
 #include "ParserHelpers.h"
@@ -63,6 +64,14 @@ CK3::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	titleManager.flagCelestialEmpire();
 	Log(LogLevel::Info) << "-- Filtering Independent Titles";
 	titleManager.filterIndependentTitles();
+	Log(LogLevel::Info) << "-- One Realm per Ruler, Personal Unions";
+	{
+		mappers::GovernmentMapper governmentMapper;
+		governmentMapper.loadMappingRules("configurables/government_map.txt");
+		titleManager.formPersonalUnions([&governmentMapper](const Title& realm) {
+			return governmentMapper.getEU5GovernmentType(realm.getHolderGovernment(), realm.getName()) == "monarchy"; // EU5's unions are between monarchies.
+		});
+	}
 	Log(LogLevel::Info) << "-- Splitting Off Vassals";
 	if (theConfiguration->configBlock.splitVassals == Configuration::SPLITVASSALS::No)
 		Log(LogLevel::Info) << ">< Splitting vassals disabled by configuration.";
