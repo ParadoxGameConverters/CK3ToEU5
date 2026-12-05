@@ -28,6 +28,18 @@ TEST(Output_CulturesTests, newCultureIsWrittenWhole)
 	EXPECT_EQ(expected.str(), output.str());
 }
 
+TEST(Output_CulturesTests, aGrouplessCultureWritesNoGroups)
+{
+	EU5::NewCulture culture;
+	culture.key = "ck3_dalmatian";
+	culture.language = "albanian_language";
+
+	std::stringstream output;
+	OUT::outCulture(output, culture);
+
+	EXPECT_EQ("ck3_dalmatian = {\n\tlanguage = albanian_language\n}\n", output.str());
+}
+
 TEST(Output_CulturesTests, aLanguageIsWrittenWholeWithItsNewDialects)
 {
 	std::stringstream withDialects("= { family = romance_language_family male_names = { name_john } dialects = { picard_dialect = { } } }");

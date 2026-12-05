@@ -101,6 +101,30 @@ TEST(EU5World_CultureManagerTests, aCultureOfUnknownLanguageAndFamilyIsNoCulture
 	EXPECT_TRUE(manager.getNewCultures().empty());
 }
 
+TEST(EU5World_CultureManagerTests, aCultureOfUnknownLanguageSpeaksWhatMostOfItsFamilySpeaks)
+{
+	auto manager = prepareManager();
+	// Heritage known, language not: Etruscans of the turkic family for want of a better test.
+	const auto& etruscan = makeCulture("culture_template=etruscan name=etruscan language=language_etruscan heritage=heritage_turkic", 5);
+
+	EXPECT_EQ("ck3_etruscan", manager.matchCulture(*etruscan, "catholic", {}, "ETR"));
+	ASSERT_EQ(1, manager.getNewCultures().size());
+	EXPECT_EQ("turkic_language", manager.getNewCultures()[0].language);
+	EXPECT_THAT(manager.getNewCultures()[0].cultureGroups, testing::ElementsAre("turkic_group"));
+}
+
+TEST(EU5World_CultureManagerTests, aCultureOfAHeritageEU5HasNoGroupForStaysGroupless)
+{
+	auto manager = prepareManager();
+	const auto& illyrian = makeCulture("culture_template=illyrian name=illyrian language=language_turkic heritage=heritage_albanian", 6);
+
+	EXPECT_EQ("ck3_illyrian", manager.matchCulture(*illyrian, "catholic", {}, "ILY"));
+	ASSERT_EQ(1, manager.getNewCultures().size());
+	EXPECT_EQ("turkic_language", manager.getNewCultures()[0].language);
+	EXPECT_TRUE(manager.getNewCultures()[0].cultureGroups.empty());
+	EXPECT_TRUE(manager.getNewCultures()[0].tags.empty());
+}
+
 TEST(EU5World_CultureManagerTests, anUnmappedFaithFollowsItsReligionsMappedFaith)
 {
 	auto manager = prepareManager();

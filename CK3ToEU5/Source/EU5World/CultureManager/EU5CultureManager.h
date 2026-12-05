@@ -77,6 +77,8 @@ class CultureManager
 		 const std::string& eu5Religion,
 		 const std::set<std::string>& eu5Geography,
 		 const std::string& eu5OwnerTag);
+	// The language most of an EU5 culture group speaks.
+	[[nodiscard]] std::optional<std::string> getGroupLanguage(const std::string& cultureGroup) const;
 	// Its own dialect of its language, if CK3 gave it names. Points the culture at the dialect.
 	void makeDialect(const CK3::Culture& culture, NewCulture& newCulture);
 	[[nodiscard]] std::optional<std::string> findParentCulture(const CK3::Culture& culture,

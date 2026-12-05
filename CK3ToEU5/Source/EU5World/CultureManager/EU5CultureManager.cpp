@@ -86,6 +86,20 @@ std::optional<std::string> EU5::CultureManager::findParentCulture(const CK3::Cul
 	return std::nullopt;
 }
 
+std::optional<std::string> EU5::CultureManager::getGroupLanguage(const std::string& cultureGroup) const
+{
+	std::map<std::string, int> speakers;
+	for (const auto& definition: eu5Cultures | std::views::values)
+		if (!definition.getLanguage().empty() && std::ranges::find(definition.getCultureGroups(), cultureGroup) != definition.getCultureGroups().end())
+			++speakers[definition.getLanguage()];
+	if (speakers.empty())
+		return std::nullopt;
+	// The most spoken; on a tie, the first by name, so every run picks the same.
+	return std::ranges::max_element(speakers, [](const auto& lhs, const auto& rhs) {
+		return lhs.second < rhs.second;
+	})->first;
+}
+
 std::optional<std::string> EU5::CultureManager::createCulture(const CK3::Culture& culture,
 	 const std::string& eu5Religion,
 	 const std::set<std::string>& eu5Geography,
@@ -113,10 +127,20 @@ std::optional<std::string> EU5::CultureManager::createCulture(const CK3::Culture
 	newCulture.cultureGroups = heritageMapper.getEU5CultureGroups(culture.getHeritage());
 	if (newCulture.cultureGroups.empty() && parentDefinition)
 		newCulture.cultureGroups = parentDefinition->getCultureGroups();
-	if (newCulture.language.empty() || newCulture.cultureGroups.empty())
+	// A language EU5 doesn't know (Etruscan, Gothic) borrows the one its family speaks most. A heritage EU5 has no group for
+	// (Albanians) leaves the culture groupless, as EU5 leaves its own.
+	if (newCulture.language.empty() && !newCulture.cultureGroups.empty())
 	{
-		Log(LogLevel::Warning) << "CK3 culture " << culture.getName() << " (" << culture.getLanguage() << ", " << culture.getHeritage()
-									  << ") has no EU5 culture, and we can't make one: we know neither its language nor its family.";
+		newCulture.language = getGroupLanguage(newCulture.cultureGroups.front()).value_or("");
+		if (!newCulture.language.empty())
+			Log(LogLevel::Debug) << "CK3 language " << culture.getLanguage() << " has no EU5 language; " << culture.getName() << " speaks " << newCulture.language
+										<< " like most of " << newCulture.cultureGroups.front() << ".";
+	}
+	if (newCulture.language.empty())
+	{
+		Log(LogLevel::Warning) << "CK3 culture " << culture.getName() << " has no EU5 culture, and we can't make one: neither its language "
+									  << culture.getLanguage() << " nor its heritage " << culture.getHeritage()
+									  << " leads to an EU5 language. Map one in language_map.txt or cultureGroups_map.txt.";
 		createdCultures.emplace(culture.getID(), std::nullopt);
 		return std::nullopt;
 	}
@@ -124,7 +148,7 @@ std::optional<std::string> EU5::CultureManager::createCulture(const CK3::Culture
 	// How its people look: like its parent, or like anyone of its first group.
 	if (parentDefinition)
 		newCulture.tags = parentDefinition->getTags();
-	else
+	else if (!newCulture.cultureGroups.empty())
 		for (const auto& definition: eu5Cultures | std::views::values)
 			if (std::ranges::find(definition.getCultureGroups(), newCulture.cultureGroups.front()) != definition.getCultureGroups().end() &&
 				 !definition.getTags().empty())

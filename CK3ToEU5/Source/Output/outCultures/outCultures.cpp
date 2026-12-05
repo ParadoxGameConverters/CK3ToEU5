@@ -16,10 +16,13 @@ void OUT::outCulture(std::ostream& output, const EU5::NewCulture& culture)
 			output << " " << tag;
 		output << " }\n";
 	}
-	output << "\tculture_groups = {\n";
-	for (const auto& group: culture.cultureGroups)
-		output << "\t\t" << group << "\n";
-	output << "\t}\n";
+	if (!culture.cultureGroups.empty()) // EU5's own albanian has none
+	{
+		output << "\tculture_groups = {\n";
+		for (const auto& group: culture.cultureGroups)
+			output << "\t\t" << group << "\n";
+		output << "\t}\n";
+	}
 	output << "}\n";
 }
 
