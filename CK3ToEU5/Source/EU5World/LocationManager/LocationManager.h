@@ -71,6 +71,9 @@ class LocationManager
 	[[nodiscard]] static std::vector<Pop> convertPops(const VanillaBlock& vanillaPops, const std::string& culture, const std::string& religion);
 	// The best candidates take the cities, then the towns, as far as the quotas go. A would-be city past the quota still makes a town.
 	[[nodiscard]] static std::map<std::string, std::string> allotRanks(std::vector<TownCandidate> candidates, int cities, int towns);
+	// Each EU5 building CK3 built here, with the highest CK3 level behind it. One-of-a-kind buildings beat any level.
+	[[nodiscard]] static std::map<std::string, int> tallyBuildings(const std::vector<std::shared_ptr<CK3::Province>>& provinces,
+		 const mappers::BuildingMapper& buildingMapper);
 	// What CK3 built the highest, as many as we allow.
 	[[nodiscard]] static std::vector<std::string> pickBuildings(const std::map<std::string, int>& built, size_t maxBuildings);
 	[[nodiscard]] static std::set<std::string> getGeography(const std::string& location, const RegionManager& regionManager);

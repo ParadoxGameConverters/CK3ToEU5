@@ -1,4 +1,6 @@
+#include "BuildingMapper/BuildingMapper.h"
 #include "LocationManager/LocationManager.h"
+#include "ProvinceManager/CK3Province.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 
@@ -120,4 +122,27 @@ TEST(EU5World_LocationManagerTests, onlyTheHighestBuiltBuildingsStay)
 	const auto& picked = EU5::LocationManager::pickBuildings({{"barracks", 2}, {"marketplace", 5}, {"temple", 3}, {"castle", 1}}, 2);
 
 	EXPECT_THAT(picked, testing::ElementsAre("marketplace", "temple"));
+}
+
+TEST(EU5World_LocationManagerTests, aUniversityOutranksAnyPileOfFarmLevels)
+{
+	std::stringstream mapInput;
+	mapInput << "link = { eu5 = farming_village ck3 = farm_estates }\n";
+	mapInput << "link = { eu5 = barracks ck3 = castle_training_grounds }\n";
+	mapInput << "link = { eu5 = marketplace ck3 = market_town }\n";
+	mapInput << "link = { eu5 = university ck3 = generic_university }\n";
+	mappers::BuildingMapper buildingMapper;
+	buildingMapper.loadMappingRules(mapInput);
+
+	const auto province = std::make_shared<CK3::Province>();
+	province->addBuilding("farm_estates_8");
+	province->addBuilding("castle_training_grounds_6");
+	province->addBuilding("market_town_5");
+	province->addBuilding("generic_university");
+
+	const auto& built = EU5::LocationManager::tallyBuildings({province, nullptr}, buildingMapper);
+
+	EXPECT_EQ(8, built.at("farming_village"));
+	EXPECT_EQ(6, built.at("barracks"));
+	EXPECT_THAT(EU5::LocationManager::pickBuildings(built, 3), testing::ElementsAre("university", "farming_village", "barracks"));
 }

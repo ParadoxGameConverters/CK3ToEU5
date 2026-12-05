@@ -283,15 +283,7 @@ void EU5::LocationManager::importBuildings(const mappers::BuildingMapper& buildi
 	{
 		if (location->getRank().empty() || location->getRank() == "rural_settlement")
 			continue;
-		std::map<std::string, int> built; // EU5 building -> highest CK3 level behind it
-		for (const auto& province: sourceProvinces.at(name))
-		{
-			std::vector<std::string> ck3Buildings(province->getBuildings().begin(), province->getBuildings().end());
-			ck3Buildings.insert(ck3Buildings.end(), province->getSpecialBuildings().begin(), province->getSpecialBuildings().end());
-			for (const auto& ck3Building: ck3Buildings)
-				if (const auto& eu5Building = buildingMapper.getEU5Building(ck3Building))
-					built[*eu5Building] = std::max(built[*eu5Building], CK3::Province::getBuildingLevel(ck3Building));
-		}
+		auto built = tallyBuildings(sourceProvinces.at(name), buildingMapper);
 		// A granary feeds villages; in a town EU5 won't have it. Whatever can't stand here makes room for what can.
 		misplaced += static_cast<int>(std::erase_if(built, [&buildingTypes, &location](const auto& building) {
 			return !buildingTypes.isAllowed(building.first, location->getRank());
@@ -303,6 +295,26 @@ void EU5::LocationManager::importBuildings(const mappers::BuildingMapper& buildi
 		}
 	}
 	Log(LogLevel::Info) << "<> " << count << " buildings stand. " << misplaced << " would not stand where CK3 had them.";
+}
+
+std::map<std::string, int> EU5::LocationManager::tallyBuildings(const std::vector<std::shared_ptr<CK3::Province>>& provinces,
+	 const mappers::BuildingMapper& buildingMapper)
+{
+	// A university or Zanzibar's port has no level, and there's one of it in the world. It outranks any pile of farm levels.
+	constexpr auto landmarkLevel = 1000;
+	std::map<std::string, int> built;
+	for (const auto& province: provinces)
+	{
+		if (!province)
+			continue;
+		for (const auto& ck3Building: province->getBuildings())
+			if (const auto& eu5Building = buildingMapper.getEU5Building(ck3Building))
+				built[*eu5Building] = std::max(built[*eu5Building], CK3::Province::getBuildingLevel(ck3Building));
+		for (const auto& ck3Building: province->getSpecialBuildings())
+			if (const auto& eu5Building = buildingMapper.getEU5Building(ck3Building))
+				built[*eu5Building] = landmarkLevel;
+	}
+	return built;
 }
 
 std::vector<std::string> EU5::LocationManager::pickBuildings(const std::map<std::string, int>& built, const size_t maxBuildings)
