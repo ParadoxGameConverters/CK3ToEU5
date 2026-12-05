@@ -122,7 +122,7 @@ TEST(EU5World_CultureManagerTests, aCultureOfAHeritageEU5HasNoGroupForStaysGroup
 	ASSERT_EQ(1, manager.getNewCultures().size());
 	EXPECT_EQ("turkic_language", manager.getNewCultures()[0].language);
 	EXPECT_TRUE(manager.getNewCultures()[0].cultureGroups.empty());
-	EXPECT_TRUE(manager.getNewCultures()[0].tags.empty());
+	EXPECT_THAT(manager.getNewCultures()[0].tags, testing::ElementsAre("turkic_gfx")); // like the uyghurs, who speak it too
 }
 
 TEST(EU5World_CultureManagerTests, anUnmappedFaithFollowsItsReligionsMappedFaith)

@@ -99,8 +99,8 @@ void OUT::outDialect(std::ostream& output, const EU5::NewDialect& dialect)
 
 void OUT::outLanguage(std::ostream& output, const std::string& language, const EU5::VanillaBlock& definition, const std::vector<EU5::NewDialect>& dialects)
 {
-	output << "REPLACE_OR_CREATE:" << language << " = {\n";
-	auto dialectsWritten = false;
+	output << language << " = {\n";
+	auto dialectsWritten = dialects.empty(); // Without new dialects, vanilla's block as it is.
 	for (const auto& [key, raw]: definition.getItems())
 	{
 		if (key != "dialects" || dialectsWritten)
@@ -128,23 +128,33 @@ void OUT::outLanguage(std::ostream& output, const std::string& language, const E
 
 void OUT::exportLanguages(const std::filesystem::path& outputName,
 	 const std::map<std::string, EU5::VanillaBlock>& languageDefinitions,
+	 const std::map<std::string, std::vector<std::string>>& languageFiles,
 	 const std::vector<EU5::NewDialect>& dialects)
 {
 	std::map<std::string, std::vector<EU5::NewDialect>> dialectsByLanguage;
 	for (const auto& dialect: dialects)
 		dialectsByLanguage[dialect.language].emplace_back(dialect);
 
-	auto output = openOutputFile(outputName, "in_game/common/languages/ck3toeu5_languages.txt");
-	output << commonItems::utf8BOM;
 	for (const auto& [language, languageDialects]: dialectsByLanguage)
-	{
-		const auto& definitionItr = languageDefinitions.find(language);
-		if (definitionItr == languageDefinitions.end())
-		{
+		if (!languageDefinitions.contains(language))
 			Log(LogLevel::Warning) << "Language " << language << " is nowhere to be found, so its " << languageDialects.size() << " new dialects can't join it.";
+
+	for (const auto& [file, languages]: languageFiles)
+	{
+		if (file.empty() || std::ranges::none_of(languages, [&dialectsByLanguage](const std::string& language) {
+				 return dialectsByLanguage.contains(language);
+			 }))
 			continue;
+		auto output = openOutputFile(outputName, std::filesystem::path("in_game/common/languages") / file);
+		output << commonItems::utf8BOM;
+		for (const auto& language: languages)
+		{
+			const auto& dialectsItr = dialectsByLanguage.find(language);
+			outLanguage(output,
+				 language,
+				 languageDefinitions.at(language),
+				 dialectsItr == dialectsByLanguage.end() ? std::vector<EU5::NewDialect>{} : dialectsItr->second);
 		}
-		outLanguage(output, language, definitionItr->second, languageDialects);
+		output.close();
 	}
-	output.close();
 }

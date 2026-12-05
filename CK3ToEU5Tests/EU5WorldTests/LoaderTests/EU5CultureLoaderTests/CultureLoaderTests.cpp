@@ -190,6 +190,9 @@ TEST(EU5World_CultureLoaderTests, culturesCanBeLoadedFromInstallation)
 	EXPECT_EQ("germanic_language_family", loader.getLanguageFamily(*loader.getLanguage("english")));
 	EXPECT_EQ("= rgb { 20 50 210 }", loader.getColor("french")->outputRgb());
 	EXPECT_THAT(loader.getLanguages().at("french_language").getMaleNames(), ElementsAre("name_charles", "name_louis", "Jean-Baptiste", "name_philip"));
+	// Which file holds which languages, in order: a file gaining a dialect is written out whole under its name.
+	EXPECT_THAT(loader.getLanguageFiles(),
+		 UnorderedElementsAre(testing::Pair("00_france.txt", ElementsAre("french_language", "english_language", "martian_language"))));
 }
 
 TEST(EU5World_CultureLoaderTests, installationIsVerifiedAndPatchedUp)

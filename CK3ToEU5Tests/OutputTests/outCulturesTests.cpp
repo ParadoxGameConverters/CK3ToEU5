@@ -67,7 +67,7 @@ TEST(Output_CulturesTests, aLanguageIsWrittenWholeWithItsNewDialects)
 	std::stringstream frenchOutput;
 	OUT::outLanguage(frenchOutput, "french_language", french, {walloon});
 	const auto& text = frenchOutput.str();
-	EXPECT_THAT(text, testing::StartsWith("REPLACE_OR_CREATE:french_language = {\n\tfamily = romance_language_family\n"));
+	EXPECT_THAT(text, testing::StartsWith("french_language = {\n\tfamily = romance_language_family\n"));
 	EXPECT_THAT(text, testing::HasSubstr("name_john"));
 	EXPECT_THAT(text, testing::HasSubstr("picard_dialect"));
 	EXPECT_THAT(text, testing::HasSubstr("\t\tck3_walloon_dialect = {\n\t\t\tmale_names = { Baudouin \"Jean Pierre\" }\n\t\t\tfemale_names = { Ide }\n\t\t}\n"));
@@ -78,4 +78,9 @@ TEST(Output_CulturesTests, aLanguageIsWrittenWholeWithItsNewDialects)
 	OUT::outLanguage(turkicOutput, "turkic_language", turkic, {walloon});
 	EXPECT_THAT(turkicOutput.str(), testing::HasSubstr("\tfamily = turkic_language_family\n\tdialects = {\n\t\tck3_walloon_dialect = {\n"));
 	EXPECT_THAT(turkicOutput.str(), testing::EndsWith("\t\t}\n\t}\n}\n"));
+
+	// A language of the same file that gains nothing is written as vanilla had it.
+	std::stringstream untouchedOutput;
+	OUT::outLanguage(untouchedOutput, "turkic_language", turkic, {});
+	EXPECT_EQ("turkic_language = {\n\tfamily = turkic_language_family\n}\n", untouchedOutput.str());
 }

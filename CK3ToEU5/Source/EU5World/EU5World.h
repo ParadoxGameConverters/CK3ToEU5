@@ -60,6 +60,7 @@ class World
 	[[nodiscard]] const auto& getNewReligions() const { return cultureManager.getNewReligions(); }
 	[[nodiscard]] const auto& getReligionIcons() const { return religionIcons; }
 	[[nodiscard]] const auto& getLanguageBlocks() const { return cultureLoader.getLanguageBlocks(); }
+	[[nodiscard]] const auto& getLanguageFiles() const { return cultureLoader.getLanguageFiles(); }
 	[[nodiscard]] const auto& getCoatTexturesToCopy() const { return coatOfArmsManager.getTexturesToCopy(); }
 
   private:

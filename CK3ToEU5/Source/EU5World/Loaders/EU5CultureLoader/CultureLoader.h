@@ -37,6 +37,7 @@ class CultureLoader: commonItems::parser
 	[[nodiscard]] const auto& getCultureGroupNames() const { return cultureGroupNames; }
 	[[nodiscard]] const auto& getLanguages() const { return languages; }
 	[[nodiscard]] const auto& getLanguageBlocks() const { return languageBlocks; }	  // language -> its definition, verbatim
+	[[nodiscard]] const auto& getLanguageFiles() const { return languageFiles; }		  // file name -> its languages, in order
 	[[nodiscard]] const auto& getDialectLanguages() const { return dialectLanguages; } // dialect -> language
 	[[nodiscard]] const auto& getLanguageFamilies() const { return languageFamilies; }
 
@@ -68,6 +69,8 @@ class CultureLoader: commonItems::parser
 	std::set<std::string> cultureGroupNames;
 	std::map<std::string, LanguageParser> languages;
 	std::map<std::string, VanillaBlock> languageBlocks;
+	std::map<std::string, std::vector<std::string>> languageFiles; // file name -> the languages it defines, in order
+	std::string currentLanguageFile;
 	std::map<std::string, std::string> dialectLanguages;								// dialect -> language
 	std::map<std::string, std::optional<commonItems::Color>> languageFamilies; // family -> color, if any
 	std::map<std::string, std::string> nativeCultures;									// location -> culture living there at game start

@@ -17,7 +17,11 @@ void EU5::CultureLoader::loadCultures(const commonItems::ModFilesystem& modFS, c
 			languageFamiliesParser.parseFile(file);
 	for (const auto& file: modFS.GetAllFilesInFolder("in_game/common/languages"))
 		if (file.extension() == ".txt")
+		{
+			currentLanguageFile = file.filename().string();
 			languagesParser.parseFile(file);
+		}
+	currentLanguageFile.clear();
 	for (const auto& file: modFS.GetAllFilesInFolder("in_game/common/culture_groups"))
 		if (file.extension() == ".txt")
 			cultureGroupsParser.parseFile(file);
@@ -103,6 +107,9 @@ void EU5::CultureLoader::registerKeys(const commonItems::Color::Factory& colorFa
 		languages[languageName] = newLanguage;
 		std::stringstream blockStream(raw);
 		languageBlocks[languageName] = VanillaBlock(blockStream);
+		for (auto& fileLanguages: languageFiles | std::views::values) // A later file's definition wins.
+			std::erase(fileLanguages, languageName);
+		languageFiles[currentLanguageFile].emplace_back(languageName);
 		for (const auto& dialectName: newLanguage.getDialects() | std::views::keys)
 			dialectLanguages[dialectName] = languageName;
 	});

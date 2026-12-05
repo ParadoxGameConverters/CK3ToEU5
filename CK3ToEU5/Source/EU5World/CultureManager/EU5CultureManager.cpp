@@ -245,13 +245,21 @@ std::optional<std::string> EU5::CultureManager::createCulture(const CK3::Culture
 		return std::nullopt;
 	}
 
-	// How its people look: like its parent, or like anyone of its first group.
+	// How its people look: like its parent, or like anyone of its first group, or, groupless, like anyone of its language. EU5 wants
+	// every culture to look like something.
 	if (parentDefinition)
 		newCulture.tags = parentDefinition->getTags();
 	else if (!newCulture.cultureGroups.empty())
 		for (const auto& definition: eu5Cultures | std::views::values)
 			if (std::ranges::find(definition.getCultureGroups(), newCulture.cultureGroups.front()) != definition.getCultureGroups().end() &&
 				 !definition.getTags().empty())
+			{
+				newCulture.tags = definition.getTags();
+				break;
+			}
+	if (newCulture.tags.empty())
+		for (const auto& definition: eu5Cultures | std::views::values)
+			if (definition.getLanguage() == newCulture.language && !definition.getTags().empty())
 			{
 				newCulture.tags = definition.getTags();
 				break;

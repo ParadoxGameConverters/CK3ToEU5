@@ -76,6 +76,7 @@ std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Char
 	details.female = ck3Character.isFemale();
 	details.birthDate = shiftDate(ck3Character.getBirthDate(), yearShift);
 	details.tag = country.getTag();
+	details.birthLocation = countryDetails.capital; // CK3 keeps no birthplace; EU5 wants one.
 
 	if (const auto& rite = ck3Character.getRite(); rite && rite->getFaith())
 		details.religion = cultureManager.matchReligion(*rite->getFaith()).value_or("");
