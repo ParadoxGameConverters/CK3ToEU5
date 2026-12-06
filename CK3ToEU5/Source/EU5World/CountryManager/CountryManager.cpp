@@ -1,5 +1,6 @@
 #include "CountryManager.h"
 #include "CharacterManager/CK3Character.h"
+#include "CharacterManager/CharacterDomain.h"
 #include "CultureManager/CK3Culture.h"
 #include "DynastyManager/CK3Dynasty.h"
 #include "DynastyManager/CK3House.h"
@@ -483,7 +484,11 @@ void EU5::CountryManager::applyLaws(const SetupTemplateLoader& setupTemplateLoad
 			return std::nullopt;
 		};
 
-		details.centralization = pickCentralization(title->getLaws(), setupTemplate ? setupTemplate->centralization : std::nullopt);
+		// Crown and tribal authority are the ruler's realm laws, kept in their landed_data, not on the title.
+		auto realmLaws = title->getLaws();
+		if (const auto& holder = title->getHolder(); holder && holder->getDomain())
+			realmLaws.insert(holder->getDomain()->getLaws().begin(), holder->getDomain()->getLaws().end());
+		details.centralization = pickCentralization(realmLaws, setupTemplate ? setupTemplate->centralization : std::nullopt);
 		if (details.centralization)
 			++centralized;
 
