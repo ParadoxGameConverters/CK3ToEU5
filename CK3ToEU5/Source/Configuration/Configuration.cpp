@@ -41,24 +41,29 @@ void Configuration::registerKeys()
 	// ------ config stuff
 
 	registerKeyword("SaveGame", [this](std::istream& theStream) {
-		SaveGamePath = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "CK3 savegame path: " << SaveGamePath.string();
+		const auto path = commonItems::getString(theStream);
+		SaveGamePath = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "CK3 savegame path: " << path;
 	});
 	registerKeyword("CK3directory", [this](std::istream& theStream) {
-		CK3Path = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "CK3 path: " << CK3Path.string();
+		const auto path = commonItems::getString(theStream);
+		CK3Path = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "CK3 path: " << path;
 	});
 	registerKeyword("CK3DocDirectory", [this](std::istream& theStream) {
-		CK3DocPath = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "CK3 documents path: " << CK3DocPath.string();
+		const auto path = commonItems::getString(theStream);
+		CK3DocPath = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "CK3 documents path: " << path;
 	});
 	registerKeyword("EU5directory", [this](std::istream& theStream) {
-		EU5Path = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "EU5 path: " << EU5Path.string();
+		const auto path = commonItems::getString(theStream);
+		EU5Path = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "EU5 path: " << path;
 	});
 	registerKeyword("EU5DocDirectory", [this](std::istream& theStream) {
-		EU5DocPath = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "EU5 documents path: " << EU5DocPath.string();
+		const auto path = commonItems::getString(theStream);
+		EU5DocPath = std::filesystem::u8path(path);
+		Log(LogLevel::Info) << "EU5 documents path: " << path;
 	});
 
 	// ------- options
@@ -272,8 +277,9 @@ void Configuration::registerKeys()
 		Log(LogLevel::Info) << "Cultures: " << static_cast<int>(configBlock.cultures);
 	});
 	registerKeyword("output_name", [this](std::istream& theStream) {
-		outputName = commonItems::getString(theStream);
-		Log(LogLevel::Info) << "Output Name: " << outputName.string();
+		const auto nameString = commonItems::getString(theStream);
+		outputName = std::filesystem::u8path(nameString);
+		Log(LogLevel::Info) << "Output Name: " << nameString;
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
@@ -311,9 +317,11 @@ void Configuration::setOutputName()
 	}
 
 	outputName = outputName.filename();
-	outputName = replaceCharacter(outputName.string(), '-');
-	outputName = replaceCharacter(outputName.string(), ' ');
-	outputName = commonItems::normalizeUTF8Path(outputName.string());
+	const auto& u8Name = outputName.u8string();
+	auto outputNameString = std::string(u8Name.begin(), u8Name.end());
+	outputNameString = replaceCharacter(outputNameString, '-');
+	outputNameString = replaceCharacter(outputNameString, ' ');
+	outputName = commonItems::normalizeUTF8Path(outputNameString);
 
 	// The output name ends up a folder we delete before writing into. It had better not be a way out of output/.
 	if (outputName.empty() || outputName == "." || outputName == "..")

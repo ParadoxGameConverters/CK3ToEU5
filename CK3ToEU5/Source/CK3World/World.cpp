@@ -187,7 +187,7 @@ void CK3::World::registerMetaKeys(const std::shared_ptr<Configuration>& theConfi
 		{
 			if (seenMods.contains(path))
 				continue;
-			incomingMods.emplace_back(Mod("", path));
+			incomingMods.emplace_back(Mod("", std::filesystem::u8path(path)));
 			seenMods.emplace(path);
 		}
 		Log(LogLevel::Info) << "<> Savegame claims " << incomingMods.size() << " mods used.";

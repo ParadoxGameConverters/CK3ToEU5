@@ -36,7 +36,7 @@
     <ClCompile>
       <LanguageStandard>stdcpplatest</LanguageStandard>
       <AdditionalIncludeDirectories>$(SolutionDir)lib;$(SolutionDir)commonItems\pch;../commonItems;../commonItems/external/googletest/googletest;../commonItems/external/googletest/googletest/include;../commonItems/external/googletest/googlemock;../commonItems/external/googletest/googlemock/include;../CK3ToEU5/Source;../CK3ToEU5/Source/CK3World;../CK3ToEU5/Source/CK3World/Loaders;../CK3ToEU5/Source/EU5World;../CK3ToEU5/Source/EU5World/Loaders;../CK3ToEU5/Source/Mappers;../CK3ToEU5/Source/Helpers;../CK3ToEU5/Source/Configuration;../CK3ToEU5/Source/Output;../commonItems/external/zip/src</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;_SILENCE_CXX20_U8PATH_DEPRECATION_WARNING;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
