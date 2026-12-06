@@ -4,6 +4,7 @@
 #include "VanillaBlock.h"
 #include "VanillaCountry.h"
 #include <map>
+#include <optional>
 #include <set>
 #include <vector>
 
@@ -64,6 +65,17 @@ class VanillaSetupLoader
 	[[nodiscard]] const auto& getAreaPreferences() const { return areaPreferences; } // tag -> { area_preferences = { ... } }
 	[[nodiscard]] const auto& getAIPersonalities() const { return aiPersonalities; } // tag -> { ai_personality = ... }
 
+	// Before filterSetup. A vanilla country CK3 took most of, or whose tag a CK3 realm takes, leaves what it held beyond CK3's map to the
+	// CK3 country that took the most of it, along with its buildings there. Otherwise the edges of CK3's map are left with crumbs of
+	// vanilla countries, or no owner at all. convertedOwners: location -> the tag of the CK3 country holding it. Returns heir -> locations.
+	std::map<std::string, std::set<std::string>> inheritRemnants(const std::map<std::string, std::string>& convertedOwners,
+		 const std::set<std::string>& reservedTags);
+	// Whose the remnant of tag is, if anyone's. ownedLocations: everything it owned, CK3's part included.
+	[[nodiscard]] static std::optional<std::string> pickHeir(const std::string& tag,
+		 const std::set<std::string>& ownedLocations,
+		 const std::map<std::string, std::string>& convertedOwners,
+		 bool tagTaken);
+
 	// Cuts out every location CK3 took over and every country that is gone with them, or whose tag we reuse for a CK3 realm. Then
 	// everything that talks about those countries: their characters, buildings, relations, organizations, armies. What is left is
 	// vanilla as it stands outside CK3's map. Returns the tags that survived.
@@ -78,6 +90,8 @@ class VanillaSetupLoader
 		 void (VanillaSetupLoader::*loader)(std::istream&));
 
 	std::map<std::string, VanillaCountry> countries;
+	std::set<std::string> bequeathedTags; // Those that left their remnants to a CK3 country. They had land, and are gone.
+	std::set<std::string> heirTags;		  // The CK3 countries that inherited them, and with them vanilla's buildings there.
 	std::map<std::string, VanillaCountry> absentCountries;
 	std::vector<std::pair<std::string, VanillaBlock>> characters;
 	std::map<std::string, VanillaBlock> pops;

@@ -204,6 +204,65 @@ void EU5::VanillaSetupLoader::loadArmies(std::istream& theStream)
 	});
 }
 
+std::map<std::string, std::set<std::string>> EU5::VanillaSetupLoader::inheritRemnants(const std::map<std::string, std::string>& convertedOwners,
+	 const std::set<std::string>& reservedTags)
+{
+	std::map<std::string, std::set<std::string>> inheritances;
+	for (auto& [tag, country]: countries)
+	{
+		const auto& owned = country.getOwnedLocations();
+		std::set<std::string> remnant;
+		for (const auto& location: owned)
+			if (!convertedOwners.contains(location))
+				remnant.emplace(location);
+		if (remnant.empty())
+			continue;
+		const auto& heir = pickHeir(tag, owned, convertedOwners, reservedTags.contains(tag));
+		if (!heir)
+			continue;
+
+		Log(LogLevel::Debug) << tag << " leaves " << remnant.size() << " locations beyond CK3's map to " << *heir << ".";
+		country.removeLocations(remnant);
+		bequeathedTags.emplace(tag);
+		heirTags.emplace(*heir);
+		inheritances[*heir].insert(remnant.begin(), remnant.end());
+		// What it built there is the heir's now. What it built elsewhere goes with it.
+		for (auto& building: buildings | std::views::values)
+			if (const auto& location = building.getValue("location");
+				 location && remnant.contains(*location) && building.getValue("tag") && *building.getValue("tag") == tag)
+				building.setValue("tag", *heir);
+	}
+	auto inherited = 0;
+	for (const auto& locations: inheritances | std::views::values)
+		inherited += static_cast<int>(locations.size());
+	Log(LogLevel::Info) << "<> " << bequeathedTags.size() << " vanilla countries leave " << inherited << " locations beyond CK3's map to " << inheritances.size()
+							  << " CK3 countries.";
+	return inheritances;
+}
+
+std::optional<std::string> EU5::VanillaSetupLoader::pickHeir(const std::string& tag,
+	 const std::set<std::string>& ownedLocations,
+	 const std::map<std::string, std::string>& convertedOwners,
+	 const bool tagTaken)
+{
+	std::map<std::string, int> takenBy; // CK3 country -> how much of it
+	auto taken = 0;
+	for (const auto& location: ownedLocations)
+		if (const auto& ownerItr = convertedOwners.find(location); ownerItr != convertedOwners.end())
+		{
+			++takenBy[ownerItr->second];
+			++taken;
+		}
+	// Half of Norway in CK3 leaves Norway standing on its other half. Most of it, and what's left is crumbs.
+	if (!tagTaken && taken * 2 <= static_cast<int>(ownedLocations.size()))
+		return std::nullopt;
+	if (takenBy.empty()) // Its tag went to a CK3 realm that has none of its land. That one is its heir anyway: it is that country.
+		return tagTaken ? std::optional(tag) : std::nullopt;
+	return std::ranges::max_element(takenBy, {}, [](const auto& entry) {
+		return entry.second;
+	})->first;
+}
+
 std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags)
 {
 	Log(LogLevel::Info) << "-> Cutting CK3's lands out of the vanilla setup.";
@@ -214,7 +273,8 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 	for (auto countryItr = countries.begin(); countryItr != countries.end();)
 	{
 		auto& [tag, country] = *countryItr;
-		const auto hadLand = country.hasOwnedLocations(); // Some never had any: mercenaries, banks and such. Those stay.
+		// Some never had any: mercenaries, banks and such. Those stay. Those that left theirs to a CK3 country had some.
+		const auto hadLand = country.hasOwnedLocations() || bequeathedTags.contains(tag);
 		// Unless their home went to CK3: a Japanese clan or a bank is a building in its capital, and goes with it. Mercenaries march on.
 		const auto isBuilding = std::ranges::any_of(country.getItems(), [](const auto& item) {
 			return item.first == "type" && item.second == "= building";
@@ -256,8 +316,17 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 		const auto& location = block.getValue("location");
 		return !location || !convertedLocations.contains(*location);
 	};
-	std::erase_if(buildings, [&belongsToKept](const auto& building) {
-		return !belongsToKept(building.second, "tag");
+	// An heir's buildings are the ones it inherited, beyond CK3's map.
+	const auto belongsToKeptOrHeir = [this, &belongsToKept, &convertedLocations](const VanillaBlock& block) {
+		if (const auto& tag = block.getValue("tag"); tag && heirTags.contains(*tag))
+		{
+			const auto& location = block.getValue("location");
+			return !location || !convertedLocations.contains(*location);
+		}
+		return belongsToKept(block, "tag");
+	};
+	std::erase_if(buildings, [&belongsToKeptOrHeir](const auto& building) {
+		return !belongsToKeptOrHeir(building.second);
 	});
 	std::erase_if(religiousBuildings, [&belongsToKept](const auto& building) {
 		return !belongsToKept(building.second, "tag");

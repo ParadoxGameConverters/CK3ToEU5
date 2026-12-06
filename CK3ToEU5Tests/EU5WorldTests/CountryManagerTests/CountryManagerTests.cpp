@@ -190,3 +190,82 @@ TEST(EU5World_CountryManagerTests, aCountryFollowsTheSchoolOfItsCapitalOrOfMostO
 	EXPECT_EQ("hanafi_school", EU5::CountryManager::pickReligiousSchool("sunni", "delhi", vanillaSchools));	// not a Sunni there
 	EXPECT_FALSE(EU5::CountryManager::pickReligiousSchool("catholic", "granada", vanillaSchools));
 }
+
+TEST(EU5World_CountryManagerTests, onlyANotableTreasuryIsKeptScaledToVanillas)
+{
+	EXPECT_FALSE(EU5::CountryManager::pickStartingGold(0.0));
+	EXPECT_FALSE(EU5::CountryManager::pickStartingGold(300.0));	 // 60: EU5's default is as good
+	EXPECT_FALSE(EU5::CountryManager::pickStartingGold(-300.0)); // and so for small debts
+	EXPECT_EQ(100, EU5::CountryManager::pickStartingGold(500.0));
+	EXPECT_EQ(500, EU5::CountryManager::pickStartingGold(2512.0));	  // Venice
+	EXPECT_EQ(-300, EU5::CountryManager::pickStartingGold(-1500.0)); // Byzantium
+}
+
+TEST(EU5World_CountryManagerTests, aTreasuryStaysWithinVanillasRange)
+{
+	EXPECT_EQ(2500, EU5::CountryManager::pickStartingGold(100000.0)); // Mansa Musa is the richest EU5 knows.
+	EXPECT_EQ(-500, EU5::CountryManager::pickStartingGold(-20000.0)); // Denmark the poorest.
+}
+
+TEST(EU5World_CountryManagerTests, crownAuthorityMovesTheTemplatesCentralization)
+{
+	EXPECT_EQ(60, EU5::CountryManager::pickCentralization({"crown_authority_0"}, 40)); // vassals do as they please
+	EXPECT_EQ(40, EU5::CountryManager::pickCentralization({"crown_authority_1"}, 40)); // what the template describes
+	EXPECT_EQ(20, EU5::CountryManager::pickCentralization({"crown_authority_2"}, 40));
+	EXPECT_EQ(0, EU5::CountryManager::pickCentralization({"crown_authority_3", "male_only_law"}, 40));
+	EXPECT_EQ(60, EU5::CountryManager::pickCentralization({"tribal_authority_1"}, 60));
+	EXPECT_EQ(20, EU5::CountryManager::pickCentralization({"tribal_authority_3"}, 60));
+}
+
+TEST(EU5World_CountryManagerTests, centralizationStaysWithinBoundsAndNeedsAnAuthorityLaw)
+{
+	EXPECT_EQ(-100, EU5::CountryManager::pickCentralization({"crown_authority_3"}, -75));
+	EXPECT_EQ(100, EU5::CountryManager::pickCentralization({"tribal_authority_0"}, 100));
+	EXPECT_EQ(-20, EU5::CountryManager::pickCentralization({"crown_authority_2"}, std::nullopt)); // around EU5's own 0
+	EXPECT_FALSE(EU5::CountryManager::pickCentralization({"male_only_law"}, 40));
+}
+
+TEST(EU5World_CountryManagerTests, monogamousFaithsMarryOneWife)
+{
+	EXPECT_EQ("monogamous_marriage",
+		 EU5::CountryManager::pickMarriageLaw({"tenet_esotericism", "doctrine_monogamy"}, "monarchy", "norse_pagan_religion", "folk_european_group", "polygyny"));
+	EXPECT_EQ("monogamous_marriage", EU5::CountryManager::pickMarriageLaw({"doctrine_monogamy"}, "monarchy", "sunni", "muslim", "muslim_marriage"));
+	EXPECT_FALSE(EU5::CountryManager::pickMarriageLaw({"doctrine_monogamy"}, "monarchy", "catholic", "christian", "monogamous_marriage"));
+}
+
+TEST(EU5World_CountryManagerTests, polygamousFaithsMarryMoreWhereEU5LetsThem)
+{
+	EXPECT_EQ("muslim_marriage", EU5::CountryManager::pickMarriageLaw({"doctrine_polygamy"}, "monarchy", "sunni", "muslim", "monogamous_marriage"));
+	EXPECT_EQ("polygyny",
+		 EU5::CountryManager::pickMarriageLaw({"doctrine_concubines"}, "tribe", "slavic_religion", "folk_european_group", "monogamous_marriage"));
+	EXPECT_EQ("polygyny", EU5::CountryManager::pickMarriageLaw({"doctrine_polygamy"}, "monarchy", "hindu", "dharmic", std::nullopt));
+	// A Christian with concubines gets nothing EU5 doesn't have.
+	EXPECT_FALSE(EU5::CountryManager::pickMarriageLaw({"doctrine_concubines"}, "monarchy", "catholic", "christian", "monogamous_marriage"));
+	// A template that already allows more wives knows the local flavor.
+	EXPECT_FALSE(EU5::CountryManager::pickMarriageLaw({"doctrine_concubines"}, "monarchy", "mahayana", "buddhist", "dishu_system"));
+}
+
+TEST(EU5World_CountryManagerTests, theocraciesAndFaithsWithoutAMarriageDoctrineKeepTheTemplatesLaw)
+{
+	EXPECT_FALSE(EU5::CountryManager::pickMarriageLaw({"doctrine_polygamy"}, "theocracy", "sunni", "muslim", "celibacy"));
+	EXPECT_FALSE(EU5::CountryManager::pickMarriageLaw({"tenet_esotericism"}, "monarchy", "sunni", "muslim", "monogamous_marriage"));
+	EXPECT_FALSE(EU5::CountryManager::pickMarriageLaw({}, "monarchy", "", "", std::nullopt));
+}
+
+TEST(EU5World_CountryManagerTests, theHeirReligionLawFitsTheHeirSelection)
+{
+	std::stringstream input;
+	input << "theocratic_elective = { custom_tags = { empty_heir_religion_law } }\n";
+	input << "salic_law = { }\n";
+	EU5::HeirSelectionLoader heirSelectionLoader;
+	heirSelectionLoader.loadHeirSelections(input);
+
+	// A Hindu theocracy on a monarchy's template elects from the clergy.
+	EXPECT_EQ("heir_special_succession", EU5::CountryManager::pickHeirReligionLaw("theocratic_elective", heirSelectionLoader, "heir_same_religion"));
+	EXPECT_FALSE(EU5::CountryManager::pickHeirReligionLaw("theocratic_elective", heirSelectionLoader, "heir_special_succession"));
+	// A bishopric's template on a hereditary monarchy has an heir after all.
+	EXPECT_EQ("heir_same_religion", EU5::CountryManager::pickHeirReligionLaw("salic_law", heirSelectionLoader, "heir_special_succession"));
+	EXPECT_FALSE(EU5::CountryManager::pickHeirReligionLaw("salic_law", heirSelectionLoader, "heir_any_religion"));
+	// No heir selection of ours, the template's own goes with its own law.
+	EXPECT_FALSE(EU5::CountryManager::pickHeirReligionLaw("", heirSelectionLoader, "heir_special_succession"));
+}

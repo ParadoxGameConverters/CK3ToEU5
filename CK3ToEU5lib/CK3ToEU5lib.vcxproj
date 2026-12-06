@@ -55,6 +55,8 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\EU5World.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\SetupTemplateLoader\SetupTemplateLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\LocationPotential.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.cpp" />
@@ -179,6 +181,8 @@
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\DiscoveryManager\DiscoveryManager.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\EU5World.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\SetupTemplateLoader\SetupTemplateLoader.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\LocationPotential.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\CountrySetupLoader\CountrySetup.h" />

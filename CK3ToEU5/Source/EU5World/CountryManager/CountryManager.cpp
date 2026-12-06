@@ -10,12 +10,19 @@
 #include "ReligionManager/CK3Rite.h"
 #include "TitleManager/Title.h"
 #include <algorithm>
+#include <cmath>
 #include <ranges>
 
 namespace
 {
 const std::set<std::string> genderLaws{"male_only_law", "male_preference_law", "equal_law", "female_preference_law", "female_only_law"};
+
+bool isPagan(const std::string& religionGroup)
+{
+	// EU5's folk religions and the tonal (Mesoamerican) faiths are what its is_country_religion_pagan means.
+	return religionGroup.starts_with("folk_") || religionGroup == "tonal_group";
 }
+} // namespace
 
 void EU5::CountryManager::importCK3Realms(const std::map<std::string, std::shared_ptr<CK3::Title>>& independentTitles,
 	 mappers::TitleTagMapper& titleTagMapper,
@@ -176,6 +183,7 @@ void EU5::CountryManager::convertCountries(const LocationManager& locationManage
 		// The ruler's faith and culture are the country's. Failing that, its people's.
 		if (const auto& holder = title->getHolder())
 		{
+			details.gold = pickStartingGold(holder->getGold());
 			if (const auto& rite = holder->getRite(); rite && rite->getFaith())
 				details.religion = cultureManager.matchReligion(*rite->getFaith()).value_or("");
 			if (const auto& culture = holder->getCulture(); culture && !details.capital.empty())
@@ -379,4 +387,124 @@ void EU5::CountryManager::applyDynasticNames(const std::map<long long, std::shar
 		++renamed;
 	}
 	Log(LogLevel::Info) << "<> " << renamed << " realms go by their dynasty's name.";
+}
+
+std::optional<int> EU5::CountryManager::pickStartingGold(const double ck3Gold)
+{
+	// A CK3 king sits on hundreds to thousands of gold, an emperor on tens of thousands; EU5's rich start with hundreds.
+	// A fifth of it, to the nearest ten, within vanilla's own range. Below a hundred either way, EU5's default is as good.
+	constexpr double scale = 0.2;
+	constexpr int lowest = -500;
+	constexpr int highest = 2500;
+	constexpr int notable = 100;
+	const auto gold = std::clamp(static_cast<int>(std::lround(ck3Gold * scale / 10.0)) * 10, lowest, highest);
+	if (std::abs(gold) < notable)
+		return std::nullopt;
+	return gold;
+}
+
+std::optional<int> EU5::CountryManager::pickCentralization(const std::set<std::string>& ck3Laws, const std::optional<int>& templateCentralization)
+{
+	std::optional<int> authority;
+	for (auto level = 0; level <= 3; ++level)
+		if (ck3Laws.contains("crown_authority_" + std::to_string(level)) || ck3Laws.contains("tribal_authority_" + std::to_string(level)))
+			authority = level;
+	if (!authority)
+		return std::nullopt;
+	constexpr int step = 20;
+	return std::clamp(templateCentralization.value_or(0) + (1 - *authority) * step, -100, 100);
+}
+
+std::optional<std::string> EU5::CountryManager::pickMarriageLaw(const std::vector<std::string>& ck3Doctrines,
+	 const std::string& governmentType,
+	 const std::string& religion,
+	 const std::string& religionGroup,
+	 const std::optional<std::string>& templateLaw)
+{
+	if (governmentType == "theocracy") // Celibacy, or whatever the template's monarchy says. Not the faith's to decide.
+		return std::nullopt;
+	if (std::ranges::find(ck3Doctrines, "doctrine_monogamy") != ck3Doctrines.end())
+	{
+		if (templateLaw && *templateLaw == "monogamous_marriage")
+			return std::nullopt;
+		return "monogamous_marriage";
+	}
+	const auto manyWives = std::ranges::any_of(ck3Doctrines, [](const std::string& doctrine) {
+		return doctrine == "doctrine_polygamy" || doctrine == "doctrine_concubines";
+	});
+	// A template that already allows more than one wife (muslim_marriage, polygyny, the dishu system) knows the local flavor.
+	if (!manyWives || (templateLaw && *templateLaw != "monogamous_marriage"))
+		return std::nullopt;
+	if (religionGroup == "muslim")
+		return "muslim_marriage";
+	if (isPagan(religionGroup) || religion == "hindu")
+		return "polygyny";
+	return std::nullopt; // EU5 has nothing for a polygamous Christian. Monogamy it is.
+}
+
+std::optional<std::string> EU5::CountryManager::pickHeirReligionLaw(const std::string& heirSelection,
+	 const HeirSelectionLoader& heirSelectionLoader,
+	 const std::optional<std::string>& templateLaw)
+{
+	if (heirSelection.empty()) // The template's own heir selection, and its own law to go with it.
+		return std::nullopt;
+	if (heirSelectionLoader.hasSpecialSuccession(heirSelection))
+	{
+		if (templateLaw && *templateLaw == "heir_special_succession")
+			return std::nullopt;
+		return "heir_special_succession";
+	}
+	if (templateLaw && *templateLaw == "heir_special_succession")
+		return "heir_same_religion";
+	return std::nullopt;
+}
+
+void EU5::CountryManager::applyLaws(const SetupTemplateLoader& setupTemplateLoader,
+	 const HeirSelectionLoader& heirSelectionLoader,
+	 const std::map<std::string, std::string>& religionGroups)
+{
+	auto centralized = 0;
+	auto married = 0;
+	auto inherited = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		const auto& title = country->getSourceTitle();
+		if (country->isVanilla() || !title)
+			continue;
+		auto& details = country->getDetails();
+		std::optional<SetupTemplate> setupTemplate;
+		if (!details.includes.empty())
+			setupTemplate = setupTemplateLoader.getSetupTemplate(details.includes.front());
+		const auto templateLaw = [&setupTemplate](const std::string& law) -> std::optional<std::string> {
+			if (!setupTemplate)
+				return std::nullopt;
+			if (const auto& lawItr = setupTemplate->laws.find(law); lawItr != setupTemplate->laws.end())
+				return lawItr->second;
+			return std::nullopt;
+		};
+
+		details.centralization = pickCentralization(title->getLaws(), setupTemplate ? setupTemplate->centralization : std::nullopt);
+		if (details.centralization)
+			++centralized;
+
+		std::vector<std::string> doctrines;
+		if (const auto& holder = title->getHolder(); holder && holder->getRite() && holder->getRite()->getFaith())
+			doctrines = holder->getRite()->getFaith()->getDoctrines();
+		std::string religionGroup;
+		if (const auto& groupItr = religionGroups.find(details.religion); groupItr != religionGroups.end())
+			religionGroup = groupItr->second;
+		if (const auto& marriageLaw = pickMarriageLaw(doctrines, details.governmentType, details.religion, religionGroup, templateLaw("marriage_law")))
+		{
+			details.laws["marriage_law"] = *marriageLaw;
+			++married;
+		}
+
+		if (const auto& heirReligionLaw = pickHeirReligionLaw(details.heirSelection, heirSelectionLoader, templateLaw("heir_religion_law")))
+		{
+			details.laws["heir_religion_law"] = *heirReligionLaw;
+			++inherited;
+		}
+	}
+	Log(LogLevel::Info) << "<> " << centralized << " countries centralized per CK3, " << married << " marry as their faith does, " << inherited
+							  << " had their heir religion law fit to their heir selection.";
 }

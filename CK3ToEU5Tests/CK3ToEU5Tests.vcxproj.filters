@@ -46,6 +46,12 @@
     <Filter Include="EU5WorldTests\LoaderTests\AgeLoaderTests">
       <UniqueIdentifier>{20588583-c83b-df59-9820-0975135961c0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\HeirSelectionLoaderTests">
+      <UniqueIdentifier>{2c6763b1-f7bd-437b-94d3-d4d809b0f9be}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\SetupTemplateLoaderTests">
+      <UniqueIdentifier>{613cde84-f366-47b9-b416-167ca1dc8b04}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\LoaderTests\BuildingTypeLoaderTests">
       <UniqueIdentifier>{6210bf22-f427-52f8-80e0-f7accdb54cc3}</UniqueIdentifier>
     </Filter>
@@ -218,6 +224,12 @@
     </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\AgeLoaderTests\AgeLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\AgeLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\HeirSelectionLoaderTests\HeirSelectionLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\HeirSelectionLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\SetupTemplateLoaderTests\SetupTemplateLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\SetupTemplateLoaderTests</Filter>
     </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\BuildingTypeLoaderTests\BuildingTypeLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\BuildingTypeLoaderTests</Filter>

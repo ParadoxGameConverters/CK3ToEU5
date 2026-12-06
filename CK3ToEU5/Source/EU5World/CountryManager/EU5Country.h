@@ -33,7 +33,9 @@ struct CountryDetails
 	std::string governmentType;
 	std::string heirSelection;
 	std::set<std::string> reforms;
-	std::map<std::string, std::string> laws; // law -> policy
+	std::map<std::string, std::string> laws; // law -> policy, over what the template says
+	std::optional<int> centralization;		  // centralization_vs_decentralization, over what the template says
+	std::optional<int> gold;					  // currency_data, the treasury. Most of vanilla's countries say nothing and start with EU5's own.
 	std::vector<std::string> includes;		  // setup/templates, e.g. catholic_monarchy. Exploration templates live in discovery.
 	std::string ruler;							  // character keys from our 05_characters
 	std::optional<date> reignStart;			  // when the ruler took the throne: ruler_term

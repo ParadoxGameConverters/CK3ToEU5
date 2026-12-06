@@ -79,6 +79,8 @@
     <ClCompile Include="EU5WorldTests\DiplomacyManagerTests\DiplomacyManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\DiscoveryManagerTests\DiscoveryManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\AgeLoaderTests\AgeLoaderTests.cpp" />
+    <ClCompile Include="EU5WorldTests\LoaderTests\HeirSelectionLoaderTests\HeirSelectionLoaderTests.cpp" />
+    <ClCompile Include="EU5WorldTests\LoaderTests\SetupTemplateLoaderTests\SetupTemplateLoaderTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\BuildingTypeLoaderTests\BuildingTypeLoaderTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\BuildingTypeLoaderTests\LocationPotentialTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\CountrySetupLoaderTests\CountrySetupLoaderTests.cpp" />

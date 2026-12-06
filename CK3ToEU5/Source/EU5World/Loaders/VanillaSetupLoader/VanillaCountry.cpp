@@ -91,6 +91,15 @@ bool EU5::VanillaCountry::hasOwnedLocations() const
 	});
 }
 
+std::set<std::string> EU5::VanillaCountry::getOwnedLocations() const
+{
+	std::set<std::string> toReturn;
+	for (const auto& [key, locations]: locationLists)
+		if (key.starts_with("own"))
+			toReturn.insert(locations.begin(), locations.end());
+	return toReturn;
+}
+
 void EU5::VanillaCountry::makeAbsent()
 {
 	// Vanilla's own not-present countries (FIN, the releasables) are templates and "government = { ruler = random }". Ours keep
