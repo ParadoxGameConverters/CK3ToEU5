@@ -12,7 +12,7 @@ void EU5::ArtManager::importArtifacts(const std::map<std::string, std::shared_pt
 	 const date& conversionDate,
 	 const date& startDate)
 {
-	const auto yearShift = std::max(startDate.getYear() - conversionDate.getYear(), 0);
+	const auto yearShift = CharacterManager::yearShift(conversionDate, startDate);
 	const auto& characterTags = DiplomacyManager::getCharacterTags(countries);
 	for (const auto& [id, artifact]: artifactManager.getArtifacts())
 	{

@@ -24,9 +24,11 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 	 const date& startDate)
 {
 	Log(LogLevel::Info) << "-> Bringing the rulers along.";
-	const auto yearShift = std::max(startDate.getYear() - conversionDate.getYear(), 0);
+	const auto yearShift = CharacterManager::yearShift(conversionDate, startDate);
 	if (yearShift > 0)
 		Log(LogLevel::Info) << "<> The game starts " << yearShift << " years after the save. Birthdays move with it.";
+	else if (yearShift < 0)
+		Log(LogLevel::Info) << "<> The game starts " << -yearShift << " years before the save. Birthdays move with it.";
 
 	for (const auto& [tag, country]: countries)
 	{
@@ -37,7 +39,7 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 		const auto& ruler = title->getHolder();
 		if (!ruler || ruler->isDead())
 			continue;
-		details.ruler = importCharacter(*ruler, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift);
+		details.ruler = importCharacter(*ruler, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
 		// A ruler of several realms (a personal union) belongs to the one of their primary title.
 		if (const auto& primary = ruler->getPrimaryTitle(); primary && primary->getName() == title->getName())
 			for (const auto& character: characters)
@@ -56,7 +58,7 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 
 		if (const auto& spouse = ruler->getSpouse(); spouse && !spouse->isDead())
 		{
-			details.consort = importCharacter(*spouse, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift);
+			details.consort = importCharacter(*spouse, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
 			// Both ways, or EU5 has a married ruler with an unmarried consort.
 			for (const auto& character: characters)
 				if (character->getKey() == details.ruler)
@@ -68,7 +70,7 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 		for (const auto& heir: title->getHeirs())
 			if (heir && !heir->isDead() && heir->getID() != ruler->getID())
 			{
-				details.heir = importCharacter(*heir, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift);
+				details.heir = importCharacter(*heir, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
 				break;
 			}
 	}
@@ -84,7 +86,7 @@ void EU5::CharacterManager::importFamilies(const std::map<std::string, std::shar
 	 const date& conversionDate,
 	 const date& startDate)
 {
-	const auto yearShift = std::max(startDate.getYear() - conversionDate.getYear(), 0);
+	const auto yearShift = CharacterManager::yearShift(conversionDate, startDate);
 	const auto before = characters.size();
 
 	// CK3 lists children with both parents; parents nowhere.
@@ -102,10 +104,10 @@ void EU5::CharacterManager::importFamilies(const std::map<std::string, std::shar
 		const auto& ruler = title->getHolder();
 		if (const auto& parentsItr = parents.find(ruler->getID()); parentsItr != parents.end())
 			for (const auto& parent: parentsItr->second)
-				importCharacter(*parent, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift);
+				importCharacter(*parent, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
 		for (const auto childID: ruler->getChildrenIDs())
 			if (const auto& child = ck3Characters.getCharacter(childID); child && !child->isDead())
-				importCharacter(*child, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift);
+				importCharacter(*child, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
 	}
 
 	// Among all who came along: a king's son ruling a realm of his own is still his son.
@@ -153,7 +155,8 @@ std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Char
 	 const mappers::TraitMapper& traitMapper,
 	 const RegionManager& regionManager,
 	 const EU5LocalizationLoader& eu5Localizations,
-	 const int yearShift)
+	 const int yearShift,
+	 const date& startDate)
 {
 	if (const auto& importedItr = importedCharacters.find(ck3Character.getID()); importedItr != importedCharacters.end())
 		return importedItr->second; // One man ruling two realms is one man.
@@ -165,9 +168,9 @@ std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Char
 
 	details.firstNameKey = getFirstNameKey(ck3Character, eu5Localizations);
 	details.female = ck3Character.isFemale();
-	details.birthDate = shiftDate(ck3Character.getBirthDate(), yearShift);
+	details.birthDate = shiftBeforeStart(ck3Character.getBirthDate(), yearShift, startDate);
 	if (ck3Character.isDead() && ck3Character.getDeathDate())
-		details.deathDate = shiftDate(*ck3Character.getDeathDate(), yearShift);
+		details.deathDate = shiftBeforeStart(*ck3Character.getDeathDate(), yearShift, startDate);
 	details.tag = country.getTag();
 	details.birthLocation = countryDetails.capital; // CK3 keeps no birthplace; EU5 wants one.
 
@@ -248,10 +251,7 @@ date EU5::CharacterManager::pickReignStart(const date& titleDate, const date& bi
 {
 	// Shifted like the birthday, so the ruler is as many years into the reign as in the save. Child rulers are real, so the
 	// reign may start at birth, never before it; and before the game starts, which EU5 takes as the future already.
-	auto reignStart = std::max(shiftDate(titleDate, yearShift), shiftDate(birthDate, yearShift));
-	auto latest = startDate;
-	latest.ChangeByDays(-1);
-	return std::min(reignStart, latest);
+	return std::max(shiftBeforeStart(titleDate, yearShift, startDate), shiftBeforeStart(birthDate, yearShift, startDate));
 }
 
 int EU5::CharacterManager::rulerTraitSlots(const date& reignStart, const date& now)
@@ -265,6 +265,18 @@ int EU5::CharacterManager::rulerTraitSlots(const date& reignStart, const date& n
 	if (years < 25)
 		return 2;
 	return 3;
+}
+
+int EU5::CharacterManager::yearShift(const date& conversionDate, const date& startDate)
+{
+	return startDate.getYear() - conversionDate.getYear();
+}
+
+date EU5::CharacterManager::shiftBeforeStart(const date& theDate, const int years, const date& startDate)
+{
+	auto latest = startDate;
+	latest.ChangeByDays(-1);
+	return std::min(shiftDate(theDate, years), latest);
 }
 
 date EU5::CharacterManager::shiftDate(const date& theDate, const int years)

@@ -58,7 +58,13 @@ class CharacterManager
 
 	// CK3 skills run to 20 or 30 for the great; EU5 abilities to 100. The main skill counts in full, the helping one half.
 	[[nodiscard]] static int toAbility(int mainSkill, int helpingSkill);
+	// Years to move CK3's dates by, so ages and reigns are as long as in the save: forward when EU5 starts after the save, back
+	// when before it (a 1400 save started in 1337), not at all when the game starts on the save's date.
+	[[nodiscard]] static int yearShift(const date& conversionDate, const date& startDate);
 	[[nodiscard]] static date shiftDate(const date& theDate, int years);
+	// Moved, but to no later than the day before the game starts: those born or dead between a year's start date and the save's
+	// date would otherwise be born or die after it.
+	[[nodiscard]] static date shiftBeforeStart(const date& theDate, int years, const date& startDate);
 	// When the ruler took the throne, in EU5's time: the CK3 title's date, moved like birthdays, between birth and the start.
 	[[nodiscard]] static date pickReignStart(const date& titleDate, const date& birthDate, int yearShift, const date& startDate);
 	// How many ruler traits EU5 lets a ruler have this many years into their reign.
@@ -75,7 +81,8 @@ class CharacterManager
 		 const mappers::TraitMapper& traitMapper,
 		 const RegionManager& regionManager,
 		 const EU5LocalizationLoader& eu5Localizations,
-		 int yearShift);
+		 int yearShift,
+		 const date& startDate);
 	std::string importDynasty(const CK3::House& house, const std::string& home);
 	std::string getFirstNameKey(const CK3::Character& ck3Character, const EU5LocalizationLoader& eu5Localizations);
 
