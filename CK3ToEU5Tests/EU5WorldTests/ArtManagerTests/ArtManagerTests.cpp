@@ -49,3 +49,22 @@ TEST(EU5World_ArtManagerTests, theFinestArtifactsOfRulersBecomeWorksOfArtInTheir
 	EXPECT_EQ("Crown of Leon", artManager.getLocalizations().at("ck3_artifact_1").at("english"));
 	EXPECT_EQ("Old and heavy.", artManager.getLocalizations().at("ck3_artifact_1_desc").at("english"));
 }
+
+TEST(EU5World_ArtManagerTests, aSaveFromAfterTheStartKeepsTheAgeOfItsArt)
+{
+	// A crown made twenty years before a 1400 save is twenty years old when the game starts in 1337, too.
+	std::stringstream input;
+	input << "artifacts={ 1={ name=\"Crown of Leon\" type=regalia rarity=illustrious owner=7 quality=50 ";
+	input << "history={ entries={ { type=created date=1380.1.1 } } } } }";
+	CK3::ArtifactManager artifacts;
+	artifacts.loadArtifacts(input);
+	std::stringstream rules("rarity = illustrious link = { eu5 = regalia ck3 = regalia }");
+	mappers::ArtMapper artMapper;
+	artMapper.loadMappingRules(rules);
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"CAS", makeRealm("CAS", 7, "toledo")}};
+
+	EU5::ArtManager artManager;
+	artManager.importArtifacts(countries, artifacts, artMapper, date("1400.6.1"), date("1337.4.1"));
+
+	EXPECT_THAT(artManager.getWorksOfArt(), testing::ElementsAre(EU5::WorkOfArt{"regalia", "ck3_artifact_1", "toledo", 50, date("1317.1.1")}));
+}

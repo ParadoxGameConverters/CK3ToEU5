@@ -1,5 +1,6 @@
 #include "DiplomacyManager.h"
 #include "CharacterManager/CK3Character.h"
+#include "CharacterManager/CharacterManager.h"
 #include "ConfederationManager/ConfederationManager.h"
 #include "CountryManager/EU5Country.h"
 #include "Log.h"
@@ -317,7 +318,7 @@ void EU5::DiplomacyManager::importWars(const std::map<std::string, std::shared_p
 	// Like vanilla's, our wars came to where they are a month before the start, and began as long before it as they did in CK3.
 	auto actionDate = startDate;
 	actionDate.ChangeByMonths(-1);
-	const auto yearShift = startDate.getYear() - conversionDate.getYear();
+	const auto yearShift = CharacterManager::yearShift(conversionDate, startDate);
 
 	auto internal = 0;
 	for (const auto& sourceWar: militaryManager.getWars())

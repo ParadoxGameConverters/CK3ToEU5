@@ -20,6 +20,7 @@ TEST(EU5World_CharacterManagerTests, birthdaysMoveWithTheStart)
 	EXPECT_EQ(date("1408.3.4"), EU5::CharacterManager::shiftDate(date("1290.3.4"), 118));
 	EXPECT_EQ(date("1290.3.4"), EU5::CharacterManager::shiftDate(date("1290.3.4"), 0));
 	EXPECT_EQ(date("1293.2.28"), EU5::CharacterManager::shiftDate(date("1292.2.29"), 1));
+	EXPECT_EQ(date("1307.3.4"), EU5::CharacterManager::shiftDate(date("1370.3.4"), -63)); // and back, for saves from after it
 }
 
 TEST(EU5World_CharacterManagerTests, keysAreLowercaseAndPlain)
@@ -171,4 +172,50 @@ TEST(EU5World_CharacterManagerTests, aReignStartsNoEarlierThanBirthAndBeforeTheG
 	EXPECT_EQ(date("1300.1.1"), EU5::CharacterManager::pickReignStart(date("1290.1.1"), date("1300.1.1"), 0, date("1337.4.1")));
 	EXPECT_EQ(date("1337.3.31"), EU5::CharacterManager::pickReignStart(date("1340.1.1"), date("1300.1.1"), 0, date("1337.4.1")));
 	EXPECT_EQ(date("1337.3.31"), EU5::CharacterManager::pickReignStart(date("1337.4.1"), date("1300.1.1"), 0, date("1337.4.1"))); // crowned today
+}
+
+TEST(EU5World_CharacterManagerTests, datesMoveByTheYearsBetweenTheSaveAndTheStart)
+{
+	EXPECT_EQ(137, EU5::CharacterManager::yearShift(date("1200.6.1"), date("1337.4.1"))); // an early save: forward
+	EXPECT_EQ(-63, EU5::CharacterManager::yearShift(date("1400.6.1"), date("1337.4.1"))); // a late save: back
+	EXPECT_EQ(0, EU5::CharacterManager::yearShift(date("1400.6.1"), date("1400.6.1")));	  // started on the save's date: not at all
+}
+
+TEST(EU5World_CharacterManagerTests, aSaveFromAfterTheStartKeepsEveryonesAge)
+{
+	// A save from 1400 started in 1337. King Alfonso, 30, has ruled Castile for ten years; his son Fernando is 5; his father
+	// Sancho died twenty years ago. Everyone moves back 63 years: nobody is a child who wasn't, or born after the game starts.
+	std::stringstream input;
+	input << "1={ first_name=\"Sancho\" birth=1340.1.1 family_data={ child={ 10 } } dead_data={ date=1380.4.25 } }\n";
+	input << "10={ first_name=\"Alfonso\" birth=1370.1.1 family_data={ child={ 20 } } }\n";
+	input << "20={ first_name=\"Fernando\" birth=1395.1.1 }\n";
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+	std::stringstream titleInput("key=k_castile date=1390.1.1");
+	auto title = std::make_shared<CK3::Title>(titleInput, 1, commonItems::Color::Factory());
+	title->setHolder(ck3Characters.getCharacter(10));
+	auto castile = std::make_shared<EU5::Country>("CAS");
+	castile->setSourceTitle(title);
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"CAS", castile}};
+
+	EU5::CultureManager cultureManager;
+	const mappers::TraitMapper traitMapper;
+	EU5::CharacterManager characterManager;
+	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1400.6.1"), date("1337.4.1"));
+	characterManager.importFamilies(countries, ck3Characters, cultureManager, traitMapper, {}, {}, date("1400.6.1"), date("1337.4.1"));
+
+	EXPECT_EQ(date("1307.1.1"), findCharacter(characterManager.getCharacters(), "ck3_10")->getDetails().birthDate);
+	EXPECT_EQ(date("1327.1.1"), castile->getDetails().reignStart);
+	EXPECT_EQ(date("1332.1.1"), findCharacter(characterManager.getCharacters(), "ck3_20")->getDetails().birthDate);
+	EXPECT_EQ(date("1277.1.1"), findCharacter(characterManager.getCharacters(), "ck3_1")->getDetails().birthDate);
+	EXPECT_EQ(date("1317.4.25"), findCharacter(characterManager.getCharacters(), "ck3_1")->getDetails().deathDate);
+}
+
+TEST(EU5World_CharacterManagerTests, nobodyIsBornOrDiesAfterTheGameStarts)
+{
+	// A 1400.6.1 save started on 1337.4.1: a baby of 1400.5.1 would be born on 1337.5.1, a month into the game. Born the day
+	// before it starts instead. The same for one who died last month, and for an early save started late.
+	EXPECT_EQ(date("1337.3.31"), EU5::CharacterManager::shiftBeforeStart(date("1400.5.1"), -63, date("1337.4.1")));
+	EXPECT_EQ(date("1337.3.31"), EU5::CharacterManager::shiftBeforeStart(date("1200.5.1"), 137, date("1337.4.1")));
+	EXPECT_EQ(date("1337.2.1"), EU5::CharacterManager::shiftBeforeStart(date("1400.2.1"), -63, date("1337.4.1"))); // earlier ones move as they are
 }
