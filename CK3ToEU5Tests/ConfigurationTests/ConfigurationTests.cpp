@@ -53,6 +53,18 @@ TEST(ConfigurationTests, SaveAndDocumentsPathsCanBeRetrieved)
 	EXPECT_EQ("C:\\autosave.ck3", configuration.getSaveGamePath());
 }
 
+TEST(ConfigurationTests, SaveGamePathWithCyrillicIsReadAsUTF8)
+{
+	std::stringstream configurationInput;
+	configurationInput << "CK3directory = \"TestFiles/ck3installation\"\n";
+	configurationInput << "EU5directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "SaveGame = \"C:\\Users\\\xD0\xA4\xD1\x91\xD0\xB4\xD0\xBE\xD1\x80\\autosave.ck3\"\n"; // Фёдор
+	const commonItems::ConverterVersion converterVersion;
+	const auto configuration = Configuration(configurationInput, converterVersion);
+
+	EXPECT_EQ(std::filesystem::path(u8"C:\\Users\\\u0424\u0451\u0434\u043E\u0440\\autosave.ck3"), configuration.getSaveGamePath());
+}
+
 TEST(ConfigurationTests, OutputNameNormalizesSetsFromSavegameName)
 {
 	std::stringstream configurationInput;
