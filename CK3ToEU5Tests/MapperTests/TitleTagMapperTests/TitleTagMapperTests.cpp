@@ -1,5 +1,7 @@
 #include "TitleTagMapper/TitleTagMapper.h"
 #include "gtest/gtest.h"
+#include <gmock/gmock-matchers.h>
+#include <sstream>
 
 TEST(Mappers_TitleTagMapperTests, EmptyTitleGivesNothing)
 {
@@ -151,4 +153,45 @@ TEST(Mappers_TitleTagMapperTests, AnUnmappedTitleTakesTheTagOfItsNamesake)
 	EXPECT_EQ("Z00", mapper.getTagForTitle("c_tyrol", "", "Tyrol"));
 	EXPECT_EQ("Z01", mapper.getTagForTitle("d_nowhere", "", "Nowhere"));
 	EXPECT_EQ("Z02", mapper.getTagForTitle("d_svealand", "", "Sweden")); // SWE is taken
+}
+
+TEST(Mappers_TitleTagMapperTests, ACommentMissingItsHashDoesNotLoseTheRestOfTheFile)
+{
+	// tag_mappings.txt once had "Feldkirchen -> Gurk" without its #, and every link after it was lost (k_novgorod, k_permia...).
+	std::stringstream input;
+	input << "link = { ck3 = b_feldkirchen eu5 = GRK } Feldkirchen -> Gurk\n";
+	input << "link = { ck3 = b_gustrow eu5 = GSW }\n";
+	input << "link = { ck3 = k_novgorod eu5 = NOV }\n";
+	input << "link = { ck3 = k_permia eu5 = PRM }";
+	mappers::TitleTagMapper mapper;
+
+	std::stringstream log;
+	auto* const stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	mapper.loadMappingRules(input);
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_EQ(4, mapper.getMappings().size());
+	EXPECT_EQ("GSW", mapper.getTagForTitle("b_gustrow"));
+	EXPECT_EQ("NOV", mapper.getTagForTitle("k_novgorod"));
+	EXPECT_EQ("PRM", mapper.getTagForTitle("k_permia"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("Tag mappings: ignoring stray Feldkirchen outside a link."));
+}
+
+TEST(Mappers_TitleTagMapperTests, AStrayKeyWithAValueIsSkippedWhole)
+{
+	std::stringstream input;
+	input << "version = { 1 2 }\n";
+	input << "link = { ck3 = k_novgorod eu5 = NOV }";
+	mappers::TitleTagMapper mapper;
+
+	std::stringstream log;
+	auto* const stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	mapper.loadMappingRules(input);
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_EQ(1, mapper.getMappings().size());
+	EXPECT_EQ("NOV", mapper.getTagForTitle("k_novgorod"));
+	EXPECT_THAT(log.str(), testing::HasSubstr("ignoring stray version outside a link"));
 }

@@ -2,6 +2,7 @@
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include <cctype>
 
 void mappers::TitleTagMapper::loadMappingRules(const std::filesystem::path& filePath)
 {
@@ -30,7 +31,15 @@ void mappers::TitleTagMapper::registerKeys()
 		}
 		mappings.emplace_back(theMapping);
 	});
-	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	// Anything else up here is a typo, like a comment that lost its #. ignoreItem would eat the next "link", leave its "= { ... }"
+	// to the parser, and the parser would stop the whole file at that "}". So a stray word goes alone, and only key = value is skipped.
+	registerRegex(commonItems::catchallRegex, [](const std::string& token, std::istream& theStream) {
+		Log(LogLevel::Warning) << "Tag mappings: ignoring stray " << token << " outside a link. A comment missing its #?";
+		while (std::isspace(theStream.peek()))
+			theStream.get();
+		if (theStream.peek() == '=')
+			commonItems::ignoreItem(token, theStream);
+	});
 }
 
 void mappers::TitleTagMapper::registerTitle(const std::string& ck3Title, const std::string& eu5Tag)
