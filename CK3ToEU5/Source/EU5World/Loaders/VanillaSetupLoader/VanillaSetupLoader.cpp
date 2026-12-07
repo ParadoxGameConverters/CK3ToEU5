@@ -205,8 +205,15 @@ void EU5::VanillaSetupLoader::loadArmies(std::istream& theStream)
 }
 
 std::map<std::string, std::set<std::string>> EU5::VanillaSetupLoader::inheritRemnants(const std::map<std::string, std::string>& convertedOwners,
-	 const std::set<std::string>& reservedTags)
+	 const std::set<std::string>& reservedTags,
+	 const RegionManager& regionManager)
 {
+	// Who holds how much of each area in CK3.
+	std::map<std::string, std::map<std::string, int>> areaHolders; // area -> CK3 country -> locations
+	for (const auto& [location, owner]: convertedOwners)
+		if (const auto& area = regionManager.getParentAreaName(location))
+			++areaHolders[*area][owner];
+
 	std::map<std::string, std::set<std::string>> inheritances;
 	for (auto& [tag, country]: countries)
 	{
@@ -221,16 +228,34 @@ std::map<std::string, std::set<std::string>> EU5::VanillaSetupLoader::inheritRem
 		if (!heir)
 			continue;
 
-		Log(LogLevel::Debug) << tag << " leaves " << remnant.size() << " locations beyond CK3's map to " << *heir << ".";
+		// The heir takes what lies in its own areas, and in areas CK3 has nobody in. The rest goes to whoever holds most of its area.
+		std::map<std::string, std::set<std::string>> bequests; // CK3 country -> locations
+		for (const auto& location: remnant)
+		{
+			auto taker = *heir;
+			if (const auto& area = regionManager.getParentAreaName(location); area)
+				if (const auto& holdersItr = areaHolders.find(*area); holdersItr != areaHolders.end() && !holdersItr->second.contains(*heir))
+					taker = std::ranges::max_element(holdersItr->second, {}, [](const auto& entry) {
+						return entry.second;
+					})->first;
+			bequests[taker].emplace(location);
+		}
+
 		country.removeLocations(remnant);
 		bequeathedTags.emplace(tag);
-		heirTags.emplace(*heir);
-		inheritances[*heir].insert(remnant.begin(), remnant.end());
-		// What it built there is the heir's now. What it built elsewhere goes with it.
+		for (const auto& [taker, locations]: bequests)
+		{
+			Log(LogLevel::Debug) << tag << " leaves " << locations.size() << " locations beyond CK3's map to " << taker << ".";
+			heirTags.emplace(taker);
+			inheritances[taker].insert(locations.begin(), locations.end());
+		}
+		// What it built there is the taker's now. What it built elsewhere goes with it.
 		for (auto& building: buildings | std::views::values)
 			if (const auto& location = building.getValue("location");
 				 location && remnant.contains(*location) && building.getValue("tag") && *building.getValue("tag") == tag)
-				building.setValue("tag", *heir);
+				for (const auto& [taker, locations]: bequests)
+					if (locations.contains(*location))
+						building.setValue("tag", taker);
 	}
 	auto inherited = 0;
 	for (const auto& locations: inheritances | std::views::values)

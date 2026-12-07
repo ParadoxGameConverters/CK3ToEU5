@@ -1,6 +1,7 @@
 #ifndef EU5_VANILLA_SETUP_LOADER_H
 #define EU5_VANILLA_SETUP_LOADER_H
 #include "ModLoader/ModFilesystem.h"
+#include "RegionManager/RegionManager.h"
 #include "VanillaBlock.h"
 #include "VanillaCountry.h"
 #include <map>
@@ -67,9 +68,13 @@ class VanillaSetupLoader
 
 	// Before filterSetup. A vanilla country CK3 took most of, or whose tag a CK3 realm takes, leaves what it held beyond CK3's map to the
 	// CK3 country that took the most of it, along with its buildings there. Otherwise the edges of CK3's map are left with crumbs of
-	// vanilla countries, or no owner at all. convertedOwners: location -> the tag of the CK3 country holding it. Returns heir -> locations.
+	// vanilla countries, or no owner at all. Each remnant location goes by its area, though: where CK3 countries hold part of the area
+	// and the heir doesn't, the one holding the most of it takes it. Vanilla's Yuan reaches past the Amur; a CK3 China shouldn't, over
+	// the heads of whoever holds the river in CK3. convertedOwners: location -> the tag of the CK3 country holding it.
+	// Returns heir -> locations.
 	std::map<std::string, std::set<std::string>> inheritRemnants(const std::map<std::string, std::string>& convertedOwners,
-		 const std::set<std::string>& reservedTags);
+		 const std::set<std::string>& reservedTags,
+		 const RegionManager& regionManager);
 	// Whose the remnant of tag is, if anyone's. ownedLocations: everything it owned, CK3's part included.
 	[[nodiscard]] static std::optional<std::string> pickHeir(const std::string& tag,
 		 const std::set<std::string>& ownedLocations,

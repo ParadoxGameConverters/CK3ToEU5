@@ -398,7 +398,7 @@ TEST(EU5World_VanillaSetupLoaderTests, remnantsAndTheirBuildingsGoToTheHeirAndTh
 	loader.loadCitiesAndBuildings(cityInput);
 
 	const std::map<std::string, std::string> owners{{"aksum", "ABY"}, {"gondar", "ABY"}, {"lalibela", "ABY"}, {"oslo", "SWE"}};
-	const auto& inheritances = loader.inheritRemnants(owners, {"ABY", "SWE", "FRA"});
+	const auto& inheritances = loader.inheritRemnants(owners, {"ABY", "SWE", "FRA"}, EU5::RegionManager());
 
 	EXPECT_THAT(inheritances,
 		 testing::UnorderedElementsAre(testing::Pair("ABY", testing::UnorderedElementsAre("harar")),
@@ -412,4 +412,38 @@ TEST(EU5World_VanillaSetupLoaderTests, remnantsAndTheirBuildingsGoToTheHeirAndTh
 	ASSERT_EQ(1, loader.getBuildings().size());
 	EXPECT_EQ("castle", loader.getBuildings()[0].first);
 	EXPECT_EQ("ABY", loader.getBuildings()[0].second.getValue("tag"));
+}
+
+TEST(EU5World_VanillaSetupLoaderTests, aRemnantGoesToWhoeverHoldsItsAreaWhenTheHeirDoesNot)
+{
+	// Vanilla's Yuan holds both banks of the Amur. CK3's map ends at the river, where CK3 has a Shiwei tribe and no Tang.
+	EU5::VanillaSetupLoader loader;
+	std::stringstream countryInput;
+	countryInput << "countries = { countries = {\n";
+	countryInput << "\tCHI = { own_control_core = { beijing kaifeng aigun zeya bureya liaoyang shenyang } capital = beijing }\n";
+	countryInput << "} }\n";
+	loader.loadCountries(countryInput);
+
+	std::stringstream cityInput;
+	cityInput << "building_manager = {\n";
+	cityInput << "\tfort = { tag = CHI level = 1 location = zeya }\n";
+	cityInput << "}\n";
+	loader.loadCitiesAndBuildings(cityInput);
+
+	EU5::RegionManager regionManager;
+	std::stringstream regionInput;
+	regionInput << "asia = { china = { north_china_region = { beiping_area = { beiping_province = { beijing kaifeng } } } ";
+	regionInput << "manchuria_region = { middle_amur_area = { amur_province = { aigun } zeya_province = { zeya bureya } } ";
+	regionInput << "liaodong_area = { liaodong_province = { liaoyang } } } } }\n";
+	regionManager.loadRegions(regionInput);
+
+	// shenyang is in no area anyone knows: it goes to the heir. So does liaoyang, in an area nobody in CK3 holds.
+	const std::map<std::string, std::string> owners{{"beijing", "CHI"}, {"kaifeng", "CHI"}, {"aigun", "SHW"}};
+	const auto& inheritances = loader.inheritRemnants(owners, {"CHI", "SHW"}, regionManager);
+
+	EXPECT_THAT(inheritances,
+		 testing::UnorderedElementsAre(testing::Pair("CHI", testing::UnorderedElementsAre("liaoyang", "shenyang")),
+			  testing::Pair("SHW", testing::UnorderedElementsAre("zeya", "bureya"))));
+	ASSERT_EQ(1, loader.getBuildings().size());
+	EXPECT_EQ("SHW", loader.getBuildings()[0].second.getValue("tag"));
 }

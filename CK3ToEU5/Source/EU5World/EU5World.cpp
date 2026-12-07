@@ -75,7 +75,7 @@ void EU5::World::inheritVanillaRemnants(const std::set<std::string>& reservedTag
 	for (const auto& [tag, country]: countries)
 		for (const auto& location: country->getLocations())
 			convertedOwners.emplace(location, tag);
-	for (const auto& [heir, locations]: vanillaSetup.inheritRemnants(convertedOwners, reservedTags))
+	for (const auto& [heir, locations]: vanillaSetup.inheritRemnants(convertedOwners, reservedTags, regionManager))
 		if (const auto& countryItr = countries.find(heir); countryItr != countries.end())
 			for (const auto& location: locations)
 				countryItr->second->addLocation(location);
