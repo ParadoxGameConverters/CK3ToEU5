@@ -173,3 +173,39 @@ TEST(Output_CountriesTests, aReligiousSchoolIsWrittenWhenThereIsOne)
 
 	EXPECT_THAT(output.str(), testing::HasSubstr("religious_school = maliki_school"));
 }
+
+TEST(Output_CountriesTests, centralizationGoesIntoTheGovernmentAndTheTreasuryAfterIt)
+{
+	EU5::Country country("VEN");
+	country.setLocations({"venice"});
+	auto& details = country.getDetails();
+	details.includes = {"catholic_republic"};
+	details.centralization = 20;
+	details.laws = {{"marriage_law", "monogamous_marriage"}};
+	details.gold = 500;
+
+	std::stringstream output;
+	OUT::outCountrySetup(output, country);
+
+	EXPECT_THAT(output.str(),
+		 testing::HasSubstr("\t\t\tgovernment = {\n"
+								  "\t\t\t\tcentralization_vs_decentralization = 20\n"
+								  "\t\t\t\tlaws = {\n"
+								  "\t\t\t\t\tmarriage_law = monogamous_marriage\n"
+								  "\t\t\t\t}\n"
+								  "\t\t\t}\n"
+								  "\t\t\tcurrency_data = { gold = 500 }\n"
+								  "\t\t}\n"));
+}
+
+TEST(Output_CountriesTests, noOpinionOnCentralizationOrTreasuryWritesNeither)
+{
+	EU5::Country country("VEN");
+	country.setLocations({"venice"});
+
+	std::stringstream output;
+	OUT::outCountrySetup(output, country);
+
+	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr("centralization_vs_decentralization")));
+	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr("currency_data")));
+}

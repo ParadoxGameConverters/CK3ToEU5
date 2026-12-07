@@ -70,6 +70,8 @@ void outConvertedCountry(std::ostream& output, const EU5::Country& country)
 			output << "\t\t\t\t\t" << reform << "\n";
 		output << "\t\t\t\t}\n";
 	}
+	if (details.centralization)
+		output << "\t\t\t\tcentralization_vs_decentralization = " << *details.centralization << "\n";
 	if (!details.laws.empty())
 	{
 		output << "\t\t\t\tlaws = {\n";
@@ -87,6 +89,8 @@ void outConvertedCountry(std::ostream& output, const EU5::Country& country)
 		output << "\t\t\treligious_school = " << details.religiousSchool << "\n";
 	if (!details.liturgicalLanguage.empty())
 		output << "\t\t\tliturgical_language = " << details.liturgicalLanguage << "\n";
+	if (details.gold)
+		output << "\t\t\tcurrency_data = { gold = " << *details.gold << " }\n";
 }
 } // namespace
 

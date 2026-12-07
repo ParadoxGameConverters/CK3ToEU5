@@ -358,3 +358,58 @@ TEST(EU5World_VanillaSetupLoaderTests, countriesThatLostAllTheirLandStayAsTagsWi
 	EXPECT_EQ("government", absent.at("NAP").getItems().front().first);
 	EXPECT_EQ("random", EU5::VanillaBlock(napleStream).getValue("ruler"));
 }
+
+TEST(EU5World_VanillaSetupLoaderTests, theRemnantOfACountryCK3TookMostOfGoesToWhoTookTheMost)
+{
+	const std::map<std::string, std::string> owners{{"a", "CK1"}, {"b", "CK2"}, {"c", "CK2"}};
+
+	EXPECT_EQ("CK2", EU5::VanillaSetupLoader::pickHeir("ETH", {"a", "b", "c", "d"}, owners, false));
+	// Half of it isn't most of it. Norway stands on its other half.
+	EXPECT_FALSE(EU5::VanillaSetupLoader::pickHeir("NOR", {"a", "d"}, owners, false));
+	EXPECT_FALSE(EU5::VanillaSetupLoader::pickHeir("AZT", {"x", "y"}, owners, false));
+}
+
+TEST(EU5World_VanillaSetupLoaderTests, aCountryWhoseTagCK3TookLeavesItsRemnantEvenIfCK3TookLittle)
+{
+	const std::map<std::string, std::string> owners{{"a", "CK1"}};
+
+	EXPECT_EQ("CK1", EU5::VanillaSetupLoader::pickHeir("DLH", {"a", "x", "y"}, owners, true));
+	// None of its land in CK3, and still its tag went to a CK3 realm: that realm is its heir.
+	EXPECT_EQ("FRA", EU5::VanillaSetupLoader::pickHeir("FRA", {"la_reunion"}, owners, true));
+}
+
+TEST(EU5World_VanillaSetupLoaderTests, remnantsAndTheirBuildingsGoToTheHeirAndTheCountryIsGone)
+{
+	EU5::VanillaSetupLoader loader;
+	std::stringstream countryInput;
+	countryInput << "countries = { countries = {\n";
+	countryInput << "\tETH = { own_control_core = { aksum gondar lalibela } own_conquered = { harar } control = { zeila } capital = gondar }\n";
+	countryInput << "\tNOR = { own_control_core = { oslo vardo } capital = oslo }\n";
+	countryInput << "\tFRA = { own_control_core = { la_reunion } }\n";
+	countryInput << "} }\n";
+	loader.loadCountries(countryInput);
+
+	std::stringstream cityInput;
+	cityInput << "building_manager = {\n";
+	cityInput << "\tcastle = { tag = ETH level = 1 location = harar }\n";	 // the heir's now
+	cityInput << "\tstockade = { tag = ETH level = 1 location = gondar }\n"; // CK3 builds its own
+	cityInput << "\ttemple = { tag = ADL level = 1 location = harar }\n";	 // someone else's stays theirs
+	cityInput << "}\n";
+	loader.loadCitiesAndBuildings(cityInput);
+
+	const std::map<std::string, std::string> owners{{"aksum", "ABY"}, {"gondar", "ABY"}, {"lalibela", "ABY"}, {"oslo", "SWE"}};
+	const auto& inheritances = loader.inheritRemnants(owners, {"ABY", "SWE", "FRA"});
+
+	EXPECT_THAT(inheritances,
+		 testing::UnorderedElementsAre(testing::Pair("ABY", testing::UnorderedElementsAre("harar")),
+			  testing::Pair("FRA", testing::UnorderedElementsAre("la_reunion"))));
+
+	const auto& keptTags = loader.filterSetup({"aksum", "gondar", "lalibela", "oslo"}, {"ABY", "SWE", "FRA"});
+	EXPECT_THAT(keptTags, testing::UnorderedElementsAre("NOR"));
+	ASSERT_EQ(1, loader.getAbsentCountries().size());
+	EXPECT_TRUE(loader.getAbsentCountries().contains("ETH"));
+
+	ASSERT_EQ(1, loader.getBuildings().size());
+	EXPECT_EQ("castle", loader.getBuildings()[0].first);
+	EXPECT_EQ("ABY", loader.getBuildings()[0].second.getValue("tag"));
+}

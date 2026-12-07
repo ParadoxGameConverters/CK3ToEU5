@@ -18,6 +18,7 @@ EU5::World::World(const Configuration& configuration, const CK3::World& sourceWo
 	const auto& reservedTags = countryManager.getTags();
 	Log(LogLevel::Progress) << "70 %";
 
+	inheritVanillaRemnants(reservedTags); // Before discovery: an heir knows what it inherits.
 	assignDiscovery(convertedLocations, configuration.configBlock.discoveredBy);
 	importVanillaWorld(convertedLocations, reservedTags);
 	currentAge = ageLoader.getAgeForDate(startDate);
@@ -44,6 +45,8 @@ void EU5::World::loadEU5Installation(const Configuration& configuration)
 	ageLoader.loadAges(eu5FS);
 	buildingTypeLoader.loadBuildingTypes(eu5FS);
 	locationTemplateLoader.loadLocationTemplates(eu5FS);
+	setupTemplateLoader.loadSetupTemplates(eu5FS);
+	heirSelectionLoader.loadHeirSelections(eu5FS);
 	vanillaSetup.loadVanillaSetup(eu5FS);
 	developmentManager.loadVanillaFormula(vanillaSetup.getDevelopment());
 	discoveryManager.loadVanillaDiscovery(vanillaSetup.getCountries()); // before CK3 cuts into them
@@ -63,6 +66,19 @@ void EU5::World::importVanillaWorld(const std::set<std::string>& convertedLocati
 		countries.emplace(tag, country);
 	}
 	Log(LogLevel::Info) << "<> " << keptTags.size() << " vanilla countries stand outside CK3's map.";
+}
+
+void EU5::World::inheritVanillaRemnants(const std::set<std::string>& reservedTags)
+{
+	Log(LogLevel::Info) << "-> Handing out what vanilla's countries held beyond CK3's map.";
+	std::map<std::string, std::string> convertedOwners; // location -> tag
+	for (const auto& [tag, country]: countries)
+		for (const auto& location: country->getLocations())
+			convertedOwners.emplace(location, tag);
+	for (const auto& [heir, locations]: vanillaSetup.inheritRemnants(convertedOwners, reservedTags))
+		if (const auto& countryItr = countries.find(heir); countryItr != countries.end())
+			for (const auto& location: locations)
+				countryItr->second->addLocation(location);
 }
 
 void EU5::World::assignDiscovery(const std::set<std::string>& convertedLocations, const Configuration::DISCOVEREDBY discoveredBy)
@@ -158,6 +174,7 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 		for (const auto& religion: cultureManager.getNewReligions())
 			religionGroups.emplace(religion.key, religion.group);
 		countryManager.applyTemplates(templateMapper, religionGroups, regionManager, defaultMapParser);
+		countryManager.applyLaws(setupTemplateLoader, heirSelectionLoader, religionGroups);
 	}
 	{
 		std::map<std::string, std::string> vanillaReligions;

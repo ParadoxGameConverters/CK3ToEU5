@@ -100,6 +100,12 @@
     <Filter Include="EU5World\Loaders\AgeLoader">
       <UniqueIdentifier>{4c69fdf6-2540-014d-4e64-a3ecf294b15f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5World\Loaders\HeirSelectionLoader">
+      <UniqueIdentifier>{329ca74f-32e6-4923-b9d2-447dd5bfc22f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\SetupTemplateLoader">
+      <UniqueIdentifier>{78be0b7d-f4e2-49ee-8f04-7425ebfe5f75}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5World\Loaders\BuildingTypeLoader">
       <UniqueIdentifier>{9a0971e8-bb5a-74e6-0769-518c3100652d}</UniqueIdentifier>
     </Filter>
@@ -378,6 +384,12 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.cpp">
       <Filter>EU5World\Loaders\AgeLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.cpp">
+      <Filter>EU5World\Loaders\HeirSelectionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\SetupTemplateLoader\SetupTemplateLoader.cpp">
+      <Filter>EU5World\Loaders\SetupTemplateLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.cpp">
       <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
@@ -744,6 +756,12 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.h">
       <Filter>EU5World\Loaders\AgeLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.h">
+      <Filter>EU5World\Loaders\HeirSelectionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\SetupTemplateLoader\SetupTemplateLoader.h">
+      <Filter>EU5World\Loaders\SetupTemplateLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.h">
       <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>

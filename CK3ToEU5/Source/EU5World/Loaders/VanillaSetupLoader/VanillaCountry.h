@@ -31,6 +31,7 @@ class VanillaCountry: commonItems::parser
 	[[nodiscard]] bool hasLocations() const { return !getLocations().empty(); }
 	// Land of its own: the own_ lists, and add_pops_from_locations for pop countries. Merely controlled or claimed land doesn't count.
 	[[nodiscard]] bool hasOwnedLocations() const;
+	[[nodiscard]] std::set<std::string> getOwnedLocations() const; // The own_ lists only.
 	// The lists, as the country now stands. Key -> locations.
 	[[nodiscard]] const auto& getLocationLists() const { return locationLists; }
 

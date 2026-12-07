@@ -23,11 +23,13 @@
 #include "EU5LocalizationLoader/EU5LocalizationLoader.h"
 #include "EU5NamedColorLoader/NamedColorLoader.h"
 #include "EU5ReligionLoader/ReligionLoader.h"
+#include "HeirSelectionLoader/HeirSelectionLoader.h"
 #include "LocationManager/EU5Location.h"
 #include "LocationManager/LocationManager.h"
 #include "LocationTemplateLoader/LocationTemplateLoader.h"
 #include "ModLoader/ModFilesystem.h"
 #include "RegionManager/RegionManager.h"
+#include "SetupTemplateLoader/SetupTemplateLoader.h"
 #include "StartDateMapper/StartDateMapper.h"
 #include "VanillaSetupLoader/VanillaSetupLoader.h"
 
@@ -75,6 +77,7 @@ class World
 	void setStartDate(const Configuration& configuration, const CK3::World& sourceWorld);
 	void convertCK3World(const CK3::World& sourceWorld, const Configuration::ConfigBlock& config);
 	void importVanillaWorld(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags);
+	void inheritVanillaRemnants(const std::set<std::string>& reservedTags);
 	void assignDiscovery(const std::set<std::string>& convertedLocations, Configuration::DISCOVEREDBY discoveredBy);
 
 	commonItems::ModFilesystem eu5FS;
@@ -88,6 +91,8 @@ class World
 	AgeLoader ageLoader;
 	BuildingTypeLoader buildingTypeLoader;
 	LocationTemplateLoader locationTemplateLoader;
+	SetupTemplateLoader setupTemplateLoader;
+	HeirSelectionLoader heirSelectionLoader;
 	VanillaSetupLoader vanillaSetup;
 	DevelopmentManager developmentManager;
 	DiscoveryManager discoveryManager;
