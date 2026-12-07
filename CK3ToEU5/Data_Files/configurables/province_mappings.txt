@@ -541,7 +541,7 @@
 	link = { ck3 = 9576 eu5 = minbya } # VAISALI -> Minbya
 	link = { ck3 = 9587 eu5 = ann eu5 = talak_burma } # AN -> Ann, Talak
 	link = { ck3 = 9590 eu5 = thayet } # THAYETMYO -> Thayet
-	link = { ck3 = 9565 eu5 = arakan_mountains2 } # SHWESETTAW -> Arakan Mountains
+	link = { ck3 = 9565 eu5 = mindon } # SHWESETTAW -> Mindon
 	link = { ck3 = 9634 eu5 = taungdwingyi } # TAUNGDWINGYI -> Taungdwingyi
 	link = { ck3 = 9575 eu5 = magway } # MAGWE -> Magway
 	link = { ck3 = 9550 eu5 = pagan } # PAGAN -> Pagan
