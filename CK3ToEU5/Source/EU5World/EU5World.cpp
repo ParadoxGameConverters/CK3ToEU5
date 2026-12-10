@@ -181,8 +181,6 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 		locationManager.assignDeJureCores(countryManager.getCountries());
 	else
 		Log(LogLevel::Info) << "<> No cores on de jure land, per configuration.";
-	if (config.dynasticNames == Configuration::DYNASTICNAMES::Enabled)
-		countryManager.applyDynasticNames(sourceWorld.getDynastyManager().getHouses());
 	locationManager.importTowns(vanillaSetup.getLocationSetups(), locationRankMapper, countryManager.getCapitals());
 	locationManager.importBuildings(buildingMapper, buildingTypeLoader, locationTemplateLoader, defaultMapParser);
 	locationManager.fillEmptyTowns(vanillaSetup.getLocationSetups(), regionManager, defaultMapParser);

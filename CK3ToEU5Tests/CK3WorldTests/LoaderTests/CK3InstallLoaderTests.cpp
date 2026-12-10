@@ -70,7 +70,6 @@ TEST(CK3World_LandedTitlesLoaderTests, titlesAreFlattenedWithDeJureLinks)
 	ASSERT_TRUE(landless);
 	EXPECT_TRUE(landless->isLandless());
 	EXPECT_TRUE(landless->isDefiniteForm());
-	EXPECT_FALSE(landless->canBeNamedAfterDynasty());
 	EXPECT_FALSE(loader.getLandedTitle("c_nonsense"));
 }
 

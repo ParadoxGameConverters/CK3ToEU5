@@ -44,8 +44,5 @@ void CK3::LandedTitle::registerKeys(const commonItems::Color::Factory& colorFact
 	registerKeyword("landless", [this](std::istream& theStream) {
 		landless = commonItems::getString(theStream) == "yes";
 	});
-	registerKeyword("can_be_named_after_dynasty", [this](std::istream& theStream) {
-		mayBeNamedAfterDynasty = commonItems::getString(theStream) == "yes";
-	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

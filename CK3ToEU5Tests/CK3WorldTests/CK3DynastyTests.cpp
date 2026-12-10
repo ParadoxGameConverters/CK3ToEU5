@@ -20,7 +20,7 @@ std::stringstream dynastyInput()
 	input << "}\n";
 	input << "dynasties={\n";
 	input << "\t0={ key=2 prestige={ currency=292.5 accumulated=1227 } coat_of_arms_id=1809 dynasty_head=57471 }\n";
-	input << "\t1={ key=3 good_for_realm_name=yes coat_of_arms_id=4294967295 }\n";
+	input << "\t1={ key=3 coat_of_arms_id=4294967295 }\n";
 	input << "}\n";
 	return input;
 }
@@ -40,7 +40,6 @@ TEST(CK3World_DynastyTests, dynastiesAndHousesCanBeLoaded)
 	EXPECT_EQ("2", dynasty->getKey());
 	EXPECT_EQ(1809, dynasty->getCoatID());
 	EXPECT_EQ(57471, dynasty->getHeadID());
-	EXPECT_TRUE(manager.getDynasty(1)->isGoodForRealmName());
 	EXPECT_FALSE(manager.getDynasty(1)->getCoatID());
 
 	const auto& orsini = manager.getHouse(0);

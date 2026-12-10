@@ -212,22 +212,6 @@ void Configuration::registerKeys()
 		}
 		Log(LogLevel::Info) << "Development: " << static_cast<int>(configBlock.development);
 	});
-	registerKeyword("dynasticNames", [this](std::istream& theStream) {
-		const auto dynasticNamesString = commonItems::getString(theStream);
-		try
-		{
-			const auto dynasticNames = std::stoi(dynasticNamesString);
-			if (dynasticNames >= static_cast<int>(DYNASTICNAMES::Enabled) && dynasticNames <= static_cast<int>(DYNASTICNAMES::Disabled))
-				configBlock.dynasticNames = static_cast<DYNASTICNAMES>(dynasticNames);
-			else
-				Log(LogLevel::Warning) << "Dynastic names option " << dynasticNamesString << " is unknown, defaulting to enabled.";
-		}
-		catch (const std::exception&)
-		{
-			Log(LogLevel::Warning) << "Dynastic names option " << dynasticNamesString << " is garbage, defaulting to enabled.";
-		}
-		Log(LogLevel::Info) << "Dynastic names: " << static_cast<int>(configBlock.dynasticNames);
-	});
 	registerKeyword("discoveredBy", [this](std::istream& theStream) {
 		const auto discoveredByString = commonItems::getString(theStream);
 		try
