@@ -79,3 +79,16 @@ TEST(Mappers_StartDateMapperTests, ImpossibleDatesFallBack)
 	EXPECT_EQ(date(1337, 4, 1), mapper3.getStartDate());
 	EXPECT_EQ(date(1337, 4, 1), mapper4.getStartDate());
 }
+
+TEST(Mappers_StartDateMapperTests, CrusaderUniversalisKeepsTheSavesDateEvenBefore1337)
+{
+	EXPECT_EQ(date(868, 3, 2), mappers::StartDateMapper::startOnSaveDate(date(868, 3, 2)));
+	EXPECT_EQ(date(1326, 1, 12), mappers::StartDateMapper::startOnSaveDate(date(1326, 1, 12)));
+	EXPECT_EQ(date(1363, 1, 1), mappers::StartDateMapper::startOnSaveDate(date(1363, 1, 1)));
+	EXPECT_EQ(date(1836, 12, 31), mappers::StartDateMapper::startOnSaveDate(date(1836, 12, 31)));
+}
+
+TEST(Mappers_StartDateMapperTests, CrusaderUniversalisPastEU5sEndStartsOn1337)
+{
+	EXPECT_EQ(date(1337, 4, 1), mappers::StartDateMapper::startOnSaveDate(date(1837, 1, 1)));
+}

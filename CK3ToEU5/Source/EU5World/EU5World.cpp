@@ -141,13 +141,7 @@ void EU5::World::setStartDate(const Configuration& configuration, const CK3::Wor
 			startDate = mappers::StartDateMapper::EU5_START_DATE;
 			break;
 		case Configuration::STARTDATE::CK:
-			startDate = sourceWorld.getConversionDate();
-			if (startDate < mappers::StartDateMapper::EU5_START_DATE || startDate > mappers::StartDateMapper::EU5_END_DATE)
-			{
-				Log(LogLevel::Warning) << "The save's date, " << startDate << ", is outside EU5's ages. Starting on " << mappers::StartDateMapper::EU5_START_DATE
-											  << " instead.";
-				startDate = mappers::StartDateMapper::EU5_START_DATE;
-			}
+			startDate = mappers::StartDateMapper::startOnSaveDate(sourceWorld.getConversionDate());
 			break;
 		case Configuration::STARTDATE::Manual: {
 			mappers::StartDateMapper startDateMapper;
