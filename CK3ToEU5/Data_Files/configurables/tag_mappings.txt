@@ -363,6 +363,7 @@ link = { ck3 = c_gottingen eu5 = GOS } #Goslar
 link = { ck3 = c_guelders eu5 = GEL }
 link = { ck3 = b_feldkirchen eu5 = GRK } # Feldkirchen -> Gurk
 link = { ck3 = b_gustrow eu5 = GSW }
+link = { ck3 = c_nowogard eu5 = NWG }
 link = { ck3 = k_austria eu5 = HAB }
 link = { ck3 = d_osterreich eu5 = HAB }
 link = { ck3 = b_haguenau eu5 = HAG }
@@ -425,7 +426,6 @@ link = { ck3 = c_nassau eu5 = NSA }
 link = { ck3 = b_nowogrodziec eu5 = NMB } #Naumburg
 link = { ck3 = b_nidda eu5 = NID }
 link = { ck3 = c_nurnberg eu5 = NUR }
-link = { ck3 = b_lobez eu5 = NWG } #Naugard/Nowograd
 link = { ck3 = b_offenburg eu5 = OFB }
 link = { ck3 = c_oldenburg eu5 = OLD }
 link = { ck3 = b_ortenburg eu5 = ORT }
@@ -435,9 +435,10 @@ link = { ck3 = c_passau eu5 = PSS }
 link = { ck3 = d_west_franconia eu5 = PAL }
 link = { ck3 = b_plauen eu5 = PLN }
 link = { ck3 = k_pomerania eu5 = POM }
-link = { ck3 = d_pommerania eu5 = POM }
+link = { ck3 = c_cammin eu5 = KMM }
+link = { ck3 = d_pommerania eu5 = STE }
 link = { ck3 = b_prum eu5 = APR }
-link = { ck3 = b_ratzeburg eu5 = RZB }
+link = { ck3 = c_ratzeburg eu5 = RZB }
 link = { ck3 = b_ravensberg eu5 = RVB }
 link = { ck3 = c_ravensburg eu5 = RVA }
 link = { ck3 = b_lauterbach eu5 = RDL }
@@ -465,7 +466,8 @@ link = { ck3 = d_steyermark eu5 = STY }
 link = { ck3 = k_switzerland eu5 = SWI }
 link = { ck3 = d_swiss eu5 = SWI }
 link = { ck3 = b_schwarzburg eu5 = SWZ }
-link = { ck3 = b_schwerin eu5 = SWR }
+link = { ck3 = c_schwerin eu5 = SWR }
+link = { ck3 = c_werle eu5 = WRN }
 link = { ck3 = c_speyer eu5 = SYE }
 link = { ck3 = c_tecklenburg eu5 = TCK }
 link = { ck3 = d_thuringia eu5 = THU }
