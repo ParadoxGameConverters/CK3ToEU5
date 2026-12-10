@@ -43,8 +43,6 @@ class CountryManager
 		 mappers::TitleTagMapper& titleTagMapper,
 		 const mappers::ProvinceMapper& provinceMapper);
 	void dropLandless();
-	// After convertCountries: monarchies whose dynasty names realms (the Ottomans) take its name, where the title allows it.
-	void applyDynasticNames(const std::map<long long, std::shared_ptr<CK3::House>>& houses);
 	// After convertCountries: the vanilla setup template each country includes, for the laws, privileges, parliament and societal
 	// values vanilla countries get from theirs. religionGroups: EU5 religion -> its group, ours included.
 	void applyTemplates(const mappers::CountryTemplateMapper& templateMapper,
@@ -105,11 +103,6 @@ class CountryManager
 		 const std::map<std::string, std::string>& religionGroups,
 		 const RegionManager& regionManager,
 		 const DefaultMapParser& defaultMapParser);
-	// The dynasty's names for the realm and its adjective, if this realm goes by its dynasty.
-	[[nodiscard]] static std::optional<std::pair<std::map<std::string, std::string>, std::map<std::string, std::string>>> getDynasticNames(
-		 const CK3::Title& title,
-		 const std::string& governmentType,
-		 const std::map<long long, std::shared_ptr<CK3::House>>& houses);
 
   private:
 	[[nodiscard]] static std::optional<std::string> getCapitalLocation(const CK3::Title& title, const mappers::ProvinceMapper& provinceMapper);

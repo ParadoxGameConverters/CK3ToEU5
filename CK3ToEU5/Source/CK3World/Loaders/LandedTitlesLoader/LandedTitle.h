@@ -33,7 +33,6 @@ class LandedTitle: commonItems::parser
 	[[nodiscard]] const auto& getNestedTitles() const { return nestedTitles; }	  // the vassals themselves, for the loader to collect.
 	[[nodiscard]] auto isDefiniteForm() const { return definiteForm; }
 	[[nodiscard]] auto isLandless() const { return landless; }
-	[[nodiscard]] auto canBeNamedAfterDynasty() const { return mayBeNamedAfterDynasty; }
 
 	void setDeJureLiege(const std::string& theLiege) { deJureLiege = theLiege; }
 	void clearNestedTitles() { nestedTitles.clear(); } // once the loader has them, we don't need to hold on to them twice.
@@ -50,7 +49,6 @@ class LandedTitle: commonItems::parser
 	std::vector<std::shared_ptr<LandedTitle>> nestedTitles;
 	bool definiteForm = false;
 	bool landless = false;
-	bool mayBeNamedAfterDynasty = true;
 };
 } // namespace CK3
 

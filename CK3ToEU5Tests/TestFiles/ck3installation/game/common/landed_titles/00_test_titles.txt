@@ -29,5 +29,4 @@ d_landless_order = {
 	color = ck3_blue
 	landless = yes
 	definite_form = yes
-	can_be_named_after_dynasty = no
 }

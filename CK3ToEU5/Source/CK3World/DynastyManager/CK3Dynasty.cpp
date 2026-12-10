@@ -27,8 +27,5 @@ void CK3::Dynasty::registerKeys()
 		if (const auto theID = commonItems::getLlong(theStream); theID != noneID)
 			headID = theID;
 	});
-	registerKeyword("good_for_realm_name", [this](std::istream& theStream) {
-		goodForRealmName = commonItems::getString(theStream) == "yes";
-	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

@@ -3,7 +3,7 @@
 #include "Parser.h"
 #include <optional>
 
-/* dynasties={ dynasties={ 0={ key=2 prestige={ ... } coat_of_arms_id=1809 dynasty_head=57471 good_for_realm_name=yes } } }
+/* dynasties={ dynasties={ 0={ key=2 prestige={ ... } coat_of_arms_id=1809 dynasty_head=57471 } } }
  *
  * Dynasties carry little: a key, a coat and a head. Their names are on their houses.
  */
@@ -23,7 +23,6 @@ class Dynasty: commonItems::parser
 	[[nodiscard]] const auto& getKey() const { return key; }
 	[[nodiscard]] const auto& getCoatID() const { return coatID; }
 	[[nodiscard]] const auto& getHeadID() const { return headID; }
-	[[nodiscard]] auto isGoodForRealmName() const { return goodForRealmName; }
 
 	// linked data
 	[[nodiscard]] const auto& getCoat() const { return coat; }
@@ -37,7 +36,6 @@ class Dynasty: commonItems::parser
 	std::string key;
 	std::optional<long long> coatID;
 	std::optional<long long> headID;
-	bool goodForRealmName = false;
 
 	std::shared_ptr<CoatOfArms> coat;
 };

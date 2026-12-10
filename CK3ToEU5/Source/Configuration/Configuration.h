@@ -72,12 +72,6 @@ class Configuration: commonItems::parser
 		Vanilla = 2 // EU5 says it.
 	};
 
-	enum class DYNASTICNAMES
-	{
-		Enabled = 1,
-		Disabled = 2
-	};
-
 	enum class DISCOVEREDBY
 	{
 		Vanilla = 1, // What vanilla knew, inherited by whoever took the capital.
@@ -108,7 +102,6 @@ class Configuration: commonItems::parser
 		CELESTIAL celestial = CELESTIAL::Beijing;
 		SPLITVASSALS splitVassals = SPLITVASSALS::Mapper;
 		DEVELOPMENT development = DEVELOPMENT::Import;
-		DYNASTICNAMES dynasticNames = DYNASTICNAMES::Enabled;
 		DISCOVEREDBY discoveredBy = DISCOVEREDBY::Vanilla;
 		TRIBALCONFEDERATIONS tribalConfederations = TRIBALCONFEDERATIONS::Keep;
 		CULTURES cultures = CULTURES::OneToOne;
