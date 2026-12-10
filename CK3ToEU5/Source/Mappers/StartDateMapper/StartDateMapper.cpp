@@ -63,3 +63,13 @@ void mappers::StartDateMapper::fallbackToDefault()
 	Log(LogLevel::Error) << "Invalid start date set in start_date.txt: " << year << "/" << month << "/" << day << " - falling back to " << EU5_START_DATE << ".";
 	startDate = EU5_START_DATE;
 }
+
+date mappers::StartDateMapper::startOnSaveDate(const date& saveDate)
+{
+	if (saveDate > EU5_END_DATE)
+	{
+		Log(LogLevel::Warning) << "The save's date, " << saveDate << ", is past EU5's end date. Starting on " << EU5_START_DATE << " instead.";
+		return EU5_START_DATE;
+	}
+	return saveDate;
+}
