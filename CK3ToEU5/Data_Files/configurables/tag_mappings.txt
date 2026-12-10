@@ -2,6 +2,7 @@
 #
 # Usage:
 # link = { ck3 = <CK3 title> eu5 = <EU5 TAG> [capitals = { <EU5 location names> }] }
+# Counties and up only: a barony never becomes a country, so a b_ title never matches.
 # Single eu5 per link. A title may appear in several links: if the first tag is already taken, the next link is tried.
 # capitals: a title whose capital sits in one of these EU5 locations takes that tag; capital matches go before title matches.
 # Made up example: link = { ck3 = c_vestisland eu5 = VST capitals = { keflavik reykjavik } }
@@ -172,14 +173,11 @@ link = { ck3 = d_chernigov eu5 = CHR }
 link = { ck3 = c_chernigov eu5 = CHR }
 link = { ck3 = c_czerska eu5 = CZK }
 link = { ck3 = c_orsha eu5 = DRU } #Contains the barony of Drutsk
-link = { ck3 = b_drutsk eu5 = DRU }
-link = { ck3 = b_glogow eu5 = GLO }
 link = { ck3 = k_galicia-volhynia eu5 = HAL }
 link = { ck3 = d_halych eu5 = HAL }
 link = { ck3 = c_halych eu5 = HAL }
 link = { ck3 = d_kuyavia eu5 = INO }
 link = { ck3 = c_kujawy eu5 = INO }
-link = { ck3 = b_inowroclaw eu5 = INO }
 link = { ck3 = k_ruthenia eu5 = KIE }
 link = { ck3 = d_kiev eu5 = KIE }
 link = { ck3 = c_kiev eu5 = KIE }
@@ -195,7 +193,6 @@ link = { ck3 = c_minsk eu5 = MIS }
 link = { ck3 = c_novogrudok eu5 = NRK }
 link = { ck3 = c_novgorod_seversky eu5 = NVS }
 link = { ck3 = c_nysa eu5 = NYS }
-link = { ck3 = b_olesnica eu5 = OEL }
 link = { ck3 = c_opava eu5 = OPV }
 link = { ck3 = d_upper_silesia eu5 = OPL }
 link = { ck3 = c_opole eu5 = OPL }
@@ -210,14 +207,11 @@ link = { ck3 = d_polotsk eu5 = POK }
 link = { ck3 = c_polotsk eu5 = POK }
 link = { ck3 = d_prussia eu5 = PRU }
 link = { ck3 = c_gostyninska eu5 = RAW } #Contains the barony of Rawa
-link = { ck3 = b_rawa eu5 = RAW }
 link = { ck3 = c_vidzeme eu5 = RIG }
 link = { ck3 = c_ratibor eu5 = RCB }
-link = { ck3 = b_rylsk eu5 = RYL }
 link = { ck3 = c_sieradzka eu5 = SDZ }
 link = { ck3 = d_samogitia eu5 = SXM }
 link = { ck3 = c_slutsk eu5 = SSK }
-link = { ck3 = b_strehlitz eu5 = STZ }
 link = { ck3 = d_teutonic_order eu5 = TEU }
 link = { ck3 = c_cieszyn eu5 = TES }
 link = { ck3 = d_turov eu5 = TUV }
@@ -227,7 +221,6 @@ link = { ck3 = d_volhynia eu5 = VOL }
 link = { ck3 = c_wormditt eu5 = ERM } #Warmia
 link = { ck3 = c_breslau eu5 = WRC }
 link = { ck3 = c_sprottau eu5 = ZAG } #Contains the barony of Żagań
-link = { ck3 = b_zagan eu5 = ZAG }
 
 # France
 
@@ -239,8 +232,6 @@ link = { ck3 = d_anjou eu5 = ANJ }
 link = { ck3 = c_anjou eu5 = ANJ }
 link = { ck3 = k_aquitaine eu5 = AQN }
 #link = { ck3 = ??? eu5 = ARS } #Artois
-link = { ck3 = b_astarac eu5 = AST }
-link = { ck3 = b_aumale eu5 = AUM }
 link = { ck3 = d_auvergne eu5 = AUV }
 link = { ck3 = c_auvergne eu5 = AUV }
 link = { ck3 = c_auxerre eu5 = AUX }
@@ -259,11 +250,9 @@ link = { ck3 = d_upper_burgundy eu5 = BUR }
 link = { ck3 = d_burgundy eu5 = BUR } # French/Lower Burgundy
 link = { ck3 = c_cambray eu5 = CAM }
 link = { ck3 = d_champagne eu5 = CHP }
-link = { ck3 = b_carlat eu5 = CLT }
 link = { ck3 = c_comminges eu5 = COM }
 link = { ck3 = d_corsica eu5 = COR }
-link = { ck3 = b_dreux eu5 = DRE }
-link = { ck3 = b_etampes eu5 = ETA }
+link = { ck3 = c_chartres eu5 = DRE }
 link = { ck3 = c_evreux eu5 = EVR }
 link = { ck3 = c_dole eu5 = FCB } #Capital of Franche-Comté
 link = { ck3 = c_besancon eu5 = FCB } #Later capital of Franche-Comté
@@ -278,12 +267,8 @@ link = { ck3 = d_gascogne eu5 = GUY }
 link = { ck3 = c_la_marche eu5 = MRC } # EU5 MCH is Manchu
 link = { ck3 = c_marsan eu5 = MDM }
 link = { ck3 = c_maine eu5 = MIE }
-link = { ck3 = b_montfort eu5 = MON }
-link = { ck3 = b_mortain eu5 = MRT }
 link = { ck3 = c_nevers eu5 = NEV }
-link = { ck3 = b_narbonne eu5 = NRB }
 link = { ck3 = d_normandy eu5 = NRM }
-link = { ck3 = b_orange eu5 = ORA }
 link = { ck3 = d_orleans eu5 = ORL }
 link = { ck3 = c_orleans eu5 = ORL }
 link = { ck3 = c_boulogne eu5 = PIC }
@@ -293,7 +278,6 @@ link = { ck3 = d_provence eu5 = PRO }
 link = { ck3 = c_provence eu5 = PRO }
 link = { ck3 = c_perigord eu5 = PER }
 link = { ck3 = c_rethel eu5 = RET }
-link = { ck3 = b_roucy eu5 = ROU }
 #link = { ck3 = ??? eu5 = STP } #Saint-Pol-sur-Ternoise
 link = { ck3 = c_sancerre eu5 = SAN }
 link = { ck3 = c_tonnerrois eu5 = TON }
@@ -302,14 +286,12 @@ link = { ck3 = c_toulouse eu5 = TOU }
 link = { ck3 = c_vendome eu5 = VDM }
 link = { ck3 = c_valentinois eu5 = VLN }
 link = { ck3 = d_valois eu5 = VLS }
-link = { ck3 = b_ventadour eu5 = VNT }
 link = { ck3 = d_dauphine eu5 = DAU }
 link = { ck3 = c_viennois eu5 = DAU }
 
 # HRE
 
 link = { ck3 = c_aachen eu5 = AAC } # Aachen
-link = { ck3 = b_sangerhausen eu5 = ALL } #Allstedt, capital in Sangerhausen
 link = { ck3 = d_anhalt eu5 = ANH }
 link = { ck3 = c_arnsberg eu5 = ANB }
 link = { ck3 = c_ansbach eu5 = ANS }
@@ -317,10 +299,8 @@ link = { ck3 = d_augsburg eu5 = AGC }
 link = { ck3 = c_augsburg eu5 = AGC }
 link = { ck3 = c_baden eu5 = BDE }
 link = { ck3 = c_bamberg eu5 = BAM }
-link = { ck3 = b_basel eu5 = BAS }
 link = { ck3 = d_bavaria eu5 = BAV }
 link = { ck3 = k_bavaria eu5 = BAV }
-link = { ck3 = b_bentheim eu5 = BNT }
 link = { ck3 = c_berchtesgaden eu5 = BRC }
 link = { ck3 = c_bern eu5 = BRN }
 link = { ck3 = c_blankenburg eu5 = BBG }
@@ -329,71 +309,48 @@ link = { ck3 = d_bohemia eu5 = BOH }
 link = { ck3 = c_bouillon eu5 = BLL }
 link = { ck3 = d_ostmark eu5 = BRA }
 link = { ck3 = c_brandenburg eu5 = BRA }
-link = { ck3 = b_bregenz eu5 = MBZ }
 link = { ck3 = c_bremen eu5 = BRM }
 link = { ck3 = c_brixen eu5 = BXN }
 link = { ck3 = c_brunswick eu5 = BRU }
-link = { ck3 = b_budingen eu5 = BUD }
 link = { ck3 = d_carinthia eu5 = CRH }
 link = { ck3 = c_karnten eu5 = CRH }
 link = { ck3 = d_currezia eu5 = HLE }
 link = { ck3 = c_grisons eu5 = BCH }
 link = { ck3 = c_colmar eu5 = CFC }
 link = { ck3 = c_liebnitz eu5 = CLI } #Liebnitz => Cilli
-link = { ck3 = b_diepholz eu5 = DPH }
-link = { ck3 = b_diez eu5 = DIE }
 link = { ck3 = c_ditmarschen eu5 = DIT }
 link = { ck3 = c_dortmund eu5 = DTM }
 link = { ck3 = c_eichstadt eu5 = EIC }
 link = { ck3 = c_erbach eu5 = ERB }
-link = { ck3 = b_essen eu5 = EVS }
-link = { ck3 = b_everstein eu5 = EVS }
 link = { ck3 = c_falkenstein eu5 = FLK }
-link = { ck3 = b_ferrette eu5 = FRT }
 link = { ck3 = c_frankfurt eu5 = FRN }
-link = { ck3 = b_freiburg eu5 = FRT }
-link = { ck3 = b_freising eu5 = FRE }
 link = { ck3 = c_fulda eu5 = FLD }
 link = { ck3 = c_furstenberg eu5 = FUR }
-link = { ck3 = b_gera eu5 = QUB }
 link = { ck3 = e_germany eu5 = GER }
 link = { ck3 = k_east_francia eu5 = GER }
 link = { ck3 = c_gleichenstein eu5 = GLN } #Gleichenstein -> Gleichen? There's also a barony b_gleichen in c_schmalkalden
 link = { ck3 = c_gottingen eu5 = GOS } #Goslar
 link = { ck3 = c_guelders eu5 = GEL }
-link = { ck3 = b_feldkirchen eu5 = GRK } # Feldkirchen -> Gurk
-link = { ck3 = b_gustrow eu5 = GSW }
 link = { ck3 = c_nowogard eu5 = NWG }
 link = { ck3 = k_austria eu5 = HAB }
 link = { ck3 = d_osterreich eu5 = HAB }
-link = { ck3 = b_haguenau eu5 = HAG }
 link = { ck3 = c_halberstadt eu5 = HBS }
 link = { ck3 = c_hamburg eu5 = HAM }
-link = { ck3 = b_hanau eu5 = HNA }
 link = { ck3 = c_hannover eu5 = HAN }
 link = { ck3 = c_havelberg eu5 = HVB }
-link = { ck3 = b_heilbronn eu5 = HBR }
-link = { ck3 = b_helfenstein eu5 = HLF }
 link = { ck3 = c_hildesheim eu5 = HDH }
-link = { ck3 = b_henneberg eu5 = HNB }
-link = { ck3 = b_hersfeld eu5 = HSF }
 link = { ck3 = d_hesse eu5 = HES }
 link = { ck3 = c_hohenberg eu5 = HHB }
 link = { ck3 = c_hohenlohe eu5 = UFF }
 link = { ck3 = c_zollern eu5 = HOH } #(Hohen)zollern
-link = { ck3 = b_hoya eu5 = HOY }
 link = { ck3 = e_hre eu5 = HRE }
 link = { ck3 = d_julich eu5 = JUL }
-link = { ck3 = b_katzenelnbogen eu5 = KTZ }
 link = { ck3 = c_kempten eu5 = KMP }
-link = { ck3 = b_kirchberg eu5 = KIR }
 link = { ck3 = c_cleves eu5 = KLE }
 link = { ck3 = c_cologne eu5 = KOL }
 link = { ck3 = d_lower_lorraine eu5 = KOL }
-link = { ck3 = b_konstanz eu5 = KNZ }
-link = { ck3 = b_lausanne eu5 = LSA }
+link = { ck3 = c_konstanz eu5 = KNZ }
 link = { ck3 = c_aargau eu5 = LCU } #Contains the barony of Lucerne
-link = { ck3 = b_lucerne eu5 = LCU }
 link = { ck3 = d_upper_lorraine eu5 = LOR }
 link = { ck3 = c_landsberg eu5 = LDB }
 link = { ck3 = c_lippe eu5 = LPP }
@@ -405,45 +362,30 @@ link = { ck3 = c_mansfeld eu5 = MFE }
 link = { ck3 = c_mark eu5 = GMK }
 link = { ck3 = d_meissen eu5 = MEI }
 link = { ck3 = c_meissen eu5 = MEI }
-link = { ck3 = b_memmingen eu5 = MEM }
 link = { ck3 = d_nordmark eu5 = MKL }
 link = { ck3 = c_mecklenburg eu5 = MKL }
 link = { ck3 = c_mersenburg eu5 = MRB }
 link = { ck3 = c_minden eu5 = MDN }
 link = { ck3 = c_sundgau eu5 = MLH } #Has city of Mulhouse
-link = { ck3 = b_muhlhausen eu5 = MLH }
-link = { ck3 = b_moers eu5 = MRS }
-link = { ck3 = b_mosbach eu5 = MSB }
-link = { ck3 = b_montbelliard eu5 = MTB }
 link = { ck3 = c_metz eu5 = MTZ }
 link = { ck3 = c_munster eu5 = MUN }
 link = { ck3 = k_moravia eu5 = MVA }
 link = { ck3 = d_moravia eu5 = MVA }
 link = { ck3 = c_namur eu5 = NAM }
-link = { ck3 = b_nellenburg eu5 = NEL }
 link = { ck3 = c_neuchatel eu5 = NEU }
 link = { ck3 = c_nassau eu5 = NSA }
-link = { ck3 = b_nowogrodziec eu5 = NMB } #Naumburg
-link = { ck3 = b_nidda eu5 = NID }
 link = { ck3 = c_nurnberg eu5 = NUR }
-link = { ck3 = b_offenburg eu5 = OFB }
 link = { ck3 = c_oldenburg eu5 = OLD }
-link = { ck3 = b_ortenburg eu5 = ORT }
 link = { ck3 = c_osnabruck eu5 = OSN }
 link = { ck3 = c_paderborn eu5 = PDB }
 link = { ck3 = c_passau eu5 = PSS }
 link = { ck3 = d_west_franconia eu5 = PAL }
-link = { ck3 = b_plauen eu5 = PLN }
 link = { ck3 = k_pomerania eu5 = POM }
 link = { ck3 = c_cammin eu5 = KMM }
 link = { ck3 = d_pommerania eu5 = STE }
-link = { ck3 = b_prum eu5 = APR }
 link = { ck3 = c_ratzeburg eu5 = RZB }
-link = { ck3 = b_ravensberg eu5 = RVB }
 link = { ck3 = c_ravensburg eu5 = RVA }
-link = { ck3 = b_lauterbach eu5 = RDL }
 link = { ck3 = c_regensburg eu5 = REG }
-link = { ck3 = b_rieneck eu5 = RIE }
 link = { ck3 = c_rothenburg eu5 = ROT }
 link = { ck3 = c_rostock eu5 = RST }
 link = { ck3 = c_ruppin eu5 = RUP }
@@ -454,18 +396,13 @@ link = { ck3 = c_sayn eu5 = SYN }
 link = { ck3 = d_lower_silesia eu5 = SIL }
 link = { ck3 = d_salzburg eu5 = SLZ }
 link = { ck3 = c_salzburg eu5 = SLZ }
-link = { ck3 = b_schauenburg eu5 = SCB }
-link = { ck3 = b_salm eu5 = SLM }
 link = { ck3 = k_sorbia eu5 = SOR } # Lausitz => Lusatia
 link = { ck3 = d_lausitz eu5 = SOR } # Lausitz => Lusatia
 link = { ck3 = c_cottbus eu5 = SOR } #Political/Cultural Centre of Sorbia/Lusatia
-link = { ck3 = b_sponhem eu5 = SPO }
-link = { ck3 = b_spremberg eu5 = SPB }
 link = { ck3 = c_stettin eu5 = STE }
 link = { ck3 = d_steyermark eu5 = STY }
 link = { ck3 = k_switzerland eu5 = SWI }
 link = { ck3 = d_swiss eu5 = SWI }
-link = { ck3 = b_schwarzburg eu5 = SWZ }
 link = { ck3 = c_schwerin eu5 = SWR }
 link = { ck3 = c_werle eu5 = WRN }
 link = { ck3 = c_speyer eu5 = SYE }
@@ -474,32 +411,23 @@ link = { ck3 = d_thuringia eu5 = THU }
 link = { ck3 = d_tyrol eu5 = TIR }
 link = { ck3 = c_trent eu5 = TNT }
 link = { ck3 = c_trier eu5 = TRI }
-link = { ck3 = b_tubingen eu5 = TUB }
-link = { ck3 = b_toul eu5 = TUL }
 link = { ck3 = c_munchen eu5 = UBV }
 link = { ck3 = c_ulm eu5 = ULM }
-link = { ck3 = b_verdun eu5 = VDU }
-link = { ck3 = b_veldenz eu5 = VEL }
+link = { ck3 = c_verdun eu5 = VDU }
 link = { ck3 = c_stade eu5 = VER }
 link = { ck3 = c_weissenburg eu5 = WEI }
-link = { ck3 = b_weissenburg eu5 = WEI }
 link = { ck3 = c_waldeck eu5 = WDE }
 link = { ck3 = d_westfalen eu5 = WES }
-link = { ck3 = b_wetzlar eu5 = WTZ }
-link = { ck3 = b_wied eu5 = WIE }
 link = { ck3 = c_wittenberg eu5 = SWB }
 link = { ck3 = c_wolgast eu5 = WOL }
 link = { ck3 = c_worms eu5 = WRM }
 link = { ck3 = c_wurzburg eu5 = WBG }
 link = { ck3 = c_wurttemberg eu5 = WUR }
-link = { ck3 = b_ziegenhain eu5 = ZIG }
 link = { ck3 = c_zurich eu5 = ZUR }
-link = { ck3 = b_zweibrucken eu5 = ZWE }
 
 # Spain
 
 link = { ck3 = k_andalusia eu5 = ADU }
-link = { ck3 = b_andorra eu5 = ANR }
 link = { ck3 = k_aragon eu5 = ARA }
 link = { ck3 = d_aragon eu5 = ARA }
 link = { ck3 = c_alto_aragon eu5 = ARA }
@@ -535,16 +463,12 @@ link = { ck3 = c_arborea eu5 = ARB }
 link = { ck3 = c_arezzo eu5 = ARZ }
 link = { ck3 = d_friuli eu5 = AQU } # Friuli -> Aquileia
 link = { ck3 = c_aquileia eu5 = AQU }
-link = { ck3 = b_asti eu5 = ATI }
 link = { ck3 = c_bologna eu5 = BLG }
 link = { ck3 = c_brescia eu5 = BRS }
 link = { ck3 = c_cagliari eu5 = CAG }
-link = { ck3 = b_civitas_castelli eu5 = CDC }
-link = { ck3 = b_camerino eu5 = CMR }
+link = { ck3 = c_civitas_castelli eu5 = CDC }
 link = { ck3 = c_canavese eu5 = CNV }
-link = { ck3 = b_chieri eu5 = CHX }
 link = { ck3 = c_como eu5 = LCA }
-link = { ck3 = b_cortona eu5 = COT }
 link = { ck3 = c_cremona eu5 = CRM }
 link = { ck3 = c_ferrara eu5 = FER }
 link = { ck3 = c_firenze eu5 = FLO }
@@ -555,32 +479,27 @@ link = { ck3 = d_genoa eu5 = GEN }
 link = { ck3 = c_genoa eu5 = GEN }
 link = { ck3 = e_italy eu5 = ITA }
 link = { ck3 = k_italy eu5 = ITA }
-link = { ck3 = b_gubbio eu5 = GUB }
-link = { ck3 = b_imola eu5 = IMO }
 link = { ck3 = c_lucca eu5 = LUC }
 link = { ck3 = c_mantua eu5 = MAN }
 link = { ck3 = c_monferrato eu5 = MFA }
 link = { ck3 = d_lombardia eu5 = MLO } # Lombardy --> Milan
 link = { ck3 = c_lombardia eu5 = MLO } # Lombardy --> Milan
-link = { ck3 = b_mondovi eu5 = MND }
 link = { ck3 = d_emilia eu5 = MOD } # Emilia => Modena
 link = { ck3 = c_modena eu5 = MOD }
-link = { ck3 = b_macerata eu5 = MTA }
 link = { ck3 = k_naples eu5 = NAP }
 link = { ck3 = d_napoli eu5 = NAP }
 link = { ck3 = c_napoli eu5 = NAP }
 link = { ck3 = c_padua eu5 = PAD }
 link = { ck3 = c_parma eu5 = PAR }
 link = { ck3 = c_pavia eu5 = PAV }
-link = { ck3 = b_pesaro eu5 = PES }
 link = { ck3 = c_orvieto eu5 = PEA } #Has temple-city Perugia # Perugia
 link = { ck3 = d_piedmonte eu5 = PIE }
-link = { ck3 = b_piombino eu5 = PIO }
+link = { ck3 = c_piombino eu5 = PIO }
 link = { ck3 = k_pisa eu5 = PIS }
 link = { ck3 = d_pisa eu5 = PIS }
 link = { ck3 = c_pisa eu5 = PIS }
 link = { ck3 = c_ravenna eu5 = RAV }
-link = { ck3 = b_rimini eu5 = RIM }
+link = { ck3 = c_rimini eu5 = RIM }
 link = { ck3 = k_sardinia eu5 = SAR }
 link = { ck3 = d_sardinia eu5 = SAR }
 link = { ck3 = d_savoie eu5 = SAV }
@@ -600,8 +519,7 @@ link = { ck3 = c_venezia eu5 = VEN }
 link = { ck3 = c_veneto eu5 = VEN }
 link = { ck3 = d_verona eu5 = VER }
 link = { ck3 = c_verona eu5 = VER }
-link = { ck3 = b_vicenza eu5 = VIN }
-link = { ck3 = b_volterra eu5 = VLT }
+link = { ck3 = c_volterra eu5 = VLT }
 
 # Low Countries
 
@@ -637,30 +555,21 @@ link = { capitals = { astrakhan } eu5 = ATR }
 link = { ck3 = c_beloozero eu5 = BLO }
 link = { ck3 = k_bashkiria eu5 = BSH }
 link = { ck3 = d_bashkiria eu5 = BSH }
-link = { ck3 = b_debryansk eu5 = BRY }
 link = { ck3 = d_crimea eu5 = CRI }
-link = { ck3 = b_dmitrov eu5 = DMI }
 link = { ck3 = c_kerch eu5 = FEO } # Kerch => Theodoro
 link = { ck3 = k_georgia eu5 = GEO }
 link = { ck3 = d_georgia eu5 = GEO }
 link = { ck3 = e_golden_horde eu5 = GLH }
-link = { ck3 = b_galich_mersky eu5 = GLM }
-link = { ck3 = b_gorodets eu5 = GRS }
-link = { ck3 = b_kashin eu5 = KAS }
 link = { ck3 = d_karachev eu5 = KCH }
 link = { ck3 = c_karachev eu5 = KCH }
 link = { ck3 = c_khachen eu5 = KCN }
 link = { ck3 = d_kazym eu5 = KZY }
 link = { ck3 = c_kazym eu5 = KZY }
-link = { ck3 = b_kolomna eu5 = KLM }
-link = { ck3 = b_klin eu5 = KLN }
 link = { ck3 = d_konda eu5 = KND }
 link = { ck3 = c_konda_ob eu5 = KND }
 link = { ck3 = c_koda eu5 = KOD }
 link = { ck3 = c_manturovo eu5 = KOS } #Contains the barony of Kostroma
-link = { ck3 = b_kostroma eu5 = KOS }
 link = { ck3 = c_kozelsk eu5 = KZK }
-link = { ck3 = b_mologa eu5 = MOG }
 link = { ck3 = c_moskva eu5 = MOS }
 link = { capitals = { moscow } eu5 = MOS }
 link = { ck3 = k_opolye eu5 = MOS } #Should be VLR but Muscovy has all the content
@@ -673,12 +582,10 @@ link = { ck3 = c_novosil eu5 = NSL }
 link = { ck3 = d_pelym eu5 = PLY }
 link = { ck3 = c_pelym eu5 = PLY }
 link = { ck3 = c_tula eu5 = PRK } #Contains the barony of Pronsk
-link = { ck3 = b_pronsk eu5 = PRK }
 link = { ck3 = k_permia eu5 = PRM }
 link = { ck3 = d_perm eu5 = PRM }
 link = { ck3 = c_perm eu5 = PRM }
 link = { ck3 = c_pskov eu5 = PSK }
-link = { ck3 = b_pereyaslavl_zalessky eu5 = PZL }
 link = { ck3 = e_russia eu5 = RUS } # EU5 UKR is Ruthenia
 link = { ck3 = d_ryazan eu5 = RYA }
 link = { ck3 = c_ryazan eu5 = RYA }
@@ -689,10 +596,8 @@ link = { ck3 = c_suzdal eu5 = SZL }
 link = { ck3 = c_tabary eu5 = TBY }
 link = { ck3 = c_toropets eu5 = TPS }
 link = { ck3 = c_tver eu5 = TVE }
-link = { ck3 = b_uglich eu5 = UGL }
 link = { ck3 = d_opolye eu5 = VLR }
 link = { ck3 = c_vladimir eu5 = VLR }
-link = { ck3 = b_vyazma eu5 = VYA }
 link = { ck3 = c_yaroslavl eu5 = YAR }
 link = { ck3 = k_pontic_steppe eu5 = ZAZ }
 link = { ck3 = d_yedisan eu5 = ZAZ }
@@ -764,7 +669,6 @@ link = { ck3 = c_murzuk eu5 = FZA }
 link = { ck3 = d_gabes eu5 = GBS }
 link = { ck3 = c_gabes eu5 = GBS }
 link = { ck3 = c_west_qamuda eu5 = GFS } #Has the barony of Qafsa
-link = { ck3 = b_qafsa eu5 = GFS } #Has the barony of Gafsa
 #link = { ck3 = ??? eu5 = KUK }
 #link = { ck3 = ??? eu5 = MAM }
 link = { ck3 = e_maghreb eu5 = MOR }
@@ -1061,7 +965,6 @@ link = { ck3 = c_mandavyapura eu5 = PRT } #Mandavyapura/Mandore
 link = { ck3 = k_telingana eu5 = RCH } #Tag named after dynasty, iffy
 link = { ck3 = c_navasarika eu5 = RJI } #Contains the barony of Rajpipla
 link = { ck3 = k_rajputana eu5 = RJP }
-link = { ck3 = b_palamau eu5 = RKS }
 link = { ck3 = c_vardhamana eu5 = RNP } #Contains the barony of Ranpur
 link = { ck3 = d_ratanpur eu5 = RTP }
 link = { ck3 = c_ratanpur eu5 = RTP }
@@ -1543,8 +1446,6 @@ link = { ck3 = d_milano eu5 = MLO }
 link = { ck3 = d_flaminia eu5 = PAR }
 link = { ck3 = d_parma eu5 = PAR }
 link = { ck3 = d_perugia eu5 = PEA } #Has temple-city Perugia # Perugia
-link = { ck3 = b_prato eu5 = PRA }
-link = { ck3 = b_pistorja eu5 = PST }
 link = { ck3 = d_siena eu5 = SIE }
 link = { ck3 = d_umbria eu5 = SPL }
 link = { ck3 = c_cuneo eu5 = SAL } #Has city of Saluzzo # Saluzzo
