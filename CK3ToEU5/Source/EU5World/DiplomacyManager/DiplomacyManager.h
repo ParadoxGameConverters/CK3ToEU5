@@ -3,6 +3,7 @@
 #include "Date.h"
 #include "EU5Agreement.h"
 #include "RelationMapper/RelationMapper.h"
+#include "VanillaSetupLoader/VanillaBlock.h"
 #include <map>
 #include <memory>
 #include <optional>
@@ -35,7 +36,10 @@ class DiplomacyManager
 {
   public:
 	void importSubjects(const std::map<std::string, std::shared_ptr<Country>>& countries, const date& startDate);
-	void importHRE(const std::shared_ptr<CK3::Title>& hreTitle, const std::map<std::string, std::shared_ptr<Country>>& countries);
+	// vanillaHRE: vanilla's own Empire, for the laws and variables (imperial_authority) EU5 can't run the Empire without.
+	void importHRE(const std::shared_ptr<CK3::Title>& hreTitle,
+		 const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const std::optional<VanillaBlock>& vanillaHRE);
 	void importCatholicChurch(const std::map<std::string, std::shared_ptr<Country>>& countries);
 	// Without a Celestial Emperor in CK3, whoever holds fallbackLocation gets the Mandate; with no fallbackLocation, nobody does.
 	void importMiddleKingdom(const std::shared_ptr<CK3::Title>& celestialTitle,
@@ -83,8 +87,21 @@ class DiplomacyManager
 		 const std::map<std::string, std::string>& overlords);
 	// Whole months left from now until the end, at least one if it ends later at all.
 	[[nodiscard]] static int monthsLeft(const date& now, const date& end);
+	// Splits CK3's electors into EU5's secular and archbishop seats. Returns {electors, archbishop electors}.
+	[[nodiscard]] static std::pair<std::vector<std::string>, std::vector<std::string>> seatElectors(const std::vector<std::shared_ptr<Country>>& electorates,
+		 const std::vector<long long>& electorIDs);
+
+	// Empty archbishop seats go to the Empire's biggest theocracies that have none, never to the emperor.
+	static void fillArchbishopSeats(std::vector<std::string>& archbishopElectors,
+		 const std::vector<std::shared_ptr<Country>>& members,
+		 const std::string& emperor);
+
+	static constexpr std::size_t MAX_ELECTORS = 4;
+	static constexpr std::size_t MAX_ARCHBISHOP_ELECTORS = 3;
 
   private:
+	static void copyVanillaLawsAndVariables(InternationalOrganization& organization, const VanillaBlock& vanillaOrganization);
+
 	std::vector<Agreement> agreements;
 	std::vector<InternationalOrganization> internationalOrganizations;
 	std::vector<War> wars;

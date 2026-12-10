@@ -248,3 +248,112 @@ TEST(EU5World_DiplomacyManagerTests, rulersRivalriesFriendshipsAndGrudgesCarryOv
 			  EU5::Opinion{"CAS", "NAV", "opinion_good_relations"},
 			  EU5::Opinion{"POR", "CAS", "opinion_angry"}));
 }
+
+TEST(EU5World_DiplomacyManagerTests, theEmpireTakesVanillasLawsAndImperialAuthority)
+{
+	const auto emperor = makeRealm("BOH", 1, {"prague"});
+	emperor->getSourceTitle()->setHREEmperor();
+	const auto prince = makeRealm("BAV", 2, {"munich"});
+	prince->getSourceTitle()->setInHRE();
+	const auto outsider = makeRealm("FRA", 3, {"paris"});
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"BOH", emperor}, {"BAV", prince}, {"FRA", outsider}};
+	std::stringstream vanillaInput("type = hre leader = UBV laws = { hre_religion_catholic no_golden_bull_policy } variables = { imperial_authority = 5 }");
+	const EU5::VanillaBlock vanillaHRE(vanillaInput);
+
+	EU5::DiplomacyManager manager;
+	manager.importHRE(makeTitle(100), countries, vanillaHRE);
+
+	ASSERT_EQ(1, manager.getInternationalOrganizations().size());
+	const auto& hre = manager.getInternationalOrganizations()[0];
+	EXPECT_EQ("hre", hre.type);
+	EXPECT_EQ("BOH", hre.leader); // Ours, not vanilla's.
+	EXPECT_THAT(hre.members, testing::UnorderedElementsAre("BOH", "BAV"));
+	EXPECT_THAT(hre.laws, testing::ElementsAre("hre_religion_catholic", "no_golden_bull_policy"));
+	EXPECT_THAT(hre.variables, testing::ElementsAre(std::pair<std::string, std::string>{"imperial_authority", "5"}));
+}
+
+TEST(EU5World_DiplomacyManagerTests, withoutAVanillaEmpireOursHasNoLawsOrVariables)
+{
+	const auto emperor = makeRealm("BOH", 1, {"prague"});
+	emperor->getSourceTitle()->setHREEmperor();
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"BOH", emperor}};
+
+	EU5::DiplomacyManager manager;
+	manager.importHRE(makeTitle(100), countries, std::nullopt);
+
+	ASSERT_EQ(1, manager.getInternationalOrganizations().size());
+	EXPECT_TRUE(manager.getInternationalOrganizations()[0].laws.empty());
+	EXPECT_TRUE(manager.getInternationalOrganizations()[0].variables.empty());
+}
+
+TEST(EU5World_DiplomacyManagerTests, theocraciesTakeTheArchbishopSeatsAndEveryoneSitsInTheSavesOrder)
+{
+	std::vector<std::shared_ptr<EU5::Country>> electorates;
+	for (const auto& [tag, rulerID, government]: std::vector<std::tuple<std::string, long long, std::string>>{{"AAA", 1, "monarchy"},
+				{"BBB", 2, "monarchy"},
+				{"CCC", 3, "theocracy"},
+				{"DDD", 4, "monarchy"},
+				{"EEE", 5, "monarchy"},
+				{"FFF", 6, "monarchy"},
+				{"GGG", 7, "theocracy"}})
+	{
+		auto country = makeRealm(tag, rulerID, {});
+		country->getDetails().governmentType = government;
+		electorates.emplace_back(country);
+	}
+
+	// CK3 lists FFF first and AAA last: FFF gets a seat, AAA is the fifth monarchy and has none left.
+	const auto& [electors, archbishopElectors] = EU5::DiplomacyManager::seatElectors(electorates, {6, 2, 7, 4, 5, 3, 1});
+
+	EXPECT_THAT(electors, testing::ElementsAre("FFF", "BBB", "DDD", "EEE"));
+	EXPECT_THAT(archbishopElectors, testing::ElementsAre("GGG", "CCC"));
+}
+
+TEST(EU5World_DiplomacyManagerTests, noMoreThanThreeArchbishopElectors)
+{
+	std::vector<std::shared_ptr<EU5::Country>> electorates;
+	for (long long rulerID = 1; rulerID <= 4; ++rulerID)
+	{
+		auto country = makeRealm("TH" + std::to_string(rulerID), rulerID, {});
+		country->getDetails().governmentType = "theocracy";
+		electorates.emplace_back(country);
+	}
+
+	const auto& [electors, archbishopElectors] = EU5::DiplomacyManager::seatElectors(electorates, {1, 2, 3, 4});
+
+	EXPECT_TRUE(electors.empty());
+	EXPECT_THAT(archbishopElectors, testing::ElementsAre("TH1", "TH2", "TH3"));
+}
+
+TEST(EU5World_DiplomacyManagerTests, theBiggestTheocraciesTakeTheEmptyArchbishopSeats)
+{
+	std::vector<std::shared_ptr<EU5::Country>> members;
+	for (const auto& [tag, government, locations]: std::vector<std::tuple<std::string, std::string, std::set<std::string>>>{{"ELE", "theocracy", {"a"}},
+				{"SMA", "theocracy", {"b"}},
+				{"BIG", "theocracy", {"c", "d", "e"}},
+				{"MID", "theocracy", {"f", "g"}},
+				{"EMP", "theocracy", {"h", "i", "j", "k"}},
+				{"KIN", "monarchy", {"l", "m", "n", "o", "p"}}})
+	{
+		auto country = makeRealm(tag, 1, locations);
+		country->getDetails().governmentType = government;
+		members.emplace_back(country);
+	}
+
+	// ELE already sits. The emperor and the monarchy get no seat; BIG and MID outsize SMA.
+	std::vector<std::string> archbishopElectors{"ELE"};
+	EU5::DiplomacyManager::fillArchbishopSeats(archbishopElectors, members, "EMP");
+
+	EXPECT_THAT(archbishopElectors, testing::ElementsAre("ELE", "BIG", "MID"));
+}
+
+TEST(EU5World_DiplomacyManagerTests, archbishopSeatsStayEmptyWithoutTheocracies)
+{
+	auto kingdom = makeRealm("KIN", 1, {"a"});
+	kingdom->getDetails().governmentType = "monarchy";
+
+	std::vector<std::string> archbishopElectors;
+	EU5::DiplomacyManager::fillArchbishopSeats(archbishopElectors, {kingdom}, "EMP");
+
+	EXPECT_TRUE(archbishopElectors.empty());
+}

@@ -229,7 +229,7 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 			localizations[key] = texts;
 	}
 	diplomacyManager.importSubjects(countryManager.getCountries(), startDate);
-	diplomacyManager.importHRE(sourceWorld.getHRETitle(), countryManager.getCountries());
+	diplomacyManager.importHRE(sourceWorld.getHRETitle(), countryManager.getCountries(), vanillaSetup.getOrganizationSetup("hre"));
 	diplomacyManager.importCatholicChurch(countryManager.getCountries());
 	switch (config.celestial)
 	{

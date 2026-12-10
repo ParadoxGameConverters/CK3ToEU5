@@ -55,6 +55,8 @@ class VanillaSetupLoader
 	[[nodiscard]] const auto& getReligiousBuildings() const { return religiousBuildings; } // building_manager: seats of cardinals and such
 	[[nodiscard]] const auto& getDiplomacy() const { return diplomacy; }							// dependency/opinion/rival... -> { first second ... }
 	[[nodiscard]] const auto& getInternationalOrganizations() const { return internationalOrganizations; }
+	// The first vanilla organization of that type (hre, catholic_church...), as vanilla has it, whether or not filterSetup kept it.
+	[[nodiscard]] std::optional<VanillaBlock> getOrganizationSetup(const std::string& type) const;
 	[[nodiscard]] const auto& getColonies() const { return colonies; }		 // province -> { tag category reason }
 	[[nodiscard]] const auto& getArmies() const { return armies; }				 // army/levy/navy -> { country location ... }
 	[[nodiscard]] const auto& getDevelopment() const { return development; } // the development = { ... } formula
@@ -105,6 +107,7 @@ class VanillaSetupLoader
 	std::vector<std::pair<std::string, VanillaBlock>> religiousBuildings;
 	std::vector<std::pair<std::string, VanillaBlock>> diplomacy;
 	std::vector<VanillaBlock> internationalOrganizations;
+	std::map<std::string, VanillaBlock> organizationSetups; // type -> the first vanilla organization of it, untouched by filterSetup.
 	std::vector<std::pair<std::string, VanillaBlock>> colonies;
 	std::vector<std::pair<std::string, VanillaBlock>> armies;
 	VanillaBlock development;
