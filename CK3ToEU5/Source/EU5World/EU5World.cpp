@@ -142,9 +142,10 @@ void EU5::World::setStartDate(const Configuration& configuration, const CK3::Wor
 			break;
 		case Configuration::STARTDATE::CK:
 			startDate = sourceWorld.getConversionDate();
-			if (startDate < mappers::StartDateMapper::EU5_START_DATE || startDate > mappers::StartDateMapper::EU5_END_DATE)
+			// The save's own date, also before 1337: EU5 starts wherever the bookmark says.
+			if (startDate > mappers::StartDateMapper::EU5_END_DATE)
 			{
-				Log(LogLevel::Warning) << "The save's date, " << startDate << ", is outside EU5's ages. Starting on " << mappers::StartDateMapper::EU5_START_DATE
+				Log(LogLevel::Warning) << "The save's date, " << startDate << ", is past EU5's end date. Starting on " << mappers::StartDateMapper::EU5_START_DATE
 											  << " instead.";
 				startDate = mappers::StartDateMapper::EU5_START_DATE;
 			}
