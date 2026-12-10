@@ -91,6 +91,11 @@ class DiplomacyManager
 	[[nodiscard]] static std::pair<std::vector<std::string>, std::vector<std::string>> seatElectors(const std::vector<std::shared_ptr<Country>>& electorates,
 		 const std::vector<long long>& electorIDs);
 
+	// Empty archbishop seats go to the Empire's biggest theocracies that have none, never to the emperor.
+	static void fillArchbishopSeats(std::vector<std::string>& archbishopElectors,
+		 const std::vector<std::shared_ptr<Country>>& members,
+		 const std::string& emperor);
+
 	static constexpr std::size_t MAX_ELECTORS = 4;
 	static constexpr std::size_t MAX_ARCHBISHOP_ELECTORS = 3;
 

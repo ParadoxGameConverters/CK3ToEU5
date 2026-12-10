@@ -132,6 +132,7 @@ void EU5::DiplomacyManager::importHRE(const std::shared_ptr<CK3::Title>& hreTitl
 	InternationalOrganization hre;
 	hre.type = "hre";
 	hre.creationDate = date("962.2.2");
+	std::vector<std::shared_ptr<Country>> members;
 	std::vector<std::shared_ptr<Country>> electorates;
 	for (const auto& [tag, country]: countries)
 	{
@@ -139,6 +140,7 @@ void EU5::DiplomacyManager::importHRE(const std::shared_ptr<CK3::Title>& hreTitl
 		if (!title || (!title->isInHRE() && !title->isHREEmperor()))
 			continue;
 		hre.members.emplace_back(tag);
+		members.emplace_back(country);
 		hre.locations.insert(hre.locations.end(), country->getLocations().begin(), country->getLocations().end());
 		if (title->isHREEmperor())
 			hre.leader = tag;
@@ -154,7 +156,8 @@ void EU5::DiplomacyManager::importHRE(const std::shared_ptr<CK3::Title>& hreTitl
 		Log(LogLevel::Warning) << "The Empire has members but no emperor. EU5 will elect one.";
 	else
 		hre.roles.emplace_back("emperor", std::vector{hre.leader});
-	const auto& [electors, archbishopElectors] = seatElectors(electorates, hreTitle->getElectorIDs());
+	auto [electors, archbishopElectors] = seatElectors(electorates, hreTitle->getElectorIDs());
+	fillArchbishopSeats(archbishopElectors, members, hre.leader);
 	if (!electors.empty())
 		hre.roles.emplace_back("elector", electors);
 	if (!archbishopElectors.empty())
@@ -197,6 +200,32 @@ std::pair<std::vector<std::string>, std::vector<std::string>> EU5::DiplomacyMana
 			Log(LogLevel::Info) << "<> " << country->getTag() << " was a CK3 elector, but the Empire has no seat left for it.";
 	}
 	return {electors, archbishopElectors};
+}
+
+void EU5::DiplomacyManager::fillArchbishopSeats(std::vector<std::string>& archbishopElectors,
+	 const std::vector<std::shared_ptr<Country>>& members,
+	 const std::string& emperor)
+{
+	// CK3 rarely has three theocracies among its electors, and EU5 penalises imperial authority for every empty archbishop seat.
+	// The biggest theocracies of the Empire take the seats left over. The emperor votes for himself already.
+	if (archbishopElectors.size() >= MAX_ARCHBISHOP_ELECTORS)
+		return;
+	std::vector<std::shared_ptr<Country>> candidates;
+	for (const auto& member: members)
+		if (member->getDetails().governmentType == "theocracy" && member->getTag() != emperor && !std::ranges::contains(archbishopElectors, member->getTag()))
+			candidates.emplace_back(member);
+	std::ranges::stable_sort(candidates, std::ranges::greater{}, [](const std::shared_ptr<Country>& country) {
+		return country->getLocations().size();
+	});
+	for (const auto& candidate: candidates)
+	{
+		if (archbishopElectors.size() >= MAX_ARCHBISHOP_ELECTORS)
+			break;
+		archbishopElectors.emplace_back(candidate->getTag());
+		Log(LogLevel::Info) << "<> " << candidate->getTag() << " was no CK3 elector, but takes an empty archbishop seat.";
+	}
+	if (archbishopElectors.size() < MAX_ARCHBISHOP_ELECTORS)
+		Log(LogLevel::Info) << "<> The Empire has only " << archbishopElectors.size() << " theocracies for " << MAX_ARCHBISHOP_ELECTORS << " archbishop seats.";
 }
 
 void EU5::DiplomacyManager::copyVanillaLawsAndVariables(InternationalOrganization& organization, const VanillaBlock& vanillaOrganization)

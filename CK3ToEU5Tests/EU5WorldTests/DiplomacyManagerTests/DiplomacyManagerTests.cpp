@@ -324,3 +324,36 @@ TEST(EU5World_DiplomacyManagerTests, noMoreThanThreeArchbishopElectors)
 	EXPECT_TRUE(electors.empty());
 	EXPECT_THAT(archbishopElectors, testing::ElementsAre("TH1", "TH2", "TH3"));
 }
+
+TEST(EU5World_DiplomacyManagerTests, theBiggestTheocraciesTakeTheEmptyArchbishopSeats)
+{
+	std::vector<std::shared_ptr<EU5::Country>> members;
+	for (const auto& [tag, government, locations]: std::vector<std::tuple<std::string, std::string, std::set<std::string>>>{{"ELE", "theocracy", {"a"}},
+				{"SMA", "theocracy", {"b"}},
+				{"BIG", "theocracy", {"c", "d", "e"}},
+				{"MID", "theocracy", {"f", "g"}},
+				{"EMP", "theocracy", {"h", "i", "j", "k"}},
+				{"KIN", "monarchy", {"l", "m", "n", "o", "p"}}})
+	{
+		auto country = makeRealm(tag, 1, locations);
+		country->getDetails().governmentType = government;
+		members.emplace_back(country);
+	}
+
+	// ELE already sits. The emperor and the monarchy get no seat; BIG and MID outsize SMA.
+	std::vector<std::string> archbishopElectors{"ELE"};
+	EU5::DiplomacyManager::fillArchbishopSeats(archbishopElectors, members, "EMP");
+
+	EXPECT_THAT(archbishopElectors, testing::ElementsAre("ELE", "BIG", "MID"));
+}
+
+TEST(EU5World_DiplomacyManagerTests, archbishopSeatsStayEmptyWithoutTheocracies)
+{
+	auto kingdom = makeRealm("KIN", 1, {"a"});
+	kingdom->getDetails().governmentType = "monarchy";
+
+	std::vector<std::string> archbishopElectors;
+	EU5::DiplomacyManager::fillArchbishopSeats(archbishopElectors, {kingdom}, "EMP");
+
+	EXPECT_TRUE(archbishopElectors.empty());
+}
