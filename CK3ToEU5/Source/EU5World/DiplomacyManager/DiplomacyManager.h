@@ -87,6 +87,12 @@ class DiplomacyManager
 		 const std::map<std::string, std::string>& overlords);
 	// Whole months left from now until the end, at least one if it ends later at all.
 	[[nodiscard]] static int monthsLeft(const date& now, const date& end);
+	// Splits CK3's electors into EU5's secular and archbishop seats. Returns {electors, archbishop electors}.
+	[[nodiscard]] static std::pair<std::vector<std::string>, std::vector<std::string>> seatElectors(const std::vector<std::shared_ptr<Country>>& electorates,
+		 const std::vector<long long>& electorIDs);
+
+	static constexpr std::size_t MAX_ELECTORS = 4;
+	static constexpr std::size_t MAX_ARCHBISHOP_ELECTORS = 3;
 
   private:
 	static void copyVanillaLawsAndVariables(InternationalOrganization& organization, const VanillaBlock& vanillaOrganization);

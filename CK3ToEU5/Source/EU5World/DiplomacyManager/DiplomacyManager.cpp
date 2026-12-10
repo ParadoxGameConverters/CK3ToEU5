@@ -132,7 +132,7 @@ void EU5::DiplomacyManager::importHRE(const std::shared_ptr<CK3::Title>& hreTitl
 	InternationalOrganization hre;
 	hre.type = "hre";
 	hre.creationDate = date("962.2.2");
-	std::vector<std::string> electors;
+	std::vector<std::shared_ptr<Country>> electorates;
 	for (const auto& [tag, country]: countries)
 	{
 		const auto& title = country->getSourceTitle();
@@ -143,7 +143,7 @@ void EU5::DiplomacyManager::importHRE(const std::shared_ptr<CK3::Title>& hreTitl
 		if (title->isHREEmperor())
 			hre.leader = tag;
 		if (title->isElectorate())
-			electors.emplace_back(tag);
+			electorates.emplace_back(country);
 	}
 	if (hre.members.empty())
 	{
@@ -154,8 +154,11 @@ void EU5::DiplomacyManager::importHRE(const std::shared_ptr<CK3::Title>& hreTitl
 		Log(LogLevel::Warning) << "The Empire has members but no emperor. EU5 will elect one.";
 	else
 		hre.roles.emplace_back("emperor", std::vector{hre.leader});
+	const auto& [electors, archbishopElectors] = seatElectors(electorates, hreTitle->getElectorIDs());
 	if (!electors.empty())
 		hre.roles.emplace_back("elector", electors);
+	if (!archbishopElectors.empty())
+		hre.roles.emplace_back("archbishop_elector", archbishopElectors);
 	// The Empire's script reads var:imperial_authority and its laws from the setup, and nothing else sets them. Without them EU5 shows
 	// ERROR for imperial authority. Vanilla's own values are as good a start as any.
 	if (vanillaHRE)
@@ -164,7 +167,36 @@ void EU5::DiplomacyManager::importHRE(const std::shared_ptr<CK3::Title>& hreTitl
 		Log(LogLevel::Warning) << "Vanilla setup has no HRE. Our Empire starts without its laws and imperial authority.";
 	internationalOrganizations.emplace_back(hre);
 	Log(LogLevel::Info) << "<> " << hreTitle->getName() << " is the Empire: " << hre.members.size() << " members, " << electors.size() << " electors, "
+							  << archbishopElectors.size() << " archbishop electors, "
 							  << (hre.leader.empty() ? std::string("no emperor") : hre.leader + " the emperor") << ".";
+}
+
+std::pair<std::vector<std::string>, std::vector<std::string>> EU5::DiplomacyManager::seatElectors(const std::vector<std::shared_ptr<Country>>& electorates,
+	 const std::vector<long long>& electorIDs)
+{
+	// EU5's Empire seats 4 electors and 3 archbishop electors, like vanilla's. Theocracies take the archbishop seats, everyone else the
+	// secular ones, in the order CK3's election lists them. Whoever finds no seat left stays a prince.
+	auto ordered = electorates;
+	const auto savePosition = [&electorIDs](const std::shared_ptr<Country>& country) {
+		const auto& holder = country->getSourceTitle()->getHolder();
+		if (!holder)
+			return electorIDs.size();
+		return static_cast<std::size_t>(std::distance(electorIDs.begin(), std::ranges::find(electorIDs, holder->getID())));
+	};
+	std::ranges::stable_sort(ordered, {}, savePosition);
+
+	std::vector<std::string> electors;
+	std::vector<std::string> archbishopElectors;
+	for (const auto& country: ordered)
+	{
+		auto& seats = country->getDetails().governmentType == "theocracy" ? archbishopElectors : electors;
+		const auto maxSeats = &seats == &archbishopElectors ? MAX_ARCHBISHOP_ELECTORS : MAX_ELECTORS;
+		if (seats.size() < maxSeats)
+			seats.emplace_back(country->getTag());
+		else
+			Log(LogLevel::Info) << "<> " << country->getTag() << " was a CK3 elector, but the Empire has no seat left for it.";
+	}
+	return {electors, archbishopElectors};
 }
 
 void EU5::DiplomacyManager::copyVanillaLawsAndVariables(InternationalOrganization& organization, const VanillaBlock& vanillaOrganization)
