@@ -248,3 +248,40 @@ TEST(EU5World_DiplomacyManagerTests, rulersRivalriesFriendshipsAndGrudgesCarryOv
 			  EU5::Opinion{"CAS", "NAV", "opinion_good_relations"},
 			  EU5::Opinion{"POR", "CAS", "opinion_angry"}));
 }
+
+TEST(EU5World_DiplomacyManagerTests, theEmpireTakesVanillasLawsAndImperialAuthority)
+{
+	const auto emperor = makeRealm("BOH", 1, {"prague"});
+	emperor->getSourceTitle()->setHREEmperor();
+	const auto prince = makeRealm("BAV", 2, {"munich"});
+	prince->getSourceTitle()->setInHRE();
+	const auto outsider = makeRealm("FRA", 3, {"paris"});
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"BOH", emperor}, {"BAV", prince}, {"FRA", outsider}};
+	std::stringstream vanillaInput("type = hre leader = UBV laws = { hre_religion_catholic no_golden_bull_policy } variables = { imperial_authority = 5 }");
+	const EU5::VanillaBlock vanillaHRE(vanillaInput);
+
+	EU5::DiplomacyManager manager;
+	manager.importHRE(makeTitle(100), countries, vanillaHRE);
+
+	ASSERT_EQ(1, manager.getInternationalOrganizations().size());
+	const auto& hre = manager.getInternationalOrganizations()[0];
+	EXPECT_EQ("hre", hre.type);
+	EXPECT_EQ("BOH", hre.leader); // Ours, not vanilla's.
+	EXPECT_THAT(hre.members, testing::UnorderedElementsAre("BOH", "BAV"));
+	EXPECT_THAT(hre.laws, testing::ElementsAre("hre_religion_catholic", "no_golden_bull_policy"));
+	EXPECT_THAT(hre.variables, testing::ElementsAre(std::pair<std::string, std::string>{"imperial_authority", "5"}));
+}
+
+TEST(EU5World_DiplomacyManagerTests, withoutAVanillaEmpireOursHasNoLawsOrVariables)
+{
+	const auto emperor = makeRealm("BOH", 1, {"prague"});
+	emperor->getSourceTitle()->setHREEmperor();
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"BOH", emperor}};
+
+	EU5::DiplomacyManager manager;
+	manager.importHRE(makeTitle(100), countries, std::nullopt);
+
+	ASSERT_EQ(1, manager.getInternationalOrganizations().size());
+	EXPECT_TRUE(manager.getInternationalOrganizations()[0].laws.empty());
+	EXPECT_TRUE(manager.getInternationalOrganizations()[0].variables.empty());
+}

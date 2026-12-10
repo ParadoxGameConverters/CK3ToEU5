@@ -185,6 +185,10 @@ TEST(EU5World_VanillaSetupLoaderTests, filterCutsCK3LandsAndEverythingThatBelong
 
 	ASSERT_EQ(1, loader.getInternationalOrganizations().size());
 	EXPECT_EQ("aztec_league", loader.getInternationalOrganizations()[0].getValue("type"));
+	// The Empire is gone from what we write back, but its laws and authority are still there for ours.
+	ASSERT_TRUE(loader.getOrganizationSetup("hre"));
+	EXPECT_EQ("SWE", loader.getOrganizationSetup("hre")->getValue("leader"));
+	EXPECT_FALSE(loader.getOrganizationSetup("middle_kingdom"));
 }
 
 TEST(EU5World_VanillaSetupLoaderTests, rulersFromGoneCountriesStayAndServeWhoeverNeedsThem)

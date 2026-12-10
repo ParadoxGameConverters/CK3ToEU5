@@ -182,8 +182,19 @@ void EU5::VanillaSetupLoader::loadInternationalOrganizations(std::istream& theSt
 {
 	parseManager(theStream, "international_organization_manager", [this](const std::string& key, std::istream& organizationStream) {
 		if (const auto& block = readBlock("international organization", key, organizationStream); block)
+		{
 			internationalOrganizations.emplace_back(*block);
+			if (const auto& type = block->getValue("type"); type)
+				organizationSetups.emplace(*type, *block);
+		}
 	});
+}
+
+std::optional<EU5::VanillaBlock> EU5::VanillaSetupLoader::getOrganizationSetup(const std::string& type) const
+{
+	if (const auto& setupItr = organizationSetups.find(type); setupItr != organizationSetups.end())
+		return setupItr->second;
+	return std::nullopt;
 }
 
 void EU5::VanillaSetupLoader::loadColonies(std::istream& theStream)

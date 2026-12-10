@@ -5,9 +5,11 @@
 #include "CountryManager/EU5Country.h"
 #include "Log.h"
 #include "MilitaryManager/MilitaryManager.h"
+#include "ParserHelpers.h"
 #include "TitleManager/Title.h"
 #include <algorithm>
 #include <ranges>
+#include <sstream>
 
 namespace
 {
@@ -119,7 +121,9 @@ void EU5::DiplomacyManager::importSubjects(const std::map<std::string, std::shar
 	Log(LogLevel::Info) << "<> " << vassals << " vassals and " << tributaries << " tributaries.";
 }
 
-void EU5::DiplomacyManager::importHRE(const std::shared_ptr<CK3::Title>& hreTitle, const std::map<std::string, std::shared_ptr<Country>>& countries)
+void EU5::DiplomacyManager::importHRE(const std::shared_ptr<CK3::Title>& hreTitle,
+	 const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const std::optional<VanillaBlock>& vanillaHRE)
 {
 	if (!hreTitle)
 		return;
@@ -152,9 +156,29 @@ void EU5::DiplomacyManager::importHRE(const std::shared_ptr<CK3::Title>& hreTitl
 		hre.roles.emplace_back("emperor", std::vector{hre.leader});
 	if (!electors.empty())
 		hre.roles.emplace_back("elector", electors);
+	// The Empire's script reads var:imperial_authority and its laws from the setup, and nothing else sets them. Without them EU5 shows
+	// ERROR for imperial authority. Vanilla's own values are as good a start as any.
+	if (vanillaHRE)
+		copyVanillaLawsAndVariables(hre, *vanillaHRE);
+	else
+		Log(LogLevel::Warning) << "Vanilla setup has no HRE. Our Empire starts without its laws and imperial authority.";
 	internationalOrganizations.emplace_back(hre);
 	Log(LogLevel::Info) << "<> " << hreTitle->getName() << " is the Empire: " << hre.members.size() << " members, " << electors.size() << " electors, "
 							  << (hre.leader.empty() ? std::string("no emperor") : hre.leader + " the emperor") << ".";
+}
+
+void EU5::DiplomacyManager::copyVanillaLawsAndVariables(InternationalOrganization& organization, const VanillaBlock& vanillaOrganization)
+{
+	for (const auto& [key, raw]: vanillaOrganization.getItems())
+	{
+		std::stringstream itemStream(raw);
+		if (key == "laws")
+			for (const auto& law: commonItems::getStrings(itemStream))
+				organization.laws.emplace_back(law);
+		else if (key == "variables")
+			for (const auto& [variable, value]: commonItems::assignments(itemStream).getAssignments())
+				organization.variables.emplace_back(variable, value);
+	}
 }
 
 void EU5::DiplomacyManager::importCatholicChurch(const std::map<std::string, std::shared_ptr<Country>>& countries)
