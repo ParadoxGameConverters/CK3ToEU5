@@ -169,20 +169,20 @@ void CK3::Title::parseHistory(std::istream& theStream)
 	// history={ 800.12.25=10313 814.1.28={ type=destroyed } 1137.12.4={ type=conquest holder=51842 } }
 	parser historyParser;
 	historyParser.registerRegex(R"(-?\d+\.\d+\.\d+)", [this](const std::string& unused, std::istream& historyStream) {
-		const auto item = commonItems::stringOfItem(historyStream).getString();
-		std::stringstream itemStream(item);
-		if (item.find('{') == std::string::npos)
+		const commonItems::stringOfItem item(historyStream);
+		if (item.foundScalar())
 		{
 			try
 			{
-				previousHolderIDs.emplace_back(commonItems::getLlong(itemStream));
+				previousHolderIDs.emplace_back(std::stoll(*item.getScalar()));
 			}
 			catch (const std::exception&)
 			{
-				Log(LogLevel::Warning) << "Title " << ID << " has an invalid previous holder: " << item;
+				Log(LogLevel::Warning) << "Title " << ID << " has an invalid previous holder: " << *item.getScalar();
 			}
 			return;
 		}
+		std::stringstream itemStream(item.getString());
 		parser entryParser;
 		entryParser.registerKeyword("holder", [this](std::istream& entryStream) {
 			if (const auto theID = commonItems::getLlong(entryStream); theID != noneID)

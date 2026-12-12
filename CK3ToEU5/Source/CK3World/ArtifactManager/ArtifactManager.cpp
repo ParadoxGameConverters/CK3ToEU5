@@ -74,11 +74,11 @@ void CK3::ArtifactManager::loadArtifacts(std::istream& theStream)
 
 	commonItems::parser listParser;
 	listParser.registerRegex(commonItems::integerRegex, [&](const std::string& idString, std::istream& stream) {
-		const auto item = commonItems::stringOfItem(stream).getString();
-		if (item.find('{') == std::string::npos)
+		const commonItems::stringOfItem item(stream);
+		if (item.foundScalar())
 			return; // 123=none
 		artifact = Artifact();
-		std::stringstream itemStream(item);
+		std::stringstream itemStream(item.getString());
 		artifactParser.parseStream(itemStream);
 		artifacts.emplace(std::stoll(idString), artifact);
 	});
