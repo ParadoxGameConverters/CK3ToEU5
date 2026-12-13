@@ -71,12 +71,31 @@ std::optional<std::string> EU5::CultureManager::matchCulture(const CK3::Culture&
 	 const std::set<std::string>& eu5Geography,
 	 const std::string& eu5OwnerTag)
 {
+	if (const auto& match = findCulture(culture, eu5Religion, eu5Geography, eu5OwnerTag))
+		return match;
+	return createCulture(culture, eu5Religion, eu5Geography, eu5OwnerTag);
+}
+
+std::optional<std::string> EU5::CultureManager::findReligion(const CK3::Faith& faith) const
+{
+	if (const auto& matchedItr = matchedFaiths.find(faith.getID()); matchedItr != matchedFaiths.end())
+		return matchedItr->second;
+	return religionMapper.getEU5Religion(faith.getName(), faith.getReligiousHeadName());
+}
+
+std::optional<std::string> EU5::CultureManager::findCulture(const CK3::Culture& culture,
+	 const std::string& eu5Religion,
+	 const std::set<std::string>& eu5Geography,
+	 const std::string& eu5OwnerTag) const
+{
 	if (const auto& match = cultureMapper.cultureMatch(culture.getName(), eu5Religion, eu5Geography, eu5OwnerTag))
 		return match;
 	if (culture.getTemplate() && *culture.getTemplate() != culture.getName())
 		if (const auto& match = cultureMapper.cultureMatch(*culture.getTemplate(), eu5Religion, eu5Geography, eu5OwnerTag))
 			return match;
-	return createCulture(culture, eu5Religion, eu5Geography, eu5OwnerTag);
+	if (const auto& createdItr = createdCultures.find(culture.getID()); createdItr != createdCultures.end())
+		return createdItr->second;
+	return std::nullopt;
 }
 
 std::optional<std::string> EU5::CultureManager::findParentCulture(const CK3::Culture& culture,

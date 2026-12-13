@@ -30,6 +30,7 @@ class CharacterManager: commonItems::parser
 	void linkCharacters() const;
 	void linkTraits(const std::vector<std::string>& traitsLookup, const TraitLoader& traitLoader) const;
 	void localizeNames(const LocalizationLoader& localizationLoader) const;
+	void localizeRegnalNames(const LocalizationLoader& localizationLoader) const;
 
 	[[nodiscard]] const auto& getCharacters() const { return characters; }
 	[[nodiscard]] std::shared_ptr<Character> getCharacter(long long theID) const;

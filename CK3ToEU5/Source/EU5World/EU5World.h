@@ -113,6 +113,7 @@ class World
 	mappers::BuildingMapper buildingMapper;
 	mappers::DevWeightsMapper devWeightsMapper;
 	mappers::TraitMapper traitMapper;
+	mappers::RegnalNameMapper regnalNameMapper;
 
 	date startDate = date("1337.4.1");
 	std::string playerTag;

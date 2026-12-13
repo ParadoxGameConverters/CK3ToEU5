@@ -243,3 +243,20 @@ void CK3::CharacterManager::localizeNames(const LocalizationLoader& localization
 	}
 	Log(LogLevel::Info) << "<> " << counter << " character names localized.";
 }
+
+void CK3::CharacterManager::localizeRegnalNames(const LocalizationLoader& localizationLoader) const
+{
+	// Regnal names are few, popes and emperors, so they get every language: Hadrianus_regnal is Adrien in french.
+	auto counter = 0;
+	for (const auto& character: characters | std::views::values)
+	{
+		if (character->getRegnalNameKey().empty())
+			continue;
+		if (const auto& names = localizationLoader.getLocalizedNames(character->getRegnalNameKey()); names && names->contains("english"))
+		{
+			character->setRegnalNames(*names);
+			++counter;
+		}
+	}
+	Log(LogLevel::Info) << "<> " << counter << " regnal names localized.";
+}

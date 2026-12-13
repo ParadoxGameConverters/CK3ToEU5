@@ -30,6 +30,9 @@ void CK3::Character::registerKeys()
 	registerKeyword("female", [this](std::istream& theStream) {
 		female = commonItems::getString(theStream) == "yes";
 	});
+	registerKeyword("regnal_name", [this](std::istream& theStream) {
+		regnalNameKey = commonItems::getString(theStream);
+	});
 	registerKeyword("culture", [this](std::istream& theStream) {
 		if (const auto theID = commonItems::getLlong(theStream); theID != noneID)
 			cultureID = theID;

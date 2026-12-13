@@ -121,6 +121,9 @@
     <Filter Include="MapperTests\ProvinceMapperTests">
       <UniqueIdentifier>{bc750260-6349-0470-63de-60a773d27545}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\RegnalNameMapperTests">
+      <UniqueIdentifier>{a7c3e9f1-2b64-4d58-8e1a-9f0b6c2d4e37}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MapperTests\RelationMapperTests">
       <UniqueIdentifier>{4a2c3516-9427-25e9-89fb-c5da7113ba6f}</UniqueIdentifier>
     </Filter>
@@ -335,6 +338,9 @@
     </ClCompile>
     <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMapperTests.cpp">
       <Filter>MapperTests\ProvinceMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\RegnalNameMapperTests\RegnalNameMapperTests.cpp">
+      <Filter>MapperTests\RegnalNameMapperTests</Filter>
     </ClCompile>
     <ClCompile Include="MapperTests\RelationMapperTests\RelationMapperTests.cpp">
       <Filter>MapperTests\RelationMapperTests</Filter>

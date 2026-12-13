@@ -233,3 +233,29 @@ TEST(CK3World_CharacterTests, namesAreLocalized)
 	EXPECT_EQ("Shaozong", manager.getCharacter(100)->getName());
 	EXPECT_EQ("Anna", manager.getCharacter(101)->getName()); // no localization, the key stays.
 }
+
+TEST(CK3World_CharacterTests, regnalNamesAreLocalizedInEveryLanguage)
+{
+	// Mats became pope as Hadrian; Bob took a name nobody wrote down.
+	std::stringstream input;
+	input << "1={ first_name=\"Mats\" regnal_name=\"Hadrianus_regnal\" }\n";
+	input << "2={ first_name=\"Bob\" regnal_name=\"Nobody_regnal\" }\n";
+	input << "3={ first_name=\"Anna\" }\n";
+	CK3::CharacterManager manager;
+	manager.loadCharacters(input);
+	std::stringstream englishLoc;
+	englishLoc << "l_english:\n Hadrianus_regnal:0 \"Hadrianus\"\n";
+	std::stringstream frenchLoc;
+	frenchLoc << "l_french:\n Hadrianus_regnal:0 \"Adrien\"\n";
+	CK3::LocalizationLoader localizationLoader;
+	localizationLoader.loadLocalizations(englishLoc);
+	localizationLoader.loadLocalizations(frenchLoc);
+	manager.localizeRegnalNames(localizationLoader);
+
+	EXPECT_EQ("Hadrianus_regnal", manager.getCharacter(1)->getRegnalNameKey());
+	EXPECT_THAT(manager.getCharacter(1)->getRegnalNames(),
+		 testing::UnorderedElementsAre(testing::Pair("english", "Hadrianus"), testing::Pair("french", "Adrien")));
+	EXPECT_EQ("Nobody_regnal", manager.getCharacter(2)->getRegnalNameKey());
+	EXPECT_TRUE(manager.getCharacter(2)->getRegnalNames().empty());
+	EXPECT_TRUE(manager.getCharacter(3)->getRegnalNameKey().empty());
+}

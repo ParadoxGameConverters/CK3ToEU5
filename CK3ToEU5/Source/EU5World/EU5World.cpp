@@ -121,6 +121,7 @@ void EU5::World::loadMappers(const CK3::World& sourceWorld, const Configuration:
 	buildingMapper.loadMappingRules("configurables/building_map.txt");
 	devWeightsMapper.loadMappingRules("configurables/dev_weights.txt");
 	traitMapper.loadMappingRules("configurables/trait_map.txt");
+	regnalNameMapper.loadMappingRules("configurables/regnal_name_map.txt");
 
 	// New tags must not be anything EU5 already knows.
 	const auto& eu5Tags = countrySetupLoader.getCountrySetups() | std::views::keys;
@@ -190,7 +191,14 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 		Log(LogLevel::Info) << "<> Development stays as EU5 has it, per configuration.";
 	characterManager
 		 .importRulers(countryManager.getCountries(), cultureManager, traitMapper, regionManager, localizationLoader, sourceWorld.getConversionDate(), startDate);
-	characterManager.importRegnalNumbers(countryManager.getCountries(), localizationLoader);
+	characterManager.importRulerHistory(countryManager.getCountries(),
+		 cultureManager,
+		 traitMapper,
+		 regnalNameMapper,
+		 regionManager,
+		 localizationLoader,
+		 sourceWorld.getConversionDate(),
+		 startDate);
 	characterManager.importFamilies(countryManager.getCountries(),
 		 sourceWorld.getCharacterManager(),
 		 cultureManager,

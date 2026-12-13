@@ -181,6 +181,9 @@
     <Filter Include="Mappers\ProvinceMapper">
       <UniqueIdentifier>{340c0a22-2f96-8640-9652-d67d506c3791}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\RegnalNameMapper">
+      <UniqueIdentifier>{5d9e2a7c-41b8-4f36-a0c2-7e8b3d1f6a94}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\RelationMapper">
       <UniqueIdentifier>{235c0f7f-9678-a89c-d852-802fb016483f}</UniqueIdentifier>
     </Filter>
@@ -525,6 +528,12 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.cpp">
       <Filter>Mappers\ProvinceMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\RegnalNameMapper\RegnalNameMapper.cpp">
+      <Filter>Mappers\RegnalNameMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\RegnalNameMapper\RegnalNameMapping.cpp">
+      <Filter>Mappers\RegnalNameMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapper.cpp">
       <Filter>Mappers\RelationMapper</Filter>
@@ -903,6 +912,12 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.h">
       <Filter>Mappers\ProvinceMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\RegnalNameMapper\RegnalNameMapper.h">
+      <Filter>Mappers\RegnalNameMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\RegnalNameMapper\RegnalNameMapping.h">
+      <Filter>Mappers\RegnalNameMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\RelationMapper\RelationMapper.h">
       <Filter>Mappers\RelationMapper</Filter>

@@ -88,6 +88,12 @@ class CultureManager
 		 const std::string& eu5Religion,
 		 const std::set<std::string>& eu5Geography,
 		 const std::string& eu5OwnerTag);
+	// The same, but only what EU5 has or we made already: the long dead bring no religions or cultures of their own along.
+	[[nodiscard]] std::optional<std::string> findReligion(const CK3::Faith& faith) const;
+	[[nodiscard]] std::optional<std::string> findCulture(const CK3::Culture& culture,
+		 const std::string& eu5Religion,
+		 const std::set<std::string>& eu5Geography,
+		 const std::string& eu5OwnerTag) const;
 
 	// What a culture speaks, ours or vanilla's, as its definition names it: a language or a dialect.
 	[[nodiscard]] std::optional<std::string> getCultureLanguage(const std::string& culture) const;
