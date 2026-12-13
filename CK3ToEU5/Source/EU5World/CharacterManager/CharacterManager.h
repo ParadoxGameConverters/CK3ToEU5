@@ -53,8 +53,15 @@ class CharacterManager
 		 const date& conversionDate,
 		 const date& startDate);
 
-	// After importRulers. Kings and prince-bishops count the earlier holders of their primary title who bore their name.
-	void importRegnalNumbers(const std::map<std::string, std::shared_ptr<Country>>& countries, const EU5LocalizationLoader& eu5Localizations);
+	// After importRulers. Who held the primary title before, each with a ruler_term, as vanilla has them; and the regnal numbers
+	// of monarchs and theocrats, counted from them.
+	void importRulerHistory(const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 CultureManager& cultureManager,
+		 const mappers::TraitMapper& traitMapper,
+		 const RegionManager& regionManager,
+		 const EU5LocalizationLoader& eu5Localizations,
+		 const date& conversionDate,
+		 const date& startDate);
 
 	[[nodiscard]] const auto& getCharacters() const { return characters; }
 	[[nodiscard]] const auto& getDynasties() const { return dynasties; }
@@ -93,7 +100,8 @@ class CharacterManager
 		 const RegionManager& regionManager,
 		 const EU5LocalizationLoader& eu5Localizations,
 		 int yearShift,
-		 const date& startDate);
+		 const date& startDate,
+		 bool mayCreateCultures = true);
 	std::string importDynasty(const CK3::House& house, const std::string& home);
 	std::string getFirstNameKey(const CK3::Character& ck3Character, const EU5LocalizationLoader& eu5Localizations);
 

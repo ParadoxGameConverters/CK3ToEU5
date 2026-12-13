@@ -3,6 +3,7 @@
 #include "CharacterManager/CharacterManager.h"
 #include "Color.h"
 #include "CountryManager/EU5Country.h"
+#include "CultureManager/CK3Culture.h"
 #include "TitleManager/Title.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
@@ -289,7 +290,7 @@ TEST(EU5World_CharacterManagerTests, kingsAreNumberedByTheirTitlesHistory)
 	const mappers::TraitMapper traitMapper;
 	EU5::CharacterManager characterManager;
 	characterManager.importRulers(countries, cultureManager, traitMapper, {}, eu5Localizations, date("1326.1.1"), date("1326.1.1"));
-	characterManager.importRegnalNumbers(countries, eu5Localizations);
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, eu5Localizations, date("1326.1.1"), date("1326.1.1"));
 
 	const auto& sweden = countries.at("SWE")->getDetails();
 	EXPECT_EQ(3, sweden.regnalNumber);
@@ -320,4 +321,157 @@ TEST(EU5World_CharacterManagerTests, aTitleCreatedAnewEndsWithItsCurrentHolder)
 	EXPECT_FALSE(reigns[1].second);
 	EXPECT_EQ(date("1311.9.8"), reigns[2].first);
 	EXPECT_EQ(2, reigns[2].second->getID());
+}
+
+TEST(EU5World_CharacterManagerTests, formerRulersComeAlongWithTheirReigns)
+{
+	// Sweden, saved in 1326 and started in 1337: Erik (1180-1200), Knut (1200-1210), someone lost to the save (1210-1222), Erik
+	// the younger (1222-1240), the title destroyed until Knut's son Magnus took it up in 1245 and lost it to Birger in 1250.
+	// Magnus came back in 1260 and reigns still. Everything moves eleven years on; the dead stay dead, and Birger, deposed, lives.
+	std::stringstream input;
+	input << "1={ first_name=\"Erik\" birth=1150.1.1 dead_data={ date=1200.1.1 } }\n";
+	input << "2={ first_name=\"Knut\" birth=1170.1.1 dead_data={ date=1210.1.1 } }\n";
+	input << "3={ first_name=\"Erik\" birth=1190.1.1 dead_data={ date=1240.1.1 } }\n";
+	input << "4={ first_name=\"Magnus\" birth=1230.1.1 }\n";
+	input << "5={ first_name=\"Birger\" birth=1220.1.1 }\n";
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"SWE",
+		 makeRealmWithHistory("SWE",
+			  "monarchy",
+			  ck3Characters,
+			  {{date("1180.1.1"), 1},
+					{date("1200.1.1"), 2},
+					{date("1210.1.1"), 99},
+					{date("1222.1.1"), 3},
+					{date("1240.1.1"), 0},
+					{date("1245.1.1"), 4},
+					{date("1250.1.1"), 5},
+					{date("1260.1.1"), 4}},
+			  4)}};
+
+	EU5::CultureManager cultureManager;
+	const mappers::TraitMapper traitMapper;
+	EU5::CharacterManager characterManager;
+	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1337.4.1"));
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1337.4.1"));
+
+	std::vector<std::tuple<std::string, date, date, std::optional<int>>> terms;
+	for (const auto& term: countries.at("SWE")->getDetails().pastRulerTerms)
+		terms.emplace_back(term.character, term.startDate, term.endDate, term.regnalNumber);
+	EXPECT_THAT(terms,
+		 testing::ElementsAre(std::tuple("ck3_1", date("1191.1.1"), date("1211.1.1"), 1),
+			  std::tuple("ck3_2", date("1211.1.1"), date("1221.1.1"), 1),
+			  std::tuple("ck3_3", date("1233.1.1"), date("1251.1.1"), 2),
+			  std::tuple("ck3_4", date("1256.1.1"), date("1261.1.1"), 1),
+			  std::tuple("ck3_5", date("1261.1.1"), date("1271.1.1"), 1)));
+	EXPECT_EQ(1, countries.at("SWE")->getDetails().regnalNumber); // Magnus is still the first Magnus.
+	EXPECT_EQ(date("1211.1.1"), findCharacter(characterManager.getCharacters(), "ck3_1")->getDetails().deathDate);
+	EXPECT_FALSE(findCharacter(characterManager.getCharacters(), "ck3_5")->getDetails().deathDate);
+	EXPECT_EQ(5, characterManager.getCharacters().size());
+}
+
+TEST(EU5World_CharacterManagerTests, republicsKeepTheirPastRulersUnnumbered)
+{
+	std::stringstream input;
+	input << "10={ first_name=\"Yaroslav\" birth=1200.1.1 dead_data={ date=1250.1.1 } }\n";
+	input << "11={ first_name=\"Yaroslav\" birth=1220.1.1 }\n";
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{
+		 {"NOV", makeRealmWithHistory("NOV", "republic", ck3Characters, {{date("1230.1.1"), 10}, {date("1250.1.1"), 11}}, 11)}};
+
+	EU5::CultureManager cultureManager;
+	const mappers::TraitMapper traitMapper;
+	EU5::CharacterManager characterManager;
+	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+
+	const auto& terms = countries.at("NOV")->getDetails().pastRulerTerms;
+	ASSERT_EQ(1, terms.size());
+	EXPECT_EQ("ck3_10", terms[0].character);
+	EXPECT_FALSE(terms[0].regnalNumber);
+}
+
+TEST(EU5World_CharacterManagerTests, aReignOlderThanTheCalendarIsDropped)
+{
+	// A 1453 save started in 1337 moves everything back 116 years. A king of the year 50 would reign in the year -66.
+	std::stringstream input;
+	input << "1={ first_name=\"Ancient\" birth=20.1.1 dead_data={ date=90.1.1 } }\n";
+	input << "2={ first_name=\"Recent\" birth=1400.1.1 }\n";
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{
+		 {"ROM", makeRealmWithHistory("ROM", "monarchy", ck3Characters, {{date("50.1.1"), 1}, {date("1440.1.1"), 2}}, 2)}};
+
+	EU5::CultureManager cultureManager;
+	const mappers::TraitMapper traitMapper;
+	EU5::CharacterManager characterManager;
+	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1453.1.1"), date("1337.4.1"));
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, date("1453.1.1"), date("1337.4.1"));
+
+	EXPECT_TRUE(countries.at("ROM")->getDetails().pastRulerTerms.empty());
+	EXPECT_EQ(1, characterManager.getCharacters().size());
+}
+
+TEST(EU5World_CharacterManagerTests, formerRulersBringNoCulturesAlongThatNobodyLivingHas)
+{
+	// The Khazar khagan of old would make a Khazar culture for himself alone. He is counted a Cuman, as the country is.
+	std::stringstream languageRules("link = { eu5 = turkic_language ck3 = language_turkic }");
+	mappers::LanguageMapper languageMapper;
+	languageMapper.loadMappingRules(languageRules);
+	std::stringstream heritageRules("link = { heritage = heritage_turkic eu5 = turkic_group }");
+	mappers::HeritageMapper heritageMapper;
+	heritageMapper.loadMappingRules(heritageRules);
+	std::stringstream eu5Cultures("uyghur = { language = turkic_language tags = { turkic_gfx } culture_groups = { turkic_group } }");
+	EU5::CultureLoader cultureLoader;
+	cultureLoader.loadCultures(eu5Cultures, commonItems::Color::Factory());
+	EU5::CultureManager cultureManager;
+	cultureManager.loadMappers({}, {}, languageMapper, heritageMapper);
+	cultureManager.loadEU5Cultures(cultureLoader);
+
+	std::stringstream input;
+	input << "1={ first_name=\"Bulan\" birth=700.1.1 dead_data={ date=760.1.1 } }\n";
+	input << "2={ first_name=\"Konchak\" birth=1290.1.1 }\n";
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+	std::stringstream khazarInput("culture_template=khazar name=khazar language=language_turkic heritage=heritage_turkic");
+	ck3Characters.getCharacter(1)->setCulture(std::make_shared<CK3::Culture>(khazarInput, 3, commonItems::Color::Factory()));
+	const auto& country = makeRealmWithHistory("CUM", "steppe_horde", ck3Characters, {{date("730.1.1"), 1}, {date("1320.1.1"), 2}}, 2);
+	country->getDetails().capital = "sarkel";
+	country->getDetails().culture = "cuman";
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"CUM", country}};
+
+	const mappers::TraitMapper traitMapper;
+	EU5::CharacterManager characterManager;
+	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+
+	EXPECT_EQ("cuman", findCharacter(characterManager.getCharacters(), "ck3_1")->getDetails().culture);
+	EXPECT_TRUE(cultureManager.getNewCultures().empty());
+}
+
+TEST(EU5World_CharacterManagerTests, aReignOfNoDaysIsNoReign)
+{
+	// Carloman held the title in the morning and Pepin by the evening. Carloman still counts as a Carloman.
+	std::stringstream input;
+	input << "1={ first_name=\"Carloman\" birth=700.1.1 dead_data={ date=760.1.1 } }\n";
+	input << "2={ first_name=\"Pepin\" birth=710.1.1 dead_data={ date=768.1.1 } }\n";
+	input << "3={ first_name=\"Carloman\" birth=1290.1.1 }\n";
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{
+		 {"FRA", makeRealmWithHistory("FRA", "monarchy", ck3Characters, {{date("751.1.1"), 1}, {date("751.1.1"), 2}, {date("768.1.1"), 3}}, 3)}};
+
+	EU5::CultureManager cultureManager;
+	const mappers::TraitMapper traitMapper;
+	EU5::CharacterManager characterManager;
+	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+
+	const auto& terms = countries.at("FRA")->getDetails().pastRulerTerms;
+	ASSERT_EQ(1, terms.size());
+	EXPECT_EQ("ck3_2", terms[0].character);
+	EXPECT_EQ(2, countries.at("FRA")->getDetails().regnalNumber);
+	EXPECT_FALSE(findCharacter(characterManager.getCharacters(), "ck3_1"));
 }

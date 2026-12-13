@@ -318,3 +318,41 @@ TEST(EU5World_CultureManagerTests, aNewCultureSpeaksALanguageWithDialectsInItsDe
 	EXPECT_EQ("ck3_khazar", manager.matchCulture(*khazar, "tengri", {}, "KHZ"));
 	EXPECT_EQ("uyghur_dialect", manager.getNewCultures()[0].language);
 }
+
+TEST(EU5World_CultureManagerTests, findingACultureMakesNothingNew)
+{
+	// French is mapped. Walloon is not, until someone living brings it along; then it is found too.
+	auto manager = prepareManager();
+	const auto& french = makeCulture("culture_template=french name=french", 1);
+	const auto& walloon = makeCulture("name=\"Walloon\" language=language_oil heritage=heritage_frankish", 2);
+	walloon->setParents({french});
+
+	EXPECT_EQ("french", manager.findCulture(*french, "catholic", {}, "FRA"));
+	EXPECT_FALSE(manager.findCulture(*walloon, "catholic", {}, "FRA"));
+	EXPECT_TRUE(manager.getNewCultures().empty());
+
+	EXPECT_EQ("ck3_walloon", manager.matchCulture(*walloon, "catholic", {}, "FRA"));
+	EXPECT_EQ("ck3_walloon", manager.findCulture(*walloon, "catholic", {}, "FRA"));
+	EXPECT_EQ(1, manager.getNewCultures().size());
+}
+
+TEST(EU5World_CultureManagerTests, findingAFaithMakesNothingNew)
+{
+	auto manager = prepareManager();
+	loadReligions(manager);
+	std::stringstream catholicInput("tag=\"catholic\"");
+	const auto catholic = std::make_shared<CK3::Faith>(catholicInput, 10, commonItems::Color::Factory());
+	std::stringstream hereticInput("tag=\"iconoclast\" name=\"Iconoclasm\"");
+	const auto heretic = std::make_shared<CK3::Faith>(hereticInput, 20, commonItems::Color::Factory());
+	std::stringstream christianityInput("tag=\"christianity_religion\" family=rf_abrahamic");
+	const auto christianity = std::make_shared<CK3::Religion>(christianityInput, 8);
+	christianity->setFaiths({{10, catholic}, {20, heretic}});
+	heretic->setReligion(christianity);
+
+	EXPECT_EQ("catholic", manager.findReligion(*catholic));
+	EXPECT_FALSE(manager.findReligion(*heretic));
+	EXPECT_TRUE(manager.getNewReligions().empty());
+
+	EXPECT_EQ("ck3_iconoclast", manager.matchReligion(*heretic));
+	EXPECT_EQ("ck3_iconoclast", manager.findReligion(*heretic));
+}

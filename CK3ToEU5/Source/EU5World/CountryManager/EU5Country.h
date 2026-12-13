@@ -22,6 +22,14 @@ class Title;
 
 namespace EU5
 {
+struct RulerTerm
+{
+	std::string character; // character key from our 05_characters
+	date startDate;
+	date endDate; // when the next one took over, or the title was destroyed
+	std::optional<int> regnalNumber;
+};
+
 struct CountryDetails
 {
 	std::optional<commonItems::Color> color;
@@ -41,6 +49,7 @@ struct CountryDetails
 	std::optional<date> reignStart;				// when the ruler took the throne: ruler_term
 	std::optional<int> regnalNumber;				// Erik XI is the eleventh Erik to hold the title
 	std::map<std::string, int> regnalNumbers; // first name key -> the highest number its holders reached
+	std::vector<RulerTerm> pastRulerTerms;		// those before the ruler, oldest first
 	std::string heir;
 	std::string consort;
 	std::set<std::string> acceptedCultures;

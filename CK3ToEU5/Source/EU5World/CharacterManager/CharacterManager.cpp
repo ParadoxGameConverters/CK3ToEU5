@@ -126,29 +126,67 @@ void EU5::CharacterManager::importFamilies(const std::map<std::string, std::shar
 	Log(LogLevel::Info) << "<> " << characters.size() - before << " parents and children of rulers come along.";
 }
 
-void EU5::CharacterManager::importRegnalNumbers(const std::map<std::string, std::shared_ptr<Country>>& countries, const EU5LocalizationLoader& eu5Localizations)
+void EU5::CharacterManager::importRulerHistory(const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 CultureManager& cultureManager,
+	 const mappers::TraitMapper& traitMapper,
+	 const RegionManager& regionManager,
+	 const EU5LocalizationLoader& eu5Localizations,
+	 const date& conversionDate,
+	 const date& startDate)
 {
-	auto counter = 0;
+	const auto yearShift = CharacterManager::yearShift(conversionDate, startDate);
+	const auto before = characters.size();
+	auto numberedCounter = 0;
+	auto termCounter = 0;
 	for (const auto& country: countries | std::views::values)
 	{
 		const auto& title = country->getSourceTitle();
 		if (!title || !title->getHolder() || title->getHolder()->isDead())
 			continue;
 		auto& details = country->getDetails();
-		if (!usesRegnalNumbers(details.governmentType))
-			continue;
+		const auto& reigns = getReigns(*title);
 
-		std::vector<std::pair<long long, std::string>> reigns;
-		for (const auto& holder: getReigns(*title) | std::views::values)
+		// Kings and prince-bishops count the earlier holders of their primary title who bore their name.
+		const auto numbered = usesRegnalNumbers(details.governmentType);
+		std::vector<std::pair<long long, std::string>> names;
+		for (const auto& holder: reigns | std::views::values)
 			if (holder)
-				reigns.emplace_back(holder->getID(), getFirstNameKey(*holder, eu5Localizations));
-		const auto& numbers = pickRegnalNumbers(reigns);
-		for (auto reign = 0; reign < static_cast<int>(reigns.size()); ++reign)
-			details.regnalNumbers[reigns[reign].second] = std::max(details.regnalNumbers[reigns[reign].second], numbers[reign]);
-		details.regnalNumber = numbers.back(); // The current holder reigns last.
-		++counter;
+				names.emplace_back(holder->getID(), getFirstNameKey(*holder, eu5Localizations));
+		const auto& numbers = pickRegnalNumbers(names);
+		if (numbered)
+		{
+			for (auto name = 0; name < static_cast<int>(names.size()); ++name)
+				details.regnalNumbers[names[name].second] = std::max(details.regnalNumbers[names[name].second], numbers[name]);
+			details.regnalNumber = numbers.back(); // The current holder reigns last.
+			++numberedCounter;
+		}
+
+		// Everyone before them comes along as a ruler_term of their own, which ends when the next one starts or the title is destroyed.
+		auto named = 0; // reigns with a holder, as numbers counts them
+		for (auto reign = 0; reign + 1 < static_cast<int>(reigns.size()); ++reign)
+		{
+			const auto& holder = reigns[reign].second;
+			if (!holder)
+				continue;
+			const auto number = numbers[named++];
+			const auto termStart = pickReignStart(reigns[reign].first, holder->getBirthDate(), yearShift, startDate);
+			const auto termEnd = std::max(shiftBeforeStart(reigns[reign + 1].first, yearShift, startDate), termStart);
+			// Older than the calendar, or over the day it began, as when two held the title on one day.
+			if (termStart.getYear() < 1 || termEnd == termStart)
+				continue;
+
+			RulerTerm term;
+			term.character = importCharacter(*holder, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate, false);
+			term.startDate = termStart;
+			term.endDate = termEnd;
+			if (numbered)
+				term.regnalNumber = number;
+			details.pastRulerTerms.emplace_back(term);
+			++termCounter;
+		}
 	}
-	Log(LogLevel::Info) << "<> " << counter << " rulers are numbered among those of their name.";
+	Log(LogLevel::Info) << "<> " << numberedCounter << " rulers are numbered among those of their name.";
+	Log(LogLevel::Info) << "<> " << termCounter << " past reigns of " << characters.size() - before << " former rulers come along.";
 }
 
 std::vector<std::pair<date, std::shared_ptr<CK3::Character>>> EU5::CharacterManager::getReigns(const CK3::Title& title)
@@ -221,7 +259,8 @@ std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Char
 	 const RegionManager& regionManager,
 	 const EU5LocalizationLoader& eu5Localizations,
 	 const int yearShift,
-	 const date& startDate)
+	 const date& startDate,
+	 const bool mayCreateCultures)
 {
 	if (const auto& importedItr = importedCharacters.find(ck3Character.getID()); importedItr != importedCharacters.end())
 		return importedItr->second; // One man ruling two realms is one man.
@@ -239,14 +278,18 @@ std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Char
 	details.tag = country.getTag();
 	details.birthLocation = countryDetails.capital; // CK3 keeps no birthplace; EU5 wants one.
 
+	// Former rulers would bring faiths and cultures along that nobody living has. They take the country's instead.
 	if (const auto& rite = ck3Character.getRite(); rite && rite->getFaith())
-		details.religion = cultureManager.matchReligion(*rite->getFaith()).value_or("");
+		details.religion = (mayCreateCultures ? cultureManager.matchReligion(*rite->getFaith()) : cultureManager.findReligion(*rite->getFaith())).value_or("");
 	if (details.religion.empty())
 		details.religion = countryDetails.religion;
 	if (const auto& culture = ck3Character.getCulture(); culture && !countryDetails.capital.empty())
-		details.culture =
-			 cultureManager.matchCulture(*culture, details.religion, LocationManager::getGeography(countryDetails.capital, regionManager), country.getTag())
-				  .value_or("");
+	{
+		const auto& geography = LocationManager::getGeography(countryDetails.capital, regionManager);
+		details.culture = (mayCreateCultures ? cultureManager.matchCulture(*culture, details.religion, geography, country.getTag())
+														 : cultureManager.findCulture(*culture, details.religion, geography, country.getTag()))
+									 .value_or("");
+	}
 	if (details.culture.empty())
 		details.culture = countryDetails.culture;
 
