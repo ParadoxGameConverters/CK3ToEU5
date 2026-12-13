@@ -261,6 +261,9 @@ void EU5::DiplomacyManager::importCatholicChurch(const std::map<std::string, std
 		church.leader = tag;
 		internationalOrganizations.emplace_back(church);
 		Log(LogLevel::Info) << "<> " << tag << " leads the Catholic Church.";
+		// EU5's pope is PAP: papacy_reform, the_papacy and the Pope's title are for that tag alone.
+		if (tag != "PAP")
+			Log(LogLevel::Warning) << "The pope's realm is " << tag << ", not PAP. EU5 will call its ruler a King-Archbishop, not the Pope.";
 		return;
 	}
 	Log(LogLevel::Info) << "<> No pope sits in CK3's lands. No Church.";
