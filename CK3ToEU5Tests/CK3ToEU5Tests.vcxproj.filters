@@ -118,6 +118,9 @@
     <Filter Include="MapperTests\LocationRankMapperTests">
       <UniqueIdentifier>{fcba2369-21ea-960e-eaa6-7337e590e8ad}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\NicknameMapperTests">
+      <UniqueIdentifier>{8e2b7d41-5a96-4c3f-b0e8-1d7f4a9c2e53}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MapperTests\ProvinceMapperTests">
       <UniqueIdentifier>{bc750260-6349-0470-63de-60a773d27545}</UniqueIdentifier>
     </Filter>
@@ -335,6 +338,9 @@
     </ClCompile>
     <ClCompile Include="MapperTests\LocationRankMapperTests\LocationRankMapperTests.cpp">
       <Filter>MapperTests\LocationRankMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\NicknameMapperTests\NicknameMapperTests.cpp">
+      <Filter>MapperTests\NicknameMapperTests</Filter>
     </ClCompile>
     <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMapperTests.cpp">
       <Filter>MapperTests\ProvinceMapperTests</Filter>

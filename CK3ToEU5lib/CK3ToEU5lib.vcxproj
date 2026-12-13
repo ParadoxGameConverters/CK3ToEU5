@@ -99,6 +99,8 @@
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapping.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapper.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\NicknameMapper\NicknameMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\NicknameMapper\NicknameMapping.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapper.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapping.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.cpp" />
@@ -229,6 +231,8 @@
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapping.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapper.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\NicknameMapper\NicknameMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\NicknameMapper\NicknameMapping.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapper.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapping.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMappingsVersion.h" />

@@ -549,3 +549,46 @@ TEST(EU5World_CharacterManagerTests, aRegnalNameNobodyCanReadLeavesTheRulerTheir
 	EXPECT_EQ(1, papacy.regnalNumber);
 	EXPECT_THAT(papacy.regnalNumbers, testing::ElementsAre(testing::Pair("ck3_name_bob", 1)));
 }
+
+TEST(EU5World_CharacterManagerTests, nicknamesAreEU5sOwnWhereItHasThemAndOursElsewhere)
+{
+	// Five kings: the Great (EU5 knows the key), the Old (EU5 knows it as the_old), the Honest (EU5 doesn't; CK3 says it in two
+	// languages), the Lord of Banamba (built on the fly; only the save's text has it), and one who never earned a nickname.
+	std::stringstream input;
+	input << "1={ first_name=\"Charles\" nickname=nick_the_great }\n";
+	input << "2={ first_name=\"Gorm\" nickname=nick_the_old }\n";
+	input << "3={ first_name=\"Bob\" nickname=nick_the_honest }\n";
+	input << "4={ first_name=\"Kanafa\" nickname=nick_the_lord_of_realm nickname_text=\"the Lord of Banamba\" }\n";
+	input << "5={ first_name=\"Plain\" }\n";
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+	ck3Characters.getCharacter(3)->setNicknames({{"english", "the Honest"}, {"french", "le Franc"}});
+	std::map<std::string, std::shared_ptr<EU5::Country>> countries;
+	for (const auto& [tag, id]: std::vector<std::pair<std::string, long long>>{{"FRA", 1}, {"DAN", 2}, {"ENG", 3}, {"MAL", 4}, {"POR", 5}})
+		countries.emplace(tag, makeRealm(tag, ck3Characters.getCharacter(id)));
+
+	std::stringstream eu5Loc;
+	eu5Loc << "l_english:\n nick_the_great: \"the Great\"\n the_old: \"the Old\"\n";
+	EU5::EU5LocalizationLoader eu5Localizations;
+	eu5Localizations.loadLocalizations(eu5Loc);
+	std::stringstream nicknameRules("link = { eu5 = the_old ck3 = nick_the_old }");
+	mappers::NicknameMapper nicknameMapper;
+	nicknameMapper.loadMappingRules(nicknameRules);
+	EU5::CultureManager cultureManager;
+	const mappers::TraitMapper traitMapper;
+	EU5::CharacterManager characterManager;
+	characterManager.loadMappers(nicknameMapper);
+	characterManager.importRulers(countries, cultureManager, traitMapper, {}, eu5Localizations, date("1326.1.1"), date("1326.1.1"));
+
+	EXPECT_EQ("nick_the_great", findCharacter(characterManager.getCharacters(), "ck3_1")->getDetails().nicknameKey);
+	EXPECT_EQ("the_old", findCharacter(characterManager.getCharacters(), "ck3_2")->getDetails().nicknameKey);
+	EXPECT_EQ("ck3_nick_the_honest", findCharacter(characterManager.getCharacters(), "ck3_3")->getDetails().nicknameKey);
+	EXPECT_EQ("ck3_nickname_4", findCharacter(characterManager.getCharacters(), "ck3_4")->getDetails().nicknameKey);
+	EXPECT_TRUE(findCharacter(characterManager.getCharacters(), "ck3_5")->getDetails().nicknameKey.empty());
+
+	const auto& localizations = characterManager.getLocalizations();
+	EXPECT_THAT(localizations.at("ck3_nick_the_honest"),
+		 testing::UnorderedElementsAre(testing::Pair("english", "the Honest"), testing::Pair("french", "le Franc")));
+	EXPECT_THAT(localizations.at("ck3_nickname_4"), testing::ElementsAre(testing::Pair("english", "the Lord of Banamba")));
+	EXPECT_FALSE(localizations.contains("the_old")); // EU5's own needs nothing from us.
+}

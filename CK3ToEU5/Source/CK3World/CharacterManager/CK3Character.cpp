@@ -24,6 +24,12 @@ void CK3::Character::registerKeys()
 	registerKeyword("first_name", [this](std::istream& theStream) {
 		nameKey = commonItems::getString(theStream);
 	});
+	registerKeyword("nickname", [this](std::istream& theStream) {
+		nicknameKey = commonItems::getString(theStream);
+	});
+	registerKeyword("nickname_text", [this](std::istream& theStream) {
+		nicknameText = commonItems::getString(theStream);
+	});
 	registerKeyword("birth", [this](std::istream& theStream) {
 		birthDate = date(commonItems::getString(theStream));
 	});

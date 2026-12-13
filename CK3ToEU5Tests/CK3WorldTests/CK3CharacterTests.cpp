@@ -259,3 +259,40 @@ TEST(CK3World_CharacterTests, regnalNamesAreLocalizedInEveryLanguage)
 	EXPECT_TRUE(manager.getCharacter(2)->getRegnalNames().empty());
 	EXPECT_TRUE(manager.getCharacter(3)->getRegnalNameKey().empty());
 }
+
+TEST(CK3World_CharacterTests, nicknamesAreLoadedWithTheSavesText)
+{
+	std::stringstream input;
+	input << "1={ first_name=\"Vigraha\" nickname=nick_the_beautiful nickname_text=\"the Beautiful\" }\n";
+	input << "2={ first_name=\"Anna\" }\n";
+	CK3::CharacterManager manager;
+	manager.loadCharacters(input);
+
+	EXPECT_EQ("nick_the_beautiful", manager.getCharacter(1)->getNicknameKey());
+	EXPECT_EQ("the Beautiful", manager.getCharacter(1)->getNicknameText());
+	EXPECT_TRUE(manager.getCharacter(2)->getNicknameKey().empty());
+}
+
+TEST(CK3World_CharacterTests, nicknamesAreLocalizedInEveryLanguageUnlessBuiltOnTheFly)
+{
+	// "the Lord of Banamba" is built by the game from the realm. Its localization is no use to us; the save's text is.
+	std::stringstream input;
+	input << "1={ first_name=\"Bob\" nickname=nick_the_honest }\n";
+	input << "2={ first_name=\"Kanafa\" nickname=nick_the_lord_of_realm nickname_text=\"the Lord of Banamba\" }\n";
+	CK3::CharacterManager manager;
+	manager.loadCharacters(input);
+	std::stringstream englishLoc;
+	englishLoc << "l_english:\n nick_the_honest:0 \"the Honest\"\n";
+	englishLoc << " nick_the_lord_of_realm:0 \"the Lord of [CHARACTER.GetPrimaryTitle.GetBaseNameNoTooltip]\"\n";
+	std::stringstream frenchLoc;
+	frenchLoc << "l_french:\n nick_the_honest:0 \"le Franc\"\n";
+	CK3::LocalizationLoader localizationLoader;
+	localizationLoader.loadLocalizations(englishLoc);
+	localizationLoader.loadLocalizations(frenchLoc);
+	manager.localizeNames(localizationLoader);
+
+	EXPECT_THAT(manager.getCharacter(1)->getNicknames(),
+		 testing::UnorderedElementsAre(testing::Pair("english", "the Honest"), testing::Pair("french", "le Franc")));
+	EXPECT_TRUE(manager.getCharacter(2)->getNicknames().empty());
+	EXPECT_EQ("the Lord of Banamba", manager.getCharacter(2)->getNicknameText());
+}
