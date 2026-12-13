@@ -173,6 +173,7 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 			religionGroups.emplace(religion.key, religion.group);
 		countryManager.applyTemplates(templateMapper, religionGroups, regionManager, defaultMapParser);
 		countryManager.applyLaws(setupTemplateLoader, heirSelectionLoader, religionGroups);
+		countryManager.undoubleDynasticNames(religionGroups);
 	}
 	{
 		std::map<std::string, std::string> vanillaReligions;

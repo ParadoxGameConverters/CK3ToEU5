@@ -261,3 +261,29 @@ TEST(CK3World_TitleManagerTests, clanRealmsGoByTheirClanNotTheirPeople)
 	// Not named after a people: the usual way.
 	EXPECT_EQ("Mongolia", world.titles.getTitle("e_mongolia")->getLocalizedName("english"));
 }
+
+TEST(CK3World_TitleManagerTests, aTitleNamedAfterItsDynastyKeepsItsOwnNameAtHand)
+{
+	const LinkedTitles world("1={ }",
+		 "1={ key=e_maghreb holder=1 title_name_data={ name=\"Maghreb\" adj=\"Maghrebi\" "
+		 "title_history_names={ { date=788.1.1 name=\"e_maghreb\" } { date=1093.4.7 name=\"dynn_Almoravid\" } } } }"
+		 "2={ key=k_custom holder=1 title_name_data={ name=\"Ifriqiya\" title_history_names={ { date=1100.1.1 name=\"dynn_Zirid\" } } } }"
+		 "3={ key=k_france holder=1 }");
+	std::stringstream englishInput;
+	englishInput << "l_english:\n dynn_Almoravid:0 \"Almoravid\"\n dynn_Zirid:0 \"Zirid\"\n e_maghreb:0 \"Maghreb\"\n k_france:0 \"France\"\n";
+	std::stringstream frenchInput;
+	frenchInput << "l_french:\n dynn_Almoravid:0 \"Almoravide\"\n e_maghreb:0 \"Maghreb-fr\"\n e_maghreb_adj:0 \"maghrébin\"\n";
+	CK3::LocalizationLoader loc;
+	loc.loadLocalizations(englishInput);
+	loc.loadLocalizations(frenchInput);
+	world.titles.localizeTitles(loc);
+
+	const auto& maghreb = world.titles.getTitle("e_maghreb");
+	EXPECT_EQ("Almoravid", maghreb->getLocalizedName("english")); // what CK3 calls it now
+	EXPECT_THAT(maghreb->getLocalizedOwnNames(), testing::UnorderedElementsAre(testing::Pair("english", "Maghreb"), testing::Pair("french", "Maghreb-fr")));
+	EXPECT_THAT(maghreb->getLocalizedOwnAdjectives(), testing::UnorderedElementsAre(testing::Pair("english", "Maghreb"), testing::Pair("french", "maghrébin")));
+	// No localization of its own: the save's name.
+	EXPECT_THAT(world.titles.getTitle("k_custom")->getLocalizedOwnNames(), testing::ElementsAre(testing::Pair("english", "Ifriqiya")));
+	// Not named after a dynasty: nothing else to call it.
+	EXPECT_TRUE(world.titles.getTitle("k_france")->getLocalizedOwnNames().empty());
+}

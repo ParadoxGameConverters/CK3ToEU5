@@ -58,6 +58,10 @@ class CountryManager
 	// After convertCountries: a country of a faith with schools - Sunni, Shia, Hindu - follows one, as vanilla's do. Before CK3
 	// cuts into vanilla's countries. religions: tag -> the faith vanilla's country definitions give it.
 	void assignReligiousSchools(const std::map<std::string, VanillaCountry>& vanillaCountries, const std::map<std::string, std::string>& religions);
+	// After convertCountries: a Muslim realm CK3 named after its dynasty goes by its title's own name. EU5 puts the ruler's dynasty before a
+	// Muslim country's name (country_name_construction_sultanate), and Almoravid Sultanate of Almoravid says it twice. Elsewhere the
+	// dynasty is the name. religionGroups: EU5 religion -> its group, ours included.
+	void undoubleDynasticNames(const std::map<std::string, std::string>& religionGroups);
 	void convertCountries(const LocationManager& locationManager,
 		 const mappers::CountryRankMapper& countryRankMapper,
 		 const mappers::GovernmentMapper& governmentMapper,
@@ -78,6 +82,9 @@ class CountryManager
 	// CK3's gold, scaled to EU5's: vanilla sets a treasury only for the notably rich or indebted (Venice 500, Mali 2500, Denmark -500)
 	// and leaves the rest to EU5. So do we.
 	[[nodiscard]] static std::optional<int> pickStartingGold(double ck3Gold);
+	// language -> name, and language -> adjective, for a country of this title and religion group. See undoubleDynasticNames.
+	[[nodiscard]] static std::pair<std::map<std::string, std::string>, std::map<std::string, std::string>> pickNames(const CK3::Title& title,
+		 const std::string& religionGroup);
 	// Crown authority (or tribal authority) moves the template's value: limited authority is what the templates already describe,
 	// each step up is 20 points more centralized, each down 20 more decentralized. No authority law, no opinion.
 	[[nodiscard]] static std::optional<int> pickCentralization(const std::set<std::string>& ck3Laws, const std::optional<int>& templateCentralization);

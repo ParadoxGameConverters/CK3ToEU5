@@ -269,6 +269,35 @@ std::optional<std::string> EU5::CountryManager::pickReligiousSchool(const std::s
 	})->first;
 }
 
+std::pair<std::map<std::string, std::string>, std::map<std::string, std::string>> EU5::CountryManager::pickNames(const CK3::Title& title,
+	 const std::string& religionGroup)
+{
+	if (religionGroup == "muslim" && !title.getLocalizedOwnNames().empty())
+		return {title.getLocalizedOwnNames(), title.getLocalizedOwnAdjectives()};
+	return {title.getLocalizedNames(), title.getLocalizedAdjectives()};
+}
+
+void EU5::CountryManager::undoubleDynasticNames(const std::map<std::string, std::string>& religionGroups)
+{
+	auto counter = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		const auto& title = country->getSourceTitle();
+		if (!title || title->getLocalizedOwnNames().empty())
+			continue;
+		auto& details = country->getDetails();
+		const auto& groupItr = religionGroups.find(details.religion);
+		const auto& [names, adjectives] = pickNames(*title, groupItr != religionGroups.end() ? groupItr->second : "");
+		if (names == title->getLocalizedNames())
+			continue;
+		details.names = names;
+		details.adjectives = adjectives;
+		Log(LogLevel::Debug) << country->getTag() << " (" << title->getName() << ") goes by its own name, EU5 names its dynasty already.";
+		++counter;
+	}
+	Log(LogLevel::Info) << "<> " << counter << " Muslim realms named after their dynasties go by their titles' own names.";
+}
+
 EU5::Localizations EU5::CountryManager::getLocalizations() const
 {
 	Localizations localizations;
