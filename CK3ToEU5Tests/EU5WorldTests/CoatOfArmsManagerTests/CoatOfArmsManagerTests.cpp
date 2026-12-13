@@ -1,5 +1,7 @@
 #include "CoatOfArmsManager/CK3CoatOfArms.h"
 #include "CoatOfArmsManager/CoatOfArmsManager.h"
+#include "CountryManager/EU5Country.h"
+#include "TitleManager/Title.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 
@@ -9,6 +11,16 @@ std::shared_ptr<CK3::CoatOfArms> makeCoat(const std::string& definition, const l
 {
 	std::stringstream input(definition);
 	return std::make_shared<CK3::CoatOfArms>(input, id, commonItems::Color::Factory());
+}
+
+std::shared_ptr<EU5::Country> makeRealmWithCoat(const std::string& tag, const std::string& title, const std::string& coat)
+{
+	std::stringstream titleInput("key=" + title);
+	const auto ck3Title = std::make_shared<CK3::Title>(titleInput, 1, commonItems::Color::Factory());
+	ck3Title->setCoat(makeCoat(coat, 1));
+	auto country = std::make_shared<EU5::Country>(tag);
+	country->setSourceTitle(ck3Title);
+	return country;
 }
 } // namespace
 
@@ -71,4 +83,48 @@ TEST(EU5World_CoatOfArmsManagerTests, squareCK3TexturesAreNarrowedToTheFlag)
 	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { scale = { 0.666667 1 } }\n"));
 	// EU5's own textures are drawn for the flag already.
 	EXPECT_THAT(body, testing::HasSubstr("scale = { 0.6 0.6 } }\n"));
+}
+
+TEST(EU5World_CoatOfArmsManagerTests, coatKeysAreTheTopLevelNamesWithoutScriptedVariables)
+{
+	std::stringstream input;
+	input << "@half = @[1/2]\n";
+	input << "  @canton = @[ ( 333 / coa_width ) + 0.001 ]\n";
+	input << "BAV = { pattern = \"pattern_solid.dds\" colored_emblem = { texture = \"ce_lozengy_bend.dds\" instance = { scale = { @half 1 } } } }\n";
+	input << "BAV_emperor = { pattern = \"pattern_solid.dds\" }\n";
+	input << "REPLACE_OR_CREATE:SWE = { pattern = \"pattern_solid.dds\" }\n";
+
+	EXPECT_THAT(EU5::CoatOfArmsManager::readCoatKeys(input), testing::UnorderedElementsAre("BAV", "BAV_emperor", "SWE"));
+}
+
+TEST(EU5World_CoatOfArmsManagerTests, vanillaCoatKeysComeFromCoatsAndFlagDefinitions)
+{
+	const auto eu5FS = commonItems::ModFilesystem("TestFiles/eu5installation/game", {});
+
+	const auto& keys = EU5::CoatOfArmsManager::getVanillaCoatKeys(eu5FS);
+
+	EXPECT_TRUE(keys.contains("BJA"));			  // a coat and a flag definition list
+	EXPECT_TRUE(keys.contains("BJA_republic")); // a coat only
+	EXPECT_TRUE(keys.contains("DEFAULT"));		  // a flag definition list only
+	EXPECT_FALSE(keys.contains("Z00"));
+	EXPECT_FALSE(keys.contains("@half"));
+}
+
+TEST(EU5World_CoatOfArmsManagerTests, countriesWithAVanillaFlagKeepItOthersTakeTheirCK3Coat)
+{
+	// k_bjarmaland became BJA, which EU5 has a flag for: whatever CK3 (or a heraldry mod) drew stays home. k_permia became a new tag,
+	// EU5 has nothing for it, so its CK3 coat comes along.
+	const auto eu5FS = commonItems::ModFilesystem("TestFiles/eu5installation/game", {});
+	const auto ck3FS = commonItems::ModFilesystem("TestFiles/ck3installation/game", {});
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{
+		 {"BJA", makeRealmWithCoat("BJA", "k_bjarmaland", "pattern=\"pattern_solid.dds\" colored_emblem={ texture=\"ce_lion.dds\" }")},
+		 {"Z00", makeRealmWithCoat("Z00", "k_permia", "pattern=\"pattern_solid.dds\" colored_emblem={ texture=\"ce_lion.dds\" }")}};
+
+	EU5::CoatOfArmsManager coatOfArmsManager;
+	coatOfArmsManager.importCoats(countries, ck3FS, eu5FS);
+
+	EXPECT_FALSE(countries.at("BJA")->getDetails().coatOfArms);
+	ASSERT_TRUE(countries.at("Z00")->getDetails().coatOfArms);
+	EXPECT_THAT(*countries.at("Z00")->getDetails().coatOfArms, testing::HasSubstr("texture = \"ce_lion.dds\""));
+	EXPECT_TRUE(coatOfArmsManager.getTexturesToCopy().empty()); // EU5 has both textures.
 }

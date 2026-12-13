@@ -20,7 +20,7 @@ void OUT::exportCoatsOfArms(const std::filesystem::path& outputName,
 	 const std::map<std::string, std::shared_ptr<EU5::Country>>& countries,
 	 const std::map<std::filesystem::path, std::filesystem::path>& texturesToCopy)
 {
-	// zz_: loaded after vanilla's, so that our SWE's coat is the one that stays.
+	// Only countries EU5 has no flag for get a coat here (see CoatOfArmsManager); zz_ keeps it loading after vanilla all the same.
 	auto output = openOutputFile(outputName, "main_menu/common/coat_of_arms/coat_of_arms/zz_ck3toeu5_coats_of_arms.txt");
 	outCoatsOfArms(output, countries);
 	output.close();

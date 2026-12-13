@@ -7,7 +7,10 @@
 #include <set>
 #include <string>
 
-/* CK3's coats of arms come along as they are: EU5 draws coats the same way, from the same kind of definition. We only write them
+/* A CK3 realm that became one of EU5's own countries keeps EU5's flag: a coat named after its tag, or a flag definition list of that
+ * name. Every other country's CK3 coat comes along.
+ *
+ * CK3's coats of arms come along as they are: EU5 draws coats the same way, from the same kind of definition. We only write them
  * out in full (a coat built on its title's parent coat takes what it doesn't say itself from there), and bring along the CK3
  * textures they use that EU5 doesn't have.
  *
@@ -39,6 +42,9 @@ class CoatOfArmsManager
 	[[nodiscard]] static std::string writeCoat(const CK3::CoatOfArms& coat, const std::string& indent, const std::set<std::string>& squareTextures = {});
 	// Every texture the coat draws with, as gfx/coat_of_arms/<folder>/<texture>.
 	[[nodiscard]] static std::set<std::string> getTextures(const CK3::CoatOfArms& coat);
+	// The names of EU5's coats of arms and flag definition lists. A country whose tag is among them has a flag of EU5's own.
+	[[nodiscard]] static std::set<std::string> getVanillaCoatKeys(const commonItems::ModFilesystem& eu5FS);
+	[[nodiscard]] static std::set<std::string> readCoatKeys(std::istream& theStream);
 
   private:
 	std::map<std::filesystem::path, std::filesystem::path> texturesToCopy;
