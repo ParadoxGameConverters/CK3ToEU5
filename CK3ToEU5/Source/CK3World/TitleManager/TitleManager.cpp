@@ -384,6 +384,24 @@ void CK3::TitleManager::linkCountyDetails(const CountyManager& countyManager) co
 	Log(LogLevel::Info) << "<> " << counter << " counties got their details.";
 }
 
+namespace
+{
+std::map<std::string, std::string> localizeAdjectives(const CK3::LocalizationLoader& localizationLoader,
+	 const std::string& nameKey,
+	 const std::string& savedAdjective,
+	 const std::map<std::string, std::string>& names)
+{
+	auto adjectives = localizationLoader.getLocalizedNames(nameKey + "_adj").value_or(std::map<std::string, std::string>{});
+	if (adjectives.empty() && !savedAdjective.empty())
+		adjectives.emplace("english", savedAdjective);
+	// CK3 calls a title with no adjective in some language by its name there. Russian alone has e_kambuja_adj, and a
+	// Cyrillic "Kambujask Empire" is no English.
+	for (const auto& [language, name]: names)
+		adjectives.emplace(language, name);
+	return adjectives;
+}
+} // namespace
+
 void CK3::TitleManager::localizeTitles(const LocalizationLoader& localizationLoader) const
 {
 	// The name to look up is the newest one from title history if the title was renamed (that may be a key too), the title key otherwise.
@@ -408,14 +426,16 @@ void CK3::TitleManager::localizeTitles(const LocalizationLoader& localizationLoa
 		if (const auto& names = localizationLoader.getLocalizedNames(nameKey); names)
 		{
 			title->setLocalizedNames(*names);
-			auto adjectives = localizationLoader.getLocalizedNames(nameKey + "_adj").value_or(std::map<std::string, std::string>{});
-			if (adjectives.empty() && !title->getAdjective().empty())
-				adjectives.emplace("english", title->getAdjective());
-			// CK3 calls a title with no adjective in some language by its name there. Russian alone has e_kambuja_adj, and a
-			// Cyrillic "Kambujask Empire" is no English.
-			for (const auto& [language, name]: *names)
-				adjectives.emplace(language, name);
-			title->setLocalizedAdjectives(adjectives);
+			title->setLocalizedAdjectives(localizeAdjectives(localizationLoader, nameKey, title->getAdjective(), *names));
+			// Named after its dynasty, Almoravid. EU5 names a Muslim ruler's dynasty itself, so the title's own name stays at hand.
+			if (nameKey.starts_with("dynn_"))
+			{
+				if (const auto& ownNames = localizationLoader.getLocalizedNames(titleName); ownNames)
+					title->setLocalizedOwnNames(*ownNames);
+				else if (!title->getDisplayName().empty())
+					title->setLocalizedOwnNames({{"english", title->getDisplayName()}});
+				title->setLocalizedOwnAdjectives(localizeAdjectives(localizationLoader, titleName, title->getAdjective(), title->getLocalizedOwnNames()));
+			}
 			++counter;
 			continue;
 		}

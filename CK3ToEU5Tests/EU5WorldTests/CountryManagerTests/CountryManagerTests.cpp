@@ -205,3 +205,30 @@ TEST(EU5World_CountryManagerTests, theHeirReligionLawFitsTheHeirSelection)
 	// No heir selection of ours, the template's own goes with its own law.
 	EXPECT_FALSE(EU5::CountryManager::pickHeirReligionLaw("", heirSelectionLoader, "heir_special_succession"));
 }
+
+TEST(EU5World_CountryManagerTests, aMuslimRealmNamedAfterItsDynastyGoesByItsOwnName)
+{
+	// EU5 calls it Almoravid Sultanate of Maghreb itself; with CK3's name it'd be Almoravid Sultanate of Almoravid.
+	CK3::Title maghreb;
+	maghreb.setLocalizedNames({{"english", "Almoravid"}});
+	maghreb.setLocalizedAdjectives({{"english", "Almoravid"}});
+	maghreb.setLocalizedOwnNames({{"english", "Maghreb"}});
+	maghreb.setLocalizedOwnAdjectives({{"english", "Maghrebi"}});
+
+	const auto& [muslimNames, muslimAdjectives] = EU5::CountryManager::pickNames(maghreb, "muslim");
+	EXPECT_THAT(muslimNames, testing::ElementsAre(testing::Pair("english", "Maghreb")));
+	EXPECT_THAT(muslimAdjectives, testing::ElementsAre(testing::Pair("english", "Maghrebi")));
+
+	// Nobody else hears of the dynasty, so it stays in the name.
+	const auto& [christianNames, christianAdjectives] = EU5::CountryManager::pickNames(maghreb, "christian");
+	EXPECT_THAT(christianNames, testing::ElementsAre(testing::Pair("english", "Almoravid")));
+	EXPECT_THAT(christianAdjectives, testing::ElementsAre(testing::Pair("english", "Almoravid")));
+}
+
+TEST(EU5World_CountryManagerTests, aMuslimRealmNotNamedAfterADynastyKeepsItsName)
+{
+	CK3::Title granada;
+	granada.setLocalizedNames({{"english", "Granada"}});
+
+	EXPECT_THAT(EU5::CountryManager::pickNames(granada, "muslim").first, testing::ElementsAre(testing::Pair("english", "Granada")));
+}

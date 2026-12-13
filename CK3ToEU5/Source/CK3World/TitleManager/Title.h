@@ -117,6 +117,9 @@ class Title: commonItems::parser
 	[[nodiscard]] const auto& getHoldingTitle() const { return holdingTitle; } // counties only: the independent title they end up in.
 	[[nodiscard]] const auto& getLocalizedNames() const { return localizedNames; }
 	[[nodiscard]] const auto& getLocalizedAdjectives() const { return localizedAdjectives; }
+	// A title named after its dynasty: what it is called otherwise. Empty for all the rest.
+	[[nodiscard]] const auto& getLocalizedOwnNames() const { return localizedOwnNames; }
+	[[nodiscard]] const auto& getLocalizedOwnAdjectives() const { return localizedOwnAdjectives; }
 	[[nodiscard]] auto isHREEmperor() const { return HREEmperor; }
 	[[nodiscard]] auto isInHRE() const { return inHRE; }
 	[[nodiscard]] auto isThePope() const { return thePope; }
@@ -141,6 +144,8 @@ class Title: commonItems::parser
 	void setCountyDetail(const std::shared_ptr<CountyDetail>& theDetail) { countyDetail = theDetail; }
 	void setLocalizedNames(const std::map<std::string, std::string>& theNames) { localizedNames = theNames; }
 	void setLocalizedAdjectives(const std::map<std::string, std::string>& theAdjectives) { localizedAdjectives = theAdjectives; }
+	void setLocalizedOwnNames(const std::map<std::string, std::string>& theNames) { localizedOwnNames = theNames; }
+	void setLocalizedOwnAdjectives(const std::map<std::string, std::string>& theAdjectives) { localizedOwnAdjectives = theAdjectives; }
 	void resetDFLiege();
 	void resetDJLiege();
 	void resetHolder();
@@ -225,6 +230,8 @@ class Title: commonItems::parser
 	std::shared_ptr<CountyDetail> countyDetail;
 	std::map<std::string, std::string> localizedNames;
 	std::map<std::string, std::string> localizedAdjectives;
+	std::map<std::string, std::string> localizedOwnNames;
+	std::map<std::string, std::string> localizedOwnAdjectives;
 
 	std::map<std::string, std::shared_ptr<Title>> ownedDFCounties; // every county owns itself; independents own everything under them.
 	std::map<std::string, std::shared_ptr<Title>> ownedDJCounties;
