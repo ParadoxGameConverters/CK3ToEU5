@@ -58,7 +58,19 @@ void outConvertedCountry(std::ostream& output, const EU5::Country& country)
 	if (!details.ruler.empty())
 		output << "\t\t\t\truler = " << details.ruler << "\n";
 	if (!details.ruler.empty() && details.reignStart)
-		output << "\t\t\t\truler_term = { character = " << details.ruler << " start_date = " << *details.reignStart << " }\n";
+	{
+		output << "\t\t\t\truler_term = { character = " << details.ruler << " start_date = " << *details.reignStart;
+		if (details.regnalNumber)
+			output << " regnal_number = " << *details.regnalNumber;
+		output << " }\n";
+	}
+	if (!details.regnalNumbers.empty())
+	{
+		output << "\t\t\t\tregnal_numbers = {\n";
+		for (const auto& [name, number]: details.regnalNumbers)
+			output << "\t\t\t\t\t" << name << " = " << number << "\n";
+		output << "\t\t\t\t}\n";
+	}
 	if (!details.heir.empty())
 		output << "\t\t\t\their = " << details.heir << "\n";
 	if (!details.consort.empty())

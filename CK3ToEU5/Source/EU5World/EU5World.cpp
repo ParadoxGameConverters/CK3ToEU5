@@ -190,6 +190,7 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 		Log(LogLevel::Info) << "<> Development stays as EU5 has it, per configuration.";
 	characterManager
 		 .importRulers(countryManager.getCountries(), cultureManager, traitMapper, regionManager, localizationLoader, sourceWorld.getConversionDate(), startDate);
+	characterManager.importRegnalNumbers(countryManager.getCountries(), localizationLoader);
 	characterManager.importFamilies(countryManager.getCountries(),
 		 sourceWorld.getCharacterManager(),
 		 cultureManager,

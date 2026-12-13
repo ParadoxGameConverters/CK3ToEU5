@@ -240,6 +240,7 @@ void CK3::TitleManager::linkCharacters(const CharacterManager& characterManager)
 	auto heirCounter = 0;
 	auto claimantCounter = 0;
 	auto electorCounter = 0;
+	auto historyCounter = 0;
 	for (const auto& [titleName, title]: titles)
 	{
 		if (title->getHolderID())
@@ -291,9 +292,22 @@ void CK3::TitleManager::linkCharacters(const CharacterManager& characterManager)
 				electors.emplace(electorID, elector);
 		electorCounter += static_cast<int>(electors.size());
 		title->setElectors(electors);
+
+		// Those who held it before. Some are pruned from the save, and we know no more of them than that they reigned.
+		std::vector<std::pair<date, std::shared_ptr<Character>>> history;
+		for (const auto& [theDate, holderID]: title->getHolderHistoryIDs())
+		{
+			std::shared_ptr<Character> previousHolder;
+			if (holderID)
+				previousHolder = characterManager.getCharacter(*holderID);
+			if (previousHolder)
+				++historyCounter;
+			history.emplace_back(theDate, previousHolder);
+		}
+		title->setHolderHistory(history);
 	}
 	Log(LogLevel::Info) << "<> " << holderCounter << " holders, " << heirCounter << " heirs, " << claimantCounter << " claimants, " << electorCounter
-							  << " electors linked.";
+							  << " electors, " << historyCounter << " past reigns linked.";
 }
 
 void CK3::TitleManager::linkCoats(const CoatOfArmsManager& coatManager) const

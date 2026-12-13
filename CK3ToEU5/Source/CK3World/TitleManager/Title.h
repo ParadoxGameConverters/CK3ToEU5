@@ -9,7 +9,7 @@
 #include <vector>
 
 /* landed_titles={ landed_titles={ 202={ type=title_type_default_static key=e_hre de_jure_vassals={ 3643 959 } holder=56663 date=1152.2.15
- *                                       heir={ 66088 } claim={ 53762 } history={ 800.12.25=10313 814.1.28={ type=destroyed } }
+ *                                       heir={ 66088 } claim={ 53762 } history={ 800.12.25=10313 814.1.28={ type=destroyed holder=10313 } }
  *                                       capital=869 laws={ ... } succession_election={ electors={ 56663 58045 } } coat_of_arms_id=3
  *                                       title_name_data={ name="Holy Roman Empire" adj="Imperial" title_history_names={ ... } } } } }
  *
@@ -78,7 +78,7 @@ class Title: commonItems::parser
 	[[nodiscard]] const auto& getHeirIDs() const { return heirIDs; }
 	[[nodiscard]] const auto& getClaimantIDs() const { return claimantIDs; }
 	[[nodiscard]] const auto& getElectorIDs() const { return electorIDs; }
-	[[nodiscard]] const auto& getPreviousHolderIDs() const { return previousHolderIDs; }
+	[[nodiscard]] const auto& getHolderHistoryIDs() const { return holderHistoryIDs; } // date -> holder, or nothing when the title was destroyed.
 	[[nodiscard]] const auto& getCoatID() const { return coatID; }
 	[[nodiscard]] const auto& getConfederationID() const { return confederationID; }
 	[[nodiscard]] auto isTheocraticLease() const { return theocraticLease; }
@@ -105,6 +105,7 @@ class Title: commonItems::parser
 	[[nodiscard]] const auto& getHeirs() const { return heirs; }
 	[[nodiscard]] const auto& getClaimants() const { return claimants; }
 	[[nodiscard]] const auto& getElectors() const { return electors; }
+	[[nodiscard]] const auto& getHolderHistory() const { return holderHistory; } // nullptr when destroyed, or the holder is gone from the save.
 	[[nodiscard]] const auto& getCoat() const { return coat; }
 	[[nodiscard]] const auto& getLandedTitle() const { return landedTitle; }	// the clay.
 	[[nodiscard]] const auto& getProvince() const { return province; }			// baronies only.
@@ -133,6 +134,7 @@ class Title: commonItems::parser
 	void setHeirs(const std::vector<std::shared_ptr<Character>>& theHeirs) { heirs = theHeirs; }
 	void setClaimants(const std::map<long long, std::shared_ptr<Character>>& theClaimants) { claimants = theClaimants; }
 	void setElectors(const std::map<long long, std::shared_ptr<Character>>& theElectors) { electors = theElectors; }
+	void setHolderHistory(const std::vector<std::pair<date, std::shared_ptr<Character>>>& theHistory) { holderHistory = theHistory; }
 	void setCoat(const std::shared_ptr<CoatOfArms>& theCoat) { coat = theCoat; }
 	void setLandedTitle(const std::shared_ptr<LandedTitle>& theClay) { landedTitle = theClay; }
 	void setProvince(const std::shared_ptr<Province>& theProvince) { province = theProvince; }
@@ -197,7 +199,7 @@ class Title: commonItems::parser
 	std::vector<long long> heirIDs;
 	std::vector<long long> claimantIDs;
 	std::vector<long long> electorIDs;
-	std::vector<long long> previousHolderIDs;
+	std::vector<std::pair<date, std::optional<long long>>> holderHistoryIDs;
 	std::optional<long long> coatID;
 	std::optional<long long> confederationID;
 	std::optional<commonItems::Color> color;
@@ -216,6 +218,7 @@ class Title: commonItems::parser
 	std::vector<std::shared_ptr<Character>> heirs;
 	std::map<long long, std::shared_ptr<Character>> claimants;
 	std::map<long long, std::shared_ptr<Character>> electors;
+	std::vector<std::pair<date, std::shared_ptr<Character>>> holderHistory;
 	std::shared_ptr<CoatOfArms> coat;
 	std::shared_ptr<LandedTitle> landedTitle;
 	std::shared_ptr<Province> province;

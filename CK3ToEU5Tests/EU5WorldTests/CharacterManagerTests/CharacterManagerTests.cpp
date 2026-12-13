@@ -219,3 +219,105 @@ TEST(EU5World_CharacterManagerTests, nobodyIsBornOrDiesAfterTheGameStarts)
 	EXPECT_EQ(date("1337.3.31"), EU5::CharacterManager::shiftBeforeStart(date("1200.5.1"), 137, date("1337.4.1")));
 	EXPECT_EQ(date("1337.2.1"), EU5::CharacterManager::shiftBeforeStart(date("1400.2.1"), -63, date("1337.4.1"))); // earlier ones move as they are
 }
+
+TEST(EU5World_CharacterManagerTests, regnalNumbersCountEarlierHoldersOfTheName)
+{
+	// Erik, Knut, Erik, Erik again (one man, twice), Sverker, Erik: the last is the third Erik, not the fourth.
+	EXPECT_THAT(EU5::CharacterManager::pickRegnalNumbers(
+						 {{1, "name_eric"}, {2, "name_canute"}, {3, "name_eric"}, {3, "name_eric"}, {4, "name_sverker"}, {5, "name_eric"}}),
+		 testing::ElementsAre(1, 1, 2, 2, 1, 3));
+}
+
+TEST(EU5World_CharacterManagerTests, onlyMonarchiesAndTheocraciesNumberTheirRulers)
+{
+	EXPECT_TRUE(EU5::CharacterManager::usesRegnalNumbers("monarchy"));
+	EXPECT_TRUE(EU5::CharacterManager::usesRegnalNumbers("theocracy"));
+	EXPECT_FALSE(EU5::CharacterManager::usesRegnalNumbers("republic"));
+	EXPECT_FALSE(EU5::CharacterManager::usesRegnalNumbers("tribe"));
+	EXPECT_FALSE(EU5::CharacterManager::usesRegnalNumbers("steppe_horde"));
+}
+
+namespace
+{
+std::shared_ptr<EU5::Country> makeRealmWithHistory(const std::string& tag,
+	 const std::string& governmentType,
+	 const CK3::CharacterManager& ck3Characters,
+	 const std::vector<std::pair<date, long long>>& history,
+	 const long long rulerID)
+{
+	std::stringstream titleInput("key=k_" + tag + " date=1300.1.1");
+	auto title = std::make_shared<CK3::Title>(titleInput, rulerID, commonItems::Color::Factory());
+	std::vector<std::pair<date, std::shared_ptr<CK3::Character>>> linkedHistory;
+	for (const auto& [theDate, holderID]: history)
+		linkedHistory.emplace_back(theDate, ck3Characters.getCharacter(holderID)); // nullptr for the lost and the destroyed
+	title->setHolderHistory(linkedHistory);
+	title->setHolder(ck3Characters.getCharacter(rulerID));
+	auto country = std::make_shared<EU5::Country>(tag);
+	country->setSourceTitle(title);
+	country->getDetails().governmentType = governmentType;
+	return country;
+}
+} // namespace
+
+TEST(EU5World_CharacterManagerTests, kingsAreNumberedByTheirTitlesHistory)
+{
+	// Sweden: Erik, Knut, a king lost to the save, Erik, and now Erik again, the third Erik we know of. Novgorod, a republic,
+	// had two Yaroslavs as well, but republics don't number their posadniks.
+	std::stringstream input;
+	input << "1={ first_name=\"Erik\" dead_data={ date=1200.1.1 } }\n";
+	input << "2={ first_name=\"Knut\" dead_data={ date=1210.1.1 } }\n";
+	input << "3={ first_name=\"Erik\" dead_data={ date=1250.1.1 } }\n";
+	input << "4={ first_name=\"Erik\" }\n";
+	input << "10={ first_name=\"Yaroslav\" dead_data={ date=1250.1.1 } }\n";
+	input << "11={ first_name=\"Yaroslav\" }\n";
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{
+		 {"SWE",
+			  makeRealmWithHistory("SWE",
+					"monarchy",
+					ck3Characters,
+					{{date("1180.1.1"), 1}, {date("1200.1.1"), 2}, {date("1210.1.1"), 99}, {date("1222.1.1"), 3}, {date("1250.1.1"), 4}},
+					4)},
+		 {"NOV", makeRealmWithHistory("NOV", "republic", ck3Characters, {{date("1230.1.1"), 10}, {date("1250.1.1"), 11}}, 11)}};
+
+	std::stringstream eu5Loc;
+	eu5Loc << "l_english:\n name_erik: \"Erik\"\n";
+	EU5::EU5LocalizationLoader eu5Localizations;
+	eu5Localizations.loadLocalizations(eu5Loc);
+	EU5::CultureManager cultureManager;
+	const mappers::TraitMapper traitMapper;
+	EU5::CharacterManager characterManager;
+	characterManager.importRulers(countries, cultureManager, traitMapper, {}, eu5Localizations, date("1326.1.1"), date("1326.1.1"));
+	characterManager.importRegnalNumbers(countries, eu5Localizations);
+
+	const auto& sweden = countries.at("SWE")->getDetails();
+	EXPECT_EQ(3, sweden.regnalNumber);
+	EXPECT_THAT(sweden.regnalNumbers, testing::UnorderedElementsAre(testing::Pair("name_erik", 3), testing::Pair("ck3_name_knut", 1)));
+	const auto& novgorod = countries.at("NOV")->getDetails();
+	EXPECT_FALSE(novgorod.regnalNumber);
+	EXPECT_TRUE(novgorod.regnalNumbers.empty());
+}
+
+TEST(EU5World_CharacterManagerTests, aTitleCreatedAnewEndsWithItsCurrentHolder)
+{
+	// Destroyed under Erik, created again by Knut, who isn't in the history yet; and Erik twice in a row is one reign.
+	std::stringstream input;
+	input << "1={ first_name=\"Erik\" }\n";
+	input << "2={ first_name=\"Knut\" }\n";
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+	std::stringstream titleInput("key=k_sweden date=1311.9.8");
+	CK3::Title title(titleInput, 1, commonItems::Color::Factory());
+	title.setHolderHistory({{date("1280.1.1"), ck3Characters.getCharacter(1)}, {date("1290.1.1"), ck3Characters.getCharacter(1)}, {date("1308.4.21"), nullptr}});
+	title.setHolder(ck3Characters.getCharacter(2));
+
+	const auto& reigns = EU5::CharacterManager::getReigns(title);
+
+	ASSERT_EQ(3, reigns.size());
+	EXPECT_EQ(date("1280.1.1"), reigns[0].first);
+	EXPECT_EQ(1, reigns[0].second->getID());
+	EXPECT_FALSE(reigns[1].second);
+	EXPECT_EQ(date("1311.9.8"), reigns[2].first);
+	EXPECT_EQ(2, reigns[2].second->getID());
+}

@@ -209,3 +209,25 @@ TEST(Output_CountriesTests, noOpinionOnCentralizationOrTreasuryWritesNeither)
 	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr("centralization_vs_decentralization")));
 	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr("currency_data")));
 }
+
+TEST(Output_CountriesTests, theRulersRegnalNumberAndThoseOfTheirPredecessorsAreWritten)
+{
+	EU5::Country country("SWE");
+	country.setLocations({"stockholm"});
+	auto& details = country.getDetails();
+	details.governmentType = "monarchy";
+	details.ruler = "ck3_7";
+	details.reignStart = date("1319.7.8");
+	details.regnalNumber = 4;
+	details.regnalNumbers = {{"name_magnus", 4}, {"name_eric", 11}};
+
+	std::stringstream output;
+	OUT::outCountrySetup(output, country);
+
+	EXPECT_THAT(output.str(),
+		 testing::HasSubstr("\t\t\t\truler_term = { character = ck3_7 start_date = 1319.7.8 regnal_number = 4 }\n"
+								  "\t\t\t\tregnal_numbers = {\n"
+								  "\t\t\t\t\tname_eric = 11\n"
+								  "\t\t\t\t\tname_magnus = 4\n"
+								  "\t\t\t\t}\n"));
+}
