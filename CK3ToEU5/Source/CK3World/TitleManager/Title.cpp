@@ -166,15 +166,16 @@ void CK3::Title::registerNameKeys()
 
 void CK3::Title::parseHistory(std::istream& theStream)
 {
-	// history={ 800.12.25=10313 814.1.28={ type=destroyed } 1137.12.4={ type=conquest holder=51842 } }
+	// history={ 800.12.25=10313 814.1.28={ type=destroyed holder=10313 } 1137.12.4={ type=conquest holder=51842 } }
+	// A destroyed title names its last holder, but nobody holds it from that day on.
 	parser historyParser;
-	historyParser.registerRegex(R"(-?\d+\.\d+\.\d+)", [this](const std::string& unused, std::istream& historyStream) {
+	historyParser.registerRegex(R"(-?\d+\.\d+\.\d+)", [this](const std::string& theDate, std::istream& historyStream) {
 		const commonItems::stringOfItem item(historyStream);
 		if (item.foundScalar())
 		{
 			try
 			{
-				previousHolderIDs.emplace_back(std::stoll(*item.getScalar()));
+				holderHistoryIDs.emplace_back(date(theDate), std::stoll(*item.getScalar()));
 			}
 			catch (const std::exception&)
 			{
@@ -183,13 +184,22 @@ void CK3::Title::parseHistory(std::istream& theStream)
 			return;
 		}
 		std::stringstream itemStream(item.getString());
+		std::optional<long long> holder;
+		auto destroyed = false;
 		parser entryParser;
-		entryParser.registerKeyword("holder", [this](std::istream& entryStream) {
+		entryParser.registerKeyword("holder", [&holder](std::istream& entryStream) {
 			if (const auto theID = commonItems::getLlong(entryStream); theID != noneID)
-				previousHolderIDs.emplace_back(theID);
+				holder = theID;
+		});
+		entryParser.registerKeyword("type", [&destroyed](std::istream& entryStream) {
+			destroyed = commonItems::getString(entryStream) == "destroyed";
 		});
 		entryParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 		entryParser.parseStream(itemStream);
+		if (destroyed)
+			holderHistoryIDs.emplace_back(date(theDate), std::nullopt);
+		else if (holder)
+			holderHistoryIDs.emplace_back(date(theDate), *holder);
 	});
 	historyParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 	historyParser.parseStream(theStream);

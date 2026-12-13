@@ -19,7 +19,7 @@ TEST(CK3World_TitleTests, titleCanBeLoadedFromSave)
 	input << "date=1152.2.15\n";
 	input << "heir={ 66088 59299 }\n";
 	input << "claim={ 53762 56455 }\n";
-	input << "history={ 800.12.25=10313 814.1.28={ type=destroyed } 1137.12.4={ type=election holder=51842 } 1152.2.15=56663 }\n";
+	input << "history={ 800.12.25=10313 814.1.28={ type=destroyed holder=10313 } 1137.12.4={ type=election holder=51842 } 1152.2.15=56663 }\n";
 	input << "capital=869\n";
 	input << "laws={ male_only_law princely_elective_succession_law }\n";
 	input << "succession_election={ electors={ 56663 58045 61546 } candidates={ 55603 } nominations={ { elector=56663 candidate=66088 } } }\n";
@@ -38,7 +38,11 @@ TEST(CK3World_TitleTests, titleCanBeLoadedFromSave)
 	EXPECT_EQ(date(1152, 2, 15), title.getCreationDate());
 	EXPECT_THAT(title.getHeirIDs(), testing::ElementsAre(66088, 59299));
 	EXPECT_THAT(title.getClaimantIDs(), testing::ElementsAre(53762, 56455));
-	EXPECT_THAT(title.getPreviousHolderIDs(), testing::ElementsAre(10313, 51842, 56663));
+	EXPECT_THAT(title.getHolderHistoryIDs(),
+		 testing::ElementsAre(testing::Pair(date(800, 12, 25), 10313),
+			  testing::Pair(date(814, 1, 28), std::nullopt), // destroyed
+			  testing::Pair(date(1137, 12, 4), 51842),
+			  testing::Pair(date(1152, 2, 15), 56663)));
 	EXPECT_EQ(869, title.getCapitalID());
 	EXPECT_TRUE(title.getLaws().contains("princely_elective_succession_law"));
 	EXPECT_THAT(title.getElectorIDs(), testing::ElementsAre(56663, 58045, 61546));

@@ -55,6 +55,22 @@ TEST(CK3World_TitleManagerTests, liegesAndVassalsAreLinkedBothWays)
 	EXPECT_EQ(2, county->getHolder()->getID());
 }
 
+TEST(CK3World_TitleManagerTests, pastHoldersAreLinkedAndTheMissingKeepTheirPlace)
+{
+	// Sancho reigned, then someone pruned from the save, then the title was destroyed, then Alfonso took it up.
+	const LinkedTitles world("1={ first_name=\"Sancho\" dead_data={ date=1295.4.25 } } 2={ first_name=\"Alfonso\" }",
+		 "1={ key=k_castile holder=2 history={ 1284.4.4=1 1295.4.25=77 1300.1.1={ type=destroyed holder=77 } 1312.9.7={ type=created holder=2 } } }");
+	const auto& history = world.titles.getTitle("k_castile")->getHolderHistory();
+
+	ASSERT_EQ(4, history.size());
+	EXPECT_EQ(date(1284, 4, 4), history[0].first);
+	EXPECT_EQ(1, history[0].second->getID());
+	EXPECT_FALSE(history[1].second); // pruned
+	EXPECT_FALSE(history[2].second); // destroyed
+	EXPECT_EQ(date(1312, 9, 7), history[3].first);
+	EXPECT_EQ(2, history[3].second->getID());
+}
+
 TEST(CK3World_TitleManagerTests, danglingLiegesAreFixedNotFatal)
 {
 	const LinkedTitles world("1={ } 2={ }",

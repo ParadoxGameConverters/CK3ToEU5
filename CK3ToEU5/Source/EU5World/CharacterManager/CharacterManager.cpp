@@ -126,6 +126,71 @@ void EU5::CharacterManager::importFamilies(const std::map<std::string, std::shar
 	Log(LogLevel::Info) << "<> " << characters.size() - before << " parents and children of rulers come along.";
 }
 
+void EU5::CharacterManager::importRegnalNumbers(const std::map<std::string, std::shared_ptr<Country>>& countries, const EU5LocalizationLoader& eu5Localizations)
+{
+	auto counter = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		const auto& title = country->getSourceTitle();
+		if (!title || !title->getHolder() || title->getHolder()->isDead())
+			continue;
+		auto& details = country->getDetails();
+		if (!usesRegnalNumbers(details.governmentType))
+			continue;
+
+		std::vector<std::pair<long long, std::string>> reigns;
+		for (const auto& holder: getReigns(*title) | std::views::values)
+			if (holder)
+				reigns.emplace_back(holder->getID(), getFirstNameKey(*holder, eu5Localizations));
+		const auto& numbers = pickRegnalNumbers(reigns);
+		for (auto reign = 0; reign < static_cast<int>(reigns.size()); ++reign)
+			details.regnalNumbers[reigns[reign].second] = std::max(details.regnalNumbers[reigns[reign].second], numbers[reign]);
+		details.regnalNumber = numbers.back(); // The current holder reigns last.
+		++counter;
+	}
+	Log(LogLevel::Info) << "<> " << counter << " rulers are numbered among those of their name.";
+}
+
+std::vector<std::pair<date, std::shared_ptr<CK3::Character>>> EU5::CharacterManager::getReigns(const CK3::Title& title)
+{
+	std::vector<std::pair<date, std::shared_ptr<CK3::Character>>> reigns;
+	for (const auto& [theDate, holder]: title.getHolderHistory())
+	{
+		// Erik after Erik, with nobody between, is still one reign.
+		if (holder && !reigns.empty() && reigns.back().second && reigns.back().second->getID() == holder->getID())
+			continue;
+		reigns.emplace_back(theDate, holder);
+	}
+	// The history usually ends with the current holder, but not when it was destroyed and created anew since.
+	if (const auto& holder = title.getHolder(); holder && (reigns.empty() || !reigns.back().second || reigns.back().second->getID() != holder->getID()))
+		reigns.emplace_back(title.getCreationDate(), holder);
+	return reigns;
+}
+
+std::vector<int> EU5::CharacterManager::pickRegnalNumbers(const std::vector<std::pair<long long, std::string>>& reigns)
+{
+	std::vector<int> numbers;
+	std::map<std::string, int> holdersOfName;
+	std::map<long long, int> numbered;
+	for (const auto& [holderID, name]: reigns)
+	{
+		if (const auto& numberedItr = numbered.find(holderID); numberedItr != numbered.end())
+		{
+			numbers.emplace_back(numberedItr->second);
+			continue;
+		}
+		const auto number = ++holdersOfName[name];
+		numbered.emplace(holderID, number);
+		numbers.emplace_back(number);
+	}
+	return numbers;
+}
+
+bool EU5::CharacterManager::usesRegnalNumbers(const std::string& governmentType)
+{
+	return governmentType == "monarchy" || governmentType == "theocracy";
+}
+
 std::vector<std::shared_ptr<EU5::Character>> EU5::CharacterManager::orderParentsFirst(const std::vector<std::shared_ptr<Character>>& characters)
 {
 	std::map<std::string, std::shared_ptr<Character>> byKey;

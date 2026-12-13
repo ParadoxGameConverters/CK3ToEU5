@@ -25,6 +25,7 @@ namespace CK3
 class Character;
 class CharacterManager;
 class House;
+class Title;
 } // namespace CK3
 
 namespace EU5
@@ -52,6 +53,9 @@ class CharacterManager
 		 const date& conversionDate,
 		 const date& startDate);
 
+	// After importRulers. Kings and prince-bishops count the earlier holders of their primary title who bore their name.
+	void importRegnalNumbers(const std::map<std::string, std::shared_ptr<Country>>& countries, const EU5LocalizationLoader& eu5Localizations);
+
 	[[nodiscard]] const auto& getCharacters() const { return characters; }
 	[[nodiscard]] const auto& getDynasties() const { return dynasties; }
 	[[nodiscard]] const auto& getLocalizations() const { return localizations; }
@@ -71,6 +75,13 @@ class CharacterManager
 	[[nodiscard]] static int rulerTraitSlots(const date& reignStart, const date& now);
 	// A key safe for a loc file: name_birger. EU5's own key, if EU5 knows the name.
 	[[nodiscard]] static std::string sanitizeKey(const std::string& text);
+	// Reign by reign (holder, first name key), the number each holder reigns under: the third Erik is Erik III. One who reigns
+	// twice keeps their number.
+	[[nodiscard]] static std::vector<int> pickRegnalNumbers(const std::vector<std::pair<long long, std::string>>& reigns);
+	// EU5's government types with use_regnal_number = yes.
+	[[nodiscard]] static bool usesRegnalNumbers(const std::string& governmentType);
+	// The title's holders in order, ending with the current one. nullptr where it lay destroyed or its holder is lost to the save.
+	[[nodiscard]] static std::vector<std::pair<date, std::shared_ptr<CK3::Character>>> getReigns(const CK3::Title& title);
 	// The same characters, each after their father and mother.
 	[[nodiscard]] static std::vector<std::shared_ptr<Character>> orderParentsFirst(const std::vector<std::shared_ptr<Character>>& characters);
 
