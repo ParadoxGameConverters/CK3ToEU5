@@ -29,6 +29,10 @@ void mappers::GovernmentMapping::registerKeys()
 	registerKeyword("heir_selection", [this](std::istream& theStream) {
 		heirSelection = commonItems::getString(theStream);
 	});
+	registerKeyword("laws", [this](std::istream& theStream) {
+		for (const auto& [law, policy]: commonItems::assignments(theStream).getAssignments())
+			laws[law] = policy;
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 

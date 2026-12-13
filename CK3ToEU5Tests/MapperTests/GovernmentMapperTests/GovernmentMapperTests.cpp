@@ -97,3 +97,16 @@ TEST(Mappers_GovernmentMapperTests, BrokenLinksAreSkippedAndFirstMatchWins)
 	EXPECT_EQ(2, mapper.getMappings().size());
 	EXPECT_EQ("monarchy", mapper.getEU5GovernmentType("feudal_government"));
 }
+
+TEST(Mappers_GovernmentMapperTests, ThePopeGetsLawsNobodyElseHas)
+{
+	std::stringstream input;
+	input << "link = { ck3title = k_papal_state eu5 = theocracy reform = papacy_reform laws = { theocratic_leadership = the_papacy } }\n";
+	input << "link = { eu5 = theocracy ck3 = theocracy_government }";
+	mappers::GovernmentMapper mapper;
+	mapper.loadMappingRules(input);
+
+	EXPECT_THAT(mapper.matchGovernment("theocracy_government", "k_papal_state")->getLaws(),
+		 testing::ElementsAre(testing::Pair("theocratic_leadership", "the_papacy")));
+	EXPECT_THAT(mapper.matchGovernment("theocracy_government", "d_rome")->getLaws(), IsEmpty());
+}

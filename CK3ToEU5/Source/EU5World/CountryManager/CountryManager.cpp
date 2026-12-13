@@ -173,6 +173,7 @@ void EU5::CountryManager::convertCountries(const LocationManager& locationManage
 			details.governmentType = government->getEU5GovernmentType();
 			details.reforms.insert(government->getReforms().begin(), government->getReforms().end());
 			details.heirSelection = government->getHeirSelection().value_or("");
+			details.laws.insert(government->getLaws().begin(), government->getLaws().end());
 		}
 		else
 			Log(LogLevel::Warning) << tag << ": no government for " << title->getName() << "'s " << title->getHolderGovernment() << ". EU5 will pick one.";

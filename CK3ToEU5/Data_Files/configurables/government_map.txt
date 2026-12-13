@@ -1,12 +1,13 @@
 # CK3 governments -> EU5 government types, reforms and heir selection.
 #
 # Usage:
-# link = { eu5 = <EU5 government_type> ck3 = <CK3 government> [ck3 = ...] [ck3title = <CK3 title>] [reform = <EU5 government_reform>] [reform = ...] [heir_selection = <EU5 heir_selection>] }
+# link = { eu5 = <EU5 government_type> ck3 = <CK3 government> [ck3 = ...] [ck3title = <CK3 title>] [reform = <EU5 government_reform>] [reform = ...] [heir_selection = <EU5 heir_selection>] [laws = { <EU5 law> = <EU5 policy> ... }] }
 #
 # - eu5: in_game/common/government_types (monarchy, republic, theocracy, steppe_horde, tribe). Single per link.
 # - reform: in_game/common/government_reforms, any number. Most EU5 reforms have potential/allow triggers (culture, religion, region);
 #   the game drops a reform that doesn't fit, so only generic ones are listed for whole governments.
 # - heir_selection: in_game/common/heir_selections. Optional. A CK3 succession law (succession_map.txt) wins over this default.
+# - laws: in_game/common/laws, set as they are. For laws no other country may have, as the papacy's the_papacy.
 # - ck3title links are for that one title and are checked first, before any government link. A ck3title link may leave out ck3.
 # - Otherwise first match wins.
 #
@@ -16,7 +17,7 @@
 # republics oligarchic_elective. Lines marked "# CHECK:" are guesses Ivo should look at.
 
 # Targeted: titles first
-link = { ck3title = k_papal_state eu5 = theocracy heir_selection = papal_election }
+link = { ck3title = k_papal_state eu5 = theocracy reform = papacy_reform heir_selection = papal_election laws = { theocratic_leadership = the_papacy } } # PAP only (tag_mappings.txt)
 link = { ck3title = d_knights_templar eu5 = theocracy heir_selection = grandmaster_elective }
 link = { ck3title = d_teutonic_order eu5 = theocracy heir_selection = grandmaster_elective }
 link = { ck3title = k_teutonic_order eu5 = theocracy heir_selection = grandmaster_elective } # not in vanilla 1.21, kept for mods
