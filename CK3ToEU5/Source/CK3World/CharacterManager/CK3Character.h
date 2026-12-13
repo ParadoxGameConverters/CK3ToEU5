@@ -61,7 +61,9 @@ class Character: commonItems::parser
 	[[nodiscard]] const auto& getSpouseID() const { return spouseID; }
 	[[nodiscard]] const auto& getChildrenIDs() const { return childrenIDs; }
 	[[nodiscard]] const auto& getSuzerainID() const { return suzerainID; }
-	[[nodiscard]] const auto& getDomain() const { return domain; } // only rulers have one.
+	[[nodiscard]] const auto& getDomain() const { return domain; }					  // only rulers have one.
+	[[nodiscard]] const auto& getRegnalNameKey() const { return regnalNameKey; } // the name a pope or an emperor took on the throne.
+	[[nodiscard]] const auto& getRegnalNames() const { return regnalNames; }	  // language -> text
 	[[nodiscard]] bool hasTrait(const std::string& trait) const { return traits.contains(trait); }
 
 	// linked data
@@ -88,6 +90,7 @@ class Character: commonItems::parser
 	void setSuzerain(const std::shared_ptr<Character>& theSuzerain) { suzerain = theSuzerain; }
 	void setCourtierNames(const std::map<std::string, bool>& theNames) { courtierNames = theNames; }
 	void setCouncilors(const std::map<long long, std::shared_ptr<Character>>& theCouncilors) { councilors = theCouncilors; }
+	void setRegnalNames(const std::map<std::string, std::string>& theNames) { regnalNames = theNames; }
 	void resetCultureID() { cultureID.reset(); }
 	void resetRiteID() { riteID.reset(); }
 	void resetHouseID() { houseID.reset(); }
@@ -116,6 +119,8 @@ class Character: commonItems::parser
 	std::optional<long long> riteID;
 	std::optional<long long> houseID;
 	std::vector<int> traitIDs;
+	std::string regnalNameKey;
+	std::map<std::string, std::string> regnalNames;
 	Skills skills;
 	double piety = 0;
 	double prestige = 0;

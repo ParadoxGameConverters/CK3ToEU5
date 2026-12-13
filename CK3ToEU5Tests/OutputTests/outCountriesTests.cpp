@@ -251,3 +251,23 @@ TEST(Output_CountriesTests, pastRulersAreWrittenBeforeTheCurrentOne)
 								  "\t\t\t\truler_term = { character = ck3_6 start_date = 1290.12.18 end_date = 1319.1.1 }\n"
 								  "\t\t\t\truler_term = { character = ck3_7 start_date = 1319.7.8 regnal_number = 4 }\n"));
 }
+
+TEST(Output_CountriesTests, theNameAPopeTookIsWrittenWithEveryTerm)
+{
+	EU5::Country country("PAP");
+	country.setLocations({"roma"});
+	auto& details = country.getDetails();
+	details.governmentType = "theocracy";
+	details.ruler = "ck3_9";
+	details.reignStart = date("1334.12.20");
+	details.regnalNumber = 12;
+	details.regnalName = "name_benedict";
+	details.pastRulerTerms = {{"ck3_8", date("1316.8.7"), date("1334.12.4"), 22, "name_john"}};
+
+	std::stringstream output;
+	OUT::outCountrySetup(output, country);
+
+	EXPECT_THAT(output.str(),
+		 testing::HasSubstr("\t\t\t\truler_term = { character = ck3_8 start_date = 1316.8.7 end_date = 1334.12.4 regnal_number = 22 regnal_name = name_john }\n"
+								  "\t\t\t\truler_term = { character = ck3_9 start_date = 1334.12.20 regnal_number = 12 regnal_name = name_benedict }\n"));
+}

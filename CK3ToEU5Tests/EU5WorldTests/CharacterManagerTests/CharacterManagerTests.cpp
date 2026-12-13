@@ -1,3 +1,4 @@
+#include "CK3LocalizationLoader/CK3LocalizationLoader.h"
 #include "CharacterManager/CK3Character.h"
 #include "CharacterManager/CK3CharacterManager.h"
 #include "CharacterManager/CharacterManager.h"
@@ -290,7 +291,7 @@ TEST(EU5World_CharacterManagerTests, kingsAreNumberedByTheirTitlesHistory)
 	const mappers::TraitMapper traitMapper;
 	EU5::CharacterManager characterManager;
 	characterManager.importRulers(countries, cultureManager, traitMapper, {}, eu5Localizations, date("1326.1.1"), date("1326.1.1"));
-	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, eu5Localizations, date("1326.1.1"), date("1326.1.1"));
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, eu5Localizations, date("1326.1.1"), date("1326.1.1"));
 
 	const auto& sweden = countries.at("SWE")->getDetails();
 	EXPECT_EQ(3, sweden.regnalNumber);
@@ -354,7 +355,7 @@ TEST(EU5World_CharacterManagerTests, formerRulersComeAlongWithTheirReigns)
 	const mappers::TraitMapper traitMapper;
 	EU5::CharacterManager characterManager;
 	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1337.4.1"));
-	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1337.4.1"));
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, {}, date("1326.1.1"), date("1337.4.1"));
 
 	std::vector<std::tuple<std::string, date, date, std::optional<int>>> terms;
 	for (const auto& term: countries.at("SWE")->getDetails().pastRulerTerms)
@@ -385,7 +386,7 @@ TEST(EU5World_CharacterManagerTests, republicsKeepTheirPastRulersUnnumbered)
 	const mappers::TraitMapper traitMapper;
 	EU5::CharacterManager characterManager;
 	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
-	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, {}, date("1326.1.1"), date("1326.1.1"));
 
 	const auto& terms = countries.at("NOV")->getDetails().pastRulerTerms;
 	ASSERT_EQ(1, terms.size());
@@ -408,7 +409,7 @@ TEST(EU5World_CharacterManagerTests, aReignOlderThanTheCalendarIsDropped)
 	const mappers::TraitMapper traitMapper;
 	EU5::CharacterManager characterManager;
 	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1453.1.1"), date("1337.4.1"));
-	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, date("1453.1.1"), date("1337.4.1"));
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, {}, date("1453.1.1"), date("1337.4.1"));
 
 	EXPECT_TRUE(countries.at("ROM")->getDetails().pastRulerTerms.empty());
 	EXPECT_EQ(1, characterManager.getCharacters().size());
@@ -445,7 +446,7 @@ TEST(EU5World_CharacterManagerTests, formerRulersBringNoCulturesAlongThatNobodyL
 	const mappers::TraitMapper traitMapper;
 	EU5::CharacterManager characterManager;
 	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
-	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, {}, date("1326.1.1"), date("1326.1.1"));
 
 	EXPECT_EQ("cuman", findCharacter(characterManager.getCharacters(), "ck3_1")->getDetails().culture);
 	EXPECT_TRUE(cultureManager.getNewCultures().empty());
@@ -467,11 +468,84 @@ TEST(EU5World_CharacterManagerTests, aReignOfNoDaysIsNoReign)
 	const mappers::TraitMapper traitMapper;
 	EU5::CharacterManager characterManager;
 	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
-	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, {}, date("1326.1.1"), date("1326.1.1"));
 
 	const auto& terms = countries.at("FRA")->getDetails().pastRulerTerms;
 	ASSERT_EQ(1, terms.size());
 	EXPECT_EQ("ck3_2", terms[0].character);
 	EXPECT_EQ(2, countries.at("FRA")->getDetails().regnalNumber);
 	EXPECT_FALSE(findCharacter(characterManager.getCharacters(), "ck3_1"));
+}
+
+TEST(EU5World_CharacterManagerTests, popesAreNumberedByTheNameTheyTook)
+{
+	// Guido reigned as John, Pietro as Sixtus, Lino as Zosimus, whom EU5 doesn't know; and Mats, pope now, is John again: John II.
+	std::stringstream input;
+	input << "1={ first_name=\"Guido\" regnal_name=\"Ioannes_regnal\" dead_data={ date=1290.1.1 } }\n";
+	input << "2={ first_name=\"Pietro\" regnal_name=\"Sixtus\" dead_data={ date=1300.1.1 } }\n";
+	input << "3={ first_name=\"Lino\" regnal_name=\"Zosimus_regnal\" dead_data={ date=1310.1.1 } }\n";
+	input << "4={ first_name=\"Mats\" regnal_name=\"Ioannes_regnal\" }\n";
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+	std::stringstream ck3Loc;
+	ck3Loc << "l_english:\n Zosimus_regnal:0 \"Zosimus\"\n";
+	std::stringstream ck3FrenchLoc;
+	ck3FrenchLoc << "l_french:\n Zosimus_regnal:0 \"Zosime\"\n";
+	CK3::LocalizationLoader ck3Localizations;
+	ck3Localizations.loadLocalizations(ck3Loc);
+	ck3Localizations.loadLocalizations(ck3FrenchLoc);
+	ck3Characters.localizeRegnalNames(ck3Localizations);
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"PAP",
+		 makeRealmWithHistory("PAP",
+			  "theocracy",
+			  ck3Characters,
+			  {{date("1280.1.1"), 1}, {date("1290.1.1"), 2}, {date("1300.1.1"), 3}, {date("1310.1.1"), 4}},
+			  4)}};
+
+	std::stringstream eu5Loc;
+	eu5Loc << "l_english:\n name_john: \"John\"\n name_sixtus: \"Sixtus\"\n";
+	EU5::EU5LocalizationLoader eu5Localizations;
+	eu5Localizations.loadLocalizations(eu5Loc);
+	std::stringstream mapperInput("link = { eu5 = name_john ck3 = Ioannes_regnal }");
+	mappers::RegnalNameMapper regnalNameMapper;
+	regnalNameMapper.loadMappingRules(mapperInput);
+	EU5::CultureManager cultureManager;
+	const mappers::TraitMapper traitMapper;
+	EU5::CharacterManager characterManager;
+	characterManager.importRulers(countries, cultureManager, traitMapper, {}, eu5Localizations, date("1326.1.1"), date("1326.1.1"));
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, regnalNameMapper, {}, eu5Localizations, date("1326.1.1"), date("1326.1.1"));
+
+	const auto& papacy = countries.at("PAP")->getDetails();
+	std::vector<std::pair<std::string, std::optional<int>>> pastPopes;
+	for (const auto& term: papacy.pastRulerTerms)
+		pastPopes.emplace_back(term.regnalName, term.regnalNumber);
+	EXPECT_THAT(pastPopes, testing::ElementsAre(testing::Pair("name_john", 1), testing::Pair("name_sixtus", 1), testing::Pair("ck3_regnal_zosimus", 1)));
+	EXPECT_EQ("name_john", papacy.regnalName);
+	EXPECT_EQ(2, papacy.regnalNumber);
+	EXPECT_THAT(papacy.regnalNumbers,
+		 testing::UnorderedElementsAre(testing::Pair("name_john", 2), testing::Pair("name_sixtus", 1), testing::Pair("ck3_regnal_zosimus", 1)));
+	EXPECT_THAT(characterManager.getLocalizations().at("ck3_regnal_zosimus"),
+		 testing::UnorderedElementsAre(testing::Pair("english", "Zosimus"), testing::Pair("french", "Zosime")));
+}
+
+TEST(EU5World_CharacterManagerTests, aRegnalNameNobodyCanReadLeavesTheRulerTheirOwn)
+{
+	// Bob took a name with no localization anywhere. He stays Bob, and Bob I.
+	std::stringstream input;
+	input << "1={ first_name=\"Bob\" regnal_name=\"Nobody_regnal\" }\n";
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{
+		 {"PAP", makeRealmWithHistory("PAP", "theocracy", ck3Characters, {{date("1310.1.1"), 1}}, 1)}};
+
+	EU5::CultureManager cultureManager;
+	const mappers::TraitMapper traitMapper;
+	EU5::CharacterManager characterManager;
+	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+	characterManager.importRulerHistory(countries, cultureManager, traitMapper, {}, {}, {}, date("1326.1.1"), date("1326.1.1"));
+
+	const auto& papacy = countries.at("PAP")->getDetails();
+	EXPECT_TRUE(papacy.regnalName.empty());
+	EXPECT_EQ(1, papacy.regnalNumber);
+	EXPECT_THAT(papacy.regnalNumbers, testing::ElementsAre(testing::Pair("ck3_name_bob", 1)));
 }

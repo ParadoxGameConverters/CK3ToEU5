@@ -129,6 +129,7 @@ void EU5::CharacterManager::importFamilies(const std::map<std::string, std::shar
 void EU5::CharacterManager::importRulerHistory(const std::map<std::string, std::shared_ptr<Country>>& countries,
 	 CultureManager& cultureManager,
 	 const mappers::TraitMapper& traitMapper,
+	 const mappers::RegnalNameMapper& regnalNameMapper,
 	 const RegionManager& regionManager,
 	 const EU5LocalizationLoader& eu5Localizations,
 	 const date& conversionDate,
@@ -146,13 +147,19 @@ void EU5::CharacterManager::importRulerHistory(const std::map<std::string, std::
 		auto& details = country->getDetails();
 		const auto& reigns = getReigns(*title);
 
-		// Kings and prince-bishops count the earlier holders of their primary title who bore their name.
+		// Kings and prince-bishops count the earlier holders of their primary title who bore their name; popes, the name they took.
 		const auto numbered = usesRegnalNumbers(details.governmentType);
 		std::vector<std::pair<long long, std::string>> names;
+		std::vector<std::string> regnalNames;
 		for (const auto& holder: reigns | std::views::values)
 			if (holder)
-				names.emplace_back(holder->getID(), getFirstNameKey(*holder, eu5Localizations));
+			{
+				const auto& regnalName = getRegnalNameKey(*holder, regnalNameMapper, eu5Localizations);
+				regnalNames.emplace_back(regnalName);
+				names.emplace_back(holder->getID(), regnalName.empty() ? getFirstNameKey(*holder, eu5Localizations) : regnalName);
+			}
 		const auto& numbers = pickRegnalNumbers(names);
+		details.regnalName = regnalNames.back(); // The current holder reigns last.
 		if (numbered)
 		{
 			for (auto name = 0; name < static_cast<int>(names.size()); ++name)
@@ -168,7 +175,8 @@ void EU5::CharacterManager::importRulerHistory(const std::map<std::string, std::
 			const auto& holder = reigns[reign].second;
 			if (!holder)
 				continue;
-			const auto number = numbers[named++];
+			const auto number = numbers[named];
+			const auto& regnalName = regnalNames[named++];
 			const auto termStart = pickReignStart(reigns[reign].first, holder->getBirthDate(), yearShift, startDate);
 			const auto termEnd = std::max(shiftBeforeStart(reigns[reign + 1].first, yearShift, startDate), termStart);
 			// Older than the calendar, or over the day it began, as when two held the title on one day.
@@ -181,6 +189,7 @@ void EU5::CharacterManager::importRulerHistory(const std::map<std::string, std::
 			term.endDate = termEnd;
 			if (numbered)
 				term.regnalNumber = number;
+			term.regnalName = regnalName;
 			details.pastRulerTerms.emplace_back(term);
 			++termCounter;
 		}
@@ -346,6 +355,33 @@ std::string EU5::CharacterManager::getFirstNameKey(const CK3::Character& ck3Char
 	if (const auto& existing = localizations.find(key); existing != localizations.end() && existing->second.at("english") != name)
 		key += "_" + std::to_string(ck3Character.getID());
 	localizations[key]["english"] = name;
+	return key;
+}
+
+std::string EU5::CharacterManager::getRegnalNameKey(const CK3::Character& ck3Character,
+	 const mappers::RegnalNameMapper& regnalNameMapper,
+	 const EU5LocalizationLoader& eu5Localizations)
+{
+	const auto& ck3Key = ck3Character.getRegnalNameKey();
+	if (ck3Key.empty())
+		return {};
+
+	// Hadrianus_regnal is EU5's name_adrian; Sixtus is name_sixtus as it is.
+	if (const auto& eu5Key = regnalNameMapper.getEU5RegnalName(ck3Key); eu5Key)
+		return *eu5Key;
+	auto sanitized = sanitizeKey(ck3Key);
+	if (sanitized.ends_with("_regnal"))
+		sanitized = sanitized.substr(0, sanitized.size() - 7);
+	if (sanitized.empty())
+		return {};
+	if (const auto& eu5Key = "name_" + sanitized; eu5Localizations.getTextForKey(eu5Key, "english"))
+		return eu5Key;
+
+	// The rest, Taizu and al-Mansur, keep CK3's words in every language. Without any, the ruler goes by their own name.
+	if (ck3Character.getRegnalNames().empty())
+		return {};
+	const auto& key = "ck3_regnal_" + sanitized;
+	localizations[key] = ck3Character.getRegnalNames();
 	return key;
 }
 

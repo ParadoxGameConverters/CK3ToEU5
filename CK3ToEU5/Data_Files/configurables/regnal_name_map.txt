@@ -1,0 +1,39 @@
+# CK3 regnal name -> EU5 name, for the names CK3 gives in latin and EU5 in english.
+#
+# Format:   link = { eu5 = <EU5 name key> ck3 = <CK3 regnal name key> [ck3 = <more CK3 regnal name keys>] }
+# Example:  link = { eu5 = name_adrian ck3 = Hadrianus_regnal }
+#
+# - One eu5 per link, any number of ck3. First match wins.
+# - Names EU5 has as they are need no link: Sixtus is name_sixtus, Felix_regnal is name_felix.
+# - The papacy's next pope takes a name from EU5's list (papacy_reform's male_regnal_names), and counts on from the popes before
+#   him under that key; so Ioannes must be name_john, or the next John is John I.
+# - Anything else keeps its CK3 text, in all CK3's languages, under a key of ours.
+
+link = { eu5 = name_adrian ck3 = Hadrianus_regnal }
+link = { eu5 = name_benedict ck3 = Benedictus_regnal }
+link = { eu5 = name_boniface ck3 = Bonifatius_regnal }
+link = { eu5 = name_callisto ck3 = Callistus_regnal }
+link = { eu5 = name_celestine ck3 = Caelestinus }
+link = { eu5 = name_clement ck3 = Clemens_regnal }
+link = { eu5 = name_constantine ck3 = Constantinus_regnal }
+link = { eu5 = name_eugene ck3 = Eugenius_regnal }
+link = { eu5 = name_gregory ck3 = Gregorius_regnal }
+link = { eu5 = name_innocent ck3 = Innocentius }
+link = { eu5 = name_john ck3 = Ioannes_regnal }
+link = { eu5 = name_julius ck3 = Iulius }
+link = { eu5 = name_lando ck3 = Landus }
+link = { eu5 = name_leon ck3 = Leo_regnal }
+link = { eu5 = name_mark ck3 = Marcus_regnal }
+link = { eu5 = name_martin ck3 = Martinus_regnal }
+link = { eu5 = name_nicholas ck3 = Nicolaus ck3 = Nicolaus_regnal }
+link = { eu5 = name_paschal ck3 = Paschalis_regnal }
+link = { eu5 = name_paul ck3 = Paulus_regnal }
+link = { eu5 = name_peter ck3 = Petrus_regnal }
+link = { eu5 = name_roman ck3 = Romanus_regnal }
+link = { eu5 = name_stephen ck3 = Stephanus_regnal }
+link = { eu5 = name_theodore ck3 = Theodorus_regnal ck3 = Theodorus }
+link = { eu5 = name_urban ck3 = Urbanus_regnal }
+link = { eu5 = name_valentine ck3 = Valentinus }
+
+# Popesses
+link = { eu5 = name_joanna ck3 = Ioanna }

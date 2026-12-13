@@ -414,6 +414,7 @@ void CK3::World::crosslinkDatabases()
 	characterManager.linkTraits(traitsLookup, traitLoader);
 	Log(LogLevel::Info) << "-> Localizing Characters.";
 	characterManager.localizeNames(localizationLoader);
+	characterManager.localizeRegnalNames(localizationLoader);
 	Log(LogLevel::Info) << "-> Loading Characters into Confederations.";
 	confederationManager.linkCharacters(characterManager);
 	Log(LogLevel::Info) << "-> Loading Houses into Confederations.";
