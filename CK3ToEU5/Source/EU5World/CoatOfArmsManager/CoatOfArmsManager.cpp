@@ -1,8 +1,12 @@
 #include "CoatOfArmsManager.h"
 #include "CoatOfArmsManager/CK3CoatOfArms.h"
+#include "CommonRegexes.h"
 #include "CountryManager/EU5Country.h"
 #include "Log.h"
+#include "Parser.h"
+#include "ParserHelpers.h"
 #include "TitleManager/Title.h"
+#include <fstream>
 #include <ranges>
 #include <sstream>
 
@@ -139,15 +143,64 @@ std::set<std::string> EU5::CoatOfArmsManager::getTextures(const CK3::CoatOfArms&
 	return textures;
 }
 
+std::set<std::string> EU5::CoatOfArmsManager::readCoatKeys(std::istream& theStream)
+{
+	// Scripted variables (@half = @[1/2]) are no coats, and their maths would trip the parser. They stand on lines of their own.
+	std::stringstream script;
+	for (std::string line; std::getline(theStream, line);)
+		if (const auto start = line.find_first_not_of(" \t"); start == std::string::npos || line[start] != '@')
+			script << line << "\n";
+
+	std::set<std::string> keys;
+	commonItems::parser parser;
+	parser.registerRegex(commonItems::catchallRegex, [&keys](const std::string& key, std::istream& stream) {
+		// REPLACE_OR_CREATE:SWE and friends define SWE all the same.
+		const auto colon = key.find(':');
+		keys.emplace(colon == std::string::npos ? key : key.substr(colon + 1));
+		commonItems::ignoreItem(key, stream);
+	});
+	commonItems::absorbBOM(script);
+	parser.parseStream(script);
+	return keys;
+}
+
+std::set<std::string> EU5::CoatOfArmsManager::getVanillaCoatKeys(const commonItems::ModFilesystem& eu5FS)
+{
+	std::set<std::string> keys;
+	for (const auto& folder: {"main_menu/common/coat_of_arms/coat_of_arms", "main_menu/common/flag_definitions"})
+		for (const auto& file: eu5FS.GetAllFilesInFolder(folder))
+		{
+			if (file.extension() != ".txt")
+				continue;
+			std::ifstream fileStream(file);
+			keys.merge(readCoatKeys(fileStream));
+		}
+	return keys;
+}
+
 void EU5::CoatOfArmsManager::importCoats(const std::map<std::string, std::shared_ptr<Country>>& countries,
 	 const commonItems::ModFilesystem& ck3FS,
 	 const commonItems::ModFilesystem& eu5FS)
 {
 	Log(LogLevel::Info) << "-> Copying out the heralds' work.";
-	std::set<std::string> textures;
-	for (const auto& country: countries | std::views::values)
+	// A CK3 realm that became one of EU5's own countries flies EU5's flag: Bavaria stays lozengy, whatever CK3 (or a heraldry mod)
+	// drew for its title. EU5 knows a country's flag by a coat named after its tag or by a flag definition list of that name. Only
+	// where EU5 has neither, and would make one up, does the CK3 coat come along.
+	const auto& vanillaCoats = getVanillaCoatKeys(eu5FS);
+	std::map<std::string, std::shared_ptr<CK3::CoatOfArms>> coatsToWrite;
+	auto vanilla = 0;
+	for (const auto& [tag, country]: countries)
 		if (const auto& title = country->getSourceTitle(); title && title->getCoat())
-			textures.merge(getTextures(*title->getCoat()));
+		{
+			if (vanillaCoats.contains(tag))
+				++vanilla;
+			else
+				coatsToWrite.emplace(tag, title->getCoat());
+		}
+
+	std::set<std::string> textures;
+	for (const auto& coat: coatsToWrite | std::views::values)
+		textures.merge(getTextures(*coat));
 
 	std::set<std::string> squareTextures; // the ones we bring from CK3
 	auto missing = 0;
@@ -167,12 +220,8 @@ void EU5::CoatOfArmsManager::importCoats(const std::map<std::string, std::shared
 		}
 	}
 
-	auto coats = 0;
-	for (const auto& country: countries | std::views::values)
-		if (const auto& title = country->getSourceTitle(); title && title->getCoat())
-		{
-			country->getDetails().coatOfArms = writeCoat(*title->getCoat(), "\t", squareTextures);
-			++coats;
-		}
-	Log(LogLevel::Info) << "<> " << coats << " coats of arms, " << texturesToCopy.size() << " CK3 textures to bring along, " << missing << " lost.";
+	for (const auto& [tag, coat]: coatsToWrite)
+		countries.at(tag)->getDetails().coatOfArms = writeCoat(*coat, "\t", squareTextures);
+	Log(LogLevel::Info) << "<> " << coatsToWrite.size() << " coats of arms, " << texturesToCopy.size() << " CK3 textures to bring along, " << missing
+							  << " lost. " << vanilla << " countries keep EU5's own flag.";
 }
