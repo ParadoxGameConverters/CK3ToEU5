@@ -1,0 +1,44 @@
+# CK3 nickname -> EU5 nickname, for nicknames EU5 has under a key of its own.
+#
+# Format:   link = { eu5 = <EU5 nickname key> ck3 = <CK3 nickname key> [ck3 = <more CK3 nickname keys>] }
+# Example:  link = { eu5 = the_old ck3 = nick_the_old }
+#
+# - One eu5 per link, any number of ck3. First match wins.
+# - CK3 nicknames EU5 knows by the same key (nick_the_great, nick_the_elder...) need no link.
+# - Anything else keeps its CK3 text under a key of ours, so a link here only buys EU5's own translations.
+# - Links were made by matching the english texts of both games' nickname keys.
+
+link = { eu5 = nick_city_builder ck3 = nick_the_city_builder }
+link = { eu5 = nick_hunchback ck3 = nick_the_hunchback }
+link = { eu5 = nick_ironside ck3 = nick_the_ironside }
+link = { eu5 = nick_lackland ck3 = nick_lackland_young }
+link = { eu5 = nick_lawgiver ck3 = nick_the_lawgiver }
+link = { eu5 = nick_reformer ck3 = nick_the_reformer }
+link = { eu5 = the_apostate ck3 = nick_the_apostate }
+link = { eu5 = the_bald ck3 = nick_the_actually_bald ck3 = nick_the_bald }
+link = { eu5 = the_bear ck3 = nick_the_bear }
+link = { eu5 = the_bearded ck3 = nick_the_bearded }
+link = { eu5 = the_blind ck3 = nick_the_blind }
+link = { eu5 = the_bloody ck3 = nick_the_bloody }
+link = { eu5 = the_bold ck3 = nick_the_bold }
+link = { eu5 = the_brilliant ck3 = nick_the_brilliant }
+link = { eu5 = the_exile ck3 = nick_the_exile }
+link = { eu5 = the_fair ck3 = nick_the_fair }
+link = { eu5 = the_fat ck3 = nick_the_fat }
+link = { eu5 = the_fox ck3 = nick_the_fox }
+link = { eu5 = the_generous ck3 = nick_the_generous }
+link = { eu5 = the_handsome ck3 = nick_the_handsome }
+link = { eu5 = the_just ck3 = nick_the_just }
+link = { eu5 = the_lion ck3 = nick_the_lion }
+link = { eu5 = the_mad ck3 = nick_the_mad }
+link = { eu5 = the_old ck3 = nick_the_old }
+link = { eu5 = the_one_eyed ck3 = nick_the_one_eyed }
+link = { eu5 = the_peaceful ck3 = nick_the_peaceful }
+link = { eu5 = the_pious ck3 = nick_the_pious ck3 = nick_the_pious_michael_iii }
+link = { eu5 = the_righteous ck3 = nick_the_righteous ck3 = nick_the_righteous_caliph }
+link = { eu5 = the_saint ck3 = nick_the_saint }
+link = { eu5 = the_short ck3 = nick_the_short }
+link = { eu5 = the_tall ck3 = nick_the_tall }
+link = { eu5 = the_terrible ck3 = nick_the_terrible }
+link = { eu5 = the_wise ck3 = nick_the_wise }
+link = { eu5 = the_young ck3 = nick_the_young ck3 = nick_the_young_michael_iii }

@@ -15,6 +15,9 @@
  *
  * first_name is a localization key (William, or Shaozong_7ECD_5B97 for "Shàozōng"). Traits are indices into the save's traits_lookup.
  * Since 1.20 characters follow a rite, not a faith; the rite knows its faith.
+ *
+ * nickname=nick_the_honest nickname_text="the Honest": the key, and the text as the save shows it. Newer saves have the text, and
+ * it's all we have for nicknames built on the fly: nick_the_lord_of_realm is "the Lord of Banamba".
  */
 
 namespace CK3
@@ -43,6 +46,9 @@ class Character: commonItems::parser
 	[[nodiscard]] auto getID() const { return ID; }
 	[[nodiscard]] const auto& getNameKey() const { return nameKey; }
 	[[nodiscard]] const auto& getName() const { return name; } // localized (english) if we could, the key otherwise.
+	[[nodiscard]] const auto& getNicknameKey() const { return nicknameKey; }
+	[[nodiscard]] const auto& getNicknameText() const { return nicknameText; }
+	[[nodiscard]] const auto& getNicknames() const { return nicknames; } // language -> text, if CK3's localization has a fixed one.
 	[[nodiscard]] const auto& getBirthDate() const { return birthDate; }
 	[[nodiscard]] const auto& getDeathDate() const { return deathDate; }
 	[[nodiscard]] auto isDead() const { return dead; }
@@ -81,6 +87,7 @@ class Character: commonItems::parser
 	[[nodiscard]] std::shared_ptr<Title> getPrimaryTitle() const;
 
 	void setName(const std::string& theName) { name = theName; }
+	void setNicknames(const std::map<std::string, std::string>& theNicknames) { nicknames = theNicknames; }
 	void setTraits(const std::set<std::string>& theTraits) { traits = theTraits; }
 	void setCulture(const std::shared_ptr<Culture>& theCulture) { culture = theCulture; }
 	void setRite(const std::shared_ptr<Rite>& theRite) { rite = theRite; }
@@ -109,6 +116,9 @@ class Character: commonItems::parser
 	long long ID = 0;
 	std::string nameKey;
 	std::string name;
+	std::string nicknameKey;
+	std::string nicknameText;
+	std::map<std::string, std::string> nicknames;
 	date birthDate;
 	std::optional<date> deathDate;
 	bool dead = false;

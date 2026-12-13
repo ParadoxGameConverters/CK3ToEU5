@@ -4,6 +4,7 @@
 #include "Date.h"
 #include "EU5Character.h"
 #include "EU5LocalizationLoader/EU5LocalizationLoader.h"
+#include "NicknameMapper/NicknameMapper.h"
 #include "RegionManager/RegionManager.h"
 #include "RegnalNameMapper/RegnalNameMapper.h"
 #include "TraitMapper/TraitMapper.h"
@@ -15,7 +16,7 @@
 /* The people who rule CK3's realms come along: the ruler, the consort and the heir of every converted country, with their houses
  * as dynasties. So does the ruler's family: their parents, dead or alive, and their living children. Everyone knows their father
  * and mother among those who came along, and parents come first in 05_characters.txt, as EU5 asks. Names are localization keys; EU5's own where it has the name
- * (name_birger), ours where it doesn't.
+ * (name_birger), ours where it doesn't. Nicknames likewise: EU5's own, or EU5's under another key (nickname_map.txt), or ours.
  *
  * Should the game start years after the save, everyone is as old at the start as they were in the save. A 40-year-old CK3 king
  * starting in 1444 would otherwise be 150.
@@ -36,6 +37,8 @@ class Country;
 class CharacterManager
 {
   public:
+	void loadMappers(const mappers::NicknameMapper& theNicknameMapper) { nicknameMapper = theNicknameMapper; }
+
 	void importRulers(const std::map<std::string, std::shared_ptr<Country>>& countries,
 		 CultureManager& cultureManager,
 		 const mappers::TraitMapper& traitMapper,
@@ -109,6 +112,9 @@ class CharacterManager
 	std::string getRegnalNameKey(const CK3::Character& ck3Character,
 		 const mappers::RegnalNameMapper& regnalNameMapper,
 		 const EU5LocalizationLoader& eu5Localizations);
+	std::string getNicknameKey(const CK3::Character& ck3Character, const EU5LocalizationLoader& eu5Localizations);
+
+	mappers::NicknameMapper nicknameMapper;
 
 	std::vector<std::shared_ptr<Character>> characters;
 	std::map<long long, std::string> importedCharacters; // CK3 id -> our key

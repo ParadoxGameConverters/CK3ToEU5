@@ -122,6 +122,9 @@ void EU5::World::loadMappers(const CK3::World& sourceWorld, const Configuration:
 	devWeightsMapper.loadMappingRules("configurables/dev_weights.txt");
 	traitMapper.loadMappingRules("configurables/trait_map.txt");
 	regnalNameMapper.loadMappingRules("configurables/regnal_name_map.txt");
+	mappers::NicknameMapper nicknameMapper;
+	nicknameMapper.loadMappingRules("configurables/nickname_map.txt");
+	characterManager.loadMappers(nicknameMapper);
 
 	// New tags must not be anything EU5 already knows.
 	const auto& eu5Tags = countrySetupLoader.getCountrySetups() | std::views::keys;

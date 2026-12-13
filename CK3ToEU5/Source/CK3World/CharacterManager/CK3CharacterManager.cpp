@@ -231,8 +231,18 @@ void CK3::CharacterManager::localizeNames(const LocalizationLoader& localization
 {
 	// first_name is a key. We keep the english text only; a hundred thousand people in nine languages is a bit much.
 	auto counter = 0;
+	auto nicknameCounter = 0;
 	for (const auto& character: characters | std::views::values)
 	{
+		// Nicknames are few, so they get every language. Those built on the fly ("the [CHARACTER...]") don't; the save's text does.
+		if (!character->getNicknameKey().empty())
+			if (const auto& nicknames = localizationLoader.getLocalizedNames(character->getNicknameKey());
+				 nicknames && nicknames->contains("english") && !nicknames->at("english").contains('['))
+			{
+				character->setNicknames(*nicknames);
+				++nicknameCounter;
+			}
+
 		if (character->getNameKey().empty())
 			continue;
 		if (const auto& name = localizationLoader.getLocalizedName(character->getNameKey(), "english"); name)
@@ -241,7 +251,7 @@ void CK3::CharacterManager::localizeNames(const LocalizationLoader& localization
 			++counter;
 		}
 	}
-	Log(LogLevel::Info) << "<> " << counter << " character names localized.";
+	Log(LogLevel::Info) << "<> " << counter << " character names and " << nicknameCounter << " nicknames localized.";
 }
 
 void CK3::CharacterManager::localizeRegnalNames(const LocalizationLoader& localizationLoader) const

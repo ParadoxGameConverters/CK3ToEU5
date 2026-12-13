@@ -280,6 +280,7 @@ std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Char
 	const auto& countryDetails = country.getDetails();
 
 	details.firstNameKey = getFirstNameKey(ck3Character, eu5Localizations);
+	details.nicknameKey = getNicknameKey(ck3Character, eu5Localizations);
 	details.female = ck3Character.isFemale();
 	details.birthDate = shiftBeforeStart(ck3Character.getBirthDate(), yearShift, startDate);
 	if (ck3Character.isDead() && ck3Character.getDeathDate())
@@ -383,6 +384,34 @@ std::string EU5::CharacterManager::getRegnalNameKey(const CK3::Character& ck3Cha
 	const auto& key = "ck3_regnal_" + sanitized;
 	localizations[key] = ck3Character.getRegnalNames();
 	return key;
+}
+
+std::string EU5::CharacterManager::getNicknameKey(const CK3::Character& ck3Character, const EU5LocalizationLoader& eu5Localizations)
+{
+	const auto& ck3Key = ck3Character.getNicknameKey();
+	if (ck3Key.empty())
+		return {};
+
+	// EU5 knows some by CK3's own key (nick_the_great), and some by another (nick_the_old is the_old).
+	if (eu5Localizations.getTextForKey(ck3Key, "english"))
+		return ck3Key;
+	if (const auto& eu5Key = nicknameMapper.getEU5Nickname(ck3Key); eu5Key)
+		return *eu5Key;
+
+	// The rest keep CK3's words: in all of CK3's languages if it has fixed ones, or as the save wrote them for this one person.
+	if (!ck3Character.getNicknames().empty())
+	{
+		auto key = "ck3_" + sanitizeKey(ck3Key);
+		localizations[key] = ck3Character.getNicknames();
+		return key;
+	}
+	if (!ck3Character.getNicknameText().empty())
+	{
+		auto key = "ck3_nickname_" + std::to_string(ck3Character.getID());
+		localizations[key]["english"] = ck3Character.getNicknameText();
+		return key;
+	}
+	return {};
 }
 
 int EU5::CharacterManager::toAbility(const int mainSkill, const int helpingSkill)

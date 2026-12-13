@@ -115,6 +115,7 @@
     <ClCompile Include="MapperTests\HeritageMapperTests\HeritageMapperTests.cpp" />
     <ClCompile Include="MapperTests\LanguageMapperTests\LanguageMapperTests.cpp" />
     <ClCompile Include="MapperTests\LocationRankMapperTests\LocationRankMapperTests.cpp" />
+    <ClCompile Include="MapperTests\NicknameMapperTests\NicknameMapperTests.cpp" />
     <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMapperTests.cpp" />
     <ClCompile Include="MapperTests\RegnalNameMapperTests\RegnalNameMapperTests.cpp" />
     <ClCompile Include="MapperTests\RelationMapperTests\RelationMapperTests.cpp" />
