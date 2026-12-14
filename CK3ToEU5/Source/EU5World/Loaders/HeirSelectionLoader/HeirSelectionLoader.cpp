@@ -1,5 +1,6 @@
 #include "HeirSelectionLoader.h"
 #include "CommonRegexes.h"
+#include "HeirSelection.h"
 #include "Log.h"
 #include "ParserHelpers.h"
 
@@ -26,17 +27,8 @@ void EU5::HeirSelectionLoader::loadHeirSelections(std::istream& theStream)
 void EU5::HeirSelectionLoader::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& heirSelection, std::istream& theStream) {
-		auto special = false;
-		parser heirSelectionParser;
-		heirSelectionParser.registerKeyword("custom_tags", [&special](std::istream& tagStream) {
-			for (const auto& tag: commonItems::getStrings(tagStream))
-				if (tag == "empty_heir_religion_law")
-					special = true;
-		});
-		heirSelectionParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		heirSelectionParser.parseStream(theStream);
 		heirSelections.emplace(heirSelection);
-		if (special)
+		if (HeirSelection(theStream).hasSpecialSuccession())
 			specialSuccessions.emplace(heirSelection);
 		else
 			specialSuccessions.erase(heirSelection); // A later file redefining it has the last word.

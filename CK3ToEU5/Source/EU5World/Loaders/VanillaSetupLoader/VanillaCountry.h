@@ -41,6 +41,10 @@ class VanillaCountry: commonItems::parser
 
   private:
 	void registerKeys();
+	// Keeps the item verbatim, and hands back what it says.
+	const std::string& keepItem(const std::string& key, std::istream& theStream);
+
+	parser governmentParser;
 
 	std::vector<std::pair<std::string, std::string>> items;
 	std::vector<std::pair<std::string, std::vector<std::string>>> locationLists; // own_control_core = { ... } and friends, in file order.

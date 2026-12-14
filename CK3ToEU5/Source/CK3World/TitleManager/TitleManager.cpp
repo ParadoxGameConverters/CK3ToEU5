@@ -4,6 +4,7 @@
 #include "CoatOfArmsManager/CK3CoatOfArmsManager.h"
 #include "CommonRegexes.h"
 #include "CountyManager/CountyManager.h"
+#include "DynamicTemplate.h"
 #include "LandedTitlesLoader/LandedTitlesLoader.h"
 #include "Log.h"
 #include "ParserHelpers.h"
@@ -44,19 +45,9 @@ void CK3::TitleManager::registerKeys(const commonItems::Color::Factory& colorFac
 		for (const auto& blob: commonItems::blobList(theStream).getBlobs())
 		{
 			std::stringstream blobStream(blob);
-			std::string key;
-			std::string tier;
-			parser templateParser;
-			templateParser.registerKeyword("key", [&key](std::istream& templateStream) {
-				key = commonItems::getString(templateStream);
-			});
-			templateParser.registerKeyword("tier", [&tier](std::istream& templateStream) {
-				tier = commonItems::getString(templateStream);
-			});
-			templateParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-			templateParser.parseStream(blobStream);
-			if (!key.empty() && !tier.empty())
-				dynamicRanks[key] = tier;
+			const DynamicTemplate dynamicTemplate(blobStream);
+			if (!dynamicTemplate.getDynamicTitleKey().empty() && !dynamicTemplate.getDynamicTitleRank().empty())
+				dynamicRanks[dynamicTemplate.getDynamicTitleKey()] = dynamicTemplate.getDynamicTitleRank();
 		}
 	});
 	registerKeyword("landed_titles", [this](std::istream& theStream) {
@@ -384,9 +375,7 @@ void CK3::TitleManager::linkCountyDetails(const CountyManager& countyManager) co
 	Log(LogLevel::Info) << "<> " << counter << " counties got their details.";
 }
 
-namespace
-{
-std::map<std::string, std::string> localizeAdjectives(const CK3::LocalizationLoader& localizationLoader,
+std::map<std::string, std::string> CK3::TitleManager::localizeAdjectives(const LocalizationLoader& localizationLoader,
 	 const std::string& nameKey,
 	 const std::string& savedAdjective,
 	 const std::map<std::string, std::string>& names)
@@ -400,7 +389,6 @@ std::map<std::string, std::string> localizeAdjectives(const CK3::LocalizationLoa
 		adjectives.emplace(language, name);
 	return adjectives;
 }
-} // namespace
 
 void CK3::TitleManager::localizeTitles(const LocalizationLoader& localizationLoader) const
 {
@@ -803,9 +791,7 @@ void CK3::TitleManager::splitDukesAndUp()
 	liberateVassals(newIndeps);
 }
 
-namespace
-{
-bool isDeJureUnder(const std::shared_ptr<CK3::Title>& title, const std::shared_ptr<CK3::Title>& liege)
+bool CK3::TitleManager::isDeJureUnder(const std::shared_ptr<Title>& title, const std::shared_ptr<Title>& liege)
 {
 	std::set<long long> seen;
 	for (auto current = title->getDJLiege(); current && seen.emplace(current->getID()).second; current = current->getDJLiege())
@@ -813,7 +799,13 @@ bool isDeJureUnder(const std::shared_ptr<CK3::Title>& title, const std::shared_p
 			return true;
 	return false;
 }
-} // namespace
+
+void CK3::TitleManager::mergeIntoRealm(const std::shared_ptr<Title>& title, const std::shared_ptr<Title>& realm)
+{
+	title->setDFLiege(realm);
+	realm->addDFVassal(title);
+	independentTitles.erase(title->getName());
+}
 
 void CK3::TitleManager::formPersonalUnions(const std::function<bool(const Title& realm)>& allowsUnions)
 {
@@ -826,11 +818,6 @@ void CK3::TitleManager::formPersonalUnions(const std::function<bool(const Title&
 		if (title->getHolder())
 			holderRealms[title->getHolder()->getID()].emplace_back(title);
 
-	const auto mergeInto = [this](const std::shared_ptr<Title>& title, const std::shared_ptr<Title>& realm) {
-		title->setDFLiege(realm);
-		realm->addDFVassal(title);
-		independentTitles.erase(title->getName());
-	};
 	auto unions = 0;
 	auto merged = 0;
 	for (const auto& realms: holderRealms | std::views::values)
@@ -851,7 +838,7 @@ void CK3::TitleManager::formPersonalUnions(const std::function<bool(const Title&
 											  !(realm->getCapital() && isDeJureUnder(realm->getCapital(), crown));
 			if (!foreignCrown || !allowsUnions(*realm))
 			{
-				mergeInto(crown, realm);
+				mergeIntoRealm(crown, realm);
 				++merged;
 				continue;
 			}
@@ -879,7 +866,7 @@ void CK3::TitleManager::formPersonalUnions(const std::function<bool(const Title&
 			}
 			if (crown->coalesceDFCounties().empty())
 			{
-				mergeInto(crown, realm); // A crown with no land is just a title.
+				mergeIntoRealm(crown, realm); // A crown with no land is just a title.
 				++merged;
 				continue;
 			}

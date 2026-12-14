@@ -253,6 +253,9 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\ArtifactManager\ArtifactManager.cpp">
       <Filter>CK3World\ArtifactManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ArtifactManager\Artifact.cpp">
+      <Filter>CK3World\ArtifactManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CharacterDomain.cpp">
       <Filter>CK3World\CharacterManager</Filter>
     </ClCompile>
@@ -310,7 +313,13 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3TraitLoader\CK3TraitLoader.cpp">
       <Filter>CK3World\Loaders\CK3TraitLoader</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3TraitLoader\CK3Trait.cpp">
+      <Filter>CK3World\Loaders\CK3TraitLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseNameLoader.cpp">
+      <Filter>CK3World\Loaders\HouseNameLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseName.cpp">
       <Filter>CK3World\Loaders\HouseNameLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitle.cpp">
@@ -322,10 +331,43 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameListLoader.cpp">
       <Filter>CK3World\Loaders\NameListLoader</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameListNames.cpp">
+      <Filter>CK3World\Loaders\NameListLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameList.cpp">
+      <Filter>CK3World\Loaders\NameListLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.cpp">
       <Filter>CK3World\MilitaryManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\WarSide.cpp">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\War.cpp">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\Unit.cpp">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\Relation.cpp">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\Regiment.cpp">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\Opinion.cpp">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\Army.cpp">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.cpp">
+      <Filter>CK3World\ProvinceManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Building.cpp">
+      <Filter>CK3World\ProvinceManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3District.cpp">
       <Filter>CK3World\ProvinceManager</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3ProvinceManager.cpp">
@@ -346,10 +388,22 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\TitleManager\Title.cpp">
       <Filter>CK3World\TitleManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\TitleManager\TitleHistoryName.cpp">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\TitleManager\TitleHistoryEntry.cpp">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\TitleManager\DynamicTemplate.cpp">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\TitleManager\TitleManager.cpp">
       <Filter>CK3World\TitleManager</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3VariableManager.cpp">
+      <Filter>CK3World\VariableManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3Variable.cpp">
       <Filter>CK3World\VariableManager</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\World.cpp">
@@ -368,6 +422,9 @@
       <Filter>EU5World\CharacterManager</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.cpp">
+      <Filter>EU5World\CoatOfArmsManager</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatKeys.cpp">
       <Filter>EU5World\CoatOfArmsManager</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.cpp">
@@ -391,13 +448,22 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.cpp">
       <Filter>EU5World\Loaders\AgeLoader</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\Age.cpp">
+      <Filter>EU5World\Loaders\AgeLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.cpp">
+      <Filter>EU5World\Loaders\HeirSelectionLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelection.cpp">
       <Filter>EU5World\Loaders\HeirSelectionLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\SetupTemplateLoader\SetupTemplateLoader.cpp">
       <Filter>EU5World\Loaders\SetupTemplateLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.cpp">
+      <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingType.cpp">
       <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\LocationPotential.cpp">
@@ -418,6 +484,12 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureParser.cpp">
       <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\LanguageNames.cpp">
+      <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureGroupParser.cpp">
+      <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\LanguageParser.cpp">
       <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
     </ClCompile>
@@ -434,6 +506,9 @@
       <Filter>EU5World\Loaders\EU5ReligionLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\LocationTemplateLoader\LocationTemplateLoader.cpp">
+      <Filter>EU5World\Loaders\LocationTemplateLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\LocationTemplateLoader\LocationTemplate.cpp">
       <Filter>EU5World\Loaders\LocationTemplateLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaBlock.cpp">
@@ -472,6 +547,9 @@
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ArtMapper\ArtMapper.cpp">
       <Filter>Mappers\ArtMapper</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\ArtMapper\ArtMapping.cpp">
+      <Filter>Mappers\ArtMapper</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.cpp">
       <Filter>Mappers\BuildingMapper</Filter>
     </ClCompile>
@@ -479,6 +557,9 @@
       <Filter>Mappers\BuildingMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.cpp">
+      <Filter>Mappers\CountryRankMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapping.cpp">
       <Filter>Mappers\CountryRankMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapper.cpp">
@@ -625,6 +706,9 @@
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\ArtifactManager\ArtifactManager.h">
       <Filter>CK3World\ArtifactManager</Filter>
     </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ArtifactManager\Artifact.h">
+      <Filter>CK3World\ArtifactManager</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\CharacterManager\CharacterDomain.h">
       <Filter>CK3World\CharacterManager</Filter>
     </ClInclude>
@@ -682,7 +766,13 @@
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3TraitLoader\CK3TraitLoader.h">
       <Filter>CK3World\Loaders\CK3TraitLoader</Filter>
     </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\CK3TraitLoader\CK3Trait.h">
+      <Filter>CK3World\Loaders\CK3TraitLoader</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseNameLoader.h">
+      <Filter>CK3World\Loaders\HouseNameLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\HouseNameLoader\HouseName.h">
       <Filter>CK3World\Loaders\HouseNameLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\LandedTitlesLoader\LandedTitle.h">
@@ -694,10 +784,43 @@
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameListLoader.h">
       <Filter>CK3World\Loaders\NameListLoader</Filter>
     </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameListNames.h">
+      <Filter>CK3World\Loaders\NameListLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\Loaders\NameListLoader\NameList.h">
+      <Filter>CK3World\Loaders\NameListLoader</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\MilitaryManager.h">
       <Filter>CK3World\MilitaryManager</Filter>
     </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\WarSide.h">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\War.h">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\Unit.h">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\Relation.h">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\Regiment.h">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\Opinion.h">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\MilitaryManager\Army.h">
+      <Filter>CK3World\MilitaryManager</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Province.h">
+      <Filter>CK3World\ProvinceManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3Building.h">
+      <Filter>CK3World\ProvinceManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3District.h">
       <Filter>CK3World\ProvinceManager</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\ProvinceManager\CK3ProvinceManager.h">
@@ -718,10 +841,22 @@
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\TitleManager\Title.h">
       <Filter>CK3World\TitleManager</Filter>
     </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\TitleManager\TitleHistoryName.h">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\TitleManager\TitleHistoryEntry.h">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\TitleManager\DynamicTemplate.h">
+      <Filter>CK3World\TitleManager</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\TitleManager\TitleManager.h">
       <Filter>CK3World\TitleManager</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3VariableManager.h">
+      <Filter>CK3World\VariableManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3Variable.h">
       <Filter>CK3World\VariableManager</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\World.h">
@@ -743,6 +878,9 @@
       <Filter>EU5World\CharacterManager</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatOfArmsManager.h">
+      <Filter>EU5World\CoatOfArmsManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\CoatOfArmsManager\CoatKeys.h">
       <Filter>EU5World\CoatOfArmsManager</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\CountryManager\CountryManager.h">
@@ -775,13 +913,22 @@
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.h">
       <Filter>EU5World\Loaders\AgeLoader</Filter>
     </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\Age.h">
+      <Filter>EU5World\Loaders\AgeLoader</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.h">
+      <Filter>EU5World\Loaders\HeirSelectionLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelection.h">
       <Filter>EU5World\Loaders\HeirSelectionLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\SetupTemplateLoader\SetupTemplateLoader.h">
       <Filter>EU5World\Loaders\SetupTemplateLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingTypeLoader.h">
+      <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\BuildingType.h">
       <Filter>EU5World\Loaders\BuildingTypeLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\BuildingTypeLoader\LocationPotential.h">
@@ -800,6 +947,12 @@
       <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureParser.h">
+      <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\LanguageNames.h">
+      <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\CultureGroupParser.h">
       <Filter>EU5World\Loaders\EU5CultureLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5CultureLoader\LanguageParser.h">
@@ -821,6 +974,9 @@
       <Filter>EU5World\Loaders\EU5ReligionLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\LocationTemplateLoader\LocationTemplateLoader.h">
+      <Filter>EU5World\Loaders\LocationTemplateLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\LocationTemplateLoader\LocationTemplate.h">
       <Filter>EU5World\Loaders\LocationTemplateLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\VanillaSetupLoader\VanillaBlock.h">
@@ -862,6 +1018,9 @@
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ArtMapper\ArtMapper.h">
       <Filter>Mappers\ArtMapper</Filter>
     </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\ArtMapper\ArtMapping.h">
+      <Filter>Mappers\ArtMapper</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\BuildingMapper\BuildingMapper.h">
       <Filter>Mappers\BuildingMapper</Filter>
     </ClInclude>
@@ -869,6 +1028,9 @@
       <Filter>Mappers\BuildingMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapper.h">
+      <Filter>Mappers\CountryRankMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryRankMapper\CountryRankMapping.h">
       <Filter>Mappers\CountryRankMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\CountryTemplateMapper\CountryTemplateMapper.h">

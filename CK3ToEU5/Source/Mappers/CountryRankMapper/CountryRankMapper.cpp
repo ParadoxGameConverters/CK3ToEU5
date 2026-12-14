@@ -1,5 +1,6 @@
 #include "CountryRankMapper.h"
 #include "CommonRegexes.h"
+#include "CountryRankMapping.h"
 #include "Log.h"
 #include "ParserHelpers.h"
 
@@ -22,22 +23,11 @@ void mappers::CountryRankMapper::loadMappingRules(std::istream& theStream)
 void mappers::CountryRankMapper::registerKeys()
 {
 	registerKeyword("link", [this](std::istream& theStream) {
-		std::string eu5Rank;
-		std::vector<std::string> ck3Tiers;
-		commonItems::parser linkParser;
-		linkParser.registerKeyword("eu5", [&eu5Rank](std::istream& linkStream) {
-			eu5Rank = commonItems::getString(linkStream);
-		});
-		linkParser.registerKeyword("ck3", [&ck3Tiers](std::istream& linkStream) {
-			ck3Tiers.emplace_back(commonItems::getString(linkStream));
-		});
-		linkParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		linkParser.parseStream(theStream);
-
-		if (eu5Rank.empty())
+		const CountryRankMapping theMapping(theStream);
+		if (theMapping.getEU5Rank().empty())
 			return;
-		for (const auto& tier: ck3Tiers)
-			tierToRankMap.emplace(tier, eu5Rank); // First one wins.
+		for (const auto& tier: theMapping.getCK3Tiers())
+			tierToRankMap.emplace(tier, theMapping.getEU5Rank()); // First one wins.
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }

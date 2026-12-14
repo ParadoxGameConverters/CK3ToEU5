@@ -351,10 +351,10 @@ void EU5::CultureManager::makeDialect(const CK3::Culture& culture, NewCulture& n
 		const auto& listItr = nameLists.find(listName);
 		if (listItr == nameLists.end())
 			continue;
-		for (const auto& name: listItr->second.maleNames)
+		for (const auto& name: listItr->second.getMaleNames())
 			if (std::ranges::find(dialect.maleNames, name) == dialect.maleNames.end())
 				dialect.maleNames.emplace_back(name);
-		for (const auto& name: listItr->second.femaleNames)
+		for (const auto& name: listItr->second.getFemaleNames())
 			if (std::ranges::find(dialect.femaleNames, name) == dialect.femaleNames.end())
 				dialect.femaleNames.emplace_back(name);
 	}

@@ -5,24 +5,6 @@
 #include <algorithm>
 #include <sstream>
 
-namespace
-{
-std::optional<std::string> simpleValue(const std::string& raw)
-{
-	// raw is "= value", "= "value"" or "= { ... }". Only the first two are simple.
-	auto value = raw;
-	if (value.starts_with("="))
-		value = value.substr(1);
-	const auto first = value.find_first_not_of(" \t");
-	if (first == std::string::npos)
-		return std::nullopt;
-	value = value.substr(first);
-	if (value.starts_with("{"))
-		return std::nullopt;
-	return commonItems::remQuotes(value);
-}
-} // namespace
-
 EU5::VanillaBlock::VanillaBlock(std::istream& theStream)
 {
 	registerKeys();
@@ -37,11 +19,25 @@ void EU5::VanillaBlock::registerKeys()
 	});
 }
 
+std::optional<std::string> EU5::VanillaBlock::getSimpleValue(const std::string& raw)
+{
+	auto value = raw;
+	if (value.starts_with("="))
+		value = value.substr(1);
+	const auto first = value.find_first_not_of(" \t");
+	if (first == std::string::npos)
+		return std::nullopt;
+	value = value.substr(first);
+	if (value.starts_with("{"))
+		return std::nullopt;
+	return commonItems::remQuotes(value);
+}
+
 std::optional<std::string> EU5::VanillaBlock::getValue(const std::string& key) const
 {
 	for (const auto& [itemKey, raw]: items)
 		if (itemKey == key)
-			if (const auto& value = simpleValue(raw); value)
+			if (const auto& value = getSimpleValue(raw); value)
 				return value;
 	return std::nullopt;
 }
@@ -51,7 +47,7 @@ std::vector<std::string> EU5::VanillaBlock::getValues(const std::string& key) co
 	std::vector<std::string> toReturn;
 	for (const auto& [itemKey, raw]: items)
 		if (itemKey == key)
-			if (const auto& value = simpleValue(raw); value)
+			if (const auto& value = getSimpleValue(raw); value)
 				toReturn.emplace_back(*value);
 	return toReturn;
 }
@@ -66,7 +62,7 @@ bool EU5::VanillaBlock::hasItem(const std::string& key) const
 void EU5::VanillaBlock::removeItemsWithValue(const std::string& key, const std::string& value)
 {
 	std::erase_if(items, [&key, &value](const auto& item) {
-		return item.first == key && simpleValue(item.second) == value;
+		return item.first == key && getSimpleValue(item.second) == value;
 	});
 }
 
@@ -82,7 +78,7 @@ std::string EU5::VanillaBlock::toString(const std::string& key) const
 void EU5::VanillaBlock::removeItemsIf(const std::function<bool(const std::string& key, const VanillaBlock& item)>& predicate)
 {
 	std::erase_if(items, [&predicate](const auto& item) {
-		if (simpleValue(item.second))
+		if (getSimpleValue(item.second))
 			return predicate(item.first, VanillaBlock());
 		std::stringstream itemStream(item.second);
 		return predicate(item.first, VanillaBlock(itemStream));
@@ -105,7 +101,7 @@ std::vector<std::string> EU5::VanillaBlock::findValuesDeep(const std::vector<std
 	std::vector<std::string> toReturn;
 	for (const auto& [key, raw]: theItems)
 	{
-		if (const auto& value = simpleValue(raw); value)
+		if (const auto& value = getSimpleValue(raw); value)
 		{
 			if (keys.contains(key))
 				toReturn.emplace_back(*value);

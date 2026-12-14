@@ -3,22 +3,6 @@
 #include "Log.h"
 #include "ParserHelpers.h"
 
-namespace
-{
-commonItems::Color readCoatColor(std::istream& theStream, const commonItems::Color::Factory& colorFactory)
-{
-	try
-	{
-		return colorFactory.getColor(theStream);
-	}
-	catch (const std::exception& e)
-	{
-		Log(LogLevel::Warning) << "Coat of arms color broken (" << e.what() << "), sidestepping with black.";
-		return commonItems::Color(std::array{0, 0, 0});
-	}
-}
-} // namespace
-
 CK3::CoatOfArms::CoatOfArms(std::istream& theStream, const long long theID, const commonItems::Color::Factory& colorFactory): ID(theID)
 {
 	registerKeys(colorFactory);
@@ -32,13 +16,13 @@ void CK3::CoatOfArms::registerKeys(const commonItems::Color::Factory& colorFacto
 		pattern = commonItems::getString(theStream);
 	});
 	registerKeyword("color1", [this, &colorFactory](std::istream& theStream) {
-		color1 = readCoatColor(theStream, colorFactory);
+		color1 = readColor(theStream, colorFactory);
 	});
 	registerKeyword("color2", [this, &colorFactory](std::istream& theStream) {
-		color2 = readCoatColor(theStream, colorFactory);
+		color2 = readColor(theStream, colorFactory);
 	});
 	registerKeyword("color3", [this, &colorFactory](std::istream& theStream) {
-		color3 = readCoatColor(theStream, colorFactory);
+		color3 = readColor(theStream, colorFactory);
 	});
 	registerKeyword("textured_emblem", [this, &colorFactory](std::istream& theStream) {
 		texturedEmblems.emplace_back(Emblem(theStream, colorFactory));
@@ -59,4 +43,17 @@ void CK3::CoatOfArms::registerKeys(const commonItems::Color::Factory& colorFacto
 		parentName = commonItems::getString(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+commonItems::Color CK3::CoatOfArms::readColor(std::istream& theStream, const commonItems::Color::Factory& colorFactory)
+{
+	try
+	{
+		return colorFactory.getColor(theStream);
+	}
+	catch (const std::exception& e)
+	{
+		Log(LogLevel::Warning) << "Coat of arms color broken (" << e.what() << "), sidestepping with black.";
+		return commonItems::Color(std::array{0, 0, 0});
+	}
 }

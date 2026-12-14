@@ -78,9 +78,14 @@ class TitleManager: commonItems::parser
 	int shatterEmpire(const std::shared_ptr<Title>& empire, bool shatterKingdoms) const;
 	static void restoreDeJureTies(const std::map<long long, std::shared_ptr<Character>>& afflictedPeople);
 	void liberateVassals(const std::map<std::string, std::shared_ptr<Title>>& newIndeps);
+	void mergeIntoRealm(const std::shared_ptr<Title>& title, const std::shared_ptr<Title>& realm);
+	[[nodiscard]] static bool isDeJureUnder(const std::shared_ptr<Title>& title, const std::shared_ptr<Title>& liege);
+	[[nodiscard]] static std::map<std::string, std::string> localizeAdjectives(const LocalizationLoader& localizationLoader,
+		 const std::string& nameKey,
+		 const std::string& savedAdjective,
+		 const std::map<std::string, std::string>& names);
 
 	parser titlesParser;
-	parser templatesParser;
 
 	std::map<std::string, std::shared_ptr<Title>> titles;
 	std::map<long long, std::shared_ptr<Title>> titlesByID;

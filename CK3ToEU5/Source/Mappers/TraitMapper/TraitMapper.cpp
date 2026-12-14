@@ -11,6 +11,7 @@ void mappers::TraitMapper::loadMappingRules(const std::filesystem::path& filePat
 	registerKeys();
 	parseFile(filePath);
 	clearRegisteredKeywords();
+	traitParser.clearRegisteredKeywords();
 	size_t count = 0;
 	for (const auto& traits: categories | std::views::values)
 		count += traits.size();
@@ -22,30 +23,35 @@ void mappers::TraitMapper::loadMappingRules(std::istream& theStream)
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
+	traitParser.clearRegisteredKeywords();
 }
 
 void mappers::TraitMapper::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& category, std::istream& theStream) {
-		auto& categoryTraits = categories[category];
-
-		commonItems::parser traitParser;
-		traitParser.registerRegex(commonItems::catchallRegex, [&categoryTraits, &category](const std::string& eu5Trait, std::istream& traitStream) {
-			auto& weights = categoryTraits[eu5Trait];
-			for (const auto& [ck3Trait, weight]: commonItems::assignments(traitStream).getAssignments())
-			{
-				try
-				{
-					weights[ck3Trait] = std::stoi(weight);
-				}
-				catch (const std::exception&)
-				{
-					Log(LogLevel::Warning) << "Trait map " << category << "/" << eu5Trait << ": weight " << weight << " for " << ck3Trait << " isn't a number.";
-				}
-			}
-		});
+		currentCategory = category;
 		traitParser.parseStream(theStream);
 	});
+
+	traitParser.registerRegex(commonItems::catchallRegex, [this](const std::string& eu5Trait, std::istream& theStream) {
+		parseWeights(eu5Trait, theStream);
+	});
+}
+
+void mappers::TraitMapper::parseWeights(const std::string& eu5Trait, std::istream& theStream)
+{
+	auto& weights = categories[currentCategory][eu5Trait];
+	for (const auto& [ck3Trait, weight]: commonItems::assignments(theStream).getAssignments())
+	{
+		try
+		{
+			weights[ck3Trait] = std::stoi(weight);
+		}
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "Trait map " << currentCategory << "/" << eu5Trait << ": weight " << weight << " for " << ck3Trait << " isn't a number.";
+		}
+	}
 }
 
 std::vector<std::string> mappers::TraitMapper::getEU5Traits(const std::string& category, const std::set<std::string>& ck3Traits, const size_t maxTraits) const

@@ -41,6 +41,8 @@ class VanillaBlock: commonItems::parser
 
   private:
 	void registerKeys();
+	// raw is "= value", "= "value"" or "= { ... }". Only the first two are simple.
+	[[nodiscard]] static std::optional<std::string> getSimpleValue(const std::string& raw);
 
 	std::vector<std::pair<std::string, std::string>> items;
 };

@@ -2,25 +2,7 @@
 #include "Log.h"
 #include <filesystem>
 #include <fstream>
-#include <set>
 namespace fs = std::filesystem;
-
-namespace
-{
-bool hasFolderBelowLocalization(const fs::path& fileName, const std::set<std::string>& folderNames)
-{
-	// We only look below the localization folder. Whatever the user named his Steam library or his mod is none of our business.
-	auto belowLocalization = false;
-	for (const auto& component: fileName.parent_path())
-	{
-		if (belowLocalization && folderNames.contains(component.string()))
-			return true;
-		if (component == "localization")
-			belowLocalization = true;
-	}
-	return false;
-}
-} // namespace
 
 void EU5::EU5LocalizationLoader::loadLocalizations(const commonItems::ModFilesystem& modFS)
 {
@@ -184,4 +166,18 @@ bool EU5::EU5LocalizationLoader::isUselessFile(const fs::path& fileName)
 	// Event texts are a third of all EU5 localization, in eleven languages, and we have no use for a single line of them.
 	// Not really worth the RAM.
 	return hasFolderBelowLocalization(fileName, {"events", "qa_debug"});
+}
+
+bool EU5::EU5LocalizationLoader::hasFolderBelowLocalization(const fs::path& fileName, const std::set<std::string>& folderNames)
+{
+	// We only look below the localization folder. Whatever the user named his Steam library or his mod is none of our business.
+	auto belowLocalization = false;
+	for (const auto& component: fileName.parent_path())
+	{
+		if (belowLocalization && folderNames.contains(component.string()))
+			return true;
+		if (component == "localization")
+			belowLocalization = true;
+	}
+	return false;
 }

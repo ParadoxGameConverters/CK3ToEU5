@@ -3,6 +3,7 @@
 #include "ModLoader/ModFilesystem.h"
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 
@@ -43,6 +44,7 @@ class LocalizationLoader
 	[[nodiscard]] static std::string removeUTF8BOM(const std::string& text);
 	[[nodiscard]] static bool isReplaceFile(const std::filesystem::path& fileName);
 	[[nodiscard]] static bool isUselessFile(const std::filesystem::path& fileName);
+	[[nodiscard]] static bool hasFolderBelowLocalization(const std::filesystem::path& fileName, const std::set<std::string>& folderNames);
 
 	std::map<std::string, std::map<std::string, std::string>> localizations; // key, map<language, value>
 };

@@ -9,55 +9,6 @@
 #include <ranges>
 #include <sstream>
 
-namespace
-{
-using EntryHandler = std::function<void(const std::string&, std::istream&)>;
-
-void parseEntries(std::istream& theStream, const EntryHandler& handler)
-{
-	commonItems::parser entryParser;
-	entryParser.registerRegex(commonItems::catchallRegex, handler);
-	entryParser.parseStream(theStream);
-}
-
-// manager = { entry = { ... } entry = { ... } } - most setup files look like this, under different names.
-void parseManager(std::istream& theStream, const std::string& managerKey, const EntryHandler& handler)
-{
-	parseEntries(theStream, [&managerKey, &handler](const std::string& key, std::istream& managerStream) {
-		if (key != managerKey)
-		{
-			commonItems::ignoreItem(key, managerStream);
-			return;
-		}
-		parseEntries(managerStream, handler);
-	});
-}
-
-// countries = { countries = { SWE = { ... } } }. Yes, twice.
-void parseCountries(std::istream& theStream, const EntryHandler& handler)
-{
-	parseManager(theStream, "countries", [&handler](const std::string& key, std::istream& outerStream) {
-		if (key != "countries")
-		{
-			commonItems::ignoreItem(key, outerStream);
-			return;
-		}
-		parseEntries(outerStream, handler);
-	});
-}
-
-std::optional<EU5::VanillaBlock> readBlock(const std::string& what, const std::string& key, std::istream& theStream)
-{
-	EU5::VanillaBlock block(theStream);
-	if (block.foundScalar())
-	{
-		Log(LogLevel::Warning) << "Vanilla " << what << " " << key << " is not a block (" << *block.getScalar() << "). Ignoring.";
-		return std::nullopt;
-	}
-	return block;
-}
-} // namespace
-
 void EU5::VanillaSetupLoader::loadVanillaSetup(const commonItems::ModFilesystem& modFS, const std::string& setupFolder)
 {
 	Log(LogLevel::Info) << "-> Loading vanilla setup from " << setupFolder << ".";
@@ -104,10 +55,51 @@ void EU5::VanillaSetupLoader::loadFile(const commonItems::ModFilesystem& modFS,
 	(this->*loader)(fileStream);
 }
 
+void EU5::VanillaSetupLoader::parseManager(std::istream& theStream, const std::string& managerKey)
+{
+	registerKeyword(managerKey, [this](std::istream& theStream) {
+		entryParser.parseStream(theStream);
+	});
+	parseSetup(theStream);
+}
+
+void EU5::VanillaSetupLoader::parseCountries(std::istream& theStream)
+{
+	registerKeyword("countries", [this](std::istream& theStream) {
+		countriesParser.parseStream(theStream);
+	});
+	countriesParser.registerKeyword("countries", [this](std::istream& theStream) {
+		entryParser.parseStream(theStream);
+	});
+	countriesParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	parseSetup(theStream);
+}
+
+void EU5::VanillaSetupLoader::parseSetup(std::istream& theStream)
+{
+	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	parseStream(theStream);
+	clearRegisteredKeywords();
+	countriesParser.clearRegisteredKeywords();
+	entryParser.clearRegisteredKeywords();
+	buildingParser.clearRegisteredKeywords();
+}
+
+std::optional<EU5::VanillaBlock> EU5::VanillaSetupLoader::readBlock(const std::string& what, const std::string& key, std::istream& theStream)
+{
+	VanillaBlock block(theStream);
+	if (block.foundScalar())
+	{
+		Log(LogLevel::Warning) << "Vanilla " << what << " " << key << " is not a block (" << *block.getScalar() << "). Ignoring.";
+		return std::nullopt;
+	}
+	return block;
+}
+
 void EU5::VanillaSetupLoader::loadCountries(std::istream& theStream)
 {
-	parseCountries(theStream, [this](const std::string& tag, std::istream& countryStream) {
-		VanillaCountry country(countryStream);
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& tag, std::istream& theStream) {
+		VanillaCountry country(theStream);
 		if (country.foundScalar())
 		{
 			Log(LogLevel::Warning) << "Vanilla country " << tag << " is not a block (" << *country.getScalar() << "). Ignoring.";
@@ -115,79 +107,86 @@ void EU5::VanillaSetupLoader::loadCountries(std::istream& theStream)
 		}
 		countries[tag] = country;
 	});
+	parseCountries(theStream);
 }
 
 void EU5::VanillaSetupLoader::loadCharacters(std::istream& theStream)
 {
-	parseManager(theStream, "character_db", [this](const std::string& key, std::istream& characterStream) {
-		if (const auto& block = readBlock("character", key, characterStream); block)
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& key, std::istream& theStream) {
+		if (const auto& block = readBlock("character", key, theStream); block)
 			characters.emplace_back(key, *block);
 	});
+	parseManager(theStream, "character_db");
 }
 
 void EU5::VanillaSetupLoader::loadPops(std::istream& theStream)
 {
-	parseManager(theStream, "locations", [this](const std::string& location, std::istream& popStream) {
-		if (const auto& block = readBlock("pops for", location, popStream); block)
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& location, std::istream& theStream) {
+		if (const auto& block = readBlock("pops for", location, theStream); block)
 			pops[location] = *block;
 	});
+	parseManager(theStream, "locations");
 }
 
 void EU5::VanillaSetupLoader::loadCitiesAndBuildings(std::istream& theStream)
 {
-	parseEntries(theStream, [this](const std::string& key, std::istream& managerStream) {
-		if (key == "locations")
-			parseEntries(managerStream, [this](const std::string& location, std::istream& locationStream) {
-				if (const auto& block = readBlock("location setup for", location, locationStream); block)
-					locationSetups[location] = *block;
-			});
-		else if (key == "building_manager")
-			parseEntries(managerStream, [this](const std::string& buildingType, std::istream& buildingStream) {
-				if (const auto& block = readBlock("building", buildingType, buildingStream); block)
-					buildings.emplace_back(buildingType, *block);
-			});
-		else
-			commonItems::ignoreItem(key, managerStream);
+	registerKeyword("locations", [this](std::istream& theStream) {
+		entryParser.parseStream(theStream);
 	});
+	registerKeyword("building_manager", [this](std::istream& theStream) {
+		buildingParser.parseStream(theStream);
+	});
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& location, std::istream& theStream) {
+		if (const auto& block = readBlock("location setup for", location, theStream); block)
+			locationSetups[location] = *block;
+	});
+	buildingParser.registerRegex(commonItems::catchallRegex, [this](const std::string& buildingType, std::istream& theStream) {
+		if (const auto& block = readBlock("building", buildingType, theStream); block)
+			buildings.emplace_back(buildingType, *block);
+	});
+	parseSetup(theStream);
 }
 
 void EU5::VanillaSetupLoader::loadReligiousBuildings(std::istream& theStream)
 {
 	// building_manager has the seats of cardinals, religion_manager the timed modifiers and saints of each religion.
-	parseEntries(theStream, [this](const std::string& key, std::istream& managerStream) {
-		if (key == "building_manager")
-			parseEntries(managerStream, [this](const std::string& buildingType, std::istream& buildingStream) {
-				if (const auto& block = readBlock("building", buildingType, buildingStream); block)
-					religiousBuildings.emplace_back(buildingType, *block);
-			});
-		else if (key == "religion_manager")
-			parseEntries(managerStream, [this](const std::string& religion, std::istream& religionStream) {
-				if (const auto& block = readBlock("religion", religion, religionStream); block)
-					religions.emplace_back(religion, *block);
-			});
-		else
-			commonItems::ignoreItem(key, managerStream);
+	registerKeyword("building_manager", [this](std::istream& theStream) {
+		buildingParser.parseStream(theStream);
 	});
+	registerKeyword("religion_manager", [this](std::istream& theStream) {
+		entryParser.parseStream(theStream);
+	});
+	buildingParser.registerRegex(commonItems::catchallRegex, [this](const std::string& buildingType, std::istream& theStream) {
+		if (const auto& block = readBlock("building", buildingType, theStream); block)
+			religiousBuildings.emplace_back(buildingType, *block);
+	});
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& religion, std::istream& theStream) {
+		if (const auto& block = readBlock("religion", religion, theStream); block)
+			religions.emplace_back(religion, *block);
+	});
+	parseSetup(theStream);
 }
 
 void EU5::VanillaSetupLoader::loadDiplomacy(std::istream& theStream)
 {
-	parseManager(theStream, "diplomacy_manager", [this](const std::string& relationType, std::istream& relationStream) {
-		if (const auto& block = readBlock("diplomatic relation", relationType, relationStream); block)
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& relationType, std::istream& theStream) {
+		if (const auto& block = readBlock("diplomatic relation", relationType, theStream); block)
 			diplomacy.emplace_back(relationType, *block);
 	});
+	parseManager(theStream, "diplomacy_manager");
 }
 
 void EU5::VanillaSetupLoader::loadInternationalOrganizations(std::istream& theStream)
 {
-	parseManager(theStream, "international_organization_manager", [this](const std::string& key, std::istream& organizationStream) {
-		if (const auto& block = readBlock("international organization", key, organizationStream); block)
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& key, std::istream& theStream) {
+		if (const auto& block = readBlock("international organization", key, theStream); block)
 		{
 			internationalOrganizations.emplace_back(*block);
 			if (const auto& type = block->getValue("type"); type)
 				organizationSetups.emplace(*type, *block);
 		}
 	});
+	parseManager(theStream, "international_organization_manager");
 }
 
 std::optional<EU5::VanillaBlock> EU5::VanillaSetupLoader::getOrganizationSetup(const std::string& type) const
@@ -199,20 +198,22 @@ std::optional<EU5::VanillaBlock> EU5::VanillaSetupLoader::getOrganizationSetup(c
 
 void EU5::VanillaSetupLoader::loadColonies(std::istream& theStream)
 {
-	parseManager(theStream, "colony_manager", [this](const std::string& province, std::istream& colonyStream) {
-		if (const auto& block = readBlock("colony claim on", province, colonyStream); block)
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& province, std::istream& theStream) {
+		if (const auto& block = readBlock("colony claim on", province, theStream); block)
 			colonies.emplace_back(province, *block);
 	});
+	parseManager(theStream, "colony_manager");
 }
 
 void EU5::VanillaSetupLoader::loadArmies(std::istream& theStream)
 {
 	// Only the units. 27_armies also has siege_manager and the sieged locations; the one vanilla siege is at Tlemcen, which is in
 	// CK3's map, so whatever CK3 says goes there instead.
-	parseManager(theStream, "unit_manager", [this](const std::string& unitType, std::istream& unitStream) {
-		if (const auto& block = readBlock("unit", unitType, unitStream); block)
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& unitType, std::istream& theStream) {
+		if (const auto& block = readBlock("unit", unitType, theStream); block)
 			armies.emplace_back(unitType, *block);
 	});
+	parseManager(theStream, "unit_manager");
 }
 
 std::map<std::string, std::set<std::string>> EU5::VanillaSetupLoader::inheritRemnants(const std::map<std::string, std::string>& convertedOwners,
@@ -474,61 +475,63 @@ void EU5::VanillaSetupLoader::filterCharacters(const std::set<std::string>& kept
 
 void EU5::VanillaSetupLoader::loadDevelopment(std::istream& theStream)
 {
-	parseEntries(theStream, [this](const std::string& key, std::istream& developmentStream) {
-		if (key != "development")
-		{
-			commonItems::ignoreItem(key, developmentStream);
-			return;
-		}
-		if (const auto& block = readBlock("development", key, developmentStream); block)
+	registerKeyword("development", [this](const std::string& key, std::istream& theStream) {
+		if (const auto& block = readBlock("development", key, theStream); block)
 			development = *block;
 	});
+	parseSetup(theStream);
 }
 
 void EU5::VanillaSetupLoader::loadArt(std::istream& theStream)
 {
-	parseManager(theStream, "work_of_art_manager", [this](const std::string& artType, std::istream& artStream) {
-		if (const auto& block = readBlock("work of art", artType, artStream); block)
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& artType, std::istream& theStream) {
+		if (const auto& block = readBlock("work of art", artType, theStream); block)
 			art.emplace_back(artType, *block);
 	});
+	parseManager(theStream, "work_of_art_manager");
 }
 
 void EU5::VanillaSetupLoader::loadWars(std::istream& theStream)
 {
-	parseManager(theStream, "war_manager", [this](const std::string& warType, std::istream& warStream) {
-		if (const auto& block = readBlock("war", warType, warStream); block)
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& warType, std::istream& theStream) {
+		if (const auto& block = readBlock("war", warType, theStream); block)
 			wars.emplace_back(warType, *block);
 	});
+	parseManager(theStream, "war_manager");
 }
 
 void EU5::VanillaSetupLoader::loadOpinions(std::istream& theStream)
 {
-	parseManager(theStream, "diplomacy_manager", [this](const std::string& opinionType, std::istream& opinionStream) {
-		if (const auto& block = readBlock("opinion", opinionType, opinionStream); block)
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& opinionType, std::istream& theStream) {
+		if (const auto& block = readBlock("opinion", opinionType, theStream); block)
 			opinions.emplace_back(opinionType, *block);
 	});
+	parseManager(theStream, "diplomacy_manager");
 }
 
 void EU5::VanillaSetupLoader::loadRivals(std::istream& theStream)
 {
-	parseManager(theStream, "diplomacy_manager", [this](const std::string& rivalType, std::istream& rivalStream) {
-		if (const auto& block = readBlock("rivalry", rivalType, rivalStream); block)
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& rivalType, std::istream& theStream) {
+		if (const auto& block = readBlock("rivalry", rivalType, theStream); block)
 			rivals.emplace_back(rivalType, *block);
 	});
+	parseManager(theStream, "diplomacy_manager");
 }
 
 void EU5::VanillaSetupLoader::loadAreaPreferences(std::istream& theStream)
 {
-	parseCountries(theStream, [this](const std::string& tag, std::istream& preferenceStream) {
-		if (const auto& block = readBlock("area preferences for", tag, preferenceStream); block)
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& tag, std::istream& theStream) {
+		if (const auto& block = readBlock("area preferences for", tag, theStream); block)
 			areaPreferences[tag] = *block;
 	});
+	parseCountries(theStream);
 }
 
 void EU5::VanillaSetupLoader::loadAIPersonalities(std::istream& theStream)
 {
-	parseCountries(theStream, [this](const std::string& tag, std::istream& personalityStream) {
-		if (const auto& block = readBlock("AI personality for", tag, personalityStream); block)
+	entryParser.registerRegex(commonItems::catchallRegex, [this](const std::string& tag, std::istream& theStream) {
+		if (const auto& block = readBlock("AI personality for", tag, theStream); block)
 			aiPersonalities[tag] = *block;
 	});
+	parseCountries(theStream);
 }

@@ -1,13 +1,9 @@
 #include "CK3ProvinceManager.h"
+#include "CK3Building.h"
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
 #include <ranges>
-
-namespace
-{
-constexpr long long emptySlot = 4294967295;
-}
 
 void CK3::ProvinceManager::loadProvinces(std::istream& theStream)
 {
@@ -52,21 +48,10 @@ void CK3::ProvinceManager::registerDistrictKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& districtID, std::istream& theStream) {
-		District district;
-		parser districtParser;
-		districtParser.registerKeyword("buildings", [&district](std::istream& buildingStream) {
-			for (const auto buildingID: commonItems::getLlongs(buildingStream))
-				if (buildingID != emptySlot)
-					district.buildingIDs.emplace_back(buildingID);
-		});
-		districtParser.registerKeyword("type", [&district](std::istream& typeStream) {
-			district.type = commonItems::getString(typeStream);
-		});
-		districtParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		districtParser.parseStream(theStream);
-		if (districtParser.foundScalar())
+		const District newDistrict(theStream);
+		if (newDistrict.foundScalar())
 			return;
-		districts[std::stoll(districtID)] = district;
+		districts[std::stoll(districtID)] = newDistrict;
 	});
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
@@ -80,15 +65,9 @@ void CK3::ProvinceManager::registerBuildingKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	databaseParser.registerRegex(commonItems::integerRegex, [this](const std::string& buildingID, std::istream& theStream) {
-		std::string type;
-		parser buildingParser;
-		buildingParser.registerKeyword("type", [&type](std::istream& typeStream) {
-			type = commonItems::getString(typeStream);
-		});
-		buildingParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		buildingParser.parseStream(theStream);
-		if (!type.empty())
-			buildingTypes[std::stoll(buildingID)] = type;
+		const Building newBuilding(theStream);
+		if (!newBuilding.getType().empty())
+			buildingTypes[std::stoll(buildingID)] = newBuilding.getType();
 	});
 	databaseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
@@ -106,7 +85,7 @@ std::vector<std::string> CK3::ProvinceManager::getBuildingsInDistrict(const long
 	const auto& districtItr = districts.find(districtID);
 	if (districtItr == districts.end())
 		return types;
-	for (const auto buildingID: districtItr->second.buildingIDs)
+	for (const auto buildingID: districtItr->second.getBuildingIDs())
 		if (const auto& buildingItr = buildingTypes.find(buildingID); buildingItr != buildingTypes.end())
 			types.emplace_back(buildingItr->second);
 	return types;
@@ -115,7 +94,7 @@ std::vector<std::string> CK3::ProvinceManager::getBuildingsInDistrict(const long
 std::optional<std::string> CK3::ProvinceManager::getDistrictType(const long long districtID) const
 {
 	if (const auto& districtItr = districts.find(districtID); districtItr != districts.end())
-		return districtItr->second.type;
+		return districtItr->second.getType();
 	return std::nullopt;
 }
 
@@ -134,7 +113,7 @@ void CK3::ProvinceManager::linkBuildings() const
 				++missingDistricts;
 				continue;
 			}
-			for (const auto buildingID: districtItr->second.buildingIDs)
+			for (const auto buildingID: districtItr->second.getBuildingIDs())
 			{
 				const auto& buildingItr = buildingTypes.find(buildingID);
 				if (buildingItr == buildingTypes.end())

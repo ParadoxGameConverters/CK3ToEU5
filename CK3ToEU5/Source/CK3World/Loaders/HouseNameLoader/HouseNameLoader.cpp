@@ -27,17 +27,8 @@ void CK3::HouseNameLoader::registerKeys()
 {
 	registerRegex("@.*", commonItems::ignoreItem);
 	registerRegex(commonItems::catchallRegex, [this](const std::string& houseKey, std::istream& theStream) {
-		HouseName houseName;
-		parser houseParser;
-		houseParser.registerKeyword("name", [&houseName](std::istream& nameStream) {
-			houseName.name = commonItems::getString(nameStream);
-		});
-		houseParser.registerKeyword("prefix", [&houseName](std::istream& prefixStream) {
-			houseName.prefix = commonItems::getString(prefixStream);
-		});
-		houseParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		houseParser.parseStream(theStream);
-		if (houseParser.foundScalar())
+		const HouseName houseName(theStream);
+		if (houseName.foundScalar())
 			return;
 		houseNames[houseKey] = houseName;
 	});
@@ -45,14 +36,14 @@ void CK3::HouseNameLoader::registerKeys()
 
 std::optional<std::string> CK3::HouseNameLoader::getNameForKey(const std::string& houseKey) const
 {
-	if (const auto& houseItr = houseNames.find(houseKey); houseItr != houseNames.end() && !houseItr->second.name.empty())
-		return houseItr->second.name;
+	if (const auto& houseItr = houseNames.find(houseKey); houseItr != houseNames.end() && !houseItr->second.getName().empty())
+		return houseItr->second.getName();
 	return std::nullopt;
 }
 
 std::optional<std::string> CK3::HouseNameLoader::getPrefixForKey(const std::string& houseKey) const
 {
-	if (const auto& houseItr = houseNames.find(houseKey); houseItr != houseNames.end() && !houseItr->second.prefix.empty())
-		return houseItr->second.prefix;
+	if (const auto& houseItr = houseNames.find(houseKey); houseItr != houseNames.end() && !houseItr->second.getPrefix().empty())
+		return houseItr->second.getPrefix();
 	return std::nullopt;
 }

@@ -1,4 +1,5 @@
 #include "CK3TraitLoader.h"
+#include "CK3Trait.h"
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
@@ -27,17 +28,10 @@ void CK3::TraitLoader::registerKeys()
 {
 	registerRegex("@.*", commonItems::ignoreItem);
 	registerRegex(commonItems::catchallRegex, [this](const std::string& traitName, std::istream& theStream) {
-		std::optional<int> explicitIndex;
-		parser traitParser;
-		traitParser.registerKeyword("index", [&explicitIndex](std::istream& indexStream) {
-			explicitIndex = commonItems::getInt(indexStream);
-		});
-		traitParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		traitParser.parseStream(theStream);
-
-		if (explicitIndex)
+		const Trait newTrait(theStream);
+		if (newTrait.getIndex())
 		{
-			traits[*explicitIndex] = traitName; // overriding whatever was there.
+			traits[*newTrait.getIndex()] = traitName; // overriding whatever was there.
 		}
 		else
 		{

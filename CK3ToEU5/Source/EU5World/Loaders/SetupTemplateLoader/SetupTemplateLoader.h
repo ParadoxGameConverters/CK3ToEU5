@@ -30,6 +30,9 @@ class SetupTemplateLoader: commonItems::parser
 
   private:
 	void registerKeys();
+	void clearAllRegisteredKeywords();
+
+	parser governmentParser;
 
 	std::map<std::string, SetupTemplate> setupTemplates;
 	SetupTemplate currentTemplate;

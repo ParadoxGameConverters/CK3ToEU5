@@ -6,9 +6,7 @@
 #include <set>
 namespace fs = std::filesystem;
 
-namespace
-{
-bool hasFolderBelowLocalization(const fs::path& fileName, const std::set<std::string>& folderNames)
+bool CK3::LocalizationLoader::hasFolderBelowLocalization(const fs::path& fileName, const std::set<std::string>& folderNames)
 {
 	// We only look below the localization folder. Whatever the user named his Steam library or his mod is none of our business.
 	auto belowLocalization = false;
@@ -21,7 +19,6 @@ bool hasFolderBelowLocalization(const fs::path& fileName, const std::set<std::st
 	}
 	return false;
 }
-} // namespace
 
 void CK3::LocalizationLoader::loadLocalizations(const commonItems::ModFilesystem& modFS)
 {

@@ -1,10 +1,9 @@
 #include "CoatOfArmsManager.h"
+#include "CoatKeys.h"
 #include "CoatOfArmsManager/CK3CoatOfArms.h"
 #include "CommonRegexes.h"
 #include "CountryManager/EU5Country.h"
 #include "Log.h"
-#include "Parser.h"
-#include "ParserHelpers.h"
 #include "TitleManager/Title.h"
 #include <fstream>
 #include <ranges>
@@ -145,23 +144,7 @@ std::set<std::string> EU5::CoatOfArmsManager::getTextures(const CK3::CoatOfArms&
 
 std::set<std::string> EU5::CoatOfArmsManager::readCoatKeys(std::istream& theStream)
 {
-	// Scripted variables (@half = @[1/2]) are no coats, and their maths would trip the parser. They stand on lines of their own.
-	std::stringstream script;
-	for (std::string line; std::getline(theStream, line);)
-		if (const auto start = line.find_first_not_of(" \t"); start == std::string::npos || line[start] != '@')
-			script << line << "\n";
-
-	std::set<std::string> keys;
-	commonItems::parser parser;
-	parser.registerRegex(commonItems::catchallRegex, [&keys](const std::string& key, std::istream& stream) {
-		// REPLACE_OR_CREATE:SWE and friends define SWE all the same.
-		const auto colon = key.find(':');
-		keys.emplace(colon == std::string::npos ? key : key.substr(colon + 1));
-		commonItems::ignoreItem(key, stream);
-	});
-	commonItems::absorbBOM(script);
-	parser.parseStream(script);
-	return keys;
+	return CoatKeys(theStream).getKeys();
 }
 
 std::set<std::string> EU5::CoatOfArmsManager::getVanillaCoatKeys(const commonItems::ModFilesystem& eu5FS)

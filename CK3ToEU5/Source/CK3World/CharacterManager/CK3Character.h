@@ -110,6 +110,7 @@ class Character: commonItems::parser
 	void registerKeys();
 	[[nodiscard]] double parseCurrency(std::istream& theStream);
 
+	parser deadParser;
 	parser currencyParser;
 	double currencyValue = 0;
 

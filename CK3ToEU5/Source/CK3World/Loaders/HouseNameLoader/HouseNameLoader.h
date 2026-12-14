@@ -1,5 +1,6 @@
 #ifndef CK3_HOUSE_NAME_LOADER_H
 #define CK3_HOUSE_NAME_LOADER_H
+#include "HouseName.h"
 #include "ModLoader/ModFilesystem.h"
 #include "Parser.h"
 #include <map>
@@ -27,11 +28,6 @@ class HouseNameLoader: commonItems::parser
   private:
 	void registerKeys();
 
-	struct HouseName
-	{
-		std::string name;
-		std::string prefix;
-	};
 	std::map<std::string, HouseName> houseNames;
 };
 } // namespace CK3

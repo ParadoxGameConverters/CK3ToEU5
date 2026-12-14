@@ -1,11 +1,10 @@
 #ifndef CK3_MILITARY_MANAGER_H
 #define CK3_MILITARY_MANAGER_H
 #include "Date.h"
-#include <istream>
+#include "Parser.h"
+#include "War.h"
 #include <map>
-#include <optional>
 #include <set>
-#include <string>
 #include <vector>
 
 /* Who is at war and how many men they have raised. CK3 keeps raised men in army_regiments, each regiment belonging to an army,
@@ -16,18 +15,9 @@
 
 namespace CK3
 {
-struct War
-{
-	long long attacker = 0;				 // who declared it, per the casus belli
-	long long defender = 0;				 // whom it was declared on
-	std::vector<long long> attackers; // everyone on the attacking side, leader included
-	std::vector<long long> defenders;
-	std::vector<long long> targetedTitles;
-	std::optional<date> startDate;
-	std::string casusBelli;
-};
-
-class MilitaryManager
+class Opinion;
+class Relation;
+class MilitaryManager: commonItems::parser
 {
   public:
 	MilitaryManager() = default;
@@ -47,6 +37,18 @@ class MilitaryManager
 	[[nodiscard]] const auto& getScriptedRelations() const { return scriptedRelations; } // (owner, target) -> rival, friend, grudge...
 
   private:
+	void registerUnitKeys();
+	void registerArmyKeys();
+	void registerWarKeys();
+	void registerRelationKeys();
+	void registerOpinionKeys();
+	void addRelation(const Relation& relation);
+	void addOpinion(const Opinion& opinion);
+
+	parser regimentsParser;
+	parser armiesParser;
+	parser warsParser;
+
 	std::map<long long, long long> unitOwners; // unit -> character
 	std::map<long long, long long> armyUnits;	 // army -> unit
 	std::map<long long, int> armyMen;			 // army -> men in its regiments

@@ -180,10 +180,12 @@ class Title: commonItems::parser
   private:
 	void registerKeys(const commonItems::Color::Factory& colorFactory);
 	void registerNameKeys();
-	void parseHistory(std::istream& theStream);
+	void parseHistoryEntry(const date& theDate, std::istream& theStream);
 	[[nodiscard]] LEVEL getLevel(int depth) const;
 
 	parser nameParser;
+	parser electionParser;
+	parser historyParser;
 
 	long long ID = 0;
 	std::string name;
