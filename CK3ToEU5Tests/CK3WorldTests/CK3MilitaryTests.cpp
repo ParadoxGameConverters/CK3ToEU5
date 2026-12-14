@@ -44,13 +44,13 @@ TEST(CK3World_MilitaryTests, warsKnowTheirSidesLeadersTargetsAndStart)
 
 	ASSERT_EQ(1, military.getWars().size()); // the one-sided war is no war.
 	const auto& war = military.getWars()[0];
-	EXPECT_EQ(7, war.attacker);
-	EXPECT_EQ(9, war.defender);
-	EXPECT_THAT(war.attackers, testing::ElementsAre(8, 7));
-	EXPECT_THAT(war.defenders, testing::ElementsAre(9));
-	EXPECT_THAT(war.targetedTitles, testing::ElementsAre(17810, 17811));
-	EXPECT_EQ(date("1325.5.1"), war.startDate);
-	EXPECT_EQ("individual_county_de_jure_cb", war.casusBelli);
+	EXPECT_EQ(7, war.getAttacker());
+	EXPECT_EQ(9, war.getDefender());
+	EXPECT_THAT(war.getAttackers(), testing::ElementsAre(8, 7));
+	EXPECT_THAT(war.getDefenders(), testing::ElementsAre(9));
+	EXPECT_THAT(war.getTargetedTitles(), testing::ElementsAre(17810, 17811));
+	EXPECT_EQ(date("1325.5.1"), war.getStartDate());
+	EXPECT_EQ("individual_county_de_jure_cb", war.getCasusBelli());
 }
 
 TEST(CK3World_MilitaryTests, relationsYieldAlliancesAndTheLatestTruceEnd)

@@ -15,6 +15,7 @@ CK3::Character::Character(std::istream& theStream, const long long theID): ID(th
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
+	deadParser.clearRegisteredKeywords();
 	currencyParser.clearRegisteredKeywords();
 	name = nameKey;
 }
@@ -72,11 +73,6 @@ void CK3::Character::registerKeys()
 	registerKeyword("dead_data", [this](std::istream& theStream) {
 		// The dead keep their old domain in here. We don't want it, just the date.
 		dead = true;
-		parser deadParser;
-		deadParser.registerKeyword("date", [this](std::istream& dateStream) {
-			deathDate = date(commonItems::getString(dateStream));
-		});
-		deadParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 		deadParser.parseStream(theStream);
 	});
 	// These blocks hold nothing that would clash with our keys, so we just walk into them.
@@ -118,6 +114,11 @@ void CK3::Character::registerKeys()
 		domain = std::make_shared<CharacterDomain>(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	deadParser.registerKeyword("date", [this](std::istream& theStream) {
+		deathDate = date(commonItems::getString(theStream));
+	});
+	deadParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 
 	// piety={ currency=600 accumulated=1227 } and gold={ value=12.5 }. We want what they have now, not what they ever had.
 	currencyParser.registerRegex("currency|value", [this](const std::string& unused, std::istream& theStream) {

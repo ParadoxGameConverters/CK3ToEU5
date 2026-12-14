@@ -11,49 +11,49 @@ EU5::VanillaCountry::VanillaCountry(std::istream& theStream)
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
+	governmentParser.clearRegisteredKeywords();
 }
 
 void EU5::VanillaCountry::registerKeys()
 {
-	registerRegex(commonItems::catchallRegex, [this](const std::string& key, std::istream& theStream) {
-		if (locationListKeys.contains(key))
-		{
-			// These we rewrite, so we only need the names.
+	// The ownership lists we rewrite, so we only need the names. Everything else we keep as it is, and peek into a few.
+	for (const auto& listKey: locationListKeys)
+		registerKeyword(listKey, [this](const std::string& key, std::istream& theStream) {
 			locationLists.emplace_back(key, commonItems::getStrings(theStream));
-			return;
-		}
-
-		const auto& raw = commonItems::stringOfItem(theStream).getString();
-		if (key == "capital")
-		{
-			std::stringstream valueStream(raw);
-			capital = commonItems::getString(valueStream);
-		}
-		else if (key == "government")
-		{
-			// The ruler is in here, and we need to know who's ruling over what we keep.
-			std::stringstream governmentStream(raw);
-			parser governmentParser;
-			governmentParser.registerKeyword("ruler", [this](std::istream& rulerStream) {
-				ruler = commonItems::getString(rulerStream);
-			});
-			governmentParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-			governmentParser.parseStream(governmentStream);
-		}
-		else if (key == "include")
-		{
-			std::stringstream valueStream(raw);
-			if (const auto& templateName = commonItems::getString(valueStream); templateName.starts_with("expl_"))
-				discovery.templates.emplace(templateName);
-		}
-		else if (key.starts_with("discovered_"))
-		{
-			std::stringstream listStream(raw);
-			for (const auto& name: commonItems::getStrings(listStream))
-				discovery.lists[key].emplace(name);
-		}
-		items.emplace_back(key, raw);
+		});
+	registerKeyword("capital", [this](const std::string& key, std::istream& theStream) {
+		std::stringstream valueStream(keepItem(key, theStream));
+		capital = commonItems::getString(valueStream);
 	});
+	registerKeyword("government", [this](const std::string& key, std::istream& theStream) {
+		// The ruler is in here, and we need to know who's ruling over what we keep.
+		std::stringstream governmentStream(keepItem(key, theStream));
+		governmentParser.parseStream(governmentStream);
+	});
+	registerKeyword("include", [this](const std::string& key, std::istream& theStream) {
+		std::stringstream valueStream(keepItem(key, theStream));
+		if (const auto& templateName = commonItems::getString(valueStream); templateName.starts_with("expl_"))
+			discovery.templates.emplace(templateName);
+	});
+	registerRegex("discovered_.*", [this](const std::string& key, std::istream& theStream) {
+		std::stringstream listStream(keepItem(key, theStream));
+		for (const auto& name: commonItems::getStrings(listStream))
+			discovery.lists[key].emplace(name);
+	});
+	registerRegex(commonItems::catchallRegex, [this](const std::string& key, std::istream& theStream) {
+		keepItem(key, theStream);
+	});
+
+	governmentParser.registerKeyword("ruler", [this](std::istream& theStream) {
+		ruler = commonItems::getString(theStream);
+	});
+	governmentParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+const std::string& EU5::VanillaCountry::keepItem(const std::string& key, std::istream& theStream)
+{
+	items.emplace_back(key, commonItems::stringOfItem(theStream).getString());
+	return items.back().second;
 }
 
 std::set<std::string> EU5::VanillaCountry::getLocations() const

@@ -57,15 +57,21 @@ std::shared_ptr<CK3::Title> makeTitle(const long long ID, const std::shared_ptr<
 		title->setDJLiege(djLiege);
 	return title;
 }
+
+// A war as the save has it: both sides' participants, and the casus belli naming who leads each.
+CK3::War makeWar(const std::string& attackers, const std::string& defenders, const long long attacker, const long long defender)
+{
+	std::stringstream input;
+	input << "attacker={ participants={ " << attackers << " } } defender={ participants={ " << defenders << " } } ";
+	input << "casus_belli={ attacker=" << attacker << " defender=" << defender << " }";
+	return CK3::War(input);
+}
 } // namespace
 
 TEST(EU5World_DiplomacyManagerTests, warSidesAreLeaderThenSubjectsAndAllies)
 {
-	CK3::War sourceWar;
-	sourceWar.attacker = 7;
-	sourceWar.defender = 9;
-	sourceWar.attackers = {8, 7, 11};
-	sourceWar.defenders = {12, 9, 13}; // 13 rules nothing that made it.
+	// 13 rules nothing that made it.
+	const auto sourceWar = makeWar("{ character=8 } { character=7 } { character=11 }", "{ character=12 } { character=9 } { character=13 }", 7, 9);
 	const std::map<long long, std::string> characterTags{{7, "CAS"}, {8, "LEO"}, {9, "ARA"}, {11, "NAV"}, {12, "VAL"}};
 	const std::map<std::string, std::string> overlords{{"LEO", "CAS"}, {"VAL", "ARA"}};
 
@@ -81,27 +87,15 @@ TEST(EU5World_DiplomacyManagerTests, warSidesAreLeaderThenSubjectsAndAllies)
 
 TEST(EU5World_DiplomacyManagerTests, aRealmsOwnWarsStayInCK3)
 {
-	CK3::War rebellion;
-	rebellion.attacker = 8;
-	rebellion.defender = 7;
-	rebellion.attackers = {8};
-	rebellion.defenders = {7};
+	const auto rebellion = makeWar("{ character=8 }", "{ character=7 }", 8, 7);
 	EXPECT_FALSE(EU5::DiplomacyManager::buildWar(rebellion, {{7, "CAS"}, {8, "LEO"}}, {{"LEO", "CAS"}}));
 
 	// Two rulers of one realm, one on each side: that realm fights neither, and here nobody is left to attack.
-	CK3::War split;
-	split.attacker = 7;
-	split.defender = 9;
-	split.attackers = {7};
-	split.defenders = {9, 17};
+	const auto split = makeWar("{ character=7 }", "{ character=9 } { character=17 }", 7, 9);
 	EXPECT_FALSE(EU5::DiplomacyManager::buildWar(split, {{7, "CAS"}, {9, "ARA"}, {17, "CAS"}}, {}));
 
 	// Nobody of the attackers is a country.
-	CK3::War landless;
-	landless.attacker = 5;
-	landless.defender = 9;
-	landless.attackers = {5};
-	landless.defenders = {9};
+	const auto landless = makeWar("{ character=5 }", "{ character=9 }", 5, 9);
 	EXPECT_FALSE(EU5::DiplomacyManager::buildWar(landless, {{9, "ARA"}}, {}));
 }
 

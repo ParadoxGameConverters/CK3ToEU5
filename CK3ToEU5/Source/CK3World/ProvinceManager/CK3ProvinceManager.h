@@ -1,5 +1,6 @@
 #ifndef CK3_PROVINCE_MANAGER_H
 #define CK3_PROVINCE_MANAGER_H
+#include "CK3District.h"
 #include "CK3Province.h"
 #include "Parser.h"
 #include <map>
@@ -37,12 +38,6 @@ class ProvinceManager: commonItems::parser
 	void registerBuildingKeys();
 
 	parser databaseParser;
-
-	struct District
-	{
-		std::string type;
-		std::vector<long long> buildingIDs;
-	};
 
 	std::map<int, std::shared_ptr<Province>> provinces;
 	std::map<long long, District> districts;

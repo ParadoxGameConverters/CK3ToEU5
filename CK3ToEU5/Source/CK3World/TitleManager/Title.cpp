@@ -5,6 +5,8 @@
 #include "LandedTitlesLoader/LandedTitle.h"
 #include "Log.h"
 #include "ParserHelpers.h"
+#include "TitleHistoryEntry.h"
+#include "TitleHistoryName.h"
 #include <ranges>
 
 namespace
@@ -19,6 +21,8 @@ CK3::Title::Title(std::istream& theStream, const long long theID, const commonIt
 	parseStream(theStream);
 	clearRegisteredKeywords();
 	nameParser.clearRegisteredKeywords();
+	electionParser.clearRegisteredKeywords();
+	historyParser.clearRegisteredKeywords();
 
 	// A title without a holder does not, in fact, exist. Whatever liege it claims to have is a leftover.
 	if (!holderID)
@@ -79,15 +83,10 @@ void CK3::Title::registerKeys(const commonItems::Color::Factory& colorFactory)
 		claimantIDs = commonItems::getLlongs(theStream);
 	});
 	registerKeyword("succession_election", [this](std::istream& theStream) {
-		parser electionParser;
-		electionParser.registerKeyword("electors", [this](std::istream& electorStream) {
-			electorIDs = commonItems::getLlongs(electorStream);
-		});
-		electionParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 		electionParser.parseStream(theStream);
 	});
 	registerKeyword("history", [this](std::istream& theStream) {
-		parseHistory(theStream);
+		historyParser.parseStream(theStream);
 	});
 	registerKeyword("coat_of_arms_id", [this](std::istream& theStream) {
 		if (const auto theID = commonItems::getLlong(theStream); theID != noneID)
@@ -120,6 +119,16 @@ void CK3::Title::registerKeys(const commonItems::Color::Factory& colorFactory)
 		duchyCapitalBarony = commonItems::getString(theStream) == "yes";
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	electionParser.registerKeyword("electors", [this](std::istream& theStream) {
+		electorIDs = commonItems::getLlongs(theStream);
+	});
+	electionParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	historyParser.registerRegex(R"(-?\d+\.\d+\.\d+)", [this](const std::string& theDate, std::istream& theStream) {
+		parseHistoryEntry(date(theDate), theStream);
+	});
+	historyParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
 void CK3::Title::registerNameKeys()
@@ -143,66 +152,37 @@ void CK3::Title::registerNameKeys()
 		for (const auto& blob: commonItems::blobList(theStream).getBlobs())
 		{
 			std::stringstream blobStream(blob);
-			date entryDate;
-			std::string entryName;
-			parser entryParser;
-			entryParser.registerKeyword("date", [&entryDate](std::istream& entryStream) {
-				entryDate = date(commonItems::getString(entryStream));
-			});
-			entryParser.registerKeyword("name", [&entryName](std::istream& entryStream) {
-				entryName = commonItems::getString(entryStream);
-			});
-			entryParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-			entryParser.parseStream(blobStream);
-			if (!entryName.empty() && entryDate >= latestDate)
+			const TitleHistoryName historyName(blobStream);
+			if (!historyName.getName().empty() && historyName.getDate() >= latestDate)
 			{
-				latestDate = entryDate;
-				alteredName = cleanUpDisplayName(entryName);
+				latestDate = historyName.getDate();
+				alteredName = cleanUpDisplayName(historyName.getName());
 			}
 		}
 	});
 	nameParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-void CK3::Title::parseHistory(std::istream& theStream)
+void CK3::Title::parseHistoryEntry(const date& theDate, std::istream& theStream)
 {
 	// history={ 800.12.25=10313 814.1.28={ type=destroyed holder=10313 } 1137.12.4={ type=conquest holder=51842 } }
 	// A destroyed title names its last holder, but nobody holds it from that day on.
-	parser historyParser;
-	historyParser.registerRegex(R"(-?\d+\.\d+\.\d+)", [this](const std::string& theDate, std::istream& historyStream) {
-		const commonItems::stringOfItem item(historyStream);
-		if (item.foundScalar())
+	const TitleHistoryEntry entry(theStream);
+	if (entry.foundScalar())
+	{
+		try
 		{
-			try
-			{
-				holderHistoryIDs.emplace_back(date(theDate), std::stoll(*item.getScalar()));
-			}
-			catch (const std::exception&)
-			{
-				Log(LogLevel::Warning) << "Title " << ID << " has an invalid previous holder: " << *item.getScalar();
-			}
-			return;
+			holderHistoryIDs.emplace_back(theDate, std::stoll(*entry.getScalar()));
 		}
-		std::stringstream itemStream(item.getString());
-		std::optional<long long> holder;
-		auto destroyed = false;
-		parser entryParser;
-		entryParser.registerKeyword("holder", [&holder](std::istream& entryStream) {
-			if (const auto theID = commonItems::getLlong(entryStream); theID != noneID)
-				holder = theID;
-		});
-		entryParser.registerKeyword("type", [&destroyed](std::istream& entryStream) {
-			destroyed = commonItems::getString(entryStream) == "destroyed";
-		});
-		entryParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		entryParser.parseStream(itemStream);
-		if (destroyed)
-			holderHistoryIDs.emplace_back(date(theDate), std::nullopt);
-		else if (holder)
-			holderHistoryIDs.emplace_back(date(theDate), *holder);
-	});
-	historyParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-	historyParser.parseStream(theStream);
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "Title " << ID << " has an invalid previous holder: " << *entry.getScalar();
+		}
+	}
+	else if (entry.isDestroyed())
+		holderHistoryIDs.emplace_back(theDate, std::nullopt);
+	else if (entry.getHolderID())
+		holderHistoryIDs.emplace_back(theDate, *entry.getHolderID());
 }
 
 std::string CK3::Title::cleanUpDisplayName(const std::string& theName)

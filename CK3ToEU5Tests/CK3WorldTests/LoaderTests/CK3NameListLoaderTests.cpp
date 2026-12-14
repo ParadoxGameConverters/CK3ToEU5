@@ -20,8 +20,8 @@ TEST(CK3World_NameListLoaderTests, namesComeLooseOrWeightedAndOnlyOnce)
 	EXPECT_EQ(1, loader.size()); // A list without names is no list.
 	const auto& saxon = loader.getNameList("saxon");
 	ASSERT_TRUE(saxon);
-	EXPECT_THAT(saxon->maleNames, testing::ElementsAre("Abo", "Adalbert", "GO_dke", "Bruno"));
-	EXPECT_THAT(saxon->femaleNames, testing::ElementsAre("Ada", "Bertha von Sachsen"));
+	EXPECT_THAT(saxon->getMaleNames(), testing::ElementsAre("Abo", "Adalbert", "GO_dke", "Bruno"));
+	EXPECT_THAT(saxon->getFemaleNames(), testing::ElementsAre("Ada", "Bertha von Sachsen"));
 	EXPECT_FALSE(loader.getNameList("name_list_saxon"));
 }
 
@@ -33,7 +33,7 @@ TEST(CK3World_NameListLoaderTests, theFirstListOfAFileIsFoundDespiteTheByteOrder
 
 	EXPECT_EQ(2, loader.size());
 	ASSERT_TRUE(loader.getNameList("saxon"));
-	EXPECT_THAT(loader.getNameList("saxon")->maleNames, testing::ElementsAre("Abo", "Adalbert"));
+	EXPECT_THAT(loader.getNameList("saxon")->getMaleNames(), testing::ElementsAre("Abo", "Adalbert"));
 	EXPECT_TRUE(loader.getNameList("bavarian"));
 }
 

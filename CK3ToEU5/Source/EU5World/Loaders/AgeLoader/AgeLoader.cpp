@@ -1,4 +1,5 @@
 #include "AgeLoader.h"
+#include "Age.h"
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
@@ -26,21 +27,7 @@ void EU5::AgeLoader::loadAges(std::istream& theStream)
 void EU5::AgeLoader::registerKeys()
 {
 	registerRegex(commonItems::catchallRegex, [this](const std::string& ageName, std::istream& theStream) {
-		std::optional<int> year;
-		parser ageParser;
-		ageParser.registerKeyword("year", [&year](std::istream& yearStream) {
-			const auto yearString = commonItems::getString(yearStream);
-			try
-			{
-				year = std::stoi(yearString);
-			}
-			catch (const std::exception&)
-			{
-				Log(LogLevel::Warning) << "Age year " << yearString << " is not a number.";
-			}
-		});
-		ageParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		ageParser.parseStream(theStream);
+		const auto year = Age(theStream).getYear();
 		if (!year)
 		{
 			Log(LogLevel::Warning) << "Age " << ageName << " has no year it starts in. Ignoring it.";

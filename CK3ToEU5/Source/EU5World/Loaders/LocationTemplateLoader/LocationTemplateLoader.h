@@ -1,7 +1,7 @@
 #ifndef EU5_LOCATION_TEMPLATE_LOADER_H
 #define EU5_LOCATION_TEMPLATE_LOADER_H
 #include "ModLoader/ModFilesystem.h"
-#include <istream>
+#include "Parser.h"
 #include <map>
 #include <optional>
 #include <string>
@@ -13,7 +13,7 @@
 
 namespace EU5
 {
-class LocationTemplateLoader
+class LocationTemplateLoader: commonItems::parser
 {
   public:
 	void loadLocationTemplates(const commonItems::ModFilesystem& modFS);
@@ -23,6 +23,8 @@ class LocationTemplateLoader
 	[[nodiscard]] std::optional<std::map<std::string, std::string>> getTraits(const std::string& location) const;
 
   private:
+	void registerKeys();
+
 	std::map<std::string, std::map<std::string, std::string>> traits;
 };
 } // namespace EU5

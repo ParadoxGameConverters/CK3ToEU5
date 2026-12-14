@@ -29,7 +29,11 @@ class TraitMapper: commonItems::parser
 
   private:
 	void registerKeys();
+	void parseWeights(const std::string& eu5Trait, std::istream& theStream);
 
+	parser traitParser;
+
+	std::string currentCategory;
 	// category -> EU5 trait -> CK3 trait -> weight
 	std::map<std::string, std::map<std::string, std::map<std::string, int>>> categories;
 };

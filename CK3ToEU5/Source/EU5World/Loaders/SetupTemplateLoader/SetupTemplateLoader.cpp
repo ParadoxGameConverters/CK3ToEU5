@@ -14,7 +14,7 @@ void EU5::SetupTemplateLoader::loadSetupTemplates(const commonItems::ModFilesyst
 		parseFile(file);
 		setupTemplates[file.stem().string()] = currentTemplate;
 	}
-	clearRegisteredKeywords();
+	clearAllRegisteredKeywords();
 	Log(LogLevel::Info) << "<> " << setupTemplates.size() << " setup templates loaded.";
 }
 
@@ -24,32 +24,38 @@ void EU5::SetupTemplateLoader::loadSetupTemplate(const std::string& name, std::i
 	currentTemplate = SetupTemplate();
 	parseStream(theStream);
 	setupTemplates[name] = currentTemplate;
-	clearRegisteredKeywords();
+	clearAllRegisteredKeywords();
 }
 
 void EU5::SetupTemplateLoader::registerKeys()
 {
 	registerKeyword("government", [this](std::istream& theStream) {
-		parser governmentParser;
-		governmentParser.registerKeyword("centralization_vs_decentralization", [this](std::istream& valueStream) {
-			const auto value = commonItems::getString(valueStream);
-			try
-			{
-				currentTemplate.centralization = std::stoi(value);
-			}
-			catch (const std::exception&)
-			{
-				Log(LogLevel::Warning) << "A setup template's centralization_vs_decentralization of " << value << " is not a number.";
-			}
-		});
-		governmentParser.registerKeyword("laws", [this](std::istream& lawsStream) {
-			for (const auto& [law, policy]: commonItems::assignments(lawsStream).getAssignments())
-				currentTemplate.laws[law] = policy;
-		});
-		governmentParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 		governmentParser.parseStream(theStream);
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+
+	governmentParser.registerKeyword("centralization_vs_decentralization", [this](std::istream& theStream) {
+		const auto value = commonItems::getString(theStream);
+		try
+		{
+			currentTemplate.centralization = std::stoi(value);
+		}
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "A setup template's centralization_vs_decentralization of " << value << " is not a number.";
+		}
+	});
+	governmentParser.registerKeyword("laws", [this](std::istream& theStream) {
+		for (const auto& [law, policy]: commonItems::assignments(theStream).getAssignments())
+			currentTemplate.laws[law] = policy;
+	});
+	governmentParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+}
+
+void EU5::SetupTemplateLoader::clearAllRegisteredKeywords()
+{
+	clearRegisteredKeywords();
+	governmentParser.clearRegisteredKeywords();
 }
 
 std::optional<EU5::SetupTemplate> EU5::SetupTemplateLoader::getSetupTemplate(const std::string& name) const

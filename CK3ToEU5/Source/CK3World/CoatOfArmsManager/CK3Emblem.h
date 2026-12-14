@@ -27,6 +27,7 @@ class Emblem: commonItems::parser
 
   private:
 	void registerKeys(const commonItems::Color::Factory& colorFactory);
+	[[nodiscard]] static commonItems::Color readColor(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
 
 	std::optional<std::string> texture;
 	std::optional<commonItems::Color> color1;

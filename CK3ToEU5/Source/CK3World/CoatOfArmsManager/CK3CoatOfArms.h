@@ -37,6 +37,7 @@ class CoatOfArms: commonItems::parser
 
   private:
 	void registerKeys(const commonItems::Color::Factory& colorFactory);
+	[[nodiscard]] static commonItems::Color readColor(std::istream& theStream, const commonItems::Color::Factory& colorFactory);
 
 	long long ID = 0;
 	std::optional<std::string> pattern;

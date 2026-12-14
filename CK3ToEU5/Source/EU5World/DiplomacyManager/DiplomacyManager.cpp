@@ -343,8 +343,8 @@ std::optional<EU5::War> EU5::DiplomacyManager::buildWar(const CK3::War& sourceWa
 				std::rotate(tags.begin(), position, position + 1);
 		return tags;
 	};
-	auto attackerTags = tagsOf(sourceWar.attacker, sourceWar.attackers);
-	auto defenderTags = tagsOf(sourceWar.defender, sourceWar.defenders);
+	auto attackerTags = tagsOf(sourceWar.getAttacker(), sourceWar.getAttackers());
+	auto defenderTags = tagsOf(sourceWar.getDefender(), sourceWar.getDefenders());
 
 	// A realm on both sides (two rulers of it, one on each) fights neither.
 	const std::set<std::string> attackerSet(attackerTags.begin(), attackerTags.end());
@@ -420,7 +420,7 @@ void EU5::DiplomacyManager::importWars(const std::map<std::string, std::shared_p
 		std::vector<std::string> defenderTags;
 		for (const auto& defender: war->defenders)
 			defenderTags.emplace_back(defender.tag);
-		war->targetLocation = findTarget(defenderTags, sourceWar.targetedTitles, countries, sourceCounties);
+		war->targetLocation = findTarget(defenderTags, sourceWar.getTargetedTitles(), countries, sourceCounties);
 		if (war->targetLocation.empty())
 		{
 			Log(LogLevel::Warning) << "The war on " << war->defenders.front().tag << " has nothing to fight over: its defenders hold no location. Dropping it.";
@@ -428,9 +428,9 @@ void EU5::DiplomacyManager::importWars(const std::map<std::string, std::shared_p
 		}
 		war->actionDate = actionDate;
 		war->startDate = actionDate;
-		if (sourceWar.startDate)
+		if (sourceWar.getStartDate())
 		{
-			auto start = *sourceWar.startDate;
+			auto start = *sourceWar.getStartDate();
 			start.ChangeByYears(yearShift);
 			war->startDate = std::min(start, actionDate);
 		}

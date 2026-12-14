@@ -13,24 +13,24 @@ TEST(CK3World_ArtifactTests, artifactsKnowWhatTheyAreWhoHasThemAndSinceWhen)
 
 	ASSERT_EQ(2, artifacts.getArtifacts().size());
 	const auto& necklace = artifacts.getArtifacts().at(150994946);
-	EXPECT_EQ("Prize Necklace", necklace.name);
-	EXPECT_EQ("An extravagant necklace.", necklace.description);
-	EXPECT_EQ("necklace", necklace.type);
-	EXPECT_EQ("illustrious", necklace.rarity);
-	EXPECT_EQ(17047666, necklace.owner);
-	EXPECT_EQ(90, necklace.quality);
-	EXPECT_EQ(date("1236.1.21"), necklace.creationDate); // the oldest entry, wherever it is in the list.
+	EXPECT_EQ("Prize Necklace", necklace.getName());
+	EXPECT_EQ("An extravagant necklace.", necklace.getDescription());
+	EXPECT_EQ("necklace", necklace.getType());
+	EXPECT_EQ("illustrious", necklace.getRarity());
+	EXPECT_EQ(17047666, necklace.getOwnerID());
+	EXPECT_EQ(90, necklace.getQuality());
+	EXPECT_EQ(date("1236.1.21"), necklace.getCreationDate()); // the oldest entry, wherever it is in the list.
 
 	const auto& pelt = artifacts.getArtifacts().at(50331648);
-	EXPECT_FALSE(pelt.owner);
-	EXPECT_FALSE(pelt.creationDate);
+	EXPECT_FALSE(pelt.getOwnerID());
+	EXPECT_FALSE(pelt.getCreationDate());
 }
 
 TEST(CK3World_ArtifactTests, textsKeepWhatThePlayerReads)
 {
 	EXPECT_EQ("A gift from Suldaanad Adey on the eve of coronation.",
-		 CK3::ArtifactManager::cleanUpText("A gift from \x15ONCLICK:CHARACTER,1 \x15TOOLTIP:CHARACTER,1 \x15L \x15high Suldaanad\x15! \x15high "
-													  "Adey\x15!\x15!\x15!\x15! on the eve of coronation."));
-	EXPECT_EQ("The blade reads \"Victory\".", CK3::ArtifactManager::cleanUpText("The blade reads \\\"Victory\\\"."));
-	EXPECT_EQ("Plain", CK3::ArtifactManager::cleanUpText("Plain"));
+		 CK3::Artifact::cleanUpText("A gift from \x15ONCLICK:CHARACTER,1 \x15TOOLTIP:CHARACTER,1 \x15L \x15high Suldaanad\x15! \x15high "
+											 "Adey\x15!\x15!\x15!\x15! on the eve of coronation."));
+	EXPECT_EQ("The blade reads \"Victory\".", CK3::Artifact::cleanUpText("The blade reads \\\"Victory\\\"."));
+	EXPECT_EQ("Plain", CK3::Artifact::cleanUpText("Plain"));
 }

@@ -1,4 +1,5 @@
 #include "ArtMapper.h"
+#include "ArtMapping.h"
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
@@ -25,24 +26,14 @@ void mappers::ArtMapper::registerKeys()
 		rarities.insert(commonItems::getString(theStream));
 	});
 	registerKeyword("link", [this](std::istream& theStream) {
-		std::string eu5Type;
-		std::set<std::string> ck3Types;
-		commonItems::parser linkParser;
-		linkParser.registerKeyword("eu5", [&eu5Type](std::istream& stream) {
-			eu5Type = commonItems::getString(stream);
-		});
-		linkParser.registerKeyword("ck3", [&ck3Types](std::istream& stream) {
-			ck3Types.insert(commonItems::getString(stream));
-		});
-		linkParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-		linkParser.parseStream(theStream);
-		if (eu5Type.empty())
+		const ArtMapping theMapping(theStream);
+		if (theMapping.getEU5Type().empty())
 		{
 			Log(LogLevel::Warning) << "An art link names no eu5 work of art type. Skipping it.";
 			return;
 		}
-		for (const auto& ck3Type: ck3Types)
-			if (!types.emplace(ck3Type, eu5Type).second)
+		for (const auto& ck3Type: theMapping.getCK3Types())
+			if (!types.emplace(ck3Type, theMapping.getEU5Type()).second)
 				Log(LogLevel::Warning) << "CK3 artifact type " << ck3Type << " is mapped twice in art_map.txt, keeping the first one.";
 	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);

@@ -1,8 +1,7 @@
 #include "LocationTemplateLoader.h"
 #include "CommonRegexes.h"
+#include "LocationTemplate.h"
 #include "Log.h"
-#include "Parser.h"
-#include "ParserHelpers.h"
 #include <fstream>
 
 void EU5::LocationTemplateLoader::loadLocationTemplates(const commonItems::ModFilesystem& modFS)
@@ -25,21 +24,16 @@ void EU5::LocationTemplateLoader::loadLocationTemplates(const commonItems::ModFi
 
 void EU5::LocationTemplateLoader::loadLocationTemplates(std::istream& theStream)
 {
-	std::map<std::string, std::string> locationTraits;
-	commonItems::parser templateParser;
-	for (const std::string trait: {"topography", "vegetation", "climate", "raw_material"})
-		templateParser.registerKeyword(trait, [&locationTraits, trait](std::istream& stream) {
-			locationTraits[trait] = commonItems::getString(stream);
-		});
-	templateParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
+	registerKeys();
+	parseStream(theStream);
+	clearRegisteredKeywords();
+}
 
-	commonItems::parser locationsParser;
-	locationsParser.registerRegex(commonItems::catchallRegex, [this, &locationTraits, &templateParser](const std::string& location, std::istream& stream) {
-		locationTraits.clear();
-		templateParser.parseStream(stream);
-		traits[location] = locationTraits;
+void EU5::LocationTemplateLoader::registerKeys()
+{
+	registerRegex(commonItems::catchallRegex, [this](const std::string& location, std::istream& theStream) {
+		traits[location] = LocationTemplate(theStream).getTraits();
 	});
-	locationsParser.parseStream(theStream);
 }
 
 std::optional<std::map<std::string, std::string>> EU5::LocationTemplateLoader::getTraits(const std::string& location) const

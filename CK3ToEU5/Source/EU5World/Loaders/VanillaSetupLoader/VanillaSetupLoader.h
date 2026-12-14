@@ -1,6 +1,7 @@
 #ifndef EU5_VANILLA_SETUP_LOADER_H
 #define EU5_VANILLA_SETUP_LOADER_H
 #include "ModLoader/ModFilesystem.h"
+#include "Parser.h"
 #include "RegionManager/RegionManager.h"
 #include "VanillaBlock.h"
 #include "VanillaCountry.h"
@@ -20,7 +21,7 @@
 
 namespace EU5
 {
-class VanillaSetupLoader
+class VanillaSetupLoader: commonItems::parser
 {
   public:
 	VanillaSetupLoader() = default;
@@ -91,10 +92,22 @@ class VanillaSetupLoader
   private:
 	void filterCharacters(const std::set<std::string>& keptTags);
 
+	// manager = { entry = { ... } entry = { ... } } - most setup files look like this, under different names. Whoever loads one
+	// tells entryParser what to do with an entry first.
+	void parseManager(std::istream& theStream, const std::string& managerKey);
+	// countries = { countries = { SWE = { ... } } }. Yes, twice.
+	void parseCountries(std::istream& theStream);
+	void parseSetup(std::istream& theStream);
+	[[nodiscard]] static std::optional<VanillaBlock> readBlock(const std::string& what, const std::string& key, std::istream& theStream);
+
 	void loadFile(const commonItems::ModFilesystem& modFS,
 		 const std::string& setupFolder,
 		 const std::string& fileName,
 		 void (VanillaSetupLoader::*loader)(std::istream&));
+
+	parser countriesParser;
+	parser entryParser;
+	parser buildingParser; // for the files that have a building_manager next to another one
 
 	std::map<std::string, VanillaCountry> countries;
 	std::set<std::string> bequeathedTags; // Those that left their remnants to a CK3 country. They had land, and are gone.

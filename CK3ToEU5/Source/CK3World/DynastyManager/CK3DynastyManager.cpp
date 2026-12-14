@@ -9,9 +9,7 @@
 #include <algorithm>
 #include <ranges>
 
-namespace
-{
-std::string makeReadable(const std::string& key)
+std::string CK3::DynastyManager::makeReadable(const std::string& key)
 {
 	// Last resort for a name key nobody localized: dynn_de_la_Vega -> "de la Vega".
 	auto readable = key;
@@ -20,7 +18,6 @@ std::string makeReadable(const std::string& key)
 	std::ranges::replace(readable, '_', ' ');
 	return readable;
 }
-} // namespace
 
 void CK3::DynastyManager::loadDynasties(std::istream& theStream)
 {

@@ -3,6 +3,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <vector>
 
 /* A building's location_potential asks things of a location before EU5 lets it stand there:
  *   location_potential = { OR = { raw_material = goods:iron raw_material = goods:copper } NOT = { climate = arctic } }
@@ -24,6 +25,19 @@ class LocationPotential
   public:
 	// Yes, no, or nothing if it asks what we don't know. potential is the block, with or without its "= { }".
 	[[nodiscard]] static std::optional<bool> evaluate(const std::string& potential, const LocationFacts& facts);
+
+  private:
+	using Answer = std::optional<bool>;
+
+	[[nodiscard]] static std::vector<std::string> tokenize(const std::string& text);
+	[[nodiscard]] static bool isOperator(const std::string& token);
+	[[nodiscard]] static Answer allOf(const std::vector<Answer>& answers);
+	[[nodiscard]] static Answer anyOf(const std::vector<Answer>& answers);
+	[[nodiscard]] static Answer negate(const Answer& answer);
+	[[nodiscard]] static Answer answerLeaf(const std::string& key, const std::string& op, const std::string& value, const LocationFacts& facts);
+	[[nodiscard]] static Answer answerStatement(const std::vector<std::string>& tokens, size_t& position, const LocationFacts& facts);
+	// The statements up to the closing brace (or the end), each answered.
+	[[nodiscard]] static std::vector<Answer> answerBlock(const std::vector<std::string>& tokens, size_t& position, const LocationFacts& facts);
 };
 } // namespace EU5
 

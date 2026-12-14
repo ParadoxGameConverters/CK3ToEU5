@@ -1,12 +1,7 @@
 #include "LocationPotential.h"
 #include <cctype>
-#include <vector>
 
-namespace
-{
-using Answer = std::optional<bool>;
-
-std::vector<std::string> tokenize(const std::string& text)
+std::vector<std::string> EU5::LocationPotential::tokenize(const std::string& text)
 {
 	std::vector<std::string> tokens;
 	std::string word;
@@ -46,12 +41,12 @@ std::vector<std::string> tokenize(const std::string& text)
 	return tokens;
 }
 
-bool isOperator(const std::string& token)
+bool EU5::LocationPotential::isOperator(const std::string& token)
 {
 	return token == "=" || token == "<" || token == ">" || token == "<=" || token == ">=" || token == "!=" || token == "?=";
 }
 
-Answer allOf(const std::vector<Answer>& answers)
+EU5::LocationPotential::Answer EU5::LocationPotential::allOf(const std::vector<Answer>& answers)
 {
 	auto open = false;
 	for (const auto& answer: answers)
@@ -64,7 +59,7 @@ Answer allOf(const std::vector<Answer>& answers)
 	return true;
 }
 
-Answer anyOf(const std::vector<Answer>& answers)
+EU5::LocationPotential::Answer EU5::LocationPotential::anyOf(const std::vector<Answer>& answers)
 {
 	auto open = false;
 	for (const auto& answer: answers)
@@ -77,14 +72,17 @@ Answer anyOf(const std::vector<Answer>& answers)
 	return false;
 }
 
-Answer negate(const Answer& answer)
+EU5::LocationPotential::Answer EU5::LocationPotential::negate(const Answer& answer)
 {
 	if (!answer)
 		return std::nullopt;
 	return !*answer;
 }
 
-Answer answerLeaf(const std::string& key, const std::string& op, const std::string& value, const EU5::LocationFacts& facts)
+EU5::LocationPotential::Answer EU5::LocationPotential::answerLeaf(const std::string& key,
+	 const std::string& op,
+	 const std::string& value,
+	 const LocationFacts& facts)
 {
 	if (op != "=")
 		return std::nullopt;
@@ -101,10 +99,7 @@ Answer answerLeaf(const std::string& key, const std::string& op, const std::stri
 	return traitItr->second == wanted;
 }
 
-// The statements up to the closing brace (or the end), each answered.
-std::vector<Answer> answerBlock(const std::vector<std::string>& tokens, size_t& position, const EU5::LocationFacts& facts);
-
-Answer answerStatement(const std::vector<std::string>& tokens, size_t& position, const EU5::LocationFacts& facts)
+EU5::LocationPotential::Answer EU5::LocationPotential::answerStatement(const std::vector<std::string>& tokens, size_t& position, const LocationFacts& facts)
 {
 	const auto& key = tokens[position++];
 	if (position >= tokens.size() || !isOperator(tokens[position]))
@@ -128,7 +123,9 @@ Answer answerStatement(const std::vector<std::string>& tokens, size_t& position,
 	return std::nullopt; // market = { ... }, any_neighbor_location = { ... }: another scope
 }
 
-std::vector<Answer> answerBlock(const std::vector<std::string>& tokens, size_t& position, const EU5::LocationFacts& facts)
+std::vector<EU5::LocationPotential::Answer> EU5::LocationPotential::answerBlock(const std::vector<std::string>& tokens,
+	 size_t& position,
+	 const LocationFacts& facts)
 {
 	std::vector<Answer> answers;
 	while (position < tokens.size())
@@ -142,7 +139,6 @@ std::vector<Answer> answerBlock(const std::vector<std::string>& tokens, size_t& 
 	}
 	return answers;
 }
-} // namespace
 
 std::optional<bool> EU5::LocationPotential::evaluate(const std::string& potential, const LocationFacts& facts)
 {
