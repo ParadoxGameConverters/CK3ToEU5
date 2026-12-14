@@ -80,6 +80,10 @@ class TitleManager: commonItems::parser
 	void liberateVassals(const std::map<std::string, std::shared_ptr<Title>>& newIndeps);
 	void mergeIntoRealm(const std::shared_ptr<Title>& title, const std::shared_ptr<Title>& realm);
 	[[nodiscard]] static bool isDeJureUnder(const std::shared_ptr<Title>& title, const std::shared_ptr<Title>& liege);
+	// A kingdom or more that isn't de jure part of the realm, nor the realm of it, and doesn't hold the realm's capital de jure.
+	[[nodiscard]] static bool isForeignCrown(const std::shared_ptr<Title>& crown, const std::shared_ptr<Title>& realm);
+	// The realm's vassals whose land is mostly the crown's de jure land go to the crown. The realm's capital stays.
+	static void moveCrownLands(const std::shared_ptr<Title>& realm, const std::shared_ptr<Title>& crown);
 	[[nodiscard]] static std::map<std::string, std::string> localizeAdjectives(const LocalizationLoader& localizationLoader,
 		 const std::string& nameKey,
 		 const std::string& savedAdjective,

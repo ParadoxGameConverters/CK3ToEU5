@@ -158,30 +158,62 @@ void EU5::World::setStartDate(const Configuration& configuration, const CK3::Wor
 
 void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configuration::ConfigBlock& config)
 {
+	convertCountries(sourceWorld, config);
+	convertLocations(config);
+	convertCharacters(sourceWorld);
+
+	coatOfArmsManager.importCoats(countryManager.getCountries(), sourceWorld.getModFS(), eu5FS);
+	religionIcons = cultureManager.getReligionIcons(sourceWorld.getModFS(), eu5FS);
+	Log(LogLevel::Info) << "<> " << cultureManager.getNewReligions().size() << " CK3 faiths became EU5 religions of their own.";
+
+	countries = countryManager.getCountries();
+	locations = locationManager.getLocations();
+	for (const auto& [key, texts]: countryManager.getLocalizations())
+		localizations[key] = texts;
+	for (const auto& [key, texts]: characterManager.getLocalizations())
+		localizations[key] = texts;
+	for (const auto& [key, texts]: cultureManager.getLocalizations())
+		localizations[key] = texts;
+
+	convertArt(sourceWorld);
+	convertDiplomacy(sourceWorld, config);
+	armyManager.importArmies(countryManager.getCountries(), sourceWorld.getMilitaryManager());
+	characters = characterManager.getCharacters();
+	dynasties = characterManager.getDynasties();
+
+	findPlayerTag(sourceWorld);
+}
+
+void EU5::World::convertCountries(const CK3::World& sourceWorld, const Configuration::ConfigBlock& config)
+{
+	// Countries need their locations and pops before they are dressed: the capital comes from them, and so do culture and religion
+	// where the ruler has none.
 	countryManager.importCK3Realms(sourceWorld.getIndependentTitles(), titleTagMapper, provinceMapper);
 	locationManager.assignLocations(countryManager.getCountries(), provinceMapper, regionManager, defaultMapParser);
 	countryManager.dropLandless();
 	locationManager.importPops(vanillaSetup.getPops(), cultureManager, regionManager, config.cultures == Configuration::CULTURES::Vanilla);
 	countryManager.convertCountries(locationManager, countryRankMapper, governmentMapper, successionMapper, cultureManager, regionManager);
-	{
-		mappers::CountryTemplateMapper templateMapper;
-		templateMapper.loadMappingRules("configurables/country_template_map.txt");
-		std::map<std::string, std::string> religionGroups;
-		for (const auto& [name, religion]: religionLoader.getAllReligions())
-			religionGroups.emplace(name, religion.group);
-		for (const auto& religion: cultureManager.getNewReligions())
-			religionGroups.emplace(religion.key, religion.group);
-		countryManager.applyTemplates(templateMapper, religionGroups, regionManager, defaultMapParser);
-		countryManager.applyLaws(setupTemplateLoader, heirSelectionLoader, religionGroups);
-		countryManager.undoubleDynasticNames(religionGroups);
-	}
-	{
-		std::map<std::string, std::string> vanillaReligions;
-		for (const auto& [tag, definition]: countrySetupLoader.getCountrySetups())
-			if (!definition.getReligion().empty())
-				vanillaReligions.emplace(tag, definition.getReligion());
-		countryManager.assignReligiousSchools(vanillaSetup.getCountries(), vanillaReligions);
-	}
+
+	mappers::CountryTemplateMapper templateMapper;
+	templateMapper.loadMappingRules("configurables/country_template_map.txt");
+	std::map<std::string, std::string> religionGroups;
+	for (const auto& [name, religion]: religionLoader.getAllReligions())
+		religionGroups.emplace(name, religion.group);
+	for (const auto& religion: cultureManager.getNewReligions())
+		religionGroups.emplace(religion.key, religion.group);
+	countryManager.applyTemplates(templateMapper, religionGroups, regionManager, defaultMapParser);
+	countryManager.applyLaws(setupTemplateLoader, heirSelectionLoader, religionGroups);
+	countryManager.undoubleDynasticNames(religionGroups);
+
+	std::map<std::string, std::string> vanillaReligions;
+	for (const auto& [tag, definition]: countrySetupLoader.getCountrySetups())
+		if (!definition.getReligion().empty())
+			vanillaReligions.emplace(tag, definition.getReligion());
+	countryManager.assignReligiousSchools(vanillaSetup.getCountries(), vanillaReligions);
+}
+
+void EU5::World::convertLocations(const Configuration::ConfigBlock& config)
+{
 	if (config.dejure == Configuration::DEJURE::Enabled)
 		locationManager.assignDeJureCores(countryManager.getCountries());
 	else
@@ -193,6 +225,10 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 		locationManager.importDevelopment(devWeightsMapper, developmentManager, regionManager);
 	else
 		Log(LogLevel::Info) << "<> Development stays as EU5 has it, per configuration.";
+}
+
+void EU5::World::convertCharacters(const CK3::World& sourceWorld)
+{
 	characterManager
 		 .importRulers(countryManager.getCountries(), cultureManager, traitMapper, regionManager, localizationLoader, sourceWorld.getConversionDate(), startDate);
 	characterManager.importRulerHistory(countryManager.getCountries(),
@@ -211,28 +247,21 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 		 localizationLoader,
 		 sourceWorld.getConversionDate(),
 		 startDate);
+}
 
-	coatOfArmsManager.importCoats(countryManager.getCountries(), sourceWorld.getModFS(), eu5FS);
-	religionIcons = cultureManager.getReligionIcons(sourceWorld.getModFS(), eu5FS);
-	Log(LogLevel::Info) << "<> " << cultureManager.getNewReligions().size() << " CK3 faiths became EU5 religions of their own.";
+void EU5::World::convertArt(const CK3::World& sourceWorld)
+{
+	mappers::ArtMapper artMapper;
+	artMapper.loadMappingRules("configurables/art_map.txt");
+	ArtManager artManager;
+	artManager.importArtifacts(countryManager.getCountries(), sourceWorld.getArtifactManager(), artMapper, sourceWorld.getConversionDate(), startDate);
+	worksOfArt = artManager.getWorksOfArt();
+	for (const auto& [key, texts]: artManager.getLocalizations())
+		localizations[key] = texts;
+}
 
-	countries = countryManager.getCountries();
-	locations = locationManager.getLocations();
-	for (const auto& [key, texts]: countryManager.getLocalizations())
-		localizations[key] = texts;
-	for (const auto& [key, texts]: characterManager.getLocalizations())
-		localizations[key] = texts;
-	for (const auto& [key, texts]: cultureManager.getLocalizations())
-		localizations[key] = texts;
-	{
-		mappers::ArtMapper artMapper;
-		artMapper.loadMappingRules("configurables/art_map.txt");
-		ArtManager artManager;
-		artManager.importArtifacts(countryManager.getCountries(), sourceWorld.getArtifactManager(), artMapper, sourceWorld.getConversionDate(), startDate);
-		worksOfArt = artManager.getWorksOfArt();
-		for (const auto& [key, texts]: artManager.getLocalizations())
-			localizations[key] = texts;
-	}
+void EU5::World::convertDiplomacy(const CK3::World& sourceWorld, const Configuration::ConfigBlock& config)
+{
 	diplomacyManager.importSubjects(countryManager.getCountries(), startDate);
 	diplomacyManager.importHRE(sourceWorld.getHRETitle(), countryManager.getCountries(), vanillaSetup.getOrganizationSetup("hre"));
 	diplomacyManager.importCatholicChurch(countryManager.getCountries());
@@ -271,10 +300,10 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 	truces = diplomacyManager.getTruces();
 	opinions = diplomacyManager.getOpinions();
 	rivalries = diplomacyManager.getRivalries();
-	armyManager.importArmies(countryManager.getCountries(), sourceWorld.getMilitaryManager());
-	characters = characterManager.getCharacters();
-	dynasties = characterManager.getDynasties();
+}
 
+void EU5::World::findPlayerTag(const CK3::World& sourceWorld)
+{
 	if (const auto& playerTitle = sourceWorld.getPlayerTitle())
 		if (const auto& tag = titleTagMapper.getRegisteredTitleTags().find(*playerTitle);
 			 tag != titleTagMapper.getRegisteredTitleTags().end() && countries.contains(tag->second))

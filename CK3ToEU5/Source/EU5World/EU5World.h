@@ -76,6 +76,13 @@ class World
 	void loadMappers(const CK3::World& sourceWorld, Configuration::CULTURES cultures);
 	void setStartDate(const Configuration& configuration, const CK3::World& sourceWorld);
 	void convertCK3World(const CK3::World& sourceWorld, const Configuration::ConfigBlock& config);
+	// The steps of convertCK3World, in this order.
+	void convertCountries(const CK3::World& sourceWorld, const Configuration::ConfigBlock& config);
+	void convertLocations(const Configuration::ConfigBlock& config);
+	void convertCharacters(const CK3::World& sourceWorld);
+	void convertArt(const CK3::World& sourceWorld);
+	void convertDiplomacy(const CK3::World& sourceWorld, const Configuration::ConfigBlock& config);
+	void findPlayerTag(const CK3::World& sourceWorld);
 	void importVanillaWorld(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags);
 	void inheritVanillaRemnants(const std::set<std::string>& reservedTags);
 	void assignDiscovery(const std::set<std::string>& convertedLocations, Configuration::DISCOVEREDBY discoveredBy);

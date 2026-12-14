@@ -30,6 +30,8 @@ class LocationPotential
 	using Answer = std::optional<bool>;
 
 	[[nodiscard]] static std::vector<std::string> tokenize(const std::string& text);
+	// Ends the word being read: it becomes a token, if there is any of it.
+	static void addWord(std::vector<std::string>& tokens, std::string& word);
 	[[nodiscard]] static bool isOperator(const std::string& token);
 	[[nodiscard]] static Answer allOf(const std::vector<Answer>& answers);
 	[[nodiscard]] static Answer anyOf(const std::vector<Answer>& answers);

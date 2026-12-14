@@ -108,6 +108,10 @@ class LocationManager
 		 const RegionManager& regionManager,
 		 const DefaultMapParser& defaultMap);
 	[[nodiscard]] static std::set<std::string> getGeography(const std::string& location, const RegionManager& regionManager);
+	// 0 rural, 1 town, 2 city, for vanilla's ranks and the location rank mappings' alike.
+	[[nodiscard]] static int getRankOrder(const std::optional<std::string>& rank);
+	// How far a vanilla town is: 0 in the location's province, 1 in its area, 2 in its region, 3 in its super-region. Nothing if farther.
+	[[nodiscard]] static std::optional<int> getDistance(const std::string& location, const std::string& town, const RegionManager& regionManager);
 
   private:
 	std::map<std::string, std::shared_ptr<Location>> locations;

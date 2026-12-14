@@ -90,7 +90,20 @@ class VanillaSetupLoader: commonItems::parser
 	std::set<std::string> filterSetup(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags);
 
   private:
+	// The steps of filterSetup, in this order.
+	[[nodiscard]] std::set<std::string> filterCountries(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags);
+	void filterLocations(const std::set<std::string>& convertedLocations);
+	void filterPossessions(const std::set<std::string>& keptTags, const std::set<std::string>& convertedLocations);
+	void filterDiplomacy(const std::set<std::string>& keptTags);
 	void filterCharacters(const std::set<std::string>& keptTags);
+	// A block with no location, or with one CK3 didn't take.
+	[[nodiscard]] static bool isOutsideCK3(const VanillaBlock& block, const std::set<std::string>& convertedLocations);
+	// Its country (under tagKey) is kept, and it is outside CK3.
+	[[nodiscard]] static bool belongsToKept(const VanillaBlock& block,
+		 const std::string& tagKey,
+		 const std::set<std::string>& keptTags,
+		 const std::set<std::string>& convertedLocations);
+	[[nodiscard]] static bool bothSidesKept(const VanillaBlock& relation, const std::set<std::string>& keptTags);
 
 	// manager = { entry = { ... } entry = { ... } } - most setup files look like this, under different names. Whoever loads one
 	// tells entryParser what to do with an entry first.

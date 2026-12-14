@@ -808,6 +808,36 @@ void CK3::TitleManager::mergeIntoRealm(const std::shared_ptr<Title>& title, cons
 	independentTitles.erase(title->getName());
 }
 
+bool CK3::TitleManager::isForeignCrown(const std::shared_ptr<Title>& crown, const std::shared_ptr<Title>& realm)
+{
+	return crown->getLevel() >= LEVEL::KINGDOM && !isDeJureUnder(crown, realm) && !isDeJureUnder(realm, crown) &&
+			 !(realm->getCapital() && isDeJureUnder(realm->getCapital(), crown));
+}
+
+void CK3::TitleManager::moveCrownLands(const std::shared_ptr<Title>& realm, const std::shared_ptr<Title>& crown)
+{
+	std::vector<std::shared_ptr<Title>> moving;
+	for (const auto& vassal: realm->getDFVassals() | std::views::values)
+	{
+		if (!vassal)
+			continue;
+		const auto& counties = vassal->coalesceDFCounties();
+		if (counties.empty() || (realm->getCapital() && counties.contains(realm->getCapital()->getName())))
+			continue;
+		const auto crownCounties = std::ranges::count_if(counties | std::views::values, [&crown](const std::shared_ptr<Title>& county) {
+			return isDeJureUnder(county, crown);
+		});
+		if (crownCounties * 2 > static_cast<long long>(counties.size()))
+			moving.emplace_back(vassal);
+	}
+	for (const auto& vassal: moving)
+	{
+		realm->dropTitleFromDFVassals(vassal->getID());
+		vassal->setDFLiege(crown);
+		crown->addDFVassal(vassal);
+	}
+}
+
 void CK3::TitleManager::formPersonalUnions(const std::function<bool(const Title& realm)>& allowsUnions)
 {
 	// The save gives every title of a ruler that has no liege of its own - Castile and Leon, or seven duchies of Dali - and we'd
@@ -835,39 +865,12 @@ void CK3::TitleManager::formPersonalUnions(const std::function<bool(const Title&
 		{
 			if (crown->getID() == realm->getID())
 				continue;
-			const auto foreignCrown = crown->getLevel() >= LEVEL::KINGDOM && !isDeJureUnder(crown, realm) && !isDeJureUnder(realm, crown) &&
-											  !(realm->getCapital() && isDeJureUnder(realm->getCapital(), crown));
-			if (!foreignCrown || !allowsUnions(*realm))
+			const auto inUnion = isForeignCrown(crown, realm) && allowsUnions(*realm);
+			if (inUnion)
+				moveCrownLands(realm, crown);
+			if (!inUnion || crown->coalesceDFCounties().empty()) // A crown with no land is just a title.
 			{
 				mergeIntoRealm(crown, realm);
-				++merged;
-				continue;
-			}
-
-			// The realm's vassals whose land is mostly the crown's de jure land go to the crown. The capital stays.
-			std::vector<std::shared_ptr<Title>> moving;
-			for (const auto& vassal: realm->getDFVassals() | std::views::values)
-			{
-				if (!vassal)
-					continue;
-				const auto& counties = vassal->coalesceDFCounties();
-				if (counties.empty() || (realm->getCapital() && counties.contains(realm->getCapital()->getName())))
-					continue;
-				const auto crownCounties = std::ranges::count_if(counties | std::views::values, [&crown](const std::shared_ptr<Title>& county) {
-					return isDeJureUnder(county, crown);
-				});
-				if (crownCounties * 2 > static_cast<long long>(counties.size()))
-					moving.emplace_back(vassal);
-			}
-			for (const auto& vassal: moving)
-			{
-				realm->dropTitleFromDFVassals(vassal->getID());
-				vassal->setDFLiege(crown);
-				crown->addDFVassal(vassal);
-			}
-			if (crown->coalesceDFCounties().empty())
-			{
-				mergeIntoRealm(crown, realm); // A crown with no land is just a title.
 				++merged;
 				continue;
 			}

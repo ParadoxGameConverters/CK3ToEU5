@@ -113,6 +113,19 @@ class CountryManager
 
   private:
 	[[nodiscard]] static std::optional<std::string> getCapitalLocation(const CK3::Title& title, const mappers::ProvinceMapper& provinceMapper);
+	// Government type, reforms, laws and heir selection, from the title's government and succession law.
+	static void convertGovernment(const std::string& tag,
+		 const CK3::Title& title,
+		 CountryDetails& details,
+		 const mappers::GovernmentMapper& governmentMapper,
+		 const mappers::SuccessionMapper& successionMapper);
+	// The ruler's faith and culture are the country's. Failing that, those of most people in its capital.
+	static void convertCultureAndReligion(const std::string& tag,
+		 const CK3::Title& title,
+		 CountryDetails& details,
+		 const LocationManager& locationManager,
+		 CultureManager& cultureManager,
+		 const RegionManager& regionManager);
 
 	std::map<std::string, std::shared_ptr<Country>> countries;
 	std::map<std::string, std::string> wantedCapitals; // tag -> location

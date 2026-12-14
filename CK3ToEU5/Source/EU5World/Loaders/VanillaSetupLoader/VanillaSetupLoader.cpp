@@ -305,7 +305,20 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 {
 	Log(LogLevel::Info) << "-> Cutting CK3's lands out of the vanilla setup.";
 
-	// Countries first. Whoever owned land and owns nothing outside CK3's map is gone, and so is whoever's tag a CK3 realm takes.
+	const auto& keptTags = filterCountries(convertedLocations, reservedTags);
+	filterLocations(convertedLocations);
+	filterPossessions(keptTags, convertedLocations);
+	filterDiplomacy(keptTags);
+	filterCharacters(keptTags);
+
+	Log(LogLevel::Info) << "<> " << countries.size() << " vanilla countries, " << characters.size() << " characters, " << pops.size()
+							  << " populated locations and " << internationalOrganizations.size() << " international organizations remain outside CK3's map.";
+	return keptTags;
+}
+
+std::set<std::string> EU5::VanillaSetupLoader::filterCountries(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags)
+{
+	// Whoever owned land and owns nothing outside CK3's map is gone, and so is whoever's tag a CK3 realm takes.
 	// Land merely controlled or claimed doesn't keep a country alive.
 	std::set<std::string> keptTags;
 	for (auto countryItr = countries.begin(); countryItr != countries.end();)
@@ -337,10 +350,11 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 			++countryItr;
 		}
 	}
-	const auto isKept = [&keptTags](const std::optional<std::string>& tag) {
-		return tag && keptTags.contains(*tag);
-	};
+	return keptTags;
+}
 
+void EU5::VanillaSetupLoader::filterLocations(const std::set<std::string>& convertedLocations)
+{
 	// Locations CK3 took over get their pops and towns from CK3.
 	std::erase_if(pops, [&convertedLocations](const auto& pop) {
 		return convertedLocations.contains(pop.first);
@@ -348,43 +362,57 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 	std::erase_if(locationSetups, [&convertedLocations](const auto& locationSetup) {
 		return convertedLocations.contains(locationSetup.first);
 	});
+}
 
-	// Buildings, colonies and armies need both their country and their place.
-	const auto belongsToKept = [&isKept, &convertedLocations](const VanillaBlock& block, const std::string& tagKey) {
-		if (!isKept(block.getValue(tagKey)))
-			return false;
-		const auto& location = block.getValue("location");
-		return !location || !convertedLocations.contains(*location);
-	};
-	// An heir's buildings are the ones it inherited, beyond CK3's map.
-	const auto belongsToKeptOrHeir = [this, &belongsToKept, &convertedLocations](const VanillaBlock& block) {
-		if (const auto& tag = block.getValue("tag"); tag && heirTags.contains(*tag))
-		{
-			const auto& location = block.getValue("location");
-			return !location || !convertedLocations.contains(*location);
-		}
-		return belongsToKept(block, "tag");
-	};
-	std::erase_if(buildings, [&belongsToKeptOrHeir](const auto& building) {
-		return !belongsToKeptOrHeir(building.second);
-	});
-	std::erase_if(religiousBuildings, [&belongsToKept](const auto& building) {
-		return !belongsToKept(building.second, "tag");
-	});
-	std::erase_if(colonies, [&belongsToKept](const auto& colony) {
-		return !belongsToKept(colony.second, "tag");
-	});
-	std::erase_if(armies, [&belongsToKept](const auto& army) {
-		return !belongsToKept(army.second, "country");
-	});
+bool EU5::VanillaSetupLoader::isOutsideCK3(const VanillaBlock& block, const std::set<std::string>& convertedLocations)
+{
+	const auto& location = block.getValue("location");
+	return !location || !convertedLocations.contains(*location);
+}
 
+bool EU5::VanillaSetupLoader::belongsToKept(const VanillaBlock& block,
+	 const std::string& tagKey,
+	 const std::set<std::string>& keptTags,
+	 const std::set<std::string>& convertedLocations)
+{
+	const auto& tag = block.getValue(tagKey);
+	return tag && keptTags.contains(*tag) && isOutsideCK3(block, convertedLocations);
+}
+
+void EU5::VanillaSetupLoader::filterPossessions(const std::set<std::string>& keptTags, const std::set<std::string>& convertedLocations)
+{
+	// Buildings, colonies and armies need both their country and their place. An heir is no vanilla country, but the buildings it
+	// inherited beyond CK3's map stay as well.
+	std::erase_if(buildings, [this, &keptTags, &convertedLocations](const auto& building) {
+		if (const auto& tag = building.second.getValue("tag"); tag && heirTags.contains(*tag))
+			return !isOutsideCK3(building.second, convertedLocations);
+		return !belongsToKept(building.second, "tag", keptTags, convertedLocations);
+	});
+	std::erase_if(religiousBuildings, [&keptTags, &convertedLocations](const auto& building) {
+		return !belongsToKept(building.second, "tag", keptTags, convertedLocations);
+	});
+	std::erase_if(colonies, [&keptTags, &convertedLocations](const auto& colony) {
+		return !belongsToKept(colony.second, "tag", keptTags, convertedLocations);
+	});
+	std::erase_if(armies, [&keptTags, &convertedLocations](const auto& army) {
+		return !belongsToKept(army.second, "country", keptTags, convertedLocations);
+	});
+}
+
+bool EU5::VanillaSetupLoader::bothSidesKept(const VanillaBlock& relation, const std::set<std::string>& keptTags)
+{
+	const auto& first = relation.getValue("first");
+	const auto& second = relation.getValue("second");
+	return first && second && keptTags.contains(*first) && keptTags.contains(*second);
+}
+
+void EU5::VanillaSetupLoader::filterDiplomacy(const std::set<std::string>& keptTags)
+{
 	// Relations, opinions and rivalries need both sides. Wars need everyone who fights in them.
-	const auto bothSidesKept = [&isKept](const auto& relation) {
-		return isKept(relation.second.getValue("first")) && isKept(relation.second.getValue("second"));
-	};
-	std::erase_if(diplomacy, std::not_fn(bothSidesKept));
-	std::erase_if(opinions, std::not_fn(bothSidesKept));
-	std::erase_if(rivals, std::not_fn(bothSidesKept));
+	for (auto* relations: {&diplomacy, &opinions, &rivals})
+		std::erase_if(*relations, [&keptTags](const auto& relation) {
+			return !bothSidesKept(relation.second, keptTags);
+		});
 	std::erase_if(wars, [&keptTags](const auto& war) {
 		return std::ranges::any_of(war.second.findValuesDeep({"country"}), [&keptTags](const std::string& participant) {
 			return !keptTags.contains(participant);
@@ -412,12 +440,6 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 			return !keptTags.contains(member);
 		});
 	});
-
-	filterCharacters(keptTags);
-
-	Log(LogLevel::Info) << "<> " << countries.size() << " vanilla countries, " << characters.size() << " characters, " << pops.size()
-							  << " populated locations and " << internationalOrganizations.size() << " international organizations remain outside CK3's map.";
-	return keptTags;
 }
 
 void EU5::VanillaSetupLoader::filterCharacters(const std::set<std::string>& keptTags)

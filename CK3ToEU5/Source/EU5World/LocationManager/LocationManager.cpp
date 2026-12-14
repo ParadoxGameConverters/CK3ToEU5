@@ -9,9 +9,9 @@
 #include "ReligionManager/CK3Rite.h"
 #include "TitleManager/Title.h"
 #include <algorithm>
-#include <functional>
 #include <numeric>
 #include <ranges>
+#include <tuple>
 
 void EU5::LocationManager::assignLocations(const std::map<std::string, std::shared_ptr<Country>>& countries,
 	 const mappers::ProvinceMapper& provinceMapper,
@@ -227,6 +227,15 @@ void EU5::LocationManager::importPops(const std::map<std::string, VanillaBlock>&
 	Log(LogLevel::Info) << "<> " << locations.size() - empty << " locations peopled, " << empty << " left as empty as vanilla had them.";
 }
 
+int EU5::LocationManager::getRankOrder(const std::optional<std::string>& rank)
+{
+	if (rank == "town")
+		return 1;
+	if (rank == "city" || rank == "megalopolis")
+		return 2;
+	return 0;
+}
+
 std::map<std::string, std::string> EU5::LocationManager::allotRanks(std::vector<TownCandidate> candidates, int cities, int towns)
 {
 	// Capitals first: a realm is ruled from somewhere, and that somewhere counts against the quota like any other town. Then the
@@ -258,13 +267,6 @@ void EU5::LocationManager::importTowns(const std::map<std::string, VanillaBlock>
 	 const std::set<std::string>& capitals)
 {
 	Log(LogLevel::Info) << "-> Raising towns where CK3 built them.";
-	static const std::map<std::string, int> order{{"rural_settlement", 0}, {"town", 1}, {"city", 2}, {"megalopolis", 2}};
-	const auto rankOrder = [](const std::optional<std::string>& rank) {
-		if (!rank)
-			return 0;
-		const auto& orderItr = order.find(*rank);
-		return orderItr == order.end() ? 0 : orderItr->second;
-	};
 
 	// CK3 says where the towns are, vanilla says how many there may be. CK3 builds everywhere; EU5 keeps towns rare, and its
 	// economy counts on that.
@@ -275,7 +277,7 @@ void EU5::LocationManager::importTowns(const std::map<std::string, VanillaBlock>
 	{
 		if (const auto& setupItr = vanillaLocationSetups.find(name); setupItr != vanillaLocationSetups.end())
 		{
-			const auto vanillaRank = rankOrder(setupItr->second.getValue("rank"));
+			const auto vanillaRank = getRankOrder(setupItr->second.getValue("rank"));
 			vanillaCities += vanillaRank == 2;
 			vanillaTowns += vanillaRank == 1;
 		}
@@ -285,7 +287,7 @@ void EU5::LocationManager::importTowns(const std::map<std::string, VanillaBlock>
 		{
 			const auto buildings = province->countBuildings();
 			candidate.wantedRank = std::max(candidate.wantedRank,
-				 rankOrder(locationRankMapper.getEU5LocationRank(province->getHoldingType(), buildings, candidate.capital, candidate.prosperity)));
+				 getRankOrder(locationRankMapper.getEU5LocationRank(province->getHoldingType(), buildings, candidate.capital, candidate.prosperity)));
 			candidate.buildings = std::max(candidate.buildings, buildings);
 		}
 		candidates.emplace_back(candidate);
@@ -363,66 +365,56 @@ void EU5::LocationManager::fillEmptyTowns(const std::map<std::string, VanillaBlo
 		Log(LogLevel::Warning) << empty << " towns have no buildings and no vanilla town anywhere near to look like. EU5 will complain.";
 }
 
+std::optional<int> EU5::LocationManager::getDistance(const std::string& location, const std::string& town, const RegionManager& regionManager)
+{
+	if (const auto& province = regionManager.getParentProvinceName(location); province && province == regionManager.getParentProvinceName(town))
+		return 0;
+	if (const auto& area = regionManager.getParentAreaName(location); area && area == regionManager.getParentAreaName(town))
+		return 1;
+	if (const auto& region = regionManager.getParentRegionName(location); region && region == regionManager.getParentRegionName(town))
+		return 2;
+	if (const auto& superRegion = regionManager.getParentSuperRegionName(location); superRegion && superRegion == regionManager.getParentSuperRegionName(town))
+		return 3;
+	return std::nullopt;
+}
+
 std::optional<std::string> EU5::LocationManager::pickTownSetup(const std::string& location,
 	 const std::string& rank,
 	 const std::map<std::string, std::pair<std::string, std::string>>& vanillaTowns,
 	 const RegionManager& regionManager,
 	 const DefaultMapParser& defaultMap)
 {
-	const std::vector<std::function<std::optional<std::string>(const std::string&)>> parents{[&regionManager](const std::string& name) {
-																															  return regionManager.getParentProvinceName(name);
-																														  },
-		 [&regionManager](const std::string& name) {
-			 return regionManager.getParentAreaName(name);
-		 },
-		 [&regionManager](const std::string& name) {
-			 return regionManager.getParentRegionName(name);
-		 },
-		 [&regionManager](const std::string& name) {
-			 return regionManager.getParentSuperRegionName(name);
-		 }};
-	const auto coastal = defaultMap.isCoastal(location);
-	const std::vector<std::function<bool(const std::string&, const std::string&)>> fits{
-		 [&rank, &defaultMap, coastal](const std::string& town, const std::string& townRank) {
-			 return townRank == rank && defaultMap.isCoastal(town) == coastal;
-		 },
-		 [&rank](const std::string&, const std::string& townRank) {
-			 return townRank == rank;
-		 },
-		 [](const std::string&, const std::string&) {
-			 return true;
-		 }};
-
-	// A port's town setup has a wharf, which can't stand inland. So an inland town first looks only among the setups that some
-	// inland vanilla town has, and takes any setup only when none of those is found.
+	// A port's town setup has a wharf, which can't stand inland. These are the setups that some inland vanilla town has.
 	std::set<std::string> inlandSetups;
-	for (const auto& [town, setup]: vanillaTowns)
+	for (const auto& [town, rankAndSetup]: vanillaTowns)
 		if (!defaultMap.isCoastal(town))
-			inlandSetups.insert(setup.second);
+			inlandSetups.insert(rankAndSetup.second);
 
-	// Two rounds, each widening from the province to the area, region and super-region. First among towns of its rank, at every
-	// step those on the coast or inland like it before the others. Only then among towns of any rank.
-	const std::vector<std::vector<size_t>> rounds{{0, 1}, {2}};
-	for (const auto inlandOnly: {!coastal, false})
-		for (const auto& round: rounds)
-			for (const auto& parentOf: parents)
-			{
-				const auto& parent = parentOf(location);
-				if (!parent)
-					continue;
-				for (const auto fitIndex: round)
-				{
-					std::map<std::string, int> used;
-					for (const auto& [town, setup]: vanillaTowns)
-						if (fits[fitIndex](town, setup.first) && parentOf(town) == parent && (!inlandOnly || inlandSetups.contains(setup.second)))
-							++used[setup.second];
-					if (!used.empty()) // map order: of the most used, the alphabetically first.
-						return std::ranges::max_element(used, [](const auto& a, const auto& b) {
-							return a.second < b.second;
-						})->first;
-				}
-			}
-	return std::nullopt;
+	// The vanilla towns around are sorted by how good a model they make, and the best sort decides. For an inland location a setup
+	// fit for inland goes before a port's. Then a town of its rank goes before any other, then the nearer before the farther, and of
+	// the towns of its rank equally near, those on the coast or inland like it before the rest.
+	using Fit = std::tuple<bool, bool, int, bool>; // port's setup inland, other rank, distance, other coast: the lower, the better
+	const auto coastal = defaultMap.isCoastal(location);
+	std::map<Fit, std::map<std::string, int>> usedByFit; // fit -> town setup -> towns that have it
+	for (const auto& [town, rankAndSetup]: vanillaTowns)
+	{
+		const auto& [townRank, townSetup] = rankAndSetup;
+		const auto distance = getDistance(location, town, regionManager);
+		if (!distance)
+			continue;
+		const auto portOnly = !coastal && !inlandSetups.contains(townSetup);
+		const auto otherRank = townRank != rank;
+		const auto otherCoast = !otherRank && defaultMap.isCoastal(town) != coastal;
+		++usedByFit[Fit{portOnly, otherRank, *distance, otherCoast}][townSetup];
+	}
+	if (usedByFit.empty())
+		return std::nullopt;
+
+	// map order: the best fit comes first, and of its most used setups the alphabetically first.
+	const auto& used = usedByFit.begin()->second;
+	return std::ranges::max_element(used, [](const auto& lhs, const auto& rhs) {
+		return lhs.second < rhs.second;
+	})->first;
 }
 
 std::map<std::string, int> EU5::LocationManager::tallyBuildings(const std::vector<std::shared_ptr<CK3::Province>>& provinces,

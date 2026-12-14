@@ -140,28 +140,7 @@ std::optional<std::string> EU5::CultureManager::createReligion(const CK3::Faith&
 		newReligion.key += "_" + std::to_string(faith.getID());
 	newReligion.group = *group;
 
-	// It looks like the EU5 religion it was made from, or a sibling's, if that's of its group; else like anyone of its group.
-	const auto ofGroup = [this, &group](const std::optional<std::string>& eu5Religion) {
-		const auto& religionItr = eu5Religion ? eu5Religions.find(*eu5Religion) : eu5Religions.end();
-		return religionItr != eu5Religions.end() && religionItr->second.group == *group;
-	};
-	std::optional<std::string> lookalike;
-	if (!faith.getTemplate().empty() && faith.getTemplate() != faith.getName())
-		if (const auto& match = religionMapper.getEU5Religion(faith.getTemplate(), faith.getReligiousHeadName()); ofGroup(match))
-			lookalike = match;
-	for (const auto& sibling: religion->getFaiths() | std::views::values)
-	{
-		if (lookalike)
-			break;
-		if (sibling && sibling->getID() != faith.getID())
-			if (const auto& match = religionMapper.getEU5Religion(sibling->getName(), sibling->getReligiousHeadName()); ofGroup(match))
-				lookalike = match;
-	}
-	// Anyone of its group with a look; failing that (EU5's Asian folk religions have no gfx tags), anyone, for the icon.
-	for (const auto withTags: {true, false})
-		for (const auto& [name, eu5Religion]: eu5Religions)
-			if (!lookalike && eu5Religion.group == *group && (!withTags || !eu5Religion.tags.empty()))
-				lookalike = name;
+	const auto& lookalike = pickLookalike(faith, *group);
 	if (lookalike)
 	{
 		const auto& model = eu5Religions.at(*lookalike);
@@ -185,6 +164,30 @@ std::optional<std::string> EU5::CultureManager::createReligion(const CK3::Faith&
 							  << (lookalike ? ", like " + *lookalike : std::string()) << ").";
 	newReligions.emplace_back(newReligion);
 	return newReligion.key;
+}
+
+bool EU5::CultureManager::isOfGroup(const std::optional<std::string>& eu5Religion, const std::string& group) const
+{
+	const auto& religionItr = eu5Religion ? eu5Religions.find(*eu5Religion) : eu5Religions.end();
+	return religionItr != eu5Religions.end() && religionItr->second.group == group;
+}
+
+std::optional<std::string> EU5::CultureManager::pickLookalike(const CK3::Faith& faith, const std::string& group) const
+{
+	if (!faith.getTemplate().empty() && faith.getTemplate() != faith.getName())
+		if (const auto& match = religionMapper.getEU5Religion(faith.getTemplate(), faith.getReligiousHeadName()); isOfGroup(match, group))
+			return match;
+	if (faith.getReligion())
+		for (const auto& sibling: faith.getReligion()->getFaiths() | std::views::values)
+			if (sibling && sibling->getID() != faith.getID())
+				if (const auto& match = religionMapper.getEU5Religion(sibling->getName(), sibling->getReligiousHeadName()); isOfGroup(match, group))
+					return match;
+	// Anyone of its group with a look; failing that (EU5's Asian folk religions have no gfx tags), anyone, for the icon.
+	for (const auto withTags: {true, false})
+		for (const auto& [name, eu5Religion]: eu5Religions)
+			if (eu5Religion.group == group && (!withTags || !eu5Religion.tags.empty()))
+				return name;
+	return std::nullopt;
 }
 
 std::map<std::filesystem::path, std::filesystem::path> EU5::CultureManager::getReligionIcons(const commonItems::ModFilesystem& ck3FS,
@@ -275,26 +278,7 @@ std::optional<std::string> EU5::CultureManager::createCulture(const CK3::Culture
 		return std::nullopt;
 	}
 
-	// How its people look: like its parent, or like anyone of its first group, or, groupless, like anyone of its language. EU5 wants
-	// every culture to look like something.
-	if (parentDefinition)
-		newCulture.tags = parentDefinition->getTags();
-	else if (!newCulture.cultureGroups.empty())
-		for (const auto& definition: eu5Cultures | std::views::values)
-			if (std::ranges::find(definition.getCultureGroups(), newCulture.cultureGroups.front()) != definition.getCultureGroups().end() &&
-				 !definition.getTags().empty())
-			{
-				newCulture.tags = definition.getTags();
-				break;
-			}
-	if (newCulture.tags.empty())
-		for (const auto& definition: eu5Cultures | std::views::values)
-			if (definition.getLanguage() == newCulture.language && !definition.getTags().empty())
-			{
-				newCulture.tags = definition.getTags();
-				break;
-			}
-
+	newCulture.tags = pickLook(parentDefinition, newCulture.cultureGroups, newCulture.language);
 	newCulture.color = culture.getColor();
 	if (!newCulture.color && parentDefinition)
 		newCulture.color = parentDefinition->getColor();
@@ -311,6 +295,23 @@ std::optional<std::string> EU5::CultureManager::createCulture(const CK3::Culture
 	createdCultures.emplace(culture.getID(), newCulture.key);
 	newCultures.emplace_back(newCulture);
 	return newCulture.key;
+}
+
+std::set<std::string> EU5::CultureManager::pickLook(const std::optional<CultureParser>& parentDefinition,
+	 const std::vector<std::string>& cultureGroups,
+	 const std::string& language) const
+{
+	// EU5 wants every culture to look like something, so whoever has no look to give is passed over.
+	if (parentDefinition && !parentDefinition->getTags().empty())
+		return parentDefinition->getTags();
+	if (!parentDefinition && !cultureGroups.empty())
+		for (const auto& definition: eu5Cultures | std::views::values)
+			if (std::ranges::find(definition.getCultureGroups(), cultureGroups.front()) != definition.getCultureGroups().end() && !definition.getTags().empty())
+				return definition.getTags();
+	for (const auto& definition: eu5Cultures | std::views::values)
+		if (definition.getLanguage() == language && !definition.getTags().empty())
+			return definition.getTags();
+	return {};
 }
 
 std::map<std::string, std::map<std::string, std::string>> EU5::CultureManager::getLocalizations() const

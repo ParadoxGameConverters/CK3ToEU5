@@ -99,6 +99,12 @@ class CharacterManager
 	[[nodiscard]] static std::vector<std::shared_ptr<Character>> orderParentsFirst(const std::vector<std::shared_ptr<Character>>& characters);
 
   private:
+	[[nodiscard]] std::shared_ptr<Character> getCharacter(const std::string& key) const;
+	// Places the character's father and mother, then the character. visited: everyone we came to already.
+	static void placeAfterParents(const std::shared_ptr<Character>& character,
+		 const std::map<std::string, std::shared_ptr<Character>>& byKey,
+		 std::set<std::string>& visited,
+		 std::vector<std::shared_ptr<Character>>& ordered);
 	std::string importCharacter(const CK3::Character& ck3Character,
 		 const Country& country,
 		 CultureManager& cultureManager,

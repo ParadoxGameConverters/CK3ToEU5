@@ -17,6 +17,8 @@ struct SetupTemplate
 {
 	std::optional<int> centralization;		  // centralization_vs_decentralization, -100 (centralized) to 100
 	std::map<std::string, std::string> laws; // law -> policy
+
+	[[nodiscard]] std::optional<std::string> getLaw(const std::string& law) const;
 };
 
 class SetupTemplateLoader: commonItems::parser
