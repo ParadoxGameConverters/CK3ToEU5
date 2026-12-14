@@ -77,7 +77,8 @@ TEST(CK3World_DynastyTests, housesAreLinkedToDynastiesAndCoats)
 
 TEST(CK3World_DynastyTests, houseNamesAreAlwaysLocalized)
 {
-	// CK3ToEU4 sometimes let house name keys slip through as names. We resolve them every way the game does.
+	// A house is named by a localized key, by its definition in common/dynasty_houses, or by what the player typed. A key never
+	// passes for a name.
 	auto input = dynastyInput();
 	CK3::DynastyManager manager;
 	manager.loadDynasties(input);

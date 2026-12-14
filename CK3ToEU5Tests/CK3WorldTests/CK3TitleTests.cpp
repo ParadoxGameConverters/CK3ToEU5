@@ -110,7 +110,7 @@ TEST(CK3World_TitleTests, levelsComeFromPrefixesTemplatesOrHierarchy)
 	EXPECT_EQ(7, manager.getTitles().size());
 	EXPECT_EQ(CK3::LEVEL::BARONY, manager.getTitle("b_one")->getLevel());
 	EXPECT_EQ(CK3::LEVEL::DUCHY, manager.getTitle("x_d_mc_0")->getLevel());
-	EXPECT_EQ(CK3::LEVEL::DUCHY, manager.getTitle("d_laamp_1")->getLevel());	// the prefix wins over the template, as in CK3ToEU4.
+	EXPECT_EQ(CK3::LEVEL::DUCHY, manager.getTitle("d_laamp_1")->getLevel());	// the prefix wins over the template.
 	EXPECT_EQ(CK3::LEVEL::EMPIRE, manager.getTitle("x_x_custom")->getLevel()); // one above its kingdom.
 	EXPECT_EQ(CK3::LEVEL::DUCHY, manager.getTitle("x_x_under")->getLevel());	// one below its kingdom.
 	EXPECT_EQ(CK3::LEVEL::EMPIRE, manager.getTitle("x_x_alone")->getLevel());	// no clue at all.

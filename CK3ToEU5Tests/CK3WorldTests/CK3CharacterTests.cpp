@@ -209,7 +209,7 @@ TEST(CK3World_CharacterTests, traitsComeFromTheSaveLookupFirst)
 	CK3::TraitLoader traitLoader;
 	traitLoader.loadTraits(traitInput);
 
-	// Save lookup: 0-based. CK3ToEU4 was off by one here.
+	// The save's own lookup counts traits from 0.
 	manager.linkTraits({"education_intrigue_1", "lustful", "ambitious"}, traitLoader);
 	EXPECT_THAT(manager.getCharacter(100)->getTraits(), testing::UnorderedElementsAre("ambitious", "education_intrigue_1"));
 	EXPECT_TRUE(manager.getCharacter(100)->hasTrait("ambitious"));
