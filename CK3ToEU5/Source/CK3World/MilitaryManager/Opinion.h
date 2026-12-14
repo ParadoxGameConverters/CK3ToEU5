@@ -3,6 +3,10 @@
 #include "Parser.h"
 #include <set>
 
+/* { owner=56119 target=58891 scripted_relations={ rival={ flags="AA==" } } }, from the save's opinions.
+ * What the target is to the owner: a rival, a friend, someone to hold a grudge against.
+ */
+
 namespace CK3
 {
 class Opinion: commonItems::parser

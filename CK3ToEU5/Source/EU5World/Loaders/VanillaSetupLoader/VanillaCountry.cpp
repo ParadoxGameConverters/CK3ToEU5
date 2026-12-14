@@ -73,7 +73,7 @@ void EU5::VanillaCountry::removeLocations(const std::set<std::string>& theLocati
 
 	if (!capital.empty() && theLocations.contains(capital))
 	{
-		// Paris went to CK3. Our new capital is wherever we still own the most of, which for a country outside CK3's map is anywhere.
+		// The capital went to a CK3 country. The new one is the first location the country still owns.
 		capital.clear();
 		for (const auto& [key, locations]: locationLists)
 			if (key.starts_with("own") && !locations.empty())
@@ -102,8 +102,9 @@ std::set<std::string> EU5::VanillaCountry::getOwnedLocations() const
 
 void EU5::VanillaCountry::makeAbsent()
 {
-	// Vanilla's own not-present countries (FIN, the releasables) are templates and "government = { ruler = random }". Ours keep
-	// their templates and what kind of government they have; whoever ruled them is gone with their land.
+	// Vanilla sets up its own countries that aren't on the map (FIN, the releasables) with their templates and
+	// government = { ruler = random }. A country that lost all its land gets the same: it keeps its templates and the kind of
+	// government it has, and loses everything that names its land or its people.
 	static const std::set<std::string> droppedKeys{"capital", "dynasty", "variables", "timed_modifier", "revolt", "rebellion_demand"};
 	static const std::set<std::string> droppedGovernmentKeys{"ruler",
 		 "ruler_term",
@@ -134,7 +135,7 @@ void EU5::VanillaCountry::makeAbsent()
 		});
 		if (!hasGovernment)
 			government.setValue("ruler", "random");
-		raw = government.toString("").substr(1); // " = { ... }" without the missing key's space
+		raw = government.toString("").substr(1); // toString gives " = { ... }" for an empty key; items are kept as "= { ... }".
 		hasGovernment = true;
 	}
 	if (!hasGovernment)

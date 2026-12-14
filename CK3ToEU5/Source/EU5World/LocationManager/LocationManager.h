@@ -98,9 +98,10 @@ class LocationManager
 	[[nodiscard]] static std::set<std::string> pickDeJureCores(const std::string& tag,
 		 const std::map<std::string, std::shared_ptr<CK3::Title>>& deJureCounties,
 		 const std::map<std::string, HeldLocation>& heldLocations);
-	// Vanilla's town setup most used around the location, in its province, else its area, region, super-region: of its rank, coastal
-	// like it, if any such; of its rank; any. Inland, a setup only ports have (with a wharf) is the last resort. vanillaTowns:
-	// location -> its rank and town setup.
+	// The town setup most vanilla towns around the location have. We look in its province, then its area, region and super-region:
+	// first among towns of its rank (those on the coast or inland like it before the others), then among towns of any rank. An inland
+	// location takes a setup that only ports have (one with a wharf) when it finds nothing else.
+	// vanillaTowns: location -> its rank and town setup.
 	[[nodiscard]] static std::optional<std::string> pickTownSetup(const std::string& location,
 		 const std::string& rank,
 		 const std::map<std::string, std::pair<std::string, std::string>>& vanillaTowns,

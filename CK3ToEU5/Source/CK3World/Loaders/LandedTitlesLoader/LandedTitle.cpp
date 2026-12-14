@@ -16,7 +16,7 @@ void CK3::LandedTitle::registerKeys(const commonItems::Color::Factory& colorFact
 		// A bit of recursion is good for the soul.
 		const auto newTitle = std::make_shared<LandedTitle>(theStream, titleName, colorFactory);
 		if (newTitle->foundScalar())
-			return; // Not a title but a stray value. Mods.
+			return; // A plain value under a title's name, as some mods have: not a title.
 		newTitle->setDeJureLiege(name);
 		deJureVassals.emplace_back(titleName);
 		nestedTitles.emplace_back(newTitle);

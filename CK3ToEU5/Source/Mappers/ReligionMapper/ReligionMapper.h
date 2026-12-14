@@ -11,7 +11,7 @@
  * it's called), then the faith or rite's own name decides.
  *
  * Since CK3 1.20 characters and counties follow RITES which belong to FAITHS. religion_map.txt lists every vanilla rite, but a
- * dynamic or modded one may be missing. What to do then is up to the caller, and it matters (flookie's bug): a rite of a mapped
+ * dynamic or modded one may be missing. What to do then is up to the caller, and it matters: a rite of a mapped
  * faith may ask again with its faith's name, but a custom or reformed FAITH must never be folded into the faith it came from -
  * that's how insular heretics quietly turned catholic. Those get a generated EU5 religion (religion_group_map.txt).
  */

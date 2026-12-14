@@ -100,7 +100,7 @@ void CK3::DynastyManager::linkHeads(const CharacterManager& characterManager) co
 			++counter;
 		}
 		else
-			house->resetHeadID(); // Pruned head, the house lives on.
+			house->resetHeadID(); // The save pruned the head; the house stays, without one.
 	}
 	Log(LogLevel::Info) << "<> " << counter << " house heads linked.";
 }

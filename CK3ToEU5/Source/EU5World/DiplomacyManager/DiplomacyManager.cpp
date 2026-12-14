@@ -337,7 +337,7 @@ std::optional<EU5::War> EU5::DiplomacyManager::buildWar(const CK3::War& sourceWa
 		for (const auto character: characters)
 			if (const auto& tagItr = characterTags.find(character); tagItr != characterTags.end() && std::ranges::find(tags, tagItr->second) == tags.end())
 				tags.emplace_back(tagItr->second);
-		// The leader goes first, if they made it at all.
+		// The leader's realm goes first, if it became a country.
 		if (const auto& leaderItr = characterTags.find(leader); leaderItr != characterTags.end())
 			if (const auto& position = std::ranges::find(tags, leaderItr->second); position != tags.end())
 				std::rotate(tags.begin(), position, position + 1);
@@ -375,7 +375,7 @@ std::optional<EU5::War> EU5::DiplomacyManager::buildWar(const CK3::War& sourceWa
 				side.emplace_back(WarParticipant{tag, "Scripted", tags.front(), "alliance"});
 			else if (std::ranges::find(tags, overlordItr->second) != tags.end())
 				side.emplace_back(WarParticipant{tag, "Subject", overlordItr->second, ""});
-			// A subject whose overlord sits this one out has no one to answer the call for.
+			// A subject whose overlord isn't on this side has nobody to call it in, and stays out.
 		}
 		return side;
 	};
@@ -403,7 +403,8 @@ void EU5::DiplomacyManager::importWars(const std::map<std::string, std::shared_p
 {
 	Log(LogLevel::Info) << "-> Carrying CK3's wars over.";
 	const auto& characterTags = getCharacterTags(countries);
-	// Like vanilla's, our wars came to where they are a month before the start, and began as long before it as they did in CK3.
+	// As in vanilla's setup, everyone joins their war a month before the start date. The war itself began as long before the start
+	// as it did before the save's date, and no later than that month.
 	auto actionDate = startDate;
 	actionDate.ChangeByMonths(-1);
 	const auto yearShift = CharacterManager::yearShift(conversionDate, startDate);
@@ -524,7 +525,7 @@ void EU5::DiplomacyManager::importTruces(const std::map<std::string, std::shared
 			continue;
 		monthsByPair[pair] = std::max(monthsByPair[pair], months);
 	}
-	// It starts a month before the start, so a month more leaves it as long at the start as it had left in CK3.
+	// A truce is counted from a month before the start date, so it gets a month more: at the start it has as long left as in CK3.
 	for (const auto& [pair, months]: monthsByPair)
 		truces.emplace_back(Truce{pair.first, pair.second, actionDate, months + 1});
 	Log(LogLevel::Info) << "<> " << truces.size() << " truces.";

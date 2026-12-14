@@ -3,6 +3,10 @@
 #include "Parser.h"
 #include <vector>
 
+/* districts = { database = { 12 = { buildings = { 3 4294967295 } type = castle_holding_district } } }
+ * A district and the IDs of the buildings in it. 4294967295 marks an empty slot.
+ */
+
 namespace CK3
 {
 class District: commonItems::parser

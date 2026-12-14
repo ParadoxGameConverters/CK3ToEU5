@@ -29,7 +29,7 @@ void mappers::VassalSplitoffMapper::registerKeys()
 
 double mappers::VassalSplitoffMapper::getFactor() const
 {
-	// 100 is neutral. Out of range values are ignored, same as CK3ToEU4.
+	// 100 is neutral. Out of range values are ignored.
 	if (sensitivity > 1 && sensitivity < 1000)
 		return 100.0 / static_cast<double>(sensitivity);
 	return 1;

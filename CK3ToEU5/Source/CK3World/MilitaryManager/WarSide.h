@@ -3,6 +3,8 @@
 #include "Parser.h"
 #include <vector>
 
+/* attacker={ participants={ { character=271056 } { character=134282902 } } }: one side of a war, and everyone fighting on it. */
+
 namespace CK3
 {
 class WarSide: commonItems::parser

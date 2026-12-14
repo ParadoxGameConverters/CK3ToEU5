@@ -64,7 +64,7 @@ std::set<std::string> CK3::LandedTitlesLoader::getDeJureCounties(const std::stri
 	for (const auto& vassal: title->getDeJureVassals())
 	{
 		if (vassal == titleName)
-			continue; // Some modder will try this one day.
+			continue; // A title listed as its own vassal would have us looking forever.
 		const auto& vassalCounties = getDeJureCounties(vassal);
 		counties.insert(vassalCounties.begin(), vassalCounties.end());
 	}

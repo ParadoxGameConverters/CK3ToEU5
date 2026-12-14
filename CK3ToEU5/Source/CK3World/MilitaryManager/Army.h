@@ -3,6 +3,8 @@
 #include "Parser.h"
 #include <optional>
 
+/* An army, from the save's armies. We need the unit it belongs to. */
+
 namespace CK3
 {
 class Army: commonItems::parser

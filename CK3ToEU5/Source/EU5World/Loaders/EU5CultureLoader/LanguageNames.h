@@ -3,6 +3,8 @@
 #include "Parser.h"
 #include <vector>
 
+/* One of a language's name lists (male_names, female_names, lowborn...), without the weights and triggers that sit among the names. */
+
 namespace EU5
 {
 class LanguageNames: commonItems::parser

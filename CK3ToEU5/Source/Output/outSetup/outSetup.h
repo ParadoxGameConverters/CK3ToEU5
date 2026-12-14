@@ -5,8 +5,8 @@
 #include <ostream>
 #include <string>
 
-/* Our bookmark and the plumbing of our setup folder. EU5 builds the start from main_menu/setup/<folder>/*.txt, as the bookmark
- * says; we bring our own folder and point our own bookmark at it. Files that only describe the map (roads, markets, institutions,
+/* Our bookmark and the plumbing of our setup folder. EU5 builds the start from every .txt in main_menu/setup/<folder>, as the
+ * bookmark says; we bring our own folder and point our own bookmark at it. Files that only describe the map (roads, markets, institutions,
  * art...) simply include vanilla's, which is how Paradox's own test bookmark does it.
  *
  * Setup files carry no UTF-8 BOM. EU5 reads the setup folder as one stream, and a BOM in it is a stray token that wrecks the file

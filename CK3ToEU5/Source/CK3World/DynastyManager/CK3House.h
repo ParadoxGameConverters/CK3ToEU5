@@ -10,7 +10,7 @@
  *   name="dynn_Orsini"			 - a localization key,
  *   key="house_hauteville"		 - a key into common/dynasty_houses, which then holds the name key,
  *   localized_name="Bobsons"	 - a name someone typed in, already text.
- * The prefix (dynnp_de -> "de ") is a localization key too. CK3ToEU4 sometimes printed the raw keys; we always resolve them.
+ * The prefix (dynnp_de -> "de ") is a localization key too. Both are localized before anyone reads a house's name.
  */
 
 namespace CK3

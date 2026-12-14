@@ -3,6 +3,10 @@
 #include "Parser.h"
 #include <vector>
 
+/* A list of names, plain ( { Abo Adalbert } ) or in weighted groups ( { 10 = { Ada } 5 = { Bertha } } ). We want the names, not the
+ * weights.
+ */
+
 namespace CK3
 {
 class NameListNames: commonItems::parser

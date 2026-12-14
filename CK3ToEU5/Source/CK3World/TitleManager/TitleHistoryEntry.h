@@ -3,6 +3,10 @@
 #include "Parser.h"
 #include <optional>
 
+/* An entry of a title's history: 800.12.25=10313, a holder alone, or 814.1.28={ type=destroyed holder=10313 }.
+ * A destroyed title names its last holder, but nobody holds it from that day on.
+ */
+
 namespace CK3
 {
 class TitleHistoryEntry: commonItems::parser

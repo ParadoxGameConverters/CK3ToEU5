@@ -6,7 +6,8 @@
 
 EU5::CoatKeys::CoatKeys(std::istream& theStream)
 {
-	// Scripted variables (@half = @[1/2]) are no coats, and their maths would trip the parser. They stand on lines of their own.
+	// Scripted variables (@half = @[1/2]) are no coats, and the parser can't read their maths. Each stands on a line of its own, so we
+	// drop those lines before parsing.
 	std::stringstream script;
 	for (std::string line; std::getline(theStream, line);)
 		if (const auto start = line.find_first_not_of(" \t"); start == std::string::npos || line[start] != '@')

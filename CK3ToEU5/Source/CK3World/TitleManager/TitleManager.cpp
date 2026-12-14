@@ -353,7 +353,7 @@ void CK3::TitleManager::linkProvinces(const ProvinceManager& provinceManager) co
 			title->setProvince(province);
 			++counter;
 		}
-		else // CK3ToEU4 threw later on when it ran into these.
+		else // The barony stays without a province, and brings no location along.
 			Log(LogLevel::Warning) << "Barony " << titleName << " has province " << provinceID << " which is not in the save!";
 	}
 	Log(LogLevel::Info) << "<> " << counter << " baronies got their provinces.";
@@ -383,8 +383,8 @@ std::map<std::string, std::string> CK3::TitleManager::localizeAdjectives(const L
 	auto adjectives = localizationLoader.getLocalizedNames(nameKey + "_adj").value_or(std::map<std::string, std::string>{});
 	if (adjectives.empty() && !savedAdjective.empty())
 		adjectives.emplace("english", savedAdjective);
-	// CK3 calls a title with no adjective in some language by its name there. Russian alone has e_kambuja_adj, and a
-	// Cyrillic "Kambujask Empire" is no English.
+	// Where a language has no adjective, the title's name stands in for it, as in CK3. e_kambuja_adj exists in Russian alone, and
+	// the other languages must not borrow it.
 	for (const auto& [language, name]: names)
 		adjectives.emplace(language, name);
 	return adjectives;
@@ -415,7 +415,8 @@ void CK3::TitleManager::localizeTitles(const LocalizationLoader& localizationLoa
 		{
 			title->setLocalizedNames(*names);
 			title->setLocalizedAdjectives(localizeAdjectives(localizationLoader, nameKey, title->getAdjective(), *names));
-			// Named after its dynasty, Almoravid. EU5 names a Muslim ruler's dynasty itself, so the title's own name stays at hand.
+			// A title named after its dynasty (Almoravid). EU5 puts a Muslim ruler's dynasty before the country's name on its own, so we also
+			// keep what the title is called otherwise. See CountryManager::undoubleDynasticNames.
 			if (nameKey.starts_with("dynn_"))
 			{
 				if (const auto& ownNames = localizationLoader.getLocalizedNames(titleName); ownNames)
@@ -1028,7 +1029,7 @@ void CK3::TitleManager::setElectors() const
 			continue;
 		const auto& regItr = holderTitles.find(electorID);
 		if (regItr == holderTitles.end())
-			continue; // Cheated out of independence.
+			continue; // An elector who rules no independent realm: no country to seat.
 
 		if (elector->getDomain() && !elector->getDomain()->getDomain().empty())
 		{

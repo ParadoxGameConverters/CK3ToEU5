@@ -18,7 +18,7 @@ EU5::World::World(const Configuration& configuration, const CK3::World& sourceWo
 	const auto& reservedTags = countryManager.getTags();
 	Log(LogLevel::Progress) << "70 %";
 
-	inheritVanillaRemnants(reservedTags); // Before discovery: an heir knows what it inherits.
+	inheritVanillaRemnants(reservedTags); // Before discovery, so that a country also knows the vanilla land it inherits here.
 	assignDiscovery(convertedLocations, configuration.configBlock.discoveredBy);
 	importVanillaWorld(convertedLocations, reservedTags);
 	currentAge = ageLoader.getAgeForDate(startDate);
@@ -49,7 +49,7 @@ void EU5::World::loadEU5Installation(const Configuration& configuration)
 	heirSelectionLoader.loadHeirSelections(eu5FS);
 	vanillaSetup.loadVanillaSetup(eu5FS);
 	developmentManager.loadVanillaFormula(vanillaSetup.getDevelopment());
-	discoveryManager.loadVanillaDiscovery(vanillaSetup.getCountries()); // before CK3 cuts into them
+	discoveryManager.loadVanillaDiscovery(vanillaSetup.getCountries()); // before filterSetup cuts CK3's lands out of them
 }
 
 void EU5::World::importVanillaWorld(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags)
@@ -88,7 +88,7 @@ void EU5::World::assignDiscovery(const std::set<std::string>& convertedLocations
 	for (const auto& country: countries | std::views::values)
 	{
 		if (country->isVanilla())
-			continue; // They know what they always knew.
+			continue; // A vanilla country keeps the discoveries its own setup lists.
 		country->getDetails().discovery = discoveryManager.getDiscovery(country->getLocations(), country->getDetails().capital, discoveredBy);
 	}
 	Log(LogLevel::Info) << "<> CK3's map spans " << discoveryManager.getCK3Regions().size() << " EU5 regions.";
@@ -103,7 +103,7 @@ void EU5::World::loadMappers(const CK3::World& sourceWorld, const Configuration:
 	governmentMapper.loadMappingRules("configurables/government_map.txt");
 	successionMapper.loadMappingRules("configurables/succession_map.txt");
 	mappers::CultureMapper cultureMapper;
-	// Vanilla cultures still need a map for the rulers and their courts; they are CK3 people.
+	// With the Vanilla option only the pops keep vanilla's cultures. Rulers and their families are CK3 people, and are mapped all the same.
 	cultureMapper.loadMappingRules(cultures == Configuration::CULTURES::Regional ? "configurables/culture_map_regional.txt" : "configurables/culture_map.txt");
 	mappers::ReligionMapper religionMapper;
 	religionMapper.loadMappingRules("configurables/religion_map.txt");
@@ -247,7 +247,7 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 		case Configuration::CELESTIAL::Canton:
 			diplomacyManager.importMiddleKingdom(sourceWorld.getCelestialTitle(), countryManager.getCountries(), "guangzhou");
 			break;
-		case Configuration::CELESTIAL::Destroy: // As the option asks: without a CK3 emperor, nobody.
+		case Configuration::CELESTIAL::Destroy: // No fallback location: without a CK3 emperor nobody gets the Mandate.
 			diplomacyManager.importMiddleKingdom(sourceWorld.getCelestialTitle(), countryManager.getCountries());
 			break;
 	}

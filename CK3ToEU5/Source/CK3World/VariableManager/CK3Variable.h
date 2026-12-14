@@ -2,6 +2,10 @@
 #define CK3_VARIABLE_H
 #include "Parser.h"
 
+/* { flag=seljuk_invasion_happened data={ type=boolean identity=1 } } is a variable,
+ * { name="pam_buried_saint_poi_list" item={ type=prov identity=2575 } } an item of a list.
+ */
+
 namespace CK3
 {
 class Variable: commonItems::parser

@@ -2,6 +2,8 @@
 #define EU5_CULTURE_GROUP_PARSER_H
 #include "Parser.h"
 
+/* A culture group is a name with modifiers attached. We read nothing of it, only whether it is a block at all. */
+
 namespace EU5
 {
 class CultureGroupParser: commonItems::parser

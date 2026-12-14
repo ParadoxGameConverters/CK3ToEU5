@@ -393,13 +393,15 @@ std::optional<std::string> EU5::LocationManager::pickTownSetup(const std::string
 			 return true;
 		 }};
 
-	// A port's setup has a wharf, which won't stand inland: inland, only setups vanilla gives some inland town, while there are any.
+	// A port's town setup has a wharf, which can't stand inland. So an inland town first looks only among the setups that some
+	// inland vanilla town has, and takes any setup only when none of those is found.
 	std::set<std::string> inlandSetups;
 	for (const auto& [town, setup]: vanillaTowns)
 		if (!defaultMap.isCoastal(town))
 			inlandSetups.insert(setup.second);
 
-	// Its rank anywhere around beats another rank next door; the coast only picks among the nearest of its rank.
+	// Two rounds, each widening from the province to the area, region and super-region. First among towns of its rank, at every
+	// step those on the coast or inland like it before the others. Only then among towns of any rank.
 	const std::vector<std::vector<size_t>> rounds{{0, 1}, {2}};
 	for (const auto inlandOnly: {!coastal, false})
 		for (const auto& round: rounds)

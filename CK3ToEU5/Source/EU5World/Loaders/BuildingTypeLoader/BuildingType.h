@@ -4,6 +4,10 @@
 #include <map>
 #include <set>
 
+/* village_granary = { rural_settlement = yes town = no city = no location_potential = { ... } ... }
+ * Where a building may stand. BuildingTypeLoader and LocationPotential say what we make of it.
+ */
+
 namespace EU5
 {
 class BuildingType: commonItems::parser

@@ -58,7 +58,7 @@ commonItems::Color EU5::NamedColorLoader::readColor(std::istream& theStream, con
 	auto colorString = commonItems::stringOfItem(theStream).getString(); // "= rgb", "= map_FRA", "= { 20 50 210 }"
 	if (!colorString.ends_with('}'))
 	{
-		while (std::isspace(theStream.peek())) // Melted saves put the brace on the next line.
+		while (std::isspace(theStream.peek())) // The braces may follow on the next line.
 			theStream.get();
 		if (theStream.peek() == '{')
 			colorString += " " + commonItems::stringOfItem(theStream).getString();

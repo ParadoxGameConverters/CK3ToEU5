@@ -9,10 +9,9 @@
 
 /* The cultures and religions CK3 made that EU5 never heard of. They go into files of their own next to vanilla's.
  * New dialects must sit inside their languages, and EU5 won't take a language twice (nor its dialects, with REPLACE_OR_CREATE), so
- * a vanilla languages file that gains a dialect is written out whole again under its own name, which replaces vanilla's.
+ * a vanilla languages file that gains a dialect is written out whole again under its own name, vanilla's dialects and all, and
+ * that replaces vanilla's file.
  * A religion's icon is CK3's, or that of the EU5 religion it looks like.
- * Their dialects live inside the languages they belong to, so a language that gains one is written out whole again, vanilla's
- * dialects and all, with ours added.
  */
 
 namespace OUT

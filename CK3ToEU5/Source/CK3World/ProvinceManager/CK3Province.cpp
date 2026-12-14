@@ -19,7 +19,7 @@ CK3::Province::Province(std::istream& theStream, const int theID): ID(theID)
 void CK3::Province::registerKeys()
 {
 	registerKeyword("holding", [this](std::istream& theStream) {
-		// The holding block has its own keys, but nothing clashes with ours, so a bit of recursion is good for sanity.
+		// The holding block's keys don't clash with the province's own, so the same parser reads it.
 		parseStream(theStream);
 	});
 	registerKeyword("type", [this](std::istream& theStream) {
@@ -74,7 +74,7 @@ int CK3::Province::getBuildingLevel(const std::string& building)
 
 int CK3::Province::countBuildings() const
 {
-	// As CK3ToEU4 did before 1.21: every level counts, and a province with any number of special buildings gets one point for it.
+	// Every building level counts, and the special buildings count as one level together, however many there are.
 	auto totalBuildings = 0;
 	for (const auto& building: buildings)
 		totalBuildings += getBuildingLevel(building);

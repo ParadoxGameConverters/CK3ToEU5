@@ -8,7 +8,7 @@
  *             list={ { name="pam_buried_saint_poi_list" item={ type=prov identity=2575 } } ... } }
  *
  * Global game variables. A variable is set when it's in here, so we keep their names (and what kind of thing they hold).
- * Lists are kept by name only. CK3ToEU4 loaded these and never used them; EU5 events may find them handy.
+ * Lists are kept by name only. Nothing on the EU5 side reads them yet.
  */
 
 namespace CK3

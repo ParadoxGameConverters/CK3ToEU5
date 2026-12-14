@@ -3,6 +3,8 @@
 #include "Parser.h"
 #include <optional>
 
+/* A regiment, from the save's army_regiments: the army it belongs to, and how many men it has right now (cached={ current=... }). */
+
 namespace CK3
 {
 class Regiment: commonItems::parser

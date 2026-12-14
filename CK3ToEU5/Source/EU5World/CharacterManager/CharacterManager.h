@@ -15,8 +15,9 @@
 
 /* The people who rule CK3's realms come along: the ruler, the consort and the heir of every converted country, with their houses
  * as dynasties. So does the ruler's family: their parents, dead or alive, and their living children. Everyone knows their father
- * and mother among those who came along, and parents come first in 05_characters.txt, as EU5 asks. Names are localization keys; EU5's own where it has the name
- * (name_birger), ours where it doesn't. Nicknames likewise: EU5's own, or EU5's under another key (nickname_map.txt), or ours.
+ * and mother among those who came along, and parents come first in 05_characters.txt, as EU5 asks. Names are localization keys:
+ * EU5's own where it has the name (name_birger), ours where it doesn't. Nicknames likewise: EU5's own, or EU5's under another key
+ * (nickname_map.txt), or ours.
  *
  * Should the game start years after the save, everyone is as old at the start as they were in the save. A 40-year-old CK3 king
  * starting in 1444 would otherwise be 150.
