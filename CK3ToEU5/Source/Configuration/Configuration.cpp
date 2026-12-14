@@ -358,13 +358,22 @@ void Configuration::verifyEU5Version(const commonItems::ConverterVersion& conver
 {
 	// EU5 installations don't say which version they are. The game does note its version down in the documents folder, in
 	// continue_game.json, every time it saves. After an update that note still holds the old version until the player saves again, and
-	// since the version is compiled into the exe, a note older than the exe is such a leftover. Without a fresh note we're proceeding blind.
+	// since the version is compiled into the exe, a note older than the exe is such a leftover. Updates only go forward, so the leftover still
+	// tells us the least the installation can be - if even that is beyond what we support, we stop. Otherwise we're proceeding blind.
 	if (const auto continueGame = EU5DocPath / "continue_game.json"; commonItems::DoesFileExist(continueGame))
 	{
-		if (predatesEU5Executable(continueGame))
+		EU5Version = GameVersion::extractVersionByStringFromLauncher("rawGameVersion", continueGame);
+		if (EU5Version && predatesEU5Executable(continueGame))
+		{
+			if (!converterVersion.getMaxTarget().isLargerishThan(*EU5Version))
+			{
+				Log(LogLevel::Error) << "EU5 version is at least v" << EU5Version->toShortString() << ", converter requires maximum v"
+											<< converterVersion.getMaxTarget().toShortString() << "!";
+				throw std::runtime_error("Converter vs EU5 installation mismatch!");
+			}
 			Log(LogLevel::Warning) << "continue_game.json is older than the EU5 executable and doesn't know the current version.";
-		else
-			EU5Version = GameVersion::extractVersionByStringFromLauncher("rawGameVersion", continueGame);
+			EU5Version.reset();
+		}
 	}
 	if (!EU5Version)
 	{

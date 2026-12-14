@@ -288,3 +288,15 @@ TEST(ConfigurationTests, ContinueGameSavedBeforeTheUpdateIsIgnoredWithWarning)
 	EXPECT_FALSE(configuration.getEU5Version());
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] continue_game.json is older than the EU5 executable and doesn't know the current version.)"));
 }
+
+TEST(ConfigurationTests, ContinueGameSavedBeforeTheUpdateThrowsExceptionWhenAlreadyBeyondMaximum)
+{
+	// The player last saved under 1.5.0, so whatever they updated to is no older than that.
+	writeContinueGame("TestFiles/eu5documentsStaleNew", "1.5.0", -std::chrono::hours(1));
+	std::stringstream configurationInput;
+	configurationInput << "CK3directory = \"TestFiles/ck3installation\"\n";
+	configurationInput << "EU5directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "EU5DocDirectory = \"TestFiles/eu5documentsStaleNew\"\n";
+
+	EXPECT_THROW(const auto configuration = Configuration(configurationInput, EU5Only14()), std::runtime_error);
+}
