@@ -1,6 +1,10 @@
 #include "Configuration.h"
 #include "ConverterVersion.h"
+#include "GameVersion.h"
 #include "gtest/gtest.h"
+#include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <gmock/gmock-matchers.h>
 #include <sstream>
 #include <stdexcept>
@@ -218,4 +222,81 @@ TEST(ConfigurationTests, VassalsCanBeSplitDukesAndUpAndUnknownSplitsFallBackToTh
 	unknownInput << "split_vassals = \"4\"\n";
 	const auto unknown = Configuration(unknownInput, converterVersion);
 	EXPECT_EQ(Configuration::SPLITVASSALS::Mapper, unknown.configBlock.splitVassals);
+}
+
+namespace
+{
+// EU5 1.4 (both the minimum and the maximum), as configurables/version.txt has it.
+commonItems::ConverterVersion EU5Only14()
+{
+	std::stringstream versionInput;
+	versionInput << "minTarget = \"1.4\"\n";
+	versionInput << "maxTarget = \"1.4\"\n";
+	commonItems::ConverterVersion converterVersion;
+	converterVersion.loadVersion(versionInput);
+	return converterVersion;
+}
+
+// Writes a documents folder whose continue_game.json is an hour younger or older than the test installation's eu5.exe.
+void writeContinueGame(const std::filesystem::path& folder, const std::string& version, const std::chrono::hours& ageAgainstExe)
+{
+	std::filesystem::create_directories(folder);
+	const auto continueGame = folder / "continue_game.json";
+	std::ofstream(continueGame) << "{\n\t\"rawGameVersion\":\t\"" << version << "\"\n}\n";
+	std::filesystem::last_write_time(continueGame, std::filesystem::last_write_time("TestFiles/eu5installation/binaries/eu5.exe") + ageAgainstExe);
+}
+} // namespace
+
+TEST(ConfigurationTests, EU5VersionIsReadFromContinueGameSavedAfterTheUpdate)
+{
+	writeContinueGame("TestFiles/eu5documentsFresh", "1.4.10", std::chrono::hours(1));
+	std::stringstream configurationInput;
+	configurationInput << "CK3directory = \"TestFiles/ck3installation\"\n";
+	configurationInput << "EU5directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "EU5DocDirectory = \"TestFiles/eu5documentsFresh\"\n";
+	const auto configuration = Configuration(configurationInput, EU5Only14());
+
+	EXPECT_EQ(GameVersion("1.4.10"), configuration.getEU5Version());
+}
+
+TEST(ConfigurationTests, TooOldEU5VersionFromContinueGameSavedAfterTheUpdateThrowsException)
+{
+	writeContinueGame("TestFiles/eu5documentsFreshOld", "1.3.1", std::chrono::hours(1));
+	std::stringstream configurationInput;
+	configurationInput << "CK3directory = \"TestFiles/ck3installation\"\n";
+	configurationInput << "EU5directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "EU5DocDirectory = \"TestFiles/eu5documentsFreshOld\"\n";
+
+	EXPECT_THROW(const auto configuration = Configuration(configurationInput, EU5Only14()), std::runtime_error);
+}
+
+TEST(ConfigurationTests, ContinueGameSavedBeforeTheUpdateIsIgnoredWithWarning)
+{
+	// The player updated EU5 to 1.4 but last saved under 1.3.1.
+	writeContinueGame("TestFiles/eu5documentsStale", "1.3.1", -std::chrono::hours(1));
+	std::stringstream configurationInput;
+	configurationInput << "CK3directory = \"TestFiles/ck3installation\"\n";
+	configurationInput << "EU5directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "EU5DocDirectory = \"TestFiles/eu5documentsStale\"\n";
+
+	std::stringstream log;
+	auto* const stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	const auto configuration = Configuration(configurationInput, EU5Only14());
+	std::cout.rdbuf(stdOutBuf);
+
+	EXPECT_FALSE(configuration.getEU5Version());
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] continue_game.json is older than the EU5 executable and doesn't know the current version.)"));
+}
+
+TEST(ConfigurationTests, ContinueGameSavedBeforeTheUpdateThrowsExceptionWhenAlreadyBeyondMaximum)
+{
+	// The player last saved under 1.5.0, so whatever they updated to is no older than that.
+	writeContinueGame("TestFiles/eu5documentsStaleNew", "1.5.0", -std::chrono::hours(1));
+	std::stringstream configurationInput;
+	configurationInput << "CK3directory = \"TestFiles/ck3installation\"\n";
+	configurationInput << "EU5directory = \"TestFiles/eu5installation\"\n";
+	configurationInput << "EU5DocDirectory = \"TestFiles/eu5documentsStaleNew\"\n";
+
+	EXPECT_THROW(const auto configuration = Configuration(configurationInput, EU5Only14()), std::runtime_error);
 }
