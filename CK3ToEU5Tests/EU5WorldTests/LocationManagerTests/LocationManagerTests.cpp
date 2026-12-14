@@ -1,6 +1,9 @@
 #include "BuildingMapper/BuildingMapper.h"
+#include "Color.h"
+#include "CountryManager/EU5Country.h"
 #include "LocationManager/LocationManager.h"
 #include "ProvinceManager/CK3Province.h"
+#include "TitleManager/Title.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
 
@@ -18,6 +21,76 @@ TEST(EU5World_LocationManagerTests, noVotesNoWinner)
 {
 	EXPECT_FALSE(EU5::LocationManager::pickWinner({}));
 	EXPECT_FALSE(EU5::LocationManager::pickWinner({{"FRA", 0}}));
+}
+
+namespace
+{
+// A county of baronies, each sitting on one CK3 province.
+std::shared_ptr<CK3::Title> makeCounty(const std::string& name, const std::vector<int>& provinceIDs)
+{
+	std::stringstream countyInput("key=" + name);
+	auto county = std::make_shared<CK3::Title>(countyInput, 100 + provinceIDs.front(), commonItems::Color::Factory());
+	std::map<long long, std::shared_ptr<CK3::Title>> baronies;
+	for (const auto provinceID: provinceIDs)
+	{
+		std::stringstream baronyInput("key=b_" + std::to_string(provinceID));
+		auto barony = std::make_shared<CK3::Title>(baronyInput, provinceID, commonItems::Color::Factory());
+		std::stringstream provinceInput;
+		barony->setProvince(std::make_shared<CK3::Province>(provinceInput, provinceID));
+		baronies.emplace(provinceID, barony);
+	}
+	county->setDJVassals(baronies);
+	return county;
+}
+
+std::shared_ptr<EU5::Country> makeRealm(const std::string& tag, const std::vector<std::shared_ptr<CK3::Title>>& counties)
+{
+	std::stringstream titleInput("key=k_" + tag);
+	auto title = std::make_shared<CK3::Title>(titleInput, 0, commonItems::Color::Factory());
+	std::map<std::string, std::shared_ptr<CK3::Title>> ownedCounties;
+	for (const auto& county: counties)
+		ownedCounties.emplace(county->getName(), county);
+	title->setOwnedDFCounties(ownedCounties);
+	auto country = std::make_shared<EU5::Country>(tag);
+	country->setSourceTitle(title);
+	return country;
+}
+} // namespace
+
+TEST(EU5World_LocationManagerTests, aLocationGoesToTheRealmWithMostBaroniesOnItAndRemembersWhereItCameFrom)
+{
+	// Paris is three French baronies, of two counties, and an English one. Rouen is English. Province 7 lies under the Channel,
+	// province 8 on a location EU5 doesn't have, and province 9 maps nowhere.
+	std::stringstream mappings;
+	mappings << "0.0.0 = {\n";
+	mappings << "	link = { ck3 = 1 ck3 = 2 ck3 = 3 ck3 = 4 eu5 = paris }\n";
+	mappings << "	link = { ck3 = 5 eu5 = rouen }\n";
+	mappings << "	link = { ck3 = 7 eu5 = english_channel }\n";
+	mappings << "	link = { ck3 = 8 eu5 = atlantis }\n";
+	mappings << "}";
+	mappers::ProvinceMapper provinceMapper;
+	provinceMapper.loadProvinceMappings(mappings);
+	EU5::RegionManager regions;
+	std::stringstream regionInput(
+		 "europe = { western_europe = { france_region = { ile_de_france_area = { paris_province = { paris rouen english_channel } } } } }");
+	regions.loadRegions(regionInput);
+	EU5::DefaultMapParser defaultMap;
+	std::stringstream defaultMapInput("sea_zones = { english_channel }");
+	defaultMap.loadDefaultMap(defaultMapInput);
+
+	const auto france = makeRealm("FRA", {makeCounty("c_paris", {1, 2}), makeCounty("c_vexin", {3, 7, 8, 9})});
+	const auto england = makeRealm("ENG", {makeCounty("c_rouen", {4, 5})});
+	EU5::LocationManager manager;
+	manager.assignLocations({{"ENG", england}, {"FRA", france}}, provinceMapper, regions, defaultMap);
+
+	EXPECT_THAT(manager.getLocations(), testing::UnorderedElementsAre(testing::Key("paris"), testing::Key("rouen")));
+	EXPECT_EQ("FRA", manager.getLocations().at("paris")->getOwner());
+	EXPECT_THAT(manager.getLocations().at("paris")->getSourceProvinces(), testing::UnorderedElementsAre(1, 2, 3)); // the winner's only
+	EXPECT_EQ("c_paris", manager.getSourceCounty("paris")->getName());															// two baronies to Vexin's one
+	EXPECT_EQ("ENG", manager.getLocations().at("rouen")->getOwner());
+	EXPECT_FALSE(manager.getSourceCounty("english_channel"));
+	EXPECT_THAT(france->getLocations(), testing::ElementsAre("paris"));
+	EXPECT_THAT(england->getLocations(), testing::ElementsAre("rouen"));
 }
 
 TEST(EU5World_LocationManagerTests, vanillaPeopleTakeCK3sCultureAndFaith)
@@ -158,6 +231,33 @@ TEST(EU5World_LocationManagerTests, deJureLandOthersHoldBecomesCores)
 
 	EXPECT_THAT(EU5::LocationManager::pickDeJureCores("FRA", franceDeJure, held), testing::UnorderedElementsAre("rouen", "caen"));
 	EXPECT_TRUE(EU5::LocationManager::pickDeJureCores("ENG", {}, held).empty());
+}
+
+TEST(EU5World_LocationManagerTests, aTownIsAsFarAsTheSmallestPieceOfTheMapItShares)
+{
+	EU5::RegionManager regions;
+	std::stringstream regionInput;
+	regionInput << "europe = { scandinavia = { sweden_region = { svealand_area = { uppland_province = { stockholm uppsala } ";
+	regionInput << "vastmanland_province = { vasteras } } gotaland_area = { ostergotland_province = { linkoping } } } ";
+	regionInput << "denmark_region = { sjaelland_area = { sjaelland_province = { roskilde } } } } ";
+	regionInput << "british_isles = { england_region = { east_anglia_area = { norfolk_province = { norwich } } } } }\n";
+	regions.loadRegions(regionInput);
+
+	EXPECT_EQ(0, EU5::LocationManager::getDistance("uppsala", "stockholm", regions)); // its province
+	EXPECT_EQ(1, EU5::LocationManager::getDistance("uppsala", "vasteras", regions));	 // its area
+	EXPECT_EQ(2, EU5::LocationManager::getDistance("uppsala", "linkoping", regions)); // its region
+	EXPECT_EQ(3, EU5::LocationManager::getDistance("uppsala", "roskilde", regions));	 // its super-region
+	EXPECT_FALSE(EU5::LocationManager::getDistance("uppsala", "norwich", regions));	 // sharing a continent is too far
+	EXPECT_FALSE(EU5::LocationManager::getDistance("uppsala", "atlantis", regions));
+}
+
+TEST(EU5World_LocationManagerTests, citiesOutrankTownsAndTownsTheCountryside)
+{
+	EXPECT_EQ(2, EU5::LocationManager::getRankOrder("megalopolis")); // vanilla's biggest is a city to us
+	EXPECT_EQ(2, EU5::LocationManager::getRankOrder("city"));
+	EXPECT_EQ(1, EU5::LocationManager::getRankOrder("town"));
+	EXPECT_EQ(0, EU5::LocationManager::getRankOrder("rural_settlement"));
+	EXPECT_EQ(0, EU5::LocationManager::getRankOrder(std::nullopt));
 }
 
 TEST(EU5World_LocationManagerTests, anEmptyTownLooksLikeVanillasNearestTownOfItsKind)

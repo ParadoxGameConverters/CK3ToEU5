@@ -20,6 +20,8 @@ TEST(EU5World_SetupTemplateLoaderTests, aTemplateTellsItsCentralizationAndLaws)
 	EXPECT_EQ(40, setupTemplate->centralization);
 	EXPECT_THAT(setupTemplate->laws,
 		 testing::UnorderedElementsAre(testing::Pair("marriage_law", "monogamous_marriage"), testing::Pair("heir_religion_law", "heir_same_religion")));
+	EXPECT_EQ("monogamous_marriage", setupTemplate->getLaw("marriage_law"));
+	EXPECT_FALSE(setupTemplate->getLaw("succession_law"));
 }
 
 TEST(EU5World_SetupTemplateLoaderTests, aTemplateWithoutAGovernmentSaysNothingAndAnUnknownOneIsNone)
@@ -33,6 +35,7 @@ TEST(EU5World_SetupTemplateLoaderTests, aTemplateWithoutAGovernmentSaysNothingAn
 	ASSERT_TRUE(setupTemplate);
 	EXPECT_FALSE(setupTemplate->centralization);
 	EXPECT_TRUE(setupTemplate->laws.empty());
+	EXPECT_FALSE(setupTemplate->getLaw("marriage_law"));
 	EXPECT_FALSE(loader.getSetupTemplate("nonsense"));
 }
 

@@ -1,9 +1,13 @@
 #include "CharacterManager/CK3Character.h"
 #include "Color.h"
 #include "CountryManager/CountryManager.h"
+#include "CultureManager/CK3Culture.h"
 #include "DynastyManager/CK3Dynasty.h"
 #include "DynastyManager/CK3House.h"
 #include "LandedTitlesLoader/LandedTitle.h"
+#include "LocationManager/LocationManager.h"
+#include "ReligionManager/CK3Faith.h"
+#include "ReligionManager/CK3Rite.h"
 #include "TitleManager/Title.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
@@ -231,4 +235,196 @@ TEST(EU5World_CountryManagerTests, aMuslimRealmNotNamedAfterADynastyKeepsItsName
 	granada.setLocalizedNames({{"english", "Granada"}});
 
 	EXPECT_THAT(EU5::CountryManager::pickNames(granada, "muslim").first, testing::ElementsAre(testing::Pair("english", "Granada")));
+}
+
+namespace
+{
+// A realm as CK3::World hands it over: an independent title, its holder, and, unless titular, land.
+std::shared_ptr<CK3::Title> makeRealm(const std::string& titleData, const std::string& holderData, const long long ID, const bool landed = true)
+{
+	std::stringstream titleInput(titleData);
+	auto title = std::make_shared<CK3::Title>(titleInput, ID, commonItems::Color::Factory());
+	std::stringstream holderInput(holderData);
+	title->setHolder(std::make_shared<CK3::Character>(holderInput, ID));
+	if (landed)
+		title->setOwnedDFCounties({{"c_some_county", nullptr}});
+	return title;
+}
+
+// France: a feudal kingdom under a rich, Catholic, French king with strong crown authority and male-only succession.
+std::shared_ptr<CK3::Title> makeFrance()
+{
+	const auto france = makeRealm("key=k_france color=rgb { 20 50 210 } laws={ single_heir_succession_law male_only_law }",
+		 "alive_data={ gold={ value=2512 } } landed_data={ government=feudal_government laws={ crown_authority_2 } }",
+		 1);
+	france->setLocalizedNames({{"english", "France"}, {"german", "Frankreich"}});
+	france->setLocalizedAdjectives({{"english", "French"}});
+
+	std::stringstream faithInput("tag=\"catholic\" doctrine=\"doctrine_monogamy\"");
+	const auto faith = std::make_shared<CK3::Faith>(faithInput, 10, commonItems::Color::Factory());
+	std::stringstream riteInput("rite_type=roman_rite");
+	const auto rite = std::make_shared<CK3::Rite>(riteInput, 0, commonItems::Color::Factory());
+	rite->setFaith(faith);
+	france->getHolder()->setRite(rite);
+	std::stringstream cultureInput("culture_template=french name=french");
+	france->getHolder()->setCulture(std::make_shared<CK3::Culture>(cultureInput, 5, commonItems::Color::Factory()));
+	return france;
+}
+
+EU5::CultureManager prepareCultures()
+{
+	std::stringstream cultureRules("link = { eu5 = french ck3 = french }");
+	mappers::CultureMapper cultureMapper;
+	cultureMapper.loadMappingRules(cultureRules);
+	std::stringstream religionRules("link = { eu5 = catholic ck3 = catholic }");
+	mappers::ReligionMapper religionMapper;
+	religionMapper.loadMappingRules(religionRules);
+	std::stringstream eu5Cultures("french = { language = french_language culture_groups = { french_group } }");
+	EU5::CultureLoader cultureLoader;
+	cultureLoader.loadCultures(eu5Cultures, commonItems::Color::Factory());
+
+	EU5::CultureManager cultureManager;
+	cultureManager.loadMappers(cultureMapper, religionMapper, mappers::LanguageMapper(), mappers::HeritageMapper());
+	cultureManager.loadEU5Cultures(cultureLoader);
+	return cultureManager;
+}
+
+// France imported and given its land, then dressed with the rules a French kingdom needs.
+EU5::CountryManager prepareDressedFrance(const std::shared_ptr<CK3::Title>& france)
+{
+	std::stringstream tagRules("link = { eu5 = FRA ck3 = k_france }");
+	mappers::TitleTagMapper titleTagMapper;
+	titleTagMapper.loadMappingRules(tagRules);
+	std::stringstream rankRules("link = { eu5 = rank_kingdom ck3 = kingdom }");
+	mappers::CountryRankMapper countryRankMapper;
+	countryRankMapper.loadMappingRules(rankRules);
+	std::stringstream governmentRules("link = { eu5 = monarchy ck3 = feudal_government reform = feudal_nobility heir_selection = cognatic_primogeniture }");
+	mappers::GovernmentMapper governmentMapper;
+	governmentMapper.loadMappingRules(governmentRules);
+	std::stringstream successionRules("link = { eu5 = salic_law ck3 = single_heir_succession_law gender = male_only_law }");
+	mappers::SuccessionMapper successionMapper;
+	successionMapper.loadMappingRules(successionRules);
+	auto cultureManager = prepareCultures();
+
+	EU5::CountryManager manager;
+	manager.importCK3Realms({{"k_france", france}}, titleTagMapper, mappers::ProvinceMapper());
+	manager.getCountries().at("FRA")->setLocations({"paris", "orleans"});
+	manager.convertCountries(EU5::LocationManager(), countryRankMapper, governmentMapper, successionMapper, cultureManager, EU5::RegionManager());
+	return manager;
+}
+} // namespace
+
+TEST(EU5World_CountryManagerTests, realmsWithLandBecomeCountriesAndThoseLeftWithoutLocationsAreDropped)
+{
+	std::stringstream tagRules("link = { eu5 = FRA ck3 = k_france }");
+	mappers::TitleTagMapper titleTagMapper;
+	titleTagMapper.loadMappingRules(tagRules);
+
+	EU5::CountryManager manager;
+	manager.importCK3Realms({{"k_france", makeRealm("key=k_france", "", 1)},
+										 {"d_brittany", makeRealm("key=d_brittany", "", 2)},
+										 {"k_jerusalem", makeRealm("key=k_jerusalem", "", 3, false)}}, // a title and nothing else
+		 titleTagMapper,
+		 mappers::ProvinceMapper());
+
+	ASSERT_THAT(manager.getCountries(), testing::UnorderedElementsAre(testing::Key("FRA"), testing::Key("Z00")));
+	EXPECT_EQ("d_brittany", manager.getCountries().at("Z00")->getSourceTitle()->getName()); // no link for it: a tag of our own
+
+	// France outvoted Brittany for every location they shared.
+	manager.getCountries().at("FRA")->setLocations({"paris", "rennes"});
+	manager.dropLandless();
+
+	EXPECT_THAT(manager.getCountries(), testing::ElementsAre(testing::Key("FRA")));
+}
+
+TEST(EU5World_CountryManagerTests, aCountryIsDressedAfterItsTitleAndItsRuler)
+{
+	const auto manager = prepareDressedFrance(makeFrance());
+	const auto& details = manager.getCountries().at("FRA")->getDetails();
+
+	EXPECT_EQ("orleans", details.capital); // CK3's capital didn't make it across; the first location it owns will do.
+	EXPECT_THAT(manager.getCapitals(), testing::ElementsAre("orleans"));
+	EXPECT_EQ("rank_kingdom", details.rank);
+	EXPECT_EQ("= rgb { 20 50 210 }", details.color->outputRgb());
+	EXPECT_EQ("monarchy", details.governmentType);
+	EXPECT_THAT(details.reforms, testing::ElementsAre("feudal_nobility"));
+	EXPECT_EQ("salic_law", details.heirSelection); // the title's succession law overrides the government's default
+	EXPECT_EQ(500, details.gold);
+	EXPECT_EQ("catholic", details.religion);
+	EXPECT_EQ("french", details.culture);
+	EXPECT_EQ("french_language", details.courtLanguage);
+	EXPECT_THAT(details.names, testing::UnorderedElementsAre(testing::Pair("english", "France"), testing::Pair("german", "Frankreich")));
+	EXPECT_THAT(details.adjectives, testing::ElementsAre(testing::Pair("english", "French")));
+}
+
+TEST(EU5World_CountryManagerTests, aCountryWithNoGovernmentLinkIsWarnedAboutAndStillGetsItsHeirSelection)
+{
+	const auto republic = makeRealm("key=d_venice laws={ single_heir_succession_law male_only_law }", "landed_data={ government=republic_government }", 2);
+	mappers::TitleTagMapper titleTagMapper;
+	std::stringstream successionRules("link = { eu5 = salic_law ck3 = single_heir_succession_law gender = male_only_law }");
+	mappers::SuccessionMapper successionMapper;
+	successionMapper.loadMappingRules(successionRules);
+	auto cultureManager = prepareCultures();
+	EU5::CountryManager manager;
+	manager.importCK3Realms({{"d_venice", republic}}, titleTagMapper, mappers::ProvinceMapper());
+	manager.getCountries().at("Z00")->setLocations({"venezia"});
+
+	std::stringstream log;
+	auto* const stdOutBuf = std::cout.rdbuf();
+	std::cout.rdbuf(log.rdbuf());
+	manager.convertCountries(EU5::LocationManager(),
+		 mappers::CountryRankMapper(),
+		 mappers::GovernmentMapper(),
+		 successionMapper,
+		 cultureManager,
+		 EU5::RegionManager());
+	std::cout.rdbuf(stdOutBuf);
+
+	const auto& details = manager.getCountries().at("Z00")->getDetails();
+	EXPECT_TRUE(details.governmentType.empty());
+	EXPECT_EQ("salic_law", details.heirSelection);
+	EXPECT_EQ("rank_county", details.rank); // no rank link either: the least a country can be
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Z00: no government for d_venice's republic_government. EU5 will pick one."));
+	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Z00 (d_venice) has no culture or no religion. EU5 will be upset."));
+}
+
+TEST(EU5World_CountryManagerTests, aCountryTakesItsTemplateAndBendsTheTemplatesLawsToItsRealm)
+{
+	auto manager = prepareDressedFrance(makeFrance());
+	std::stringstream templateRules("link = { template = catholic_monarchy government = monarchy religion = catholic }");
+	mappers::CountryTemplateMapper templateMapper;
+	templateMapper.loadMappingRules(templateRules);
+	std::stringstream templateInput;
+	templateInput << "government = { centralization_vs_decentralization = 40\n";
+	templateInput << "laws = { marriage_law = polygyny heir_religion_law = heir_special_succession } }\n";
+	EU5::SetupTemplateLoader setupTemplateLoader;
+	setupTemplateLoader.loadSetupTemplate("catholic_monarchy", templateInput);
+	const std::map<std::string, std::string> religionGroups{{"catholic", "christian"}};
+
+	manager.applyTemplates(templateMapper, religionGroups, EU5::RegionManager(), EU5::DefaultMapParser());
+	manager.applyLaws(setupTemplateLoader, EU5::HeirSelectionLoader(), religionGroups);
+
+	const auto& details = manager.getCountries().at("FRA")->getDetails();
+	EXPECT_THAT(details.includes, testing::ElementsAre("catholic_monarchy"));
+	EXPECT_EQ(20, details.centralization); // crown authority 2 is one step tighter than the template's 40
+	EXPECT_THAT(details.laws,
+		 testing::UnorderedElementsAre(testing::Pair("marriage_law", "monogamous_marriage"), // the faith's doctrine, not the template's law
+			  testing::Pair("heir_religion_law", "heir_same_religion")));							 // salic law has an heir, the template elects one
+}
+
+TEST(EU5World_CountryManagerTests, aCountryFittingNoTemplateKeepsOnlyWhatCK3SaysOfIt)
+{
+	auto manager = prepareDressedFrance(makeFrance());
+	std::stringstream templateRules("link = { template = muslim_monarchy religion_group = muslim }");
+	mappers::CountryTemplateMapper templateMapper;
+	templateMapper.loadMappingRules(templateRules);
+	const std::map<std::string, std::string> religionGroups{{"catholic", "christian"}};
+
+	manager.applyTemplates(templateMapper, religionGroups, EU5::RegionManager(), EU5::DefaultMapParser());
+	manager.applyLaws(EU5::SetupTemplateLoader(), EU5::HeirSelectionLoader(), religionGroups);
+
+	const auto& details = manager.getCountries().at("FRA")->getDetails();
+	EXPECT_TRUE(details.includes.empty());
+	EXPECT_EQ(-20, details.centralization); // one step tighter than nothing
+	EXPECT_THAT(details.laws, testing::ElementsAre(testing::Pair("marriage_law", "monogamous_marriage")));
 }

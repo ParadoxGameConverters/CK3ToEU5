@@ -43,8 +43,8 @@ TEST(Mappers_ReligionMapperTests, ReligiousHeadGoesFirst)
 
 TEST(Mappers_ReligionMapperTests, CustomFaithsAreNotFoldedIntoAnything)
 {
-	// Flookie's bug: a heresy or custom faith must not come back as its parent's EU5 religion. The mapper has no parent
-	// lookups at all; it says "no idea" and the caller generates a religion.
+	// A heresy or custom faith must not come back as its parent's EU5 religion. The mapper looks up no parents: it gives
+	// nothing, and the caller makes a religion of the faith.
 	std::stringstream input;
 	input << "link = { eu5 = catholic ck3 = catholic }\n";
 	input << "link = { eu5 = orthodox ck3 = orthodox }";

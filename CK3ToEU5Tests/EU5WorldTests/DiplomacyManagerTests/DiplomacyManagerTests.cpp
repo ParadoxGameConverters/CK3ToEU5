@@ -158,6 +158,41 @@ TEST(EU5World_DiplomacyManagerTests, warsTrucesAndAlliancesCarryOverBetweenRealm
 	EXPECT_THAT(diplomacy.getTruces(), testing::ElementsAre(EU5::Truce{"ARA", "POR", date("1337.3.1"), 27}));
 }
 
+TEST(EU5World_DiplomacyManagerTests, aCatholicPopeLeadsTheCatholicChurch)
+{
+	const auto pope = makeRealm("PAP", 1, {"roma"}, "roma");
+	pope->getSourceTitle()->setThePope();
+	pope->getDetails().religion = "catholic";
+	const auto france = makeRealm("FRA", 2, {"paris"}, "paris");
+	france->getDetails().religion = "catholic";
+
+	EU5::DiplomacyManager manager;
+	manager.importCatholicChurch({{"FRA", france}, {"PAP", pope}});
+
+	ASSERT_EQ(1, manager.getInternationalOrganizations().size());
+	const auto& church = manager.getInternationalOrganizations()[0];
+	EXPECT_EQ("catholic_church", church.type);
+	EXPECT_EQ("PAP", church.leader);
+	EXPECT_THAT(church.members, testing::ElementsAre("PAP")); // the game gathers the faithful itself
+}
+
+TEST(EU5World_DiplomacyManagerTests, noChurchWithoutAPopeOrUnderAPopeOfAnotherFaith)
+{
+	const auto france = makeRealm("FRA", 2, {"paris"}, "paris");
+	france->getDetails().religion = "catholic";
+	EU5::DiplomacyManager popeless;
+	popeless.importCatholicChurch({{"FRA", france}});
+	EXPECT_TRUE(popeless.getInternationalOrganizations().empty());
+
+	// A player's pope who reformed the faith into something EU5 has no Church for.
+	const auto pope = makeRealm("PAP", 1, {"roma"}, "roma");
+	pope->getSourceTitle()->setThePope();
+	pope->getDetails().religion = "ck3_reformed_papacy";
+	EU5::DiplomacyManager reformed;
+	reformed.importCatholicChurch({{"FRA", france}, {"PAP", pope}});
+	EXPECT_TRUE(reformed.getInternationalOrganizations().empty());
+}
+
 TEST(EU5World_DiplomacyManagerTests, withoutACelestialEmperorTheFallbackCityDecides)
 {
 	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"YUA", makeRealm("YUA", 1, {"dadu"})}, {"SNG", makeRealm("SNG", 2, {"shangyuan"})}};

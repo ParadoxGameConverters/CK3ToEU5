@@ -146,7 +146,7 @@ TEST(CK3World_ReligionTests, everythingLinksBothWaysAndDanglingIDsAreDropped)
 	EXPECT_FALSE(manager.getFaith(16)->getReligion());
 	EXPECT_FALSE(manager.getFaith(16)->getMainRite());
 
-	// The bit CK3ToEU4 got backwards: a rite's faith is its parent, and the religion is above that.
+	// A rite's faith is its parent, and the religion is above that.
 	ASSERT_TRUE(manager.getRite(0)->getFaith());
 	EXPECT_EQ("catholic", manager.getRite(0)->getFaith()->getName());
 	ASSERT_TRUE(manager.getRite(0)->getReligion());
