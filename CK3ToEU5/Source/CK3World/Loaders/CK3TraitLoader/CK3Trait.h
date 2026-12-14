@@ -3,6 +3,8 @@
 #include "Parser.h"
 #include <optional>
 
+/* A trait from common/traits. We only want the index a few of them spell out (index = 91); the rest are numbered in file order. */
+
 namespace CK3
 {
 class Trait: commonItems::parser

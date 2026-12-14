@@ -3,6 +3,10 @@
 #include "Parser.h"
 #include <set>
 
+/* The names of the coats of arms, or of the flag definition lists, that a file defines.
+ * SWE = { ... } and REPLACE_OR_CREATE:SWE = { ... } both name SWE.
+ */
+
 namespace EU5
 {
 class CoatKeys: commonItems::parser

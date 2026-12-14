@@ -3,6 +3,8 @@
 #include "Date.h"
 #include "Parser.h"
 
+/* title_history_names={ { date=1.1.1 name="h_roman_empire" } }: what a title was renamed to, and when. */
+
 namespace CK3
 {
 class TitleHistoryName: commonItems::parser

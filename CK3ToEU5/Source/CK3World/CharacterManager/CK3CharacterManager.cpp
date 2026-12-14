@@ -89,7 +89,7 @@ void CK3::CharacterManager::linkHouses(const DynastyManager& dynastyManager) con
 		const auto& house = dynastyManager.getHouse(*character->getHouseID());
 		if (!house)
 		{
-			// CK3ToEU4 threw here. A missing house costs us a dynasty name, not the conversion.
+			// A house missing from the save costs the character a dynasty name. Everything else about them still converts.
 			Log(LogLevel::Warning) << "Character " << character->getID() << " has house " << *character->getHouseID() << " which has no definition!";
 			character->resetHouseID();
 			continue;
@@ -145,7 +145,7 @@ void CK3::CharacterManager::linkTitles(const TitleManager& titleManager) const
 				titles.emplace_back(title);
 				++titleCounter;
 			}
-			else // CK3ToEU4 threw here. We drop the title instead.
+			else // A title missing from the save: the domain goes on without it.
 				Log(LogLevel::Warning) << "Character " << character->getID() << " owns title " << titleID << " which has no definition! Dropping it.";
 		}
 		domain->setDomain(titles);
@@ -168,7 +168,7 @@ void CK3::CharacterManager::linkCharacters() const
 				++spouseCounter;
 			}
 			else
-				character->resetSpouseID(); // Pruned spouse. It happens.
+				character->resetSpouseID(); // The save pruned the spouse, so the character counts as unmarried.
 		}
 		if (character->getEmployerID())
 		{

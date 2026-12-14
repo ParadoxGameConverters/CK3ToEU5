@@ -12,7 +12,7 @@
 namespace
 {
 const std::string coaFolder = "gfx/coat_of_arms/";
-// A square CK3 texture on a 3:2 EU5 flag: this narrow, it keeps its shape.
+// The width a square CK3 texture is scaled to on a 3:2 EU5 flag, so that it stays square.
 constexpr double squareToFlag = 2.0 / 3.0;
 
 // A coat built on a parent says only what it does differently. Depth guards against a coat that is its own ancestor.
@@ -80,7 +80,7 @@ void outEmblem(std::ostream& output, const std::string& key, const CK3::Emblem& 
 	for (const auto& instance: emblem.getInstances())
 		outInstance(output, instance, indent + "\t", widthFactor);
 	if (square && emblem.getInstances().empty())
-		output << indent << "\tinstance = { scale = { " << squareToFlag << " 1 } }\n"; // CK3's default: the whole shield.
+		output << indent << "\tinstance = { scale = { " << squareToFlag << " 1 } }\n"; // Without an instance CK3 fills the whole shield with it.
 	output << indent << "}\n";
 }
 

@@ -3,6 +3,10 @@
 #include "Parser.h"
 #include <vector>
 
+/* name_list_saxon = { male_names = { Abo Adalbert } female_names = { 10 = { Ada } 5 = { Bertha } } ... }
+ * The names a culture gives its children, as localization keys.
+ */
+
 namespace CK3
 {
 class NameList: commonItems::parser

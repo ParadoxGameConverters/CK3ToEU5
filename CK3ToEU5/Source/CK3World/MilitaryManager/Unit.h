@@ -3,6 +3,8 @@
 #include "Parser.h"
 #include <optional>
 
+/* A unit on the map, from the save's units. We need its owner, a character. */
+
 namespace CK3
 {
 class Unit: commonItems::parser

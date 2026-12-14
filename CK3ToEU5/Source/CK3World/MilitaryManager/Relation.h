@@ -4,6 +4,10 @@
 #include "Parser.h"
 #include <optional>
 
+/* { first=16963782 second=17025671 alliances={ { ... } } truce_1={ date=1328.4.5 name="..." } }, from the save's relations.
+ * Two characters, whether they are allied, and when the truce between them ends.
+ */
+
 namespace CK3
 {
 class Relation: commonItems::parser

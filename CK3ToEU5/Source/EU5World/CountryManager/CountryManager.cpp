@@ -83,7 +83,8 @@ std::optional<std::string> EU5::CountryManager::getCapitalLocation(const CK3::Ti
 
 void EU5::CountryManager::dropLandless()
 {
-	// A count whose county went to someone else's location, or onto wasteland. Expected, and nothing anyone can act on.
+	// A realm with no location: other realms outvoted it for all of them, or its baronies map onto wasteland. That is expected, so
+	// it goes into the log at debug level only.
 	const auto dropped = std::erase_if(countries, [](const auto& country) {
 		if (!country.second->getLocations().empty())
 			return false;
@@ -177,7 +178,8 @@ void EU5::CountryManager::convertCountries(const LocationManager& locationManage
 		}
 		else
 			Log(LogLevel::Warning) << tag << ": no government for " << title->getName() << "'s " << title->getHolderGovernment() << ". EU5 will pick one.";
-		// The title's own succession law knows better than a default, unless the title's own government link says otherwise.
+		// The title's CK3 succession law overrides the government link's default heir selection. Not for a link written for this one
+		// title (the Papacy): that link knows the title better than its law does.
 		if (!government || !government->getCK3Title())
 			if (const auto& heirSelection = pickHeirSelection(title->getLaws(), successionMapper))
 				details.heirSelection = *heirSelection;
@@ -206,7 +208,8 @@ void EU5::CountryManager::convertCountries(const LocationManager& locationManage
 		}
 		if (details.culture.empty() || details.religion.empty())
 			Log(LogLevel::Warning) << tag << " (" << title->getName() << ") has no culture or no religion. EU5 will be upset.";
-		// Said outright: a template may bring a court language of its own (lithuanian_monarchy speaks Belarusian).
+		// The court language is always written out, as the culture's own. Left unsaid, a setup template may bring another
+		// (lithuanian_monarchy sets Belarusian).
 		if (const auto& language = cultureManager.getCultureLanguage(details.culture))
 			details.courtLanguage = *language;
 
@@ -361,8 +364,9 @@ mappers::CountryProfile EU5::CountryManager::getTemplateProfile(const Country& c
 
 std::optional<int> EU5::CountryManager::pickStartingGold(const double ck3Gold)
 {
-	// A CK3 king sits on hundreds to thousands of gold, an emperor on tens of thousands; EU5's rich start with hundreds.
-	// A fifth of it, to the nearest ten, within vanilla's own range. Below a hundred either way, EU5's default is as good.
+	// A CK3 king sits on hundreds to thousands of gold, an emperor on tens of thousands; EU5's rich start with hundreds. We take a
+	// fifth of it, rounded to tens and kept within vanilla's own range. Under a hundred either way we say nothing, and EU5 gives the
+	// country its default.
 	constexpr double scale = 0.2;
 	constexpr int lowest = -500;
 	constexpr int highest = 2500;
@@ -391,7 +395,7 @@ std::optional<std::string> EU5::CountryManager::pickMarriageLaw(const std::vecto
 	 const std::string& religionGroup,
 	 const std::optional<std::string>& templateLaw)
 {
-	if (governmentType == "theocracy") // Celibacy, or whatever the template's monarchy says. Not the faith's to decide.
+	if (governmentType == "theocracy") // A theocracy's marriage law comes with its template, whatever the faith's doctrines say.
 		return std::nullopt;
 	if (std::ranges::find(ck3Doctrines, "doctrine_monogamy") != ck3Doctrines.end())
 	{
@@ -402,21 +406,21 @@ std::optional<std::string> EU5::CountryManager::pickMarriageLaw(const std::vecto
 	const auto manyWives = std::ranges::any_of(ck3Doctrines, [](const std::string& doctrine) {
 		return doctrine == "doctrine_polygamy" || doctrine == "doctrine_concubines";
 	});
-	// A template that already allows more than one wife (muslim_marriage, polygyny, the dishu system) knows the local flavor.
+	// A template that already allows several wives (muslim_marriage, polygyny, the dishu system) has the law that fits its region.
 	if (!manyWives || (templateLaw && *templateLaw != "monogamous_marriage"))
 		return std::nullopt;
 	if (religionGroup == "muslim")
 		return "muslim_marriage";
 	if (isPagan(religionGroup) || religion == "hindu")
 		return "polygyny";
-	return std::nullopt; // EU5 has nothing for a polygamous Christian. Monogamy it is.
+	return std::nullopt; // EU5 has no law for several wives in any other faith. The template's monogamy stays.
 }
 
 std::optional<std::string> EU5::CountryManager::pickHeirReligionLaw(const std::string& heirSelection,
 	 const HeirSelectionLoader& heirSelectionLoader,
 	 const std::optional<std::string>& templateLaw)
 {
-	if (heirSelection.empty()) // The template's own heir selection, and its own law to go with it.
+	if (heirSelection.empty()) // We set no heir selection: the template's stays, and its heir religion law with it.
 		return std::nullopt;
 	if (heirSelectionLoader.hasSpecialSuccession(heirSelection))
 	{

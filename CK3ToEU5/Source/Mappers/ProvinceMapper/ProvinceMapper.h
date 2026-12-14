@@ -10,7 +10,7 @@
  * in_game/map_data/definitions.txt). Links can be one-to-one, one-to-many or many-to-many. Seas, lakes and wastelands are
  * irrelevant in both games, so many of them aren't in any link and nobody should be surprised to find nothing.
  *
- * Map mods (All Baronies Are Counties, Rajas of Asia ...) change CK3 province IDs, so like CK3ToEU4 we look for
+ * Map mods (All Baronies Are Counties, Rajas of Asia ...) change CK3 province IDs, so we look for
  * configurables/<mod name>_province_mappings.txt first and use that instead of the vanilla file when one of the save's mods has it.
  */
 

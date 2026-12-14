@@ -2,6 +2,8 @@
 #define CK3_DYNAMIC_TEMPLATE_H
 #include "Parser.h"
 
+/* dynamic_templates={ { key="x_d_mc_0" tier=duchy dyn=yes } }: the tier of a title made in game, which its name doesn't tell. */
+
 namespace CK3
 {
 class DynamicTemplate: commonItems::parser

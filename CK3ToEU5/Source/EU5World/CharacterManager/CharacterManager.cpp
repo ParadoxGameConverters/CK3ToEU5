@@ -45,7 +45,8 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 			for (const auto& character: characters)
 				if (character->getKey() == details.ruler)
 					character->getDetails().tag = tag;
-		// CK3's title date is when its holder got it. EU5 grants a ruler traits by the years of their reign, and wants no more.
+		// CK3's title date is the day its holder got it: the start of the reign. EU5 allows a ruler more traits the longer they have
+		// reigned (see rulerTraitSlots), so the mapper may hand out only as many.
 		auto slots = 0;
 		if (title->getCreationDate() != date())
 		{
@@ -53,13 +54,13 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 			slots = rulerTraitSlots(*details.reignStart, startDate);
 		}
 		for (const auto& character: characters)
-			if (character->getKey() == details.ruler && slots > 0) // 0 would be no limit to the mapper.
+			if (character->getKey() == details.ruler && slots > 0) // The mapper takes 0 for "no limit".
 				character->getDetails().rulerTraits = traitMapper.getEU5Traits("ruler", ruler->getTraits(), slots);
 
 		if (const auto& spouse = ruler->getSpouse(); spouse && !spouse->isDead())
 		{
 			details.consort = importCharacter(*spouse, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
-			// Both ways, or EU5 has a married ruler with an unmarried consort.
+			// Each is the other's spouse: EU5 wants the marriage on both characters.
 			for (const auto& character: characters)
 				if (character->getKey() == details.ruler)
 					character->getDetails().spouse = details.consort;
@@ -89,7 +90,7 @@ void EU5::CharacterManager::importFamilies(const std::map<std::string, std::shar
 	const auto yearShift = CharacterManager::yearShift(conversionDate, startDate);
 	const auto before = characters.size();
 
-	// CK3 lists children with both parents; parents nowhere.
+	// CK3's characters list their children, not their parents. We turn that around: child -> parents.
 	std::map<long long, std::vector<std::shared_ptr<CK3::Character>>> parents;
 	for (const auto& character: ck3Characters.getCharacters() | std::views::values)
 		if (character)
@@ -110,7 +111,8 @@ void EU5::CharacterManager::importFamilies(const std::map<std::string, std::shar
 				importCharacter(*child, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
 	}
 
-	// Among all who came along: a king's son ruling a realm of his own is still his son.
+	// Fathers and mothers are set for everyone who came along, not only for the families above: a king's son who rules a realm of his
+	// own is still his son.
 	for (const auto& character: characters)
 	{
 		if (!character->getSourceID())
@@ -147,7 +149,8 @@ void EU5::CharacterManager::importRulerHistory(const std::map<std::string, std::
 		auto& details = country->getDetails();
 		const auto& reigns = getReigns(*title);
 
-		// Kings and prince-bishops count the earlier holders of their primary title who bore their name; popes, the name they took.
+		// A monarch or a theocrat is numbered among the title's holders of the same first name (Erik XI). One who took a name on the
+		// throne, as popes do, is numbered among those who took that name.
 		const auto numbered = usesRegnalNumbers(details.governmentType);
 		std::vector<std::pair<long long, std::string>> names;
 		std::vector<std::string> regnalNames;
@@ -169,7 +172,7 @@ void EU5::CharacterManager::importRulerHistory(const std::map<std::string, std::
 		}
 
 		// Everyone before them comes along as a ruler_term of their own, which ends when the next one starts or the title is destroyed.
-		auto named = 0; // reigns with a holder, as numbers counts them
+		auto named = 0; // index into numbers and regnalNames, which skip the reigns without a holder
 		for (auto reign = 0; reign + 1 < static_cast<int>(reigns.size()); ++reign)
 		{
 			const auto& holder = reigns[reign].second;
@@ -179,7 +182,7 @@ void EU5::CharacterManager::importRulerHistory(const std::map<std::string, std::
 			const auto& regnalName = regnalNames[named++];
 			const auto termStart = pickReignStart(reigns[reign].first, holder->getBirthDate(), yearShift, startDate);
 			const auto termEnd = std::max(shiftBeforeStart(reigns[reign + 1].first, yearShift, startDate), termStart);
-			// Older than the calendar, or over the day it began, as when two held the title on one day.
+			// EU5 has no dates before year 1, and a term must last at least a day: of two who held the title on one day, the first has none.
 			if (termStart.getYear() < 1 || termEnd == termStart)
 				continue;
 
@@ -203,7 +206,7 @@ std::vector<std::pair<date, std::shared_ptr<CK3::Character>>> EU5::CharacterMana
 	std::vector<std::pair<date, std::shared_ptr<CK3::Character>>> reigns;
 	for (const auto& [theDate, holder]: title.getHolderHistory())
 	{
-		// Erik after Erik, with nobody between, is still one reign.
+		// The same holder twice in a row is one reign.
 		if (holder && !reigns.empty() && reigns.back().second && reigns.back().second->getID() == holder->getID())
 			continue;
 		reigns.emplace_back(theDate, holder);
@@ -246,7 +249,7 @@ std::vector<std::shared_ptr<EU5::Character>> EU5::CharacterManager::orderParents
 
 	std::vector<std::shared_ptr<Character>> ordered;
 	std::set<std::string> placed;
-	std::set<std::string> placing; // A broken save could make someone their own grandfather; we don't loop over it.
+	std::set<std::string> placing; // Those whose parents we're placing right now. A broken save may make someone their own ancestor.
 	std::function<void(const std::shared_ptr<Character>&)> place = [&](const std::shared_ptr<Character>& character) {
 		if (placed.contains(character->getKey()) || !placing.emplace(character->getKey()).second)
 			return;
@@ -272,7 +275,7 @@ std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Char
 	 const bool mayCreateCultures)
 {
 	if (const auto& importedItr = importedCharacters.find(ck3Character.getID()); importedItr != importedCharacters.end())
-		return importedItr->second; // One man ruling two realms is one man.
+		return importedItr->second; // Already here: a ruler of two realms, an heir who is also a child, a father who ruled before.
 
 	const auto character = std::make_shared<Character>("ck3_" + std::to_string(ck3Character.getID()));
 	character->setSourceID(ck3Character.getID());
@@ -288,7 +291,8 @@ std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Char
 	details.tag = country.getTag();
 	details.birthLocation = countryDetails.capital; // CK3 keeps no birthplace; EU5 wants one.
 
-	// Former rulers would bring faiths and cultures along that nobody living has. They take the country's instead.
+	// For the living we make the EU5 religion or culture if EU5 has none that fits. Not for former rulers: a faith only the dead
+	// followed is no use in EU5, so they take the country's instead.
 	if (const auto& rite = ck3Character.getRite(); rite && rite->getFaith())
 		details.religion = (mayCreateCultures ? cultureManager.matchReligion(*rite->getFaith()) : cultureManager.findReligion(*rite->getFaith())).value_or("");
 	if (details.religion.empty())
@@ -346,7 +350,7 @@ std::string EU5::CharacterManager::getFirstNameKey(const CK3::Character& ck3Char
 	if (sanitized.empty())
 		return "name_unknown";
 
-	// CK3's Birger is EU5's name_birger, as often as not.
+	// EU5 has many of CK3's names under a key of its own (Birger is name_birger). Those need no localization from us.
 	if (const auto& eu5Key = "name_" + sanitized; eu5Localizations.getTextForKey(eu5Key, "english"))
 		return eu5Key;
 
@@ -378,7 +382,8 @@ std::string EU5::CharacterManager::getRegnalNameKey(const CK3::Character& ck3Cha
 	if (const auto& eu5Key = "name_" + sanitized; eu5Localizations.getTextForKey(eu5Key, "english"))
 		return eu5Key;
 
-	// The rest, Taizu and al-Mansur, keep CK3's words in every language. Without any, the ruler goes by their own name.
+	// A name EU5 doesn't have (Taizu, al-Mansur) keeps CK3's text, in every language CK3 has it in. With no text at all there is no
+	// regnal name, and the ruler goes by their first name.
 	if (ck3Character.getRegnalNames().empty())
 		return {};
 	const auto& key = "ck3_regnal_" + sanitized;
@@ -422,14 +427,14 @@ int EU5::CharacterManager::toAbility(const int mainSkill, const int helpingSkill
 
 date EU5::CharacterManager::pickReignStart(const date& titleDate, const date& birthDate, const int yearShift, const date& startDate)
 {
-	// Shifted like the birthday, so the ruler is as many years into the reign as in the save. Child rulers are real, so the
-	// reign may start at birth, never before it; and before the game starts, which EU5 takes as the future already.
+	// The reign moves by as many years as the birthday does, so the ruler is as long on the throne as in the save. It can't begin
+	// before the ruler was born, nor on the start date or after it: EU5 would take that for a reign yet to come.
 	return std::max(shiftBeforeStart(titleDate, yearShift, startDate), shiftBeforeStart(birthDate, yearShift, startDate));
 }
 
 int EU5::CharacterManager::rulerTraitSlots(const date& reignStart, const date& now)
 {
-	// NCharacter's YEARS_OF_RULING_FIRST_TRAIT, _SECOND_TRAIT and _THIRD_TRAIT.
+	// The years are EU5's defines: NCharacter's YEARS_OF_RULING_FIRST_TRAIT, _SECOND_TRAIT and _THIRD_TRAIT.
 	const auto years = now.diffInYears(reignStart);
 	if (years < 1)
 		return 0;
@@ -458,7 +463,7 @@ date EU5::CharacterManager::shiftDate(const date& theDate, const int years)
 		return theDate;
 	auto day = theDate.getDay();
 	if (theDate.getMonth() == 2 && day == 29)
-		day = 28; // Leap days don't move well.
+		day = 28; // The year it moves to may have no February 29th.
 	return date(theDate.getYear() + years, theDate.getMonth(), day);
 }
 

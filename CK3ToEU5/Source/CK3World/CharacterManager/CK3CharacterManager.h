@@ -5,7 +5,7 @@
 #include <map>
 
 /* Both living={} and dead_unprunable={} go in here. The dead are needed because titles, houses and confederations point at them.
- * Linking sideloads a culture and rite from the house head for anyone missing their own (CK3ToEU4 did the same).
+ * Linking sideloads a culture and rite from the house head for anyone missing their own.
  */
 
 namespace CK3

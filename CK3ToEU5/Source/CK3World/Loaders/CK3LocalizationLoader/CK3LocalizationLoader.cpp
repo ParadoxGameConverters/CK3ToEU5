@@ -8,7 +8,7 @@ namespace fs = std::filesystem;
 
 bool CK3::LocalizationLoader::hasFolderBelowLocalization(const fs::path& fileName, const std::set<std::string>& folderNames)
 {
-	// We only look below the localization folder. Whatever the user named his Steam library or his mod is none of our business.
+	// Only folders below "localization" count. Above it, a Steam library or a mod may be called anything, "replace" included.
 	auto belowLocalization = false;
 	for (const auto& component: fileName.parent_path())
 	{
@@ -145,7 +145,7 @@ std::string CK3::LocalizationLoader::unravelNestedLocs(const std::string& text, 
 {
 	// "$k_england$ and $k_france$" -> "England and France". $key|U$ carries formatting we can't do anything with, so we drop it.
 	if (depth > 10)
-		return text; // Someone made a loop. We won't follow them down there.
+		return text; // Keys that name each other in a circle would never end.
 
 	const auto openPos = text.find('$');
 	if (openPos == std::string::npos)
@@ -162,7 +162,7 @@ std::string CK3::LocalizationLoader::unravelNestedLocs(const std::string& text, 
 	if (const auto& nestedText = getTextForKey(nestedKey, language); nestedText)
 		replacement = unravelNestedLocs(*nestedText, language, depth + 1);
 	else
-		replacement = nestedKey; // Not great, not terrible. Better than a $ in a country name.
+		replacement = nestedKey; // No such key. Its bare name reads better than a leftover $key$.
 
 	return text.substr(0, openPos) + replacement + unravelNestedLocs(text.substr(closePos + 1), language, depth + 1);
 }
@@ -179,19 +179,19 @@ std::string CK3::LocalizationLoader::cleanLocMarkups(const std::string& text)
 			continue;
 		}
 		if (pos + 1 >= text.size())
-			break; // lonely # at the end.
+			break; // A # that ends the text opens nothing.
 		if (text[pos + 1] == '!')
 		{
 			++pos;
 			continue;
 		}
 		if (std::isspace(static_cast<unsigned char>(text[pos + 1])))
-			continue; // freeform #, drop just it.
+			continue; // A # before a space is no mark; only the # goes.
 
 		// #EMP and similar - skip until the whitespace that ends the mark, and the whitespace too.
 		const auto endPos = text.find_first_of(" \t", pos + 1);
 		if (endPos == std::string::npos)
-			return text; // This isn't markup, it's something else. Bail.
+			return text; // A mark that never ends is no mark: the text stays as it was.
 		pos = endPos;
 	}
 	return cleanText;
@@ -222,7 +222,7 @@ std::pair<std::string, std::string> CK3::LocalizationLoader::determineKeyLocalis
 	if (keyEndPos == std::string::npos)
 		return blankReturn;
 
-	// Keys have no spaces or quotes in them. If this one does, it's not a key, it's a sentence that lost its way.
+	// Keys have no spaces or quotes in them. A line whose "key" does is a text with a colon in it, not a localization.
 	const auto key = text.substr(keyBeginPos, keyEndPos - keyBeginPos);
 	if (key.find_first_of(" \t\"") != std::string::npos)
 		return blankReturn;
@@ -233,7 +233,7 @@ std::pair<std::string, std::string> CK3::LocalizationLoader::determineKeyLocalis
 
 	const auto localizationEndPos = text.find_last_of('"');
 	if (localizationEndPos == quotePos)
-		return blankReturn; // Unterminated value, a single lonely quote. Whatever follows it is not to be trusted.
+		return blankReturn; // A single quote: the value never ends, and the line can't be trusted.
 
 	return std::make_pair(key, text.substr(quotePos + 1, localizationEndPos - quotePos - 1));
 }

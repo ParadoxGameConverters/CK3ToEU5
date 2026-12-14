@@ -10,7 +10,7 @@
  *
  * Holds all titles from the save, by name, and does both the linking and the heavy lifting of shaping the CK3 realms into
  * something EU5 can use: HRE and empire shattering, finding independents, splitting off big vassals, gathering counties.
- * The steps and their order follow CK3ToEU4; World calls them one by one.
+ * World calls the steps one by one, in the order they are declared below.
  */
 
 namespace mappers

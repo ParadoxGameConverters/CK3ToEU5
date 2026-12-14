@@ -36,7 +36,7 @@ void CK3::Rite::registerKeys(const commonItems::Color::Factory& colorFactory)
 			headOfRiteID = theID;
 	});
 	registerKeyword("data", [this](std::istream& theStream) {
-		// The faith-like definition sits one level deeper. Same keys, so we read it with ourselves.
+		// data={ tag name color tenet doctrine } is the rite's own definition. Its keys don't clash with ours, so the same parser reads it.
 		parseStream(theStream);
 	});
 	registerKeyword("tag", [this](std::istream& theStream) {

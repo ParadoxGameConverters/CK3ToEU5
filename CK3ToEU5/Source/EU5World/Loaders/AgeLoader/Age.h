@@ -3,6 +3,8 @@
 #include "Parser.h"
 #include <optional>
 
+/* age_1_traditions = { year = 1 ... }: an age, and the year it begins in. */
+
 namespace EU5
 {
 class Age: commonItems::parser

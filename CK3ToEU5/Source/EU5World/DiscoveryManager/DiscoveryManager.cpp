@@ -51,7 +51,8 @@ EU5::Discovery EU5::DiscoveryManager::getDiscovery(const std::set<std::string>& 
 	auto discovery = getVanillaOwnersDiscovery(capital);
 	if (discovery.empty())
 	{
-		// The capital was nobody's in vanilla (or knew nothing). Then we know what everyone who held our lands knew.
+		// The capital was nobody's in vanilla, or its owner has no discoveries listed. Then the realm knows what all the vanilla
+		// owners of its lands knew.
 		for (const auto& location: locations)
 			discovery.add(getVanillaOwnersDiscovery(location));
 	}
@@ -59,7 +60,8 @@ EU5::Discovery EU5::DiscoveryManager::getDiscovery(const std::set<std::string>& 
 	if (discoveredBy == Configuration::DISCOVEREDBY::Dynamic && !ck3Regions.empty())
 		discovery.lists["discovered_regions"].insert(ck3Regions.begin(), ck3Regions.end());
 
-	// Whatever its predecessors knew, it knows its own lands. The capital the vanilla owner held may lie outside its templates.
+	// On top of that a realm knows the areas of its own lands and of its capital. What it got from the vanilla owners need not
+	// cover them.
 	for (const auto& location: locations)
 		if (const auto& area = locationAreas.find(location); area != locationAreas.end())
 			discovery.lists["discovered_areas"].emplace(area->second);

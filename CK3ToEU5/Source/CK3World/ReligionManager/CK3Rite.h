@@ -10,7 +10,7 @@
  *
  * This is what characters (rite=34) and counties (rite=0) follow since CK3 1.20, and what we convert into EU5 religions.
  * Everything religious about it, beyond its own name, color and doctrines, comes from its faith: ask the faith for the
- * religion and the religious head. Read faiths where rites are meant and you end up with a world of nobody believing in anything.
+ * religion and the religious head. A rite ID looked up among the faiths finds the wrong faith or none, and then nobody believes in anything.
  */
 
 namespace CK3

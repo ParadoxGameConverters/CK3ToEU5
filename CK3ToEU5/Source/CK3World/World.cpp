@@ -68,8 +68,9 @@ CK3::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	{
 		mappers::GovernmentMapper governmentMapper;
 		governmentMapper.loadMappingRules("configurables/government_map.txt");
+		// EU5 has personal unions between monarchies only, so only a realm that becomes one may hold a second crown in union.
 		titleManager.formPersonalUnions([&governmentMapper](const Title& realm) {
-			return governmentMapper.getEU5GovernmentType(realm.getHolderGovernment(), realm.getName()) == "monarchy"; // EU5's unions are between monarchies.
+			return governmentMapper.getEU5GovernmentType(realm.getHolderGovernment(), realm.getName()) == "monarchy";
 		});
 	}
 	Log(LogLevel::Info) << "-- Splitting Off Vassals";

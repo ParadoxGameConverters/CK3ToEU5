@@ -4,6 +4,12 @@
 #include "Parser.h"
 #include <optional>
 
+/* 150994946={ name="Prize Necklace" description="..." type=necklace rarity=illustrious owner=17047666 quality=90
+ *   history={ entries={ { type=inherited date=1317.9.25 } { type=prize_created date=1236.1.21 } } } }
+ *
+ * An artifact is as old as the oldest entry of its history.
+ */
+
 namespace CK3
 {
 class Artifact: commonItems::parser

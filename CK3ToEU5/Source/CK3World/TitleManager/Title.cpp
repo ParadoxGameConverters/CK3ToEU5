@@ -188,7 +188,6 @@ void CK3::Title::parseHistoryEntry(const date& theDate, std::istream& theStream)
 std::string CK3::Title::cleanUpDisplayName(const std::string& theName)
 {
 	// Names can carry \x15 formatting blocks: \x15L...\x15! for links and such. We keep what's outside of them.
-	// This is CK3ToEU4's logic, it has handled everything thrown at it so far.
 	auto displayName = theName;
 	auto start = displayName.find('\x15');
 	if (start == std::string::npos)
@@ -240,7 +239,7 @@ std::string CK3::Title::cleanUpDisplayName(const std::string& theName)
 			start = displayName.find('\x15');
 		}
 	}
-	// Whatever trails the last block is ours too. CK3ToEU4 dropped it.
+	// Whatever follows the last block is part of the name too.
 	if (!silence)
 		newName += displayName;
 	return newName;
@@ -274,8 +273,8 @@ CK3::LEVEL CK3::Title::getLevel(const int depth) const
 		return LEVEL::HEGEMONY;
 	if (dynamicLevel)
 		return *dynamicLevel;
-	// Dynamic titles without a template tier. A step above our highest de jure vassal, or a step below our de jure liege.
-	// CK3ToEU4 capped this the wrong way round (max instead of min) and made everyone with vassals an empire.
+	// Dynamic titles without a template tier: a step above the highest de jure vassal, hegemony at most, or a step below the de jure
+	// liege.
 	if (depth > 10)
 		return LEVEL::EMPIRE;
 	auto level = -1;

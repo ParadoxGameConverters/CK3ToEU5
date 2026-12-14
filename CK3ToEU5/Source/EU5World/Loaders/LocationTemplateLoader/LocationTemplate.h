@@ -3,6 +3,10 @@
 #include "Parser.h"
 #include <map>
 
+/* stockholm = { topography = flatland vegetation = grasslands climate = continental religion = catholic culture = swedish
+ *   raw_material = clay }
+ */
+
 namespace EU5
 {
 class LocationTemplate: commonItems::parser

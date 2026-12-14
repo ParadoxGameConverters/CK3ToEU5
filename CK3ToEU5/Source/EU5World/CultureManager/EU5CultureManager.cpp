@@ -359,9 +359,9 @@ void EU5::CultureManager::makeDialect(const CK3::Culture& culture, NewCulture& n
 				dialect.femaleNames.emplace_back(name);
 	}
 	if (dialect.maleNames.empty() || dialect.femaleNames.empty())
-		return; // Half a name list would leave half the children nameless. The language's names will do.
+		return; // Without both male and female names a dialect can't name everyone. The culture keeps its language's names.
 
-	// A dialect of a dialect is not a thing; we go next to the dialect instead.
+	// EU5 has no dialects of dialects. If the culture speaks a dialect, ours becomes a dialect of the same language.
 	dialect.language = newCulture.language;
 	if (const auto& languageItr = dialectLanguages.find(newCulture.language); languageItr != dialectLanguages.end())
 		dialect.language = languageItr->second;

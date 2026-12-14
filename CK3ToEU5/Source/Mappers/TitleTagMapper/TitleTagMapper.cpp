@@ -53,7 +53,7 @@ std::optional<std::string> mappers::TitleTagMapper::getTagForTitle(const std::st
 	if (ck3Title.empty())
 		return std::nullopt;
 
-	// look up register
+	// A title that has a tag already keeps it.
 	if (const auto& registerItr = registeredTitleTags.find(ck3Title); registerItr != registeredTitleTags.end())
 		return registerItr->second;
 

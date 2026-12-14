@@ -261,7 +261,7 @@ std::map<std::string, std::set<std::string>> EU5::VanillaSetupLoader::inheritRem
 			heirTags.emplace(taker);
 			inheritances[taker].insert(locations.begin(), locations.end());
 		}
-		// What it built there is the taker's now. What it built elsewhere goes with it.
+		// Its buildings on a remnant location pass to whoever took the location.
 		for (auto& building: buildings | std::views::values)
 			if (const auto& location = building.getValue("location");
 				 location && remnant.contains(*location) && building.getValue("tag") && *building.getValue("tag") == tag)
@@ -290,10 +290,11 @@ std::optional<std::string> EU5::VanillaSetupLoader::pickHeir(const std::string& 
 			++takenBy[ownerItr->second];
 			++taken;
 		}
-	// Half of Norway in CK3 leaves Norway standing on its other half. Most of it, and what's left is crumbs.
+	// A vanilla country CK3 took no more than half of stands on the rest, and has no heir. One that lost more leaves the rest to an
+	// heir, and so does one whose tag a CK3 realm takes, whatever it lost.
 	if (!tagTaken && taken * 2 <= static_cast<int>(ownedLocations.size()))
 		return std::nullopt;
-	if (takenBy.empty()) // Its tag went to a CK3 realm that has none of its land. That one is its heir anyway: it is that country.
+	if (takenBy.empty()) // Its tag went to a CK3 realm that holds none of its land. That realm is its heir all the same: it is that country now.
 		return tagTaken ? std::optional(tag) : std::nullopt;
 	return std::ranges::max_element(takenBy, {}, [](const auto& entry) {
 		return entry.second;
@@ -310,9 +311,11 @@ std::set<std::string> EU5::VanillaSetupLoader::filterSetup(const std::set<std::s
 	for (auto countryItr = countries.begin(); countryItr != countries.end();)
 	{
 		auto& [tag, country] = *countryItr;
-		// Some never had any: mercenaries, banks and such. Those stay. Those that left theirs to a CK3 country had some.
+		// A country that never owned land (mercenaries, banks and such) isn't gone for owning none now. One that left its remnant to an
+		// heir did own some.
 		const auto hadLand = country.hasOwnedLocations() || bequeathedTags.contains(tag);
-		// Unless their home went to CK3: a Japanese clan or a bank is a building in its capital, and goes with it. Mercenaries march on.
+		// A landless country of the building type (a bank, a Japanese clan) lives in its capital, and goes when CK3 takes that. The
+		// other landless ones stay wherever their capital is.
 		const auto isBuilding = std::ranges::any_of(country.getItems(), [](const auto& item) {
 			return item.first == "type" && item.second == "= building";
 		});
@@ -449,14 +452,14 @@ void EU5::VanillaSetupLoader::filterCharacters(const std::set<std::string>& kept
 		return true;
 	});
 
-	// Family ties into the void we cut.
+	// Whoever stays must not name a father, mother or spouse we dropped.
 	for (auto& character: characters | std::views::values)
 		for (const auto& relation: {"father", "mother", "spouse"})
 			for (const auto& relative: character.getValues(relation))
 				if (droppedCharacters.contains(relative))
 					character.removeItemsWithValue(relation, relative);
 
-	// Art stays where it is, but an artist who is gone can't have made it for anyone.
+	// A work of art stays, without its artist if we dropped them.
 	for (auto& work: art | std::views::values)
 		for (const auto& artist: work.getValues("artist"))
 			if (droppedCharacters.contains(artist))

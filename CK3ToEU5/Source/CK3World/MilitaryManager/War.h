@@ -5,6 +5,12 @@
 #include <optional>
 #include <vector>
 
+/* 1929379842={ attacker={ participants={ ... } } defender={ ... } start_date=1325.5.1
+ *   casus_belli={ type=individual_county_de_jure_cb targeted_titles={ 17810 } attacker=271056 defender=248599 } }
+ *
+ * A war from the save's wars. The casus belli says who declared it on whom, and over which titles; the sides list everyone who joined.
+ */
+
 namespace CK3
 {
 class War: commonItems::parser

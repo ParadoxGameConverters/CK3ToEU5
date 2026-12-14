@@ -22,7 +22,7 @@ void EU5::RegionManager::loadRegions(const commonItems::ModFilesystem& modFS)
 
 void EU5::RegionManager::loadRegions(std::istream& theStream)
 {
-	commonItems::absorbBOM(theStream); // Otherwise the first continent drags the BOM into her name and nobody knows her.
+	commonItems::absorbBOM(theStream); // A BOM would become a part of the first continent's name.
 	registerKeys();
 	parseStream(theStream);
 	clearRegisteredKeywords();
