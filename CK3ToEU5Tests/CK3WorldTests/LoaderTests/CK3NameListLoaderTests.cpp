@@ -1,4 +1,5 @@
 #include "CK3LocalizationLoader/CK3LocalizationLoader.h"
+#include "ModLoader/ModFilesystem.h"
 #include "NameListLoader/NameListLoader.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
@@ -22,6 +23,18 @@ TEST(CK3World_NameListLoaderTests, namesComeLooseOrWeightedAndOnlyOnce)
 	EXPECT_THAT(saxon->maleNames, testing::ElementsAre("Abo", "Adalbert", "GO_dke", "Bruno"));
 	EXPECT_THAT(saxon->femaleNames, testing::ElementsAre("Ada", "Bertha von Sachsen"));
 	EXPECT_FALSE(loader.getNameList("name_list_saxon"));
+}
+
+TEST(CK3World_NameListLoaderTests, theFirstListOfAFileIsFoundDespiteTheByteOrderMark)
+{
+	// CK3's name list files all start with a BOM, and with a list right behind it.
+	CK3::NameListLoader loader;
+	loader.loadNameLists(commonItems::ModFilesystem("TestFiles/ck3installation/game", {}));
+
+	EXPECT_EQ(2, loader.size());
+	ASSERT_TRUE(loader.getNameList("saxon"));
+	EXPECT_THAT(loader.getNameList("saxon")->maleNames, testing::ElementsAre("Abo", "Adalbert"));
+	EXPECT_TRUE(loader.getNameList("bavarian"));
 }
 
 TEST(CK3World_NameListLoaderTests, namesAreLocalizedWhereCK3Can)

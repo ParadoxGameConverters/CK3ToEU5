@@ -42,6 +42,7 @@ void CK3::NameListLoader::loadNameLists(const commonItems::ModFilesystem& modFS)
 			Log(LogLevel::Warning) << "Could not open " << file.string() << ". Its name lists are lost.";
 			continue;
 		}
+		commonItems::absorbBOM(fileStream); // Otherwise the first list of every file carries the BOM in its name and no culture finds it.
 		loadNameLists(fileStream);
 	}
 	Log(LogLevel::Info) << "<> " << nameLists.size() << " name lists loaded.";
