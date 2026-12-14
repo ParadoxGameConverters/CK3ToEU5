@@ -125,6 +125,7 @@ class Configuration: commonItems::parser
 	void setOutputName();
 	void verifyCK3Version(const commonItems::ConverterVersion& converterVersion);
 	void verifyEU5Version(const commonItems::ConverterVersion& converterVersion);
+	[[nodiscard]] bool predatesEU5Executable(const std::filesystem::path& file) const;
 
 	// options from configuration.txt
 	std::filesystem::path SaveGamePath;

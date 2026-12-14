@@ -6,6 +6,7 @@
 #include "Log.h"
 #include "OSCompatibilityLayer.h"
 #include "ParserHelpers.h"
+#include <filesystem>
 #include <istream>
 #include <stdexcept>
 #include <string>
@@ -339,12 +340,32 @@ void Configuration::verifyCK3Version(const commonItems::ConverterVersion& conver
 	}
 }
 
+bool Configuration::predatesEU5Executable(const std::filesystem::path& file) const
+{
+	std::error_code errorCode;
+	const auto fileTime = std::filesystem::last_write_time(file, errorCode);
+	if (errorCode)
+		return false;
+
+	// EU5Path already points to game/, the executable sits next to it.
+	for (const auto& executable: {EU5Path / "../binaries/eu5.exe", EU5Path / "../binaries/eu5"})
+		if (const auto executableTime = std::filesystem::last_write_time(executable, errorCode); !errorCode)
+			return fileTime < executableTime;
+	return false;
+}
+
 void Configuration::verifyEU5Version(const commonItems::ConverterVersion& converterVersion)
 {
 	// EU5 installations don't say which version they are. The game does note its version down in the documents folder, in
-	// continue_game.json, every time it saves. If the player never saved an EU5 game, we're proceeding blind.
+	// continue_game.json, every time it saves. After an update that note still holds the old version until the player saves again, and
+	// since the version is compiled into the exe, a note older than the exe is such a leftover. Without a fresh note we're proceeding blind.
 	if (const auto continueGame = EU5DocPath / "continue_game.json"; commonItems::DoesFileExist(continueGame))
-		EU5Version = GameVersion::extractVersionByStringFromLauncher("rawGameVersion", continueGame);
+	{
+		if (predatesEU5Executable(continueGame))
+			Log(LogLevel::Warning) << "continue_game.json is older than the EU5 executable and doesn't know the current version.";
+		else
+			EU5Version = GameVersion::extractVersionByStringFromLauncher("rawGameVersion", continueGame);
+	}
 	if (!EU5Version)
 	{
 		Log(LogLevel::Warning) << "EU5 installation doesn't tell its version, proceeding blind!";
