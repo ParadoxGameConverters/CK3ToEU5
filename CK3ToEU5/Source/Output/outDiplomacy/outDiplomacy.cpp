@@ -15,6 +15,20 @@ void outList(std::ostream& output, const std::string& key, const std::vector<std
 		output << " " << item;
 	output << " }\n";
 }
+
+void outParticipants(std::ostream& output, const std::string& side, const std::vector<EU5::WarParticipant>& participants)
+{
+	for (const auto& participant: participants)
+	{
+		output << "\t\t" << side << " = { country = " << participant.tag << " request = {";
+		if (!participant.caller.empty())
+			output << " caller = " << participant.caller;
+		output << " reason = " << participant.reason;
+		if (!participant.which.empty())
+			output << " which = " << participant.which;
+		output << " } }\n";
+	}
+}
 } // namespace
 
 void OUT::outDiplomacy(std::ostream& output,
@@ -140,20 +154,8 @@ void OUT::outWar(std::ostream& output, const EU5::War& war, const int ordinal)
 	output << "\t\ttake_province = { type = conquer_province casus_belli = cb_conquer_province location = " << war.targetLocation << " }\n";
 	output << "\t\tstart_date = " << war.startDate << "\n";
 	output << "\t\taction = " << war.actionDate << "\n";
-	const auto outParticipants = [&output](const std::string& side, const std::vector<EU5::WarParticipant>& participants) {
-		for (const auto& participant: participants)
-		{
-			output << "\t\t" << side << " = { country = " << participant.tag << " request = {";
-			if (!participant.caller.empty())
-				output << " caller = " << participant.caller;
-			output << " reason = " << participant.reason;
-			if (!participant.which.empty())
-				output << " which = " << participant.which;
-			output << " } }\n";
-		}
-	};
-	outParticipants("attacker", war.attackers);
-	outParticipants("defender", war.defenders);
+	outParticipants(output, "attacker", war.attackers);
+	outParticipants(output, "defender", war.defenders);
 	output << "\t}\n";
 }
 

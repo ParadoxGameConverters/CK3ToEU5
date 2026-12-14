@@ -42,6 +42,8 @@ class CoatOfArmsManager
 	[[nodiscard]] static std::string writeCoat(const CK3::CoatOfArms& coat, const std::string& indent, const std::set<std::string>& squareTextures = {});
 	// Every texture the coat draws with, as gfx/coat_of_arms/<folder>/<texture>.
 	[[nodiscard]] static std::set<std::string> getTextures(const CK3::CoatOfArms& coat);
+	// The textures of the emblems the coat itself lists, and of its sub-coats. Not its pattern, nor anything of its parent's.
+	[[nodiscard]] static std::set<std::string> getEmblemTextures(const CK3::CoatOfArms& coat);
 	// The names of EU5's coats of arms and flag definition lists. A country whose tag is among them has a flag of EU5's own.
 	[[nodiscard]] static std::set<std::string> getVanillaCoatKeys(const commonItems::ModFilesystem& eu5FS);
 	[[nodiscard]] static std::set<std::string> readCoatKeys(std::istream& theStream);

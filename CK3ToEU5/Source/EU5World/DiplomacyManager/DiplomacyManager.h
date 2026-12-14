@@ -101,6 +101,17 @@ class DiplomacyManager
 
   private:
 	static void copyVanillaLawsAndVariables(InternationalOrganization& organization, const VanillaBlock& vanillaOrganization);
+	// Nothing if the title is nullptr, or its realm didn't make it to EU5.
+	[[nodiscard]] static std::string getTagForTitle(const std::shared_ptr<CK3::Title>& title, const std::map<std::string, std::string>& titleTags);
+	// The realms of a side's characters, each once, the leader's first.
+	[[nodiscard]] static std::vector<std::string> getSideTags(long long leader,
+		 const std::vector<long long>& characters,
+		 const std::map<long long, std::string>& characterTags);
+	// The side's leader (tags.front()) and everyone it brings along. enemyTop: the realm at the top of the other side.
+	[[nodiscard]] static std::vector<WarParticipant> buildWarSide(const std::vector<std::string>& tags,
+		 const std::string& leaderReason,
+		 const std::string& enemyTop,
+		 const std::map<std::string, std::string>& overlords);
 
 	std::vector<Agreement> agreements;
 	std::vector<InternationalOrganization> internationalOrganizations;

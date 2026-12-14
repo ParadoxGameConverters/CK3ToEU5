@@ -58,6 +58,13 @@ void EU5::SetupTemplateLoader::clearAllRegisteredKeywords()
 	governmentParser.clearRegisteredKeywords();
 }
 
+std::optional<std::string> EU5::SetupTemplate::getLaw(const std::string& law) const
+{
+	if (const auto& lawItr = laws.find(law); lawItr != laws.end())
+		return lawItr->second;
+	return std::nullopt;
+}
+
 std::optional<EU5::SetupTemplate> EU5::SetupTemplateLoader::getSetupTemplate(const std::string& name) const
 {
 	if (const auto& templateItr = setupTemplates.find(name); templateItr != setupTemplates.end())

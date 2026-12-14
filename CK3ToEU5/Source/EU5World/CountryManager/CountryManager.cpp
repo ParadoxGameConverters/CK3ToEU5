@@ -152,6 +152,61 @@ std::string EU5::CountryManager::getTier(const CK3::Title& title)
 	return "county";
 }
 
+void EU5::CountryManager::convertGovernment(const std::string& tag,
+	 const CK3::Title& title,
+	 CountryDetails& details,
+	 const mappers::GovernmentMapper& governmentMapper,
+	 const mappers::SuccessionMapper& successionMapper)
+{
+	const auto& government = governmentMapper.matchGovernment(title.getHolderGovernment(), title.getName());
+	if (government)
+	{
+		details.governmentType = government->getEU5GovernmentType();
+		details.reforms.insert(government->getReforms().begin(), government->getReforms().end());
+		details.heirSelection = government->getHeirSelection().value_or("");
+		details.laws.insert(government->getLaws().begin(), government->getLaws().end());
+	}
+	else
+		Log(LogLevel::Warning) << tag << ": no government for " << title.getName() << "'s " << title.getHolderGovernment() << ". EU5 will pick one.";
+	// The title's CK3 succession law overrides the government link's default heir selection. Not for a link written for this one
+	// title (the Papacy): that link knows the title better than its law does.
+	if (!government || !government->getCK3Title())
+		if (const auto& heirSelection = pickHeirSelection(title.getLaws(), successionMapper))
+			details.heirSelection = *heirSelection;
+}
+
+void EU5::CountryManager::convertCultureAndReligion(const std::string& tag,
+	 const CK3::Title& title,
+	 CountryDetails& details,
+	 const LocationManager& locationManager,
+	 CultureManager& cultureManager,
+	 const RegionManager& regionManager)
+{
+	if (const auto& holder = title.getHolder())
+	{
+		details.gold = pickStartingGold(holder->getGold());
+		if (const auto& rite = holder->getRite(); rite && rite->getFaith())
+			details.religion = cultureManager.matchReligion(*rite->getFaith()).value_or("");
+		if (const auto& culture = holder->getCulture(); culture && !details.capital.empty())
+			details.culture =
+				 cultureManager.matchCulture(*culture, details.religion, LocationManager::getGeography(details.capital, regionManager), tag).value_or("");
+	}
+	if ((details.culture.empty() || details.religion.empty()) && locationManager.getLocations().contains(details.capital))
+	{
+		const auto& pops = locationManager.getLocations().at(details.capital)->getPops();
+		const auto& biggest = std::ranges::max_element(pops, {}, &Pop::size);
+		if (biggest != pops.end())
+		{
+			if (details.culture.empty())
+				details.culture = biggest->culture;
+			if (details.religion.empty())
+				details.religion = biggest->religion;
+		}
+	}
+	if (details.culture.empty() || details.religion.empty())
+		Log(LogLevel::Warning) << tag << " (" << title.getName() << ") has no culture or no religion. EU5 will be upset.";
+}
+
 void EU5::CountryManager::convertCountries(const LocationManager& locationManager,
 	 const mappers::CountryRankMapper& countryRankMapper,
 	 const mappers::GovernmentMapper& governmentMapper,
@@ -168,46 +223,8 @@ void EU5::CountryManager::convertCountries(const LocationManager& locationManage
 		details.rank = countryRankMapper.getEU5CountryRank(getTier(*title)).value_or("rank_county");
 		details.color = title->getColor();
 
-		const auto& government = governmentMapper.matchGovernment(title->getHolderGovernment(), title->getName());
-		if (government)
-		{
-			details.governmentType = government->getEU5GovernmentType();
-			details.reforms.insert(government->getReforms().begin(), government->getReforms().end());
-			details.heirSelection = government->getHeirSelection().value_or("");
-			details.laws.insert(government->getLaws().begin(), government->getLaws().end());
-		}
-		else
-			Log(LogLevel::Warning) << tag << ": no government for " << title->getName() << "'s " << title->getHolderGovernment() << ". EU5 will pick one.";
-		// The title's CK3 succession law overrides the government link's default heir selection. Not for a link written for this one
-		// title (the Papacy): that link knows the title better than its law does.
-		if (!government || !government->getCK3Title())
-			if (const auto& heirSelection = pickHeirSelection(title->getLaws(), successionMapper))
-				details.heirSelection = *heirSelection;
-
-		// The ruler's faith and culture are the country's. Failing that, its people's.
-		if (const auto& holder = title->getHolder())
-		{
-			details.gold = pickStartingGold(holder->getGold());
-			if (const auto& rite = holder->getRite(); rite && rite->getFaith())
-				details.religion = cultureManager.matchReligion(*rite->getFaith()).value_or("");
-			if (const auto& culture = holder->getCulture(); culture && !details.capital.empty())
-				details.culture =
-					 cultureManager.matchCulture(*culture, details.religion, LocationManager::getGeography(details.capital, regionManager), tag).value_or("");
-		}
-		if ((details.culture.empty() || details.religion.empty()) && locationManager.getLocations().contains(details.capital))
-		{
-			const auto& pops = locationManager.getLocations().at(details.capital)->getPops();
-			const auto& biggest = std::ranges::max_element(pops, {}, &Pop::size);
-			if (biggest != pops.end())
-			{
-				if (details.culture.empty())
-					details.culture = biggest->culture;
-				if (details.religion.empty())
-					details.religion = biggest->religion;
-			}
-		}
-		if (details.culture.empty() || details.religion.empty())
-			Log(LogLevel::Warning) << tag << " (" << title->getName() << ") has no culture or no religion. EU5 will be upset.";
+		convertGovernment(tag, *title, details, governmentMapper, successionMapper);
+		convertCultureAndReligion(tag, *title, details, locationManager, cultureManager, regionManager);
 		// The court language is always written out, as the culture's own. Left unsaid, a setup template may bring another
 		// (lithuanian_monarchy sets Belarusian).
 		if (const auto& language = cultureManager.getCultureLanguage(details.culture))
@@ -446,22 +463,17 @@ void EU5::CountryManager::applyLaws(const SetupTemplateLoader& setupTemplateLoad
 		if (country->isVanilla() || !title)
 			continue;
 		auto& details = country->getDetails();
-		std::optional<SetupTemplate> setupTemplate;
+		// A country without a template, or with one we don't know, moves from nothing: no laws, no centralization.
+		SetupTemplate setupTemplate;
 		if (!details.includes.empty())
-			setupTemplate = setupTemplateLoader.getSetupTemplate(details.includes.front());
-		const auto templateLaw = [&setupTemplate](const std::string& law) -> std::optional<std::string> {
-			if (!setupTemplate)
-				return std::nullopt;
-			if (const auto& lawItr = setupTemplate->laws.find(law); lawItr != setupTemplate->laws.end())
-				return lawItr->second;
-			return std::nullopt;
-		};
+			if (const auto& knownTemplate = setupTemplateLoader.getSetupTemplate(details.includes.front()))
+				setupTemplate = *knownTemplate;
 
 		// Crown and tribal authority are the ruler's realm laws, kept in their landed_data, not on the title.
 		auto realmLaws = title->getLaws();
 		if (const auto& holder = title->getHolder(); holder && holder->getDomain())
 			realmLaws.insert(holder->getDomain()->getLaws().begin(), holder->getDomain()->getLaws().end());
-		details.centralization = pickCentralization(realmLaws, setupTemplate ? setupTemplate->centralization : std::nullopt);
+		details.centralization = pickCentralization(realmLaws, setupTemplate.centralization);
 		if (details.centralization)
 			++centralized;
 
@@ -471,13 +483,13 @@ void EU5::CountryManager::applyLaws(const SetupTemplateLoader& setupTemplateLoad
 		std::string religionGroup;
 		if (const auto& groupItr = religionGroups.find(details.religion); groupItr != religionGroups.end())
 			religionGroup = groupItr->second;
-		if (const auto& marriageLaw = pickMarriageLaw(doctrines, details.governmentType, details.religion, religionGroup, templateLaw("marriage_law")))
+		if (const auto& marriageLaw = pickMarriageLaw(doctrines, details.governmentType, details.religion, religionGroup, setupTemplate.getLaw("marriage_law")))
 		{
 			details.laws["marriage_law"] = *marriageLaw;
 			++married;
 		}
 
-		if (const auto& heirReligionLaw = pickHeirReligionLaw(details.heirSelection, heirSelectionLoader, templateLaw("heir_religion_law")))
+		if (const auto& heirReligionLaw = pickHeirReligionLaw(details.heirSelection, heirSelectionLoader, setupTemplate.getLaw("heir_religion_law")))
 		{
 			details.laws["heir_religion_law"] = *heirReligionLaw;
 			++inherited;

@@ -1,34 +1,36 @@
 #include "LocationPotential.h"
 #include <cctype>
 
+void EU5::LocationPotential::addWord(std::vector<std::string>& tokens, std::string& word)
+{
+	if (!word.empty())
+		tokens.emplace_back(word);
+	word.clear();
+}
+
 std::vector<std::string> EU5::LocationPotential::tokenize(const std::string& text)
 {
 	std::vector<std::string> tokens;
 	std::string word;
-	const auto flush = [&tokens, &word] {
-		if (!word.empty())
-			tokens.emplace_back(word);
-		word.clear();
-	};
 	for (size_t position = 0; position < text.size(); ++position)
 	{
 		const auto character = text[position];
 		if (character == '#')
 		{
-			flush();
+			addWord(tokens, word);
 			while (position < text.size() && text[position] != '\n')
 				++position;
 		}
 		else if (std::isspace(static_cast<unsigned char>(character)))
-			flush();
+			addWord(tokens, word);
 		else if (character == '{' || character == '}')
 		{
-			flush();
+			addWord(tokens, word);
 			tokens.emplace_back(1, character);
 		}
 		else if (character == '=' || character == '<' || character == '>' || character == '!' || character == '?')
 		{
-			flush();
+			addWord(tokens, word);
 			std::string op(1, character);
 			if (position + 1 < text.size() && text[position + 1] == '=' && character != '=')
 				op += text[++position];
@@ -37,7 +39,7 @@ std::vector<std::string> EU5::LocationPotential::tokenize(const std::string& tex
 		else
 			word += character;
 	}
-	flush();
+	addWord(tokens, word);
 	return tokens;
 }
 

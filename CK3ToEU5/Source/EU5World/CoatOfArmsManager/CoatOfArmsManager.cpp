@@ -126,19 +126,23 @@ std::set<std::string> EU5::CoatOfArmsManager::getTextures(const CK3::CoatOfArms&
 	const auto& base = withPattern(coat);
 	if (base.getPattern())
 		textures.emplace(coaFolder + "patterns/" + *base.getPattern());
-	const auto addEmblems = [&textures](const CK3::CoatOfArms& source) {
-		for (const auto& emblem: source.getTexturedEmblems())
-			if (emblem.getTexture())
-				textures.emplace(coaFolder + "textured_emblems/" + *emblem.getTexture());
-		for (const auto& emblem: source.getColoredEmblems())
-			if (emblem.getTexture())
-				textures.emplace(coaFolder + "colored_emblems/" + *emblem.getTexture());
-		for (const auto& sub: source.getSubs())
-			if (sub)
-				textures.merge(getTextures(*sub));
-	};
-	addEmblems(coat);
-	addEmblems(base);
+	textures.merge(getEmblemTextures(coat));
+	textures.merge(getEmblemTextures(base));
+	return textures;
+}
+
+std::set<std::string> EU5::CoatOfArmsManager::getEmblemTextures(const CK3::CoatOfArms& coat)
+{
+	std::set<std::string> textures;
+	for (const auto& emblem: coat.getTexturedEmblems())
+		if (emblem.getTexture())
+			textures.emplace(coaFolder + "textured_emblems/" + *emblem.getTexture());
+	for (const auto& emblem: coat.getColoredEmblems())
+		if (emblem.getTexture())
+			textures.emplace(coaFolder + "colored_emblems/" + *emblem.getTexture());
+	for (const auto& sub: coat.getSubs())
+		if (sub)
+			textures.merge(getTextures(*sub));
 	return textures;
 }
 

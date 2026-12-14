@@ -11,7 +11,6 @@
 #include "TitleManager/Title.h"
 #include <algorithm>
 #include <cmath>
-#include <functional>
 #include <ranges>
 #include <set>
 
@@ -40,11 +39,10 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 		if (!ruler || ruler->isDead())
 			continue;
 		details.ruler = importCharacter(*ruler, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
+		const auto& eu5Ruler = getCharacter(details.ruler);
 		// A ruler of several realms (a personal union) belongs to the one of their primary title.
 		if (const auto& primary = ruler->getPrimaryTitle(); primary && primary->getName() == title->getName())
-			for (const auto& character: characters)
-				if (character->getKey() == details.ruler)
-					character->getDetails().tag = tag;
+			eu5Ruler->getDetails().tag = tag;
 		// CK3's title date is the day its holder got it: the start of the reign. EU5 allows a ruler more traits the longer they have
 		// reigned (see rulerTraitSlots), so the mapper may hand out only as many.
 		auto slots = 0;
@@ -53,19 +51,15 @@ void EU5::CharacterManager::importRulers(const std::map<std::string, std::shared
 			details.reignStart = pickReignStart(title->getCreationDate(), ruler->getBirthDate(), yearShift, startDate);
 			slots = rulerTraitSlots(*details.reignStart, startDate);
 		}
-		for (const auto& character: characters)
-			if (character->getKey() == details.ruler && slots > 0) // The mapper takes 0 for "no limit".
-				character->getDetails().rulerTraits = traitMapper.getEU5Traits("ruler", ruler->getTraits(), slots);
+		if (slots > 0) // The mapper takes 0 for "no limit".
+			eu5Ruler->getDetails().rulerTraits = traitMapper.getEU5Traits("ruler", ruler->getTraits(), slots);
 
 		if (const auto& spouse = ruler->getSpouse(); spouse && !spouse->isDead())
 		{
 			details.consort = importCharacter(*spouse, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
 			// Each is the other's spouse: EU5 wants the marriage on both characters.
-			for (const auto& character: characters)
-				if (character->getKey() == details.ruler)
-					character->getDetails().spouse = details.consort;
-				else if (character->getKey() == details.consort)
-					character->getDetails().spouse = details.ruler;
+			eu5Ruler->getDetails().spouse = details.consort;
+			getCharacter(details.consort)->getDetails().spouse = details.ruler;
 		}
 
 		for (const auto& heir: title->getHeirs())
@@ -248,20 +242,31 @@ std::vector<std::shared_ptr<EU5::Character>> EU5::CharacterManager::orderParents
 		byKey.emplace(character->getKey(), character);
 
 	std::vector<std::shared_ptr<Character>> ordered;
-	std::set<std::string> placed;
-	std::set<std::string> placing; // Those whose parents we're placing right now. A broken save may make someone their own ancestor.
-	std::function<void(const std::shared_ptr<Character>&)> place = [&](const std::shared_ptr<Character>& character) {
-		if (placed.contains(character->getKey()) || !placing.emplace(character->getKey()).second)
-			return;
-		for (const auto& parentKey: {character->getDetails().father, character->getDetails().mother})
-			if (const auto& parentItr = byKey.find(parentKey); parentItr != byKey.end())
-				place(parentItr->second);
-		placed.emplace(character->getKey());
-		ordered.emplace_back(character);
-	};
+	std::set<std::string> visited;
 	for (const auto& character: characters)
-		place(character);
+		placeAfterParents(character, byKey, visited, ordered);
 	return ordered;
+}
+
+void EU5::CharacterManager::placeAfterParents(const std::shared_ptr<Character>& character,
+	 const std::map<std::string, std::shared_ptr<Character>>& byKey,
+	 std::set<std::string>& visited,
+	 std::vector<std::shared_ptr<Character>>& ordered)
+{
+	// Everyone is visited once. That also stops us on a broken save, where someone may be their own ancestor.
+	if (!visited.emplace(character->getKey()).second)
+		return;
+	for (const auto& parentKey: {character->getDetails().father, character->getDetails().mother})
+		if (const auto& parentItr = byKey.find(parentKey); parentItr != byKey.end())
+			placeAfterParents(parentItr->second, byKey, visited, ordered);
+	ordered.emplace_back(character);
+}
+
+std::shared_ptr<EU5::Character> EU5::CharacterManager::getCharacter(const std::string& key) const
+{
+	if (const auto& characterItr = std::ranges::find(characters, key, &Character::getKey); characterItr != characters.end())
+		return *characterItr;
+	return nullptr;
 }
 
 std::string EU5::CharacterManager::importCharacter(const CK3::Character& ck3Character,

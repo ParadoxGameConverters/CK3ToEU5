@@ -80,16 +80,19 @@ bool EU5::DiplomacyManager::canBecomeSubject(const std::string& subject, const s
 	return true;
 }
 
+std::string EU5::DiplomacyManager::getTagForTitle(const std::shared_ptr<CK3::Title>& title, const std::map<std::string, std::string>& titleTags)
+{
+	if (!title)
+		return {};
+	if (const auto& tagItr = titleTags.find(title->getName()); tagItr != titleTags.end())
+		return tagItr->second;
+	return {};
+}
+
 void EU5::DiplomacyManager::importSubjects(const std::map<std::string, std::shared_ptr<Country>>& countries, const date& startDate)
 {
 	Log(LogLevel::Info) << "-> Sorting out who answers to whom.";
 	const auto& titleTags = getTitleTags(countries);
-	const auto findTag = [&titleTags](const std::shared_ptr<CK3::Title>& title) -> std::string {
-		if (!title)
-			return {};
-		const auto& tagItr = titleTags.find(title->getName());
-		return tagItr == titleTags.end() ? std::string() : tagItr->second;
-	};
 
 	auto vassals = 0;
 	for (const auto& [tag, country]: countries)
@@ -97,7 +100,7 @@ void EU5::DiplomacyManager::importSubjects(const std::map<std::string, std::shar
 		const auto& title = country->getSourceTitle();
 		if (!title || !title->getGeneratedLiege())
 			continue;
-		const auto& overlord = findTag(title->getGeneratedLiege());
+		const auto& overlord = getTagForTitle(title->getGeneratedLiege(), titleTags);
 		if (!canBecomeSubject(tag, overlord, overlords))
 			continue;
 		agreements.emplace_back(Agreement{"dependency", overlord, tag, "vassal", startDate});
@@ -111,7 +114,7 @@ void EU5::DiplomacyManager::importSubjects(const std::map<std::string, std::shar
 		const auto& title = country->getSourceTitle();
 		if (!title || !title->getHolder() || !title->getHolder()->getSuzerain())
 			continue;
-		const auto& overlord = findTag(title->getHolder()->getSuzerain()->getPrimaryTitle());
+		const auto& overlord = getTagForTitle(title->getHolder()->getSuzerain()->getPrimaryTitle(), titleTags);
 		if (!canBecomeSubject(tag, overlord, overlords))
 			continue;
 		agreements.emplace_back(Agreement{"dependency", overlord, tag, "tributary", startDate});
@@ -180,13 +183,12 @@ std::pair<std::vector<std::string>, std::vector<std::string>> EU5::DiplomacyMana
 	// EU5's Empire seats 4 electors and 3 archbishop electors, like vanilla's. Theocracies take the archbishop seats, everyone else the
 	// secular ones, in the order CK3's election lists them. Whoever finds no seat left stays a prince.
 	auto ordered = electorates;
-	const auto savePosition = [&electorIDs](const std::shared_ptr<Country>& country) {
+	std::ranges::stable_sort(ordered, {}, [&electorIDs](const std::shared_ptr<Country>& country) {
 		const auto& holder = country->getSourceTitle()->getHolder();
 		if (!holder)
 			return electorIDs.size();
 		return static_cast<std::size_t>(std::distance(electorIDs.begin(), std::ranges::find(electorIDs, holder->getID())));
-	};
-	std::ranges::stable_sort(ordered, {}, savePosition);
+	});
 
 	std::vector<std::string> electors;
 	std::vector<std::string> archbishopElectors;
@@ -328,23 +330,47 @@ std::map<long long, std::string> EU5::DiplomacyManager::getCharacterTags(const s
 	return characterTags;
 }
 
+std::vector<std::string> EU5::DiplomacyManager::getSideTags(const long long leader,
+	 const std::vector<long long>& characters,
+	 const std::map<long long, std::string>& characterTags)
+{
+	std::vector<std::string> tags;
+	for (const auto character: characters)
+		if (const auto& tagItr = characterTags.find(character); tagItr != characterTags.end() && std::ranges::find(tags, tagItr->second) == tags.end())
+			tags.emplace_back(tagItr->second);
+	// The leader's realm goes first, if it became a country.
+	if (const auto& leaderItr = characterTags.find(leader); leaderItr != characterTags.end())
+		if (const auto& position = std::ranges::find(tags, leaderItr->second); position != tags.end())
+			std::rotate(tags.begin(), position, position + 1);
+	return tags;
+}
+
+std::vector<EU5::WarParticipant> EU5::DiplomacyManager::buildWarSide(const std::vector<std::string>& tags,
+	 const std::string& leaderReason,
+	 const std::string& enemyTop,
+	 const std::map<std::string, std::string>& overlords)
+{
+	std::vector<WarParticipant> side{WarParticipant{tags.front(), leaderReason, "", ""}};
+	for (const auto& tag: tags | std::views::drop(1))
+	{
+		if (topOverlord(tag, overlords) == enemyTop)
+			continue;
+		const auto& overlordItr = overlords.find(tag);
+		if (overlordItr == overlords.end())
+			side.emplace_back(WarParticipant{tag, "Scripted", tags.front(), "alliance"});
+		else if (std::ranges::find(tags, overlordItr->second) != tags.end())
+			side.emplace_back(WarParticipant{tag, "Subject", overlordItr->second, ""});
+		// A subject whose overlord isn't on this side has nobody to call it in, and stays out.
+	}
+	return side;
+}
+
 std::optional<EU5::War> EU5::DiplomacyManager::buildWar(const CK3::War& sourceWar,
 	 const std::map<long long, std::string>& characterTags,
 	 const std::map<std::string, std::string>& overlords)
 {
-	const auto tagsOf = [&characterTags](const long long leader, const std::vector<long long>& characters) {
-		std::vector<std::string> tags;
-		for (const auto character: characters)
-			if (const auto& tagItr = characterTags.find(character); tagItr != characterTags.end() && std::ranges::find(tags, tagItr->second) == tags.end())
-				tags.emplace_back(tagItr->second);
-		// The leader's realm goes first, if it became a country.
-		if (const auto& leaderItr = characterTags.find(leader); leaderItr != characterTags.end())
-			if (const auto& position = std::ranges::find(tags, leaderItr->second); position != tags.end())
-				std::rotate(tags.begin(), position, position + 1);
-		return tags;
-	};
-	auto attackerTags = tagsOf(sourceWar.getAttacker(), sourceWar.getAttackers());
-	auto defenderTags = tagsOf(sourceWar.getDefender(), sourceWar.getDefenders());
+	auto attackerTags = getSideTags(sourceWar.getAttacker(), sourceWar.getAttackers(), characterTags);
+	auto defenderTags = getSideTags(sourceWar.getDefender(), sourceWar.getDefenders(), characterTags);
 
 	// A realm on both sides (two rulers of it, one on each) fights neither.
 	const std::set<std::string> attackerSet(attackerTags.begin(), attackerTags.end());
@@ -364,24 +390,9 @@ std::optional<EU5::War> EU5::DiplomacyManager::buildWar(const CK3::War& sourceWa
 	if (attackerTop == defenderTop)
 		return std::nullopt;
 
-	const auto makeSide = [&overlords](const std::vector<std::string>& tags, const std::string& leaderReason, const std::string& enemyTop) {
-		std::vector<WarParticipant> side{WarParticipant{tags.front(), leaderReason, "", ""}};
-		for (const auto& tag: tags | std::views::drop(1))
-		{
-			if (topOverlord(tag, overlords) == enemyTop)
-				continue;
-			const auto& overlordItr = overlords.find(tag);
-			if (overlordItr == overlords.end())
-				side.emplace_back(WarParticipant{tag, "Scripted", tags.front(), "alliance"});
-			else if (std::ranges::find(tags, overlordItr->second) != tags.end())
-				side.emplace_back(WarParticipant{tag, "Subject", overlordItr->second, ""});
-			// A subject whose overlord isn't on this side has nobody to call it in, and stays out.
-		}
-		return side;
-	};
 	War war;
-	war.attackers = makeSide(attackerTags, "Instigator", defenderTop);
-	war.defenders = makeSide(defenderTags, "Target", attackerTop);
+	war.attackers = buildWarSide(attackerTags, "Instigator", defenderTop, overlords);
+	war.defenders = buildWarSide(defenderTags, "Target", attackerTop, overlords);
 	return war;
 }
 
@@ -468,12 +479,6 @@ void EU5::DiplomacyManager::importRelations(const std::map<std::string, std::sha
 	const auto& characterTags = getCharacterTags(countries);
 	std::set<Opinion> feelings;
 	std::set<Rivalry> rivals;
-	const auto feel = [&](const std::string& first, const std::string& second, const std::string& relation) {
-		if (relation != "rival")
-			feelings.emplace(Opinion{first, second, relation});
-		else if (!overlords.contains(first) && !overlords.contains(second))
-			rivals.emplace(Rivalry{first, second});
-	};
 	for (const auto& [characters, ck3Relations]: militaryManager.getScriptedRelations())
 	{
 		const auto& ownerItr = characterTags.find(characters.first);
@@ -485,9 +490,16 @@ void EU5::DiplomacyManager::importRelations(const std::map<std::string, std::sha
 			const auto& relation = relationMapper.getEU5Relation(ck3Relation);
 			if (!relation)
 				continue;
-			feel(ownerItr->second, targetItr->second, relation->relation);
+			std::vector<std::pair<std::string, std::string>> directions{{ownerItr->second, targetItr->second}};
 			if (!relation->oneWay)
-				feel(targetItr->second, ownerItr->second, relation->relation);
+				directions.emplace_back(targetItr->second, ownerItr->second);
+			for (const auto& [first, second]: directions)
+			{
+				if (relation->relation != "rival")
+					feelings.emplace(Opinion{first, second, relation->relation});
+				else if (!overlords.contains(first) && !overlords.contains(second))
+					rivals.emplace(Rivalry{first, second});
+			}
 		}
 	}
 	opinions.assign(feelings.begin(), feelings.end());

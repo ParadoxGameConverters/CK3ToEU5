@@ -112,6 +112,14 @@ class CultureManager
 		 const std::set<std::string>& eu5Geography,
 		 const std::string& eu5OwnerTag);
 	[[nodiscard]] std::optional<std::string> createReligion(const CK3::Faith& faith);
+	[[nodiscard]] bool isOfGroup(const std::optional<std::string>& eu5Religion, const std::string& group) const;
+	// The EU5 religion a new one of this group looks like: the one the faith was made from, or a sibling's, if that's of the group;
+	// else anyone of the group.
+	[[nodiscard]] std::optional<std::string> pickLookalike(const CK3::Faith& faith, const std::string& group) const;
+	// How a new culture's people look (gfx tags): like its parent, or like anyone of its first group, or like anyone of its language.
+	[[nodiscard]] std::set<std::string> pickLook(const std::optional<CultureParser>& parentDefinition,
+		 const std::vector<std::string>& cultureGroups,
+		 const std::string& language) const;
 	// The language most of an EU5 culture group speaks.
 	[[nodiscard]] std::optional<std::string> getGroupLanguage(const std::string& cultureGroup) const;
 	// Its own dialect of its language, if CK3 gave it names. Points the culture at the dialect.
