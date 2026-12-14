@@ -1,0 +1,9 @@
+﻿name_list_saxon = {
+	male_names = { Abo Adalbert }
+	female_names = { Ada }
+}
+
+name_list_bavarian = {
+	male_names = { Arnulf }
+	female_names = { Agnes }
+}

@@ -140,6 +140,9 @@
     <CopyFileToFolders Include="TestFiles\ck3installation\binaries\ck3.exe">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/binaries</DestinationFolders>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\ck3installation\game\common\culture\name_lists\00_test_name_lists.txt">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/game/common/culture/name_lists</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\ck3installation\game\common\dynasty_houses\00_test_houses.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/game/common/dynasty_houses</DestinationFolders>
     </CopyFileToFolders>
