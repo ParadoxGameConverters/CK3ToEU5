@@ -120,6 +120,8 @@ class Title: commonItems::parser
 	// A title named after its dynasty: what it is called otherwise. Empty for all the rest.
 	[[nodiscard]] const auto& getLocalizedOwnNames() const { return localizedOwnNames; }
 	[[nodiscard]] const auto& getLocalizedOwnAdjectives() const { return localizedOwnAdjectives; }
+	// A title going by a cultural name: the English name it has otherwise, Orkney for Orkneyjar. EU5 tags are matched by it.
+	[[nodiscard]] const auto& getCanonicalName() const { return canonicalName; }
 	[[nodiscard]] auto isHREEmperor() const { return HREEmperor; }
 	[[nodiscard]] auto isInHRE() const { return inHRE; }
 	[[nodiscard]] auto isThePope() const { return thePope; }
@@ -146,6 +148,7 @@ class Title: commonItems::parser
 	void setLocalizedAdjectives(const std::map<std::string, std::string>& theAdjectives) { localizedAdjectives = theAdjectives; }
 	void setLocalizedOwnNames(const std::map<std::string, std::string>& theNames) { localizedOwnNames = theNames; }
 	void setLocalizedOwnAdjectives(const std::map<std::string, std::string>& theAdjectives) { localizedOwnAdjectives = theAdjectives; }
+	void setCanonicalName(const std::string& theName) { canonicalName = theName; }
 	void resetDFLiege();
 	void resetDJLiege();
 	void resetHolder();
@@ -234,6 +237,7 @@ class Title: commonItems::parser
 	std::map<std::string, std::string> localizedAdjectives;
 	std::map<std::string, std::string> localizedOwnNames;
 	std::map<std::string, std::string> localizedOwnAdjectives;
+	std::optional<std::string> canonicalName;
 
 	std::map<std::string, std::shared_ptr<Title>> ownedDFCounties; // every county owns itself; independents own everything under them.
 	std::map<std::string, std::shared_ptr<Title>> ownedDJCounties;

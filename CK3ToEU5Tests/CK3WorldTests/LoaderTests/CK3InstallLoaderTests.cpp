@@ -111,6 +111,24 @@ TEST(CK3World_LandedTitlesLoaderTests, modsWithReplacePathReplaceVanillaTitles)
 	EXPECT_THAT(loader.getDeJureCounties("h_rome"), testing::UnorderedElementsAre("c_roma"));
 }
 
+TEST(CK3World_LandedTitlesLoaderTests, culturalNamesAreKeyedByNameList)
+{
+	std::stringstream input;
+	input << "k_novgorod = {\n";
+	input << "\tcultural_names = {\n";
+	input << "\t\tname_list_norse = cn_gardariki\n";
+	input << "\t\tname_list_swedish = cn_gardariki\n";
+	input << "\t}\n";
+	input << "\td_novgorod = { cultural_names = { name_list_norse = cn_holmgardr } }\n";
+	input << "}\n";
+	CK3::LandedTitlesLoader loader;
+	loader.loadLandedTitles(input, commonItems::Color::Factory());
+
+	EXPECT_THAT(loader.getLandedTitle("k_novgorod")->getCulturalNames(),
+		 testing::ElementsAre(testing::Pair("norse", "cn_gardariki"), testing::Pair("swedish", "cn_gardariki")));
+	EXPECT_THAT(loader.getLandedTitle("d_novgorod")->getCulturalNames(), testing::ElementsAre(testing::Pair("norse", "cn_holmgardr")));
+}
+
 // ---------------- traits ----------------
 
 TEST(CK3World_TraitLoaderTests, traitsAreCountedFromZeroInFileOrder)

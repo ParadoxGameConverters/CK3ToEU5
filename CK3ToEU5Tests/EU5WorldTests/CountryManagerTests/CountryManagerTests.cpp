@@ -337,6 +337,25 @@ TEST(EU5World_CountryManagerTests, realmsWithLandBecomeCountriesAndThoseLeftWith
 	EXPECT_THAT(manager.getCountries(), testing::ElementsAre(testing::Key("FRA")));
 }
 
+TEST(EU5World_CountryManagerTests, aRealmUnderACulturalNameIsStillMatchedToTheTagOfItsOwnName)
+{
+	mappers::TitleTagMapper titleTagMapper;
+	titleTagMapper.registerTagNames({{"Orkney", "ORK"}, {"Hjaltland", "SHE"}});
+	const auto orkney = makeRealm("key=k_orkney", "", 1);
+	orkney->setLocalizedNames({{"english", "Orkneyjar"}});
+	orkney->setCanonicalName("Orkney");
+	const auto shetland = makeRealm("key=k_shetland", "", 2);
+	shetland->setLocalizedNames({{"english", "Hjaltland"}});
+
+	EU5::CountryManager manager;
+	manager.importCK3Realms({{"k_orkney", orkney}, {"k_shetland", shetland}}, titleTagMapper, mappers::ProvinceMapper());
+
+	ASSERT_THAT(manager.getCountries(), testing::UnorderedElementsAre(testing::Key("ORK"), testing::Key("SHE")));
+	EXPECT_EQ("k_orkney", manager.getCountries().at("ORK")->getSourceTitle()->getName());
+	// Without a cultural name, the name it goes by.
+	EXPECT_EQ("k_shetland", manager.getCountries().at("SHE")->getSourceTitle()->getName());
+}
+
 TEST(EU5World_CountryManagerTests, aCountryIsDressedAfterItsTitleAndItsRuler)
 {
 	const auto manager = prepareDressedFrance(makeFrance());

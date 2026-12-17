@@ -261,6 +261,22 @@ void Configuration::registerKeys()
 		}
 		Log(LogLevel::Info) << "Cultures: " << static_cast<int>(configBlock.cultures);
 	});
+	registerKeyword("culturalNames", [this](std::istream& theStream) {
+		const auto culturalNamesString = commonItems::getString(theStream);
+		try
+		{
+			const auto culturalNames = std::stoi(culturalNamesString);
+			if (culturalNames >= static_cast<int>(CULTURALNAMES::Use) && culturalNames <= static_cast<int>(CULTURALNAMES::Ignore))
+				configBlock.culturalNames = static_cast<CULTURALNAMES>(culturalNames);
+			else
+				Log(LogLevel::Warning) << "Cultural names option " << culturalNamesString << " is unknown, defaulting to using them.";
+		}
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "Cultural names option " << culturalNamesString << " is garbage, defaulting to using them.";
+		}
+		Log(LogLevel::Info) << "Cultural names: " << static_cast<int>(configBlock.culturalNames);
+	});
 	registerKeyword("output_name", [this](std::istream& theStream) {
 		const auto nameString = commonItems::getString(theStream);
 		outputName = std::filesystem::u8path(nameString);

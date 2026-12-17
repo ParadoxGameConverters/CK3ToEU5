@@ -2,6 +2,7 @@
 #define CK3_LANDED_TITLE_H
 #include "Color.h"
 #include "Parser.h"
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -11,8 +12,8 @@
  * both directions of the nesting, the parent as deJureLiege and the children as deJureVassals, by name.
  *
  * The save has its own, living version of all of this (TitleManager), but only the files know which provinces make up a barony,
- * what color a county paints the map with, and which county is the capital of a kingdom. Dynamic, custom and family titles
- * exist only in the save and will not be found here.
+ * what color a county paints the map with, which county is the capital of a kingdom, and what each culture calls a title
+ * (cultural_names). Dynamic, custom and family titles exist only in the save and will not be found here.
  */
 
 namespace CK3
@@ -31,6 +32,7 @@ class LandedTitle: commonItems::parser
 	[[nodiscard]] const auto& getDeJureLiege() const { return deJureLiege; }
 	[[nodiscard]] const auto& getDeJureVassals() const { return deJureVassals; } // names, in file order.
 	[[nodiscard]] const auto& getNestedTitles() const { return nestedTitles; }	  // the vassals themselves, for the loader to collect.
+	[[nodiscard]] const auto& getCulturalNames() const { return culturalNames; } // name list ("norse", no name_list_ prefix) -> key, cn_gardariki.
 	[[nodiscard]] auto isDefiniteForm() const { return definiteForm; }
 	[[nodiscard]] auto isLandless() const { return landless; }
 
@@ -47,6 +49,7 @@ class LandedTitle: commonItems::parser
 	std::optional<std::string> deJureLiege;
 	std::vector<std::string> deJureVassals;
 	std::vector<std::shared_ptr<LandedTitle>> nestedTitles;
+	std::map<std::string, std::string> culturalNames;
 	bool definiteForm = false;
 	bool landless = false;
 };

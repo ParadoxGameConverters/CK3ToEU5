@@ -2,6 +2,7 @@
 #include "CharacterManager/CK3CharacterManager.h"
 #include "CoatOfArmsManager/CK3CoatOfArmsManager.h"
 #include "CountyManager/CountyManager.h"
+#include "CultureManager/CK3CultureManager.h"
 #include "LandedTitlesLoader/LandedTitlesLoader.h"
 #include "ProvinceManager/CK3ProvinceManager.h"
 #include "TitleManager/TitleManager.h"
@@ -208,7 +209,7 @@ TEST(CK3World_TitleManagerTests, titlesAreLocalized)
 	CK3::LocalizationLoader loc;
 	loc.loadLocalizations(locInput);
 	loc.loadLocalizations(frenchInput);
-	world.titles.localizeTitles(loc);
+	world.titles.localizeTitles(loc, false);
 
 	const auto& test = world.titles.getTitle("k_test");
 	EXPECT_EQ("Test", test->getLocalizedName("english"));
@@ -234,7 +235,7 @@ TEST(CK3World_TitleManagerTests, aTitleWithNoAdjectiveInSomeLanguageIsCalledByIt
 	CK3::LocalizationLoader loc;
 	loc.loadLocalizations(englishInput);
 	loc.loadLocalizations(russianInput);
-	world.titles.localizeTitles(loc);
+	world.titles.localizeTitles(loc, false);
 
 	const auto& kambuja = world.titles.getTitle("e_kambuja");
 	EXPECT_EQ("Kambuja", kambuja->getLocalizedAdjective("english"));
@@ -253,7 +254,7 @@ TEST(CK3World_TitleManagerTests, clanRealmsGoByTheirClanNotTheirPeople)
 	locInput << "l_english:\n mongol_collective_noun:0 \"Mongols\"\n pecheneg_collective_noun:0 \"Pechenegs\"\n e_mongolia:0 \"Mongolia\"\n";
 	CK3::LocalizationLoader loc;
 	loc.loadLocalizations(locInput);
-	world.titles.localizeTitles(loc);
+	world.titles.localizeTitles(loc, false);
 
 	EXPECT_EQ("Iljigin-Perm Mongols", world.titles.getTitle("k_permia")->getLocalizedName("english"));
 	EXPECT_EQ("Permian", world.titles.getTitle("k_permia")->getLocalizedAdjective("english"));
@@ -276,7 +277,7 @@ TEST(CK3World_TitleManagerTests, aTitleNamedAfterItsDynastyKeepsItsOwnNameAtHand
 	CK3::LocalizationLoader loc;
 	loc.loadLocalizations(englishInput);
 	loc.loadLocalizations(frenchInput);
-	world.titles.localizeTitles(loc);
+	world.titles.localizeTitles(loc, false);
 
 	const auto& maghreb = world.titles.getTitle("e_maghreb");
 	EXPECT_EQ("Almoravid", maghreb->getLocalizedName("english")); // what CK3 calls it now
@@ -286,4 +287,132 @@ TEST(CK3World_TitleManagerTests, aTitleNamedAfterItsDynastyKeepsItsOwnNameAtHand
 	EXPECT_THAT(world.titles.getTitle("k_custom")->getLocalizedOwnNames(), testing::ElementsAre(testing::Pair("english", "Ifriqiya")));
 	// Not named after a dynasty: nothing else to call it.
 	EXPECT_TRUE(world.titles.getTitle("k_france")->getLocalizedOwnNames().empty());
+}
+
+namespace
+{
+// Norse kings in Novgorod and Sweden, a Norse king in renamed Kiev, a Slavic king in Polotsk, from an 868 save. k_sweden's Norse
+// name comes from a mod that gives it no adjective.
+struct CulturallyNamedTitles
+{
+	LinkedTitles world;
+	CK3::CultureManager cultures;
+	CK3::LandedTitlesLoader clay;
+	CK3::LocalizationLoader loc;
+
+	CulturallyNamedTitles():
+		 world("1={ culture=0 } 2={ culture=1 }",
+			  "1={ key=k_novgorod holder=1 title_name_data={ name=\"Garðariki\" adj=\"Garðarikian\" "
+			  "title_history_names={ { date=867.1.1 name=\"k_novgorod\" } } } }"
+			  "2={ key=k_sweden holder=1 title_name_data={ name=\"Svíþjóð\" adj=\"Swedish\" } }"
+			  "3={ key=k_kiev holder=1 title_name_data={ name=\"Kœnugarðr\" title_history_names={ { date=880.1.1 name=\"k_ruthenia\" } } } }"
+			  "4={ key=k_polotsk holder=2 title_name_data={ name=\"Polotsk\" adj=\"Polotskian\" } }")
+	{
+		std::stringstream cultureInput;
+		cultureInput << "cultures={ 0={ name=\"norse\" name_list=name_list_norse } 1={ name=\"severian\" name_list=name_list_severian } }\n";
+		cultures.loadCultures(cultureInput, commonItems::Color::Factory());
+		world.characters.linkCultures(cultures);
+
+		std::stringstream clayInput;
+		clayInput << "k_novgorod = { cultural_names = { name_list_norse = cn_gardariki } }\n";
+		clayInput << "k_sweden = { cultural_names = { name_list_norse = cn_svithjod } }\n";
+		clayInput << "k_kiev = { cultural_names = { name_list_norse = cn_koenugardr } }\n";
+		clayInput << "k_polotsk = { cultural_names = { name_list_norse = cn_palteskja } }\n";
+		clay.loadLandedTitles(clayInput, commonItems::Color::Factory());
+		world.titles.linkLandedTitles(clay);
+
+		std::stringstream englishInput;
+		englishInput << "l_english:\n";
+		englishInput << " k_novgorod:0 \"Novgorod\"\n k_novgorod_adj:0 \"Novgorodian\"\n";
+		englishInput << " cn_gardariki:0 \"Garðariki\"\n cn_gardariki_adj:0 \"Garðarikian\"\n";
+		englishInput << " k_sweden:0 \"Sweden\"\n k_sweden_adj:0 \"Swedish\"\n cn_svithjod:0 \"Svíþjóð\"\n";
+		englishInput << " k_ruthenia:0 \"Ruthenia\"\n cn_koenugardr:0 \"Kœnugarðr\"\n";
+		englishInput << " k_polotsk:0 \"Polotsk\"\n k_polotsk_adj:0 \"Polotskian\"\n cn_palteskja:0 \"Palteskja\"\n";
+		std::stringstream russianInput;
+		russianInput << "l_russian:\n k_novgorod:0 \"Новгород\"\n cn_gardariki:0 \"Гардарики\"\n cn_gardariki_adj:0 \"Гардарикск\"\n";
+		loc.loadLocalizations(englishInput);
+		loc.loadLocalizations(russianInput);
+	}
+};
+} // namespace
+
+TEST(CK3World_TitleManagerTests, aTitleGoesByItsHoldersCulturesNameInEveryLanguage)
+{
+	const CulturallyNamedTitles titles;
+	titles.world.titles.localizeTitles(titles.loc, true);
+
+	const auto& novgorod = titles.world.titles.getTitle("k_novgorod");
+	EXPECT_EQ("Garðariki", novgorod->getLocalizedName("english"));
+	EXPECT_EQ("Гардарики", novgorod->getLocalizedName("russian"));
+	EXPECT_EQ("Garðarikian", novgorod->getLocalizedAdjective("english"));
+	EXPECT_EQ("Гардарикск", novgorod->getLocalizedAdjective("russian"));
+	// EU5 tags are matched by what it is called otherwise.
+	EXPECT_EQ("Novgorod", novgorod->getCanonicalName());
+}
+
+TEST(CK3World_TitleManagerTests, aCulturalNameWithoutAnAdjectiveBorrowsTheTitlesOwn)
+{
+	const CulturallyNamedTitles titles;
+	titles.world.titles.localizeTitles(titles.loc, true);
+
+	const auto& sweden = titles.world.titles.getTitle("k_sweden");
+	EXPECT_EQ("Svíþjóð", sweden->getLocalizedName("english"));
+	EXPECT_EQ("Swedish", sweden->getLocalizedAdjective("english"));
+}
+
+TEST(CK3World_TitleManagerTests, aRenamedTitleKeepsItsNewNameOverTheCulturalOne)
+{
+	const CulturallyNamedTitles titles;
+	titles.world.titles.localizeTitles(titles.loc, true);
+
+	EXPECT_EQ("Ruthenia", titles.world.titles.getTitle("k_kiev")->getLocalizedName("english"));
+}
+
+TEST(CK3World_TitleManagerTests, aCultureWithoutANameForTheTitleUsesItsOwn)
+{
+	const CulturallyNamedTitles titles;
+	titles.world.titles.localizeTitles(titles.loc, true);
+
+	const auto& polotsk = titles.world.titles.getTitle("k_polotsk");
+	EXPECT_EQ("Polotsk", polotsk->getLocalizedName("english"));
+	EXPECT_EQ("Polotskian", polotsk->getLocalizedAdjective("english"));
+	EXPECT_FALSE(polotsk->getCanonicalName());
+}
+
+TEST(CK3World_TitleManagerTests, culturalNamesCanBeTurnedOff)
+{
+	const CulturallyNamedTitles titles;
+	titles.world.titles.localizeTitles(titles.loc, false);
+
+	EXPECT_EQ("Novgorod", titles.world.titles.getTitle("k_novgorod")->getLocalizedName("english"));
+	EXPECT_EQ("Новгород", titles.world.titles.getTitle("k_novgorod")->getLocalizedName("russian"));
+	EXPECT_EQ("Novgorodian", titles.world.titles.getTitle("k_novgorod")->getLocalizedAdjective("english"));
+	EXPECT_EQ("Sweden", titles.world.titles.getTitle("k_sweden")->getLocalizedName("english"));
+}
+
+TEST(CK3World_TitleManagerTests, aNameOnlyTheSaveKnowsIsTakenFromTheSave)
+{
+	// A mod we can't read gave k_holmgard a Norse name: no cultural_names for it here, and the save's name is in no localization.
+	const LinkedTitles world("1={ }",
+		 "1={ key=k_holmgard holder=1 title_name_data={ name=\"Hólmgarðr\" adj=\"Hólmgarðian\" } }"
+		 "2={ key=k_german holder=1 title_name_data={ name=\"Schweden\" adj=\"schwedisch\" } }"
+		 "3={ key=k_sweden holder=1 title_name_data={ name=\"Svíþjóð\" adj=\"Swedish\" } }");
+	std::stringstream englishInput;
+	englishInput << "l_english:\n k_holmgard:0 \"Holmgard\"\n k_german:0 \"Sweden\"\n k_sweden:0 \"Sweden\"\n k_sweden_adj:0 \"Swedish\"\n";
+	std::stringstream germanInput;
+	germanInput << "l_german:\n k_german:0 \"Schweden\"\n k_sweden_adj:0 \"schwedisch\"\n";
+	CK3::LocalizationLoader loc;
+	loc.loadLocalizations(englishInput);
+	loc.loadLocalizations(germanInput);
+	world.titles.localizeTitles(loc, true);
+
+	EXPECT_EQ("Hólmgarðr", world.titles.getTitle("k_holmgard")->getLocalizedName("english"));
+	EXPECT_EQ("Hólmgarðian", world.titles.getTitle("k_holmgard")->getLocalizedAdjective("english"));
+	EXPECT_EQ("Holmgard", world.titles.getTitle("k_holmgard")->getCanonicalName());
+	// Still Swedish, in every language that has a word for it.
+	EXPECT_EQ("Svíþjóð", world.titles.getTitle("k_sweden")->getLocalizedName("english"));
+	EXPECT_EQ("schwedisch", world.titles.getTitle("k_sweden")->getLocalizedAdjective("german"));
+	// A German game names it in German, which localization knows: nothing unusual about that.
+	EXPECT_EQ("Sweden", world.titles.getTitle("k_german")->getLocalizedName("english"));
+	EXPECT_EQ("Schweden", world.titles.getTitle("k_german")->getLocalizedName("german"));
 }

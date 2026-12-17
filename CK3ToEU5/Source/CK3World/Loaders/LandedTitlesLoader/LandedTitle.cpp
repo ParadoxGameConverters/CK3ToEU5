@@ -38,6 +38,11 @@ void CK3::LandedTitle::registerKeys(const commonItems::Color::Factory& colorFact
 	registerKeyword("province", [this](std::istream& theStream) {
 		provinceID = commonItems::getInt(theStream);
 	});
+	registerKeyword("cultural_names", [this](std::istream& theStream) {
+		// cultural_names = { name_list_norse = cn_gardariki name_list_swedish = cn_gardariki }
+		for (const auto& [nameList, nameKey]: commonItems::assignments(theStream).getAssignments())
+			culturalNames.emplace(nameList.starts_with("name_list_") ? nameList.substr(10) : nameList, nameKey);
+	});
 	registerKeyword("definite_form", [this](std::istream& theStream) {
 		definiteForm = commonItems::getString(theStream) == "yes";
 	});

@@ -36,8 +36,9 @@ void EU5::CountryManager::importCK3Realms(const std::map<std::string, std::share
 			continue; // Titular, or a landless adventurer. Neither has a place on EU5's map.
 
 		const auto& capital = getCapitalLocation(*title, provinceMapper);
-		std::string englishName;
-		if (const auto& nameItr = title->getLocalizedNames().find("english"); nameItr != title->getLocalizedNames().end())
+		// A cultural name doesn't make another country of it: Orkneyjar is still EU5's Orkney.
+		std::string englishName = title->getCanonicalName().value_or("");
+		if (const auto& nameItr = title->getLocalizedNames().find("english"); englishName.empty() && nameItr != title->getLocalizedNames().end())
 			englishName = nameItr->second;
 		const auto& tag = titleTagMapper.getTagForTitle(name, capital.value_or(""), englishName);
 		if (!tag)

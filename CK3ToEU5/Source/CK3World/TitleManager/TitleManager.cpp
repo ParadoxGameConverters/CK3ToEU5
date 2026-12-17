@@ -4,6 +4,7 @@
 #include "CoatOfArmsManager/CK3CoatOfArmsManager.h"
 #include "CommonRegexes.h"
 #include "CountyManager/CountyManager.h"
+#include "CultureManager/CK3Culture.h"
 #include "DynamicTemplate.h"
 #include "LandedTitlesLoader/LandedTitlesLoader.h"
 #include "Log.h"
@@ -390,11 +391,50 @@ std::map<std::string, std::string> CK3::TitleManager::localizeAdjectives(const L
 	return adjectives;
 }
 
-void CK3::TitleManager::localizeTitles(const LocalizationLoader& localizationLoader) const
+std::optional<std::string> CK3::TitleManager::getCulturalNameKey(const Title& title)
+{
+	// CK3 calls a title what its holder's culture calls it: k_novgorod = { cultural_names = { name_list_norse = cn_gardariki } }.
+	// A culture with several name lists takes the first one the title knows.
+	if (!title.getLandedTitle() || !title.getHolder() || !title.getHolder()->getCulture())
+		return std::nullopt;
+	const auto& culturalNames = title.getLandedTitle()->getCulturalNames();
+	for (const auto& nameList: title.getHolder()->getCulture()->getNameLists())
+		if (const auto& nameItr = culturalNames.find(nameList); nameItr != culturalNames.end())
+			return nameItr->second;
+	return std::nullopt;
+}
+
+bool CK3::TitleManager::isNamedOtherwiseInSave(const LocalizationLoader& localizationLoader, const Title& title)
+{
+	// The save writes down the name CK3 showed, in the player's language. If no language of the title's localization has it, CK3
+	// named it some way we don't know of, a cultural name from a mod we can't read, say, and the save's name is the better one.
+	// A title without localization is named by the save anyway.
+	if (title.getDisplayName().empty())
+		return false;
+	const auto& names = localizationLoader.getLocalizedNames(title.getName());
+	return names && !std::ranges::any_of(*names | std::views::values, [&title](const std::string& name) {
+		return name == title.getDisplayName();
+	});
+}
+
+std::map<std::string, std::string> CK3::TitleManager::localizeSavedAdjective(const LocalizationLoader& localizationLoader, const Title& title)
+{
+	// Svíþjóð is still Swedish: if the save's adjective is one of the title's own, the title's own adjectives serve every language.
+	const auto& adjectives = localizationLoader.getLocalizedNames(title.getName() + "_adj");
+	if (adjectives && std::ranges::any_of(*adjectives | std::views::values, [&title](const std::string& adjective) {
+			 return adjective == title.getAdjective();
+		 }))
+		return *adjectives;
+	return {{"english", title.getAdjective().empty() ? title.getDisplayName() : title.getAdjective()}};
+}
+
+void CK3::TitleManager::localizeTitles(const LocalizationLoader& localizationLoader, const bool useCulturalNames) const
 {
 	// The name to look up is the newest one from title history if the title was renamed (that may be a key too), the title key otherwise.
+	// A title not renamed into something else goes by its holder's culture's name for it, if the configuration wants cultural names.
 	// If localization doesn't know it, it's something someone typed, and the save's own title_name_data has it.
 	auto counter = 0;
+	auto culturalCounter = 0;
 	for (const auto& [titleName, title]: titles)
 	{
 		// A clan's realm goes by clan and people, Iljigin-Perm Mongols. Its history name is just mongol_collective_noun, and twenty
@@ -410,20 +450,47 @@ void CK3::TitleManager::localizeTitles(const LocalizationLoader& localizationLoa
 			++counter;
 			continue;
 		}
-		const auto nameKey = title->getAlteredName().value_or(titleName);
+		// What the title is called when not renamed: its holder's culture's name for it (Garðariki), or its own (Novgorod). A cultural
+		// name without an adjective of its own borrows the title's, as CK3 does: Svíþjóð is Swedish.
+		std::optional<std::string> culturalKey;
+		if (const auto& key = useCulturalNames ? getCulturalNameKey(*title) : std::nullopt; key && localizationLoader.getLocalizedNames(*key))
+			culturalKey = key;
+		const auto ownKey = culturalKey.value_or(titleName);
+		const auto ownAdjectiveKey = culturalKey && localizationLoader.getLocalizedNames(*culturalKey + "_adj") ? *culturalKey : titleName;
+		const auto& altered = title->getAlteredName();
+		const auto nameKey = altered && *altered != titleName ? *altered : ownKey;
+
+		if (useCulturalNames && nameKey == titleName && isNamedOtherwiseInSave(localizationLoader, *title))
+		{
+			Log(LogLevel::Debug) << titleName << " goes by its name from the save, " << title->getDisplayName() << ".";
+			title->setLocalizedNames({{"english", title->getDisplayName()}});
+			title->setLocalizedAdjectives(localizeSavedAdjective(localizationLoader, *title));
+			if (const auto& canonicalName = localizationLoader.getLocalizedName(titleName, "english"))
+				title->setCanonicalName(*canonicalName);
+			++counter;
+			++culturalCounter;
+			continue;
+		}
 		if (const auto& names = localizationLoader.getLocalizedNames(nameKey); names)
 		{
+			const auto& adjectiveKey = nameKey == ownKey ? ownAdjectiveKey : nameKey;
 			title->setLocalizedNames(*names);
-			title->setLocalizedAdjectives(localizeAdjectives(localizationLoader, nameKey, title->getAdjective(), *names));
+			title->setLocalizedAdjectives(localizeAdjectives(localizationLoader, adjectiveKey, title->getAdjective(), *names));
 			// A title named after its dynasty (Almoravid). EU5 puts a Muslim ruler's dynasty before the country's name on its own, so we also
 			// keep what the title is called otherwise. See CountryManager::undoubleDynasticNames.
 			if (nameKey.starts_with("dynn_"))
 			{
-				if (const auto& ownNames = localizationLoader.getLocalizedNames(titleName); ownNames)
+				if (const auto& ownNames = localizationLoader.getLocalizedNames(ownKey); ownNames)
 					title->setLocalizedOwnNames(*ownNames);
 				else if (!title->getDisplayName().empty())
 					title->setLocalizedOwnNames({{"english", title->getDisplayName()}});
-				title->setLocalizedOwnAdjectives(localizeAdjectives(localizationLoader, titleName, title->getAdjective(), title->getLocalizedOwnNames()));
+				title->setLocalizedOwnAdjectives(localizeAdjectives(localizationLoader, ownAdjectiveKey, title->getAdjective(), title->getLocalizedOwnNames()));
+			}
+			if (culturalKey && nameKey == *culturalKey)
+			{
+				if (const auto& canonicalName = localizationLoader.getLocalizedName(titleName, "english"))
+					title->setCanonicalName(*canonicalName);
+				++culturalCounter;
 			}
 			++counter;
 			continue;
@@ -444,7 +511,7 @@ void CK3::TitleManager::localizeTitles(const LocalizationLoader& localizationLoa
 		title->setLocalizedAdjectives(adjectives);
 		++counter;
 	}
-	Log(LogLevel::Info) << "<> " << counter << " titles localized.";
+	Log(LogLevel::Info) << "<> " << counter << " titles localized, " << culturalCounter << " of them by their holders' cultures.";
 }
 
 void CK3::TitleManager::flagHREProvinces(const std::optional<std::string>& hreTitleName)
