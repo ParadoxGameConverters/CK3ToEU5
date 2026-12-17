@@ -40,7 +40,7 @@ CK3::World::World(const std::shared_ptr<Configuration>& theConfiguration, const 
 	Log(LogLevel::Progress) << "20 %";
 
 	Log(LogLevel::Info) << "* Gamestate Parsing Complete, Weaving Internals *";
-	crosslinkDatabases();
+	crosslinkDatabases(*theConfiguration);
 	Log(LogLevel::Progress) << "30 %";
 
 	Log(LogLevel::Info) << "-- Checking For Religions";
@@ -351,7 +351,7 @@ void CK3::World::registerKeys()
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 
-void CK3::World::crosslinkDatabases()
+void CK3::World::crosslinkDatabases(const Configuration& theConfiguration)
 {
 	Log(LogLevel::Info) << "-> Localizing Cultures.";
 	cultureManager.localizeCultures(localizationLoader);
@@ -408,7 +408,7 @@ void CK3::World::crosslinkDatabases()
 	Log(LogLevel::Info) << "-> Fixing Titles Pointing To Wrong Places.";
 	titleManager.relinkDeFactoVassals();
 	Log(LogLevel::Info) << "-> Localizing Titles.";
-	titleManager.localizeTitles(localizationLoader);
+	titleManager.localizeTitles(localizationLoader, theConfiguration.configBlock.culturalNames == Configuration::CULTURALNAMES::Use);
 	Log(LogLevel::Info) << "-> Loading Characters into Characters.";
 	characterManager.linkCharacters();
 	Log(LogLevel::Info) << "-> Loading Traits into Characters.";

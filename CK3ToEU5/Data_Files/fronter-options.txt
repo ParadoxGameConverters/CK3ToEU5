@@ -286,6 +286,25 @@ option = {
 	}
 }
 option = {
+	name = culturalNames
+	displayName = CULTURALNAMES
+	tooltip = CULTURALNAMESTIP
+	radioSelector = {
+		radioOption = {
+			name = 1
+			displayName = CULTURALNAMES1
+			tooltip = CULTURALNAMES1TIP
+			default = true
+		}
+		radioOption = {
+			name = 2
+			displayName = CULTURALNAMES2
+			tooltip = CULTURALNAMES2TIP
+			default = false
+		}
+	}
+}
+option = {
 	name = output_name
 	displayName = MODNAME
 	tooltip = MODNAMETIP

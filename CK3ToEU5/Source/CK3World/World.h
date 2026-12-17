@@ -84,7 +84,7 @@ class World: commonItems::parser
 	static void verifySave(const std::filesystem::path& saveGamePath);
 	void processSave(const std::filesystem::path& saveGamePath);
 	void loadCK3Files(const Configuration& theConfiguration);
-	void crosslinkDatabases();
+	void crosslinkDatabases(const Configuration& theConfiguration);
 	void checkForIslam();
 	[[nodiscard]] std::optional<std::string> getHRETitleName(const Configuration& theConfiguration) const;
 

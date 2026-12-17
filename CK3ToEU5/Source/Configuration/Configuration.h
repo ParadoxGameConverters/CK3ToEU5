@@ -91,6 +91,12 @@ class Configuration: commonItems::parser
 		Vanilla = 3	  // Pops keep vanilla's cultures and religions.
 	};
 
+	enum class CULTURALNAMES
+	{
+		Use = 1,	  // A title goes by the name its holder's culture has for it, Garðariki for a Norse k_novgorod, as CK3 shows it.
+		Ignore = 2 // Every title goes by its own name, Novgorod.
+	};
+
 	struct ConfigBlock
 	{
 		STARTDATE startDate = STARTDATE::EU;
@@ -105,6 +111,7 @@ class Configuration: commonItems::parser
 		DISCOVEREDBY discoveredBy = DISCOVEREDBY::Vanilla;
 		TRIBALCONFEDERATIONS tribalConfederations = TRIBALCONFEDERATIONS::Keep;
 		CULTURES cultures = CULTURES::OneToOne;
+		CULTURALNAMES culturalNames = CULTURALNAMES::Use;
 	} configBlock;
 
 	void setOutputName(const std::filesystem::path& name) { outputName = name; }

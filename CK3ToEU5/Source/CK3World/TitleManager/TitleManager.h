@@ -49,7 +49,7 @@ class TitleManager: commonItems::parser
 	void linkLandedTitles(const LandedTitlesLoader& landedTitlesLoader) const;
 	void linkProvinces(const ProvinceManager& provinceManager) const;
 	void linkCountyDetails(const CountyManager& countyManager) const;
-	void localizeTitles(const LocalizationLoader& localizationLoader) const;
+	void localizeTitles(const LocalizationLoader& localizationLoader, bool useCulturalNames) const;
 
 	// processing, in this order
 	void flagHREProvinces(const std::optional<std::string>& hreTitleName);
@@ -88,6 +88,9 @@ class TitleManager: commonItems::parser
 		 const std::string& nameKey,
 		 const std::string& savedAdjective,
 		 const std::map<std::string, std::string>& names);
+	[[nodiscard]] static std::optional<std::string> getCulturalNameKey(const Title& title);
+	[[nodiscard]] static bool isNamedOtherwiseInSave(const LocalizationLoader& localizationLoader, const Title& title);
+	[[nodiscard]] static std::map<std::string, std::string> localizeSavedAdjective(const LocalizationLoader& localizationLoader, const Title& title);
 
 	parser titlesParser;
 
