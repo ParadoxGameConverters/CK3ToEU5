@@ -155,6 +155,9 @@
     <CopyFileToFolders Include="TestFiles\ck3installation\game\common\traits\00_test_traits.txt">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/game/common/traits</DestinationFolders>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="TestFiles\ck3installation\game\gfx\coat_of_arms\colored_emblems\ce_ck3_only.dds">
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/game/gfx/coat_of_arms/colored_emblems</DestinationFolders>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="TestFiles\ck3installation\game\localization\english\replace\test_replace_l_english.yml">
       <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/TestFiles/ck3installation/game/localization/english/replace</DestinationFolders>
     </CopyFileToFolders>

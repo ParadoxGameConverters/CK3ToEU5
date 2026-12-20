@@ -1,4 +1,5 @@
 #include "CK3House.h"
+#include "CK3Dynasty.h"
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
 
@@ -50,4 +51,13 @@ std::string CK3::House::getLocalizedName(const std::string& language) const
 	if (const auto& nameItr = localizedNames.find("english"); nameItr != localizedNames.end())
 		return nameItr->second;
 	return {};
+}
+
+std::shared_ptr<CK3::CoatOfArms> CK3::House::getShownCoat() const
+{
+	if (coat)
+		return coat;
+	if (dynasty)
+		return dynasty->getCoat();
+	return nullptr;
 }

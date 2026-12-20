@@ -341,6 +341,7 @@ std::string EU5::CharacterManager::importDynasty(const CK3::House& house, const 
 	dynasty.nameKey = dynasty.key;
 	dynasty.home = home;
 	dynasty.sourceID = house.getID();
+	dynasty.sourceCoat = house.getShownCoat();
 	localizations.emplace(dynasty.nameKey, house.getLocalizedNames());
 	dynasties.emplace_back(dynasty);
 	importedHouses.emplace(house.getID(), dynasty.key);

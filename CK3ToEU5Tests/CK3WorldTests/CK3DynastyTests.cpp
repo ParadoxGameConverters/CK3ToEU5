@@ -75,6 +75,26 @@ TEST(CK3World_DynastyTests, housesAreLinkedToDynastiesAndCoats)
 	EXPECT_EQ("pattern_checkers.dds", manager.getDynasty(0)->getCoat()->getPattern());
 }
 
+TEST(CK3World_DynastyTests, aHouseShowsItsOwnCoatElseItsDynastys)
+{
+	auto input = dynastyInput();
+	CK3::DynastyManager manager;
+	manager.loadDynasties(input);
+	std::stringstream coatInput;
+	coatInput << "coat_of_arms_manager_database={ 5={ pattern=\"pattern_solid.dds\" } 1809={ pattern=\"pattern_checkers.dds\" } }\n";
+	CK3::CoatOfArmsManager coatManager;
+	coatManager.loadCoats(coatInput, commonItems::Color::Factory());
+
+	manager.linkDynasties();
+	manager.linkCoats(coatManager);
+
+	ASSERT_TRUE(manager.getHouse(2)->getShownCoat()); // its own
+	EXPECT_EQ("pattern_solid.dds", manager.getHouse(2)->getShownCoat()->getPattern());
+	ASSERT_TRUE(manager.getHouse(0)->getShownCoat()); // Orsini have none of their own, their dynasty has.
+	EXPECT_EQ("pattern_checkers.dds", manager.getHouse(0)->getShownCoat()->getPattern());
+	EXPECT_FALSE(manager.getHouse(3)->getShownCoat()); // neither coat nor dynasty
+}
+
 TEST(CK3World_DynastyTests, houseNamesAreAlwaysLocalized)
 {
 	// A house is named by a localized key, by its definition in common/dynasty_houses, or by what the player typed. A key never

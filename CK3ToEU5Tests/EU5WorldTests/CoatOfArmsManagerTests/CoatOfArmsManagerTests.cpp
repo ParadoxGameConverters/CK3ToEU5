@@ -1,3 +1,4 @@
+#include "CharacterManager/EU5Character.h"
 #include "CoatOfArmsManager/CK3CoatOfArms.h"
 #include "CoatOfArmsManager/CoatOfArmsManager.h"
 #include "CountryManager/EU5Country.h"
@@ -121,10 +122,61 @@ TEST(EU5World_CoatOfArmsManagerTests, countriesWithAVanillaFlagKeepItOthersTakeT
 		 {"Z00", makeRealmWithCoat("Z00", "k_permia", "pattern=\"pattern_solid.dds\" colored_emblem={ texture=\"ce_lion.dds\" }")}};
 
 	EU5::CoatOfArmsManager coatOfArmsManager;
-	coatOfArmsManager.importCoats(countries, ck3FS, eu5FS);
+	coatOfArmsManager.importCoats(countries, {}, ck3FS, eu5FS);
 
 	EXPECT_FALSE(countries.at("BJA")->getDetails().coatOfArms);
 	ASSERT_TRUE(countries.at("Z00")->getDetails().coatOfArms);
 	EXPECT_THAT(*countries.at("Z00")->getDetails().coatOfArms, testing::HasSubstr("texture = \"ce_lion.dds\""));
 	EXPECT_TRUE(coatOfArmsManager.getTexturesToCopy().empty()); // EU5 has both textures.
+}
+
+TEST(EU5World_CoatOfArmsManagerTests, dynastiesBringTheirHousesCoats)
+{
+	// A house without a coat brings none. CK3 textures come along for dynasty coats as for flags.
+	const auto eu5FS = commonItems::ModFilesystem("TestFiles/eu5installation/game", {});
+	const auto ck3FS = commonItems::ModFilesystem("TestFiles/ck3installation/game", {});
+	EU5::Dynasty piast{"ck3_house_7", "ck3_house_7", "gniezno", 7};
+	piast.sourceCoat = makeCoat("pattern=\"pattern_solid.dds\" colored_emblem={ texture=\"ce_ck3_only.dds\" }", 7);
+	const EU5::Dynasty withoutCoat{"ck3_house_8", "ck3_house_8", "gniezno", 8};
+
+	EU5::CoatOfArmsManager coatOfArmsManager;
+	coatOfArmsManager.importCoats({}, {piast, withoutCoat}, ck3FS, eu5FS);
+
+	ASSERT_EQ(1, coatOfArmsManager.getDynastyCoats().size());
+	EXPECT_THAT(coatOfArmsManager.getDynastyCoats().at("ck3_house_7"), testing::HasSubstr("texture = \"ce_ck3_only.dds\""));
+	EXPECT_THAT(coatOfArmsManager.getTexturesToCopy(),
+		 testing::ElementsAre(testing::Pair(std::filesystem::path("main_menu/gfx/coat_of_arms/colored_emblems/ce_ck3_only.dds"), testing::_)));
+}
+
+TEST(EU5World_CoatOfArmsManagerTests, aDynastyCoatGoesInTheLargestSquareTheShieldMaskShows)
+{
+	// EU5 shows a dynasty's 3:2 flag through a shield mask 107 of 192 pixels wide. The CK3 shield goes into the largest square in
+	// it; a quarter is square again there, so a CK3 texture inside stays as it was. EU5's own textures, drawn narrowed for the flag,
+	// are widened back by half on these squares. A quarter at the top or bottom of the shield reaches on to the flag's edge in its
+	// own colour.
+	const auto& coat = makeCoat(
+		 "pattern=\"pattern_solid.dds\" "
+		 "colored_emblem={ texture=\"ce_eagle.dds\" instance={ position={ 0.25 0.4 } scale={ 0.6 0.6 } } } "
+		 "colored_emblem={ texture=\"ce_bend.dds\" } "
+		 "sub={ pattern=\"pattern_solid.dds\" color1=rgb { 20 62 102 } "
+		 "colored_emblem={ texture=\"ce_ck3_star.dds\" instance={ position={ 0.75 0.5 } scale={ 0.5 0.5 } } } "
+		 "colored_emblem={ texture=\"ce_eagle.dds\" instance={ position={ 0.25 0.5 } scale={ 0.5 0.5 } } } "
+		 "instance={ offset={ 0.5 0 } scale={ 0.5 0.5 } } } "
+		 "sub={ pattern=\"pattern_solid.dds\" color1=rgb { 114 33 22 } }",
+		 1);
+
+	const auto& body = EU5::CoatOfArmsManager::writeDynastyCoat(*coat, "", {"gfx/coat_of_arms/colored_emblems/ce_ck3_star.dds"});
+
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { position = { 0.360677 0.416406 } scale = { 0.501563 0.501563 } }\n"));
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { scale = { 0.557292 0.835938 } }\n")); // the bend filled the whole shield
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { position = { 0.75 0.5 } scale = { 0.5 0.5 } }\n"));
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { position = { 0.25 0.5 } scale = { 0.75 0.5 } }\n"));
+	// The margin above and below is 0.08203125 exactly; runtimes round its last printed digit either way.
+	EXPECT_THAT(body, testing::HasSubstr("instance = { scale = { 0.278646 0.417969 } offset = { 0.5 0.082031"));
+	EXPECT_THAT(body,
+		 testing::HasSubstr("sub = {\n\tpattern = \"pattern_solid.dds\"\n\t color1 = rgb { 20 62 102 }\n\tinstance = { offset = { 0.5 0 } scale = { 0.278646 "
+								  "0.082031"));
+	EXPECT_THAT(body, testing::HasSubstr("instance = { offset = { 0.221354 0.082031")); // the whole shield
+	EXPECT_THAT(body, testing::HasSubstr("} scale = { 0.557292 0.835938 } }\n"));
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { offset = { 0.221354 0.917969 } scale = { 0.557292 0.082031")); // and below it
 }
