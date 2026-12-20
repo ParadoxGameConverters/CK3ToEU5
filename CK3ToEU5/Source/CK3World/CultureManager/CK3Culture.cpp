@@ -1,4 +1,5 @@
 #include "CK3Culture.h"
+#include "CK3Text.h"
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
@@ -21,7 +22,7 @@ void CK3::Culture::registerKeys(const commonItems::Color::Factory& colorFactory)
 		cultureTemplate = commonItems::getString(theStream);
 	});
 	registerKeyword("name", [this](std::istream& theStream) {
-		name = commonItems::getString(theStream);
+		name = cleanUpText(commonItems::getString(theStream));
 	});
 	registerKeyword("heritage", [this](std::istream& theStream) {
 		heritage = commonItems::getString(theStream);

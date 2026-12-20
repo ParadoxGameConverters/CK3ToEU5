@@ -1,4 +1,5 @@
 #include "Artifact.h"
+#include "CK3Text.h"
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
 
@@ -14,10 +15,10 @@ CK3::Artifact::Artifact(std::istream& theStream)
 void CK3::Artifact::registerKeys()
 {
 	registerKeyword("name", [this](std::istream& theStream) {
-		name = cleanUpText(commonItems::getString(theStream));
+		name = CK3::cleanUpText(commonItems::getString(theStream));
 	});
 	registerKeyword("description", [this](std::istream& theStream) {
-		description = cleanUpText(commonItems::getString(theStream));
+		description = CK3::cleanUpText(commonItems::getString(theStream));
 	});
 	registerKeyword("type", [this](std::istream& theStream) {
 		type = commonItems::getString(theStream);
@@ -50,28 +51,4 @@ void CK3::Artifact::registerKeys()
 			creationDate = entryDate;
 	});
 	entryParser.registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
-}
-
-std::string CK3::Artifact::cleanUpText(const std::string& text)
-{
-	// "A gift from \x15ONCLICK:CHARACTER,1 \x15TOOLTIP:CHARACTER,1 \x15L \x15high Adey\x15!\x15!\x15!" reads "A gift from Adey".
-	// A \x15 opens a code that runs to the next space; \x15! closes one. What's between is what the player sees.
-	std::string clean;
-	for (size_t position = 0; position < text.size(); ++position)
-	{
-		if (text[position] == '\x15')
-		{
-			if (position + 1 < text.size() && text[position + 1] == '!')
-				++position;
-			else if (const auto space = text.find(' ', position); space != std::string::npos)
-				position = space;
-			else
-				break;
-			continue;
-		}
-		if (text[position] == '\\' && position + 1 < text.size() && text[position + 1] == '"')
-			continue; // The save escapes quotes; the localization writer will do its own.
-		clean += text[position];
-	}
-	return clean;
 }

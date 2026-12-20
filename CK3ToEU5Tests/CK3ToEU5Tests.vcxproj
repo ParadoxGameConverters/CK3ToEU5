@@ -55,6 +55,7 @@
   <ItemGroup>
     <ClCompile Include="CK3WorldTests\CK3ArtifactTests.cpp" />
     <ClCompile Include="CK3WorldTests\CK3CharacterTests.cpp" />
+    <ClCompile Include="CK3WorldTests\CK3TextTests.cpp" />
     <ClCompile Include="CK3WorldTests\CK3CoatOfArmsTests.cpp" />
     <ClCompile Include="CK3WorldTests\CK3ConfederationTests.cpp" />
     <ClCompile Include="CK3WorldTests\CK3CultureTests.cpp" />

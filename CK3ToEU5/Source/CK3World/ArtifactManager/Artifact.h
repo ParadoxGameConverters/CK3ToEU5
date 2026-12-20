@@ -27,9 +27,6 @@ class Artifact: commonItems::parser
 	[[nodiscard]] auto getQuality() const { return quality; }
 	[[nodiscard]] const auto& getCreationDate() const { return creationDate; } // the oldest date in its history
 
-	// What the player reads of a CK3 text: no link and formatting codes, no save escapes.
-	[[nodiscard]] static std::string cleanUpText(const std::string& text);
-
   private:
 	void registerKeys();
 

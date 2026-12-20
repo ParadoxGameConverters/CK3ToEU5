@@ -9,7 +9,7 @@
  * A house names itself in one of three ways:
  *   name="dynn_Orsini"			 - a localization key,
  *   key="house_hauteville"		 - a key into common/dynasty_houses, which then holds the name key,
- *   localized_name="Bobsons"	 - a name someone typed in, already text.
+ *   localized_name="Bobsons"	 - a name someone typed in or the game composed, already text once its formatting codes are gone.
  * The prefix (dynnp_de -> "de ") is a localization key too. Both are localized before anyone reads a house's name.
  */
 
