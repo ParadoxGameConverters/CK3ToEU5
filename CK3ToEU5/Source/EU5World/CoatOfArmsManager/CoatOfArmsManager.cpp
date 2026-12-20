@@ -47,14 +47,18 @@ struct Fit
 	double width = 1.0;
 	double top = 0.0;
 	double height = 1.0;
+	bool square = false; // The shield lands on a square of pixels, not on a 3:2 flag.
 	[[nodiscard]] bool isWhole() const { return width == 1.0 && height == 1.0; }
 };
 const Fit wholeCanvas;
+const Fit wholeSquare{0.0, 1.0, 0.0, 1.0, true};
+// EU5's own emblem textures are drawn narrowed for the 3:2 flag; on a square they are widened back.
+constexpr double flagToSquare = 1.5;
 // EU5 draws a dynasty's coat on a 3:2 flag too, and masks it to a shield 107 pixels wide in the middle of 192
 // (gfx/interface/component_masks/mask_coat_of_arms.dds). The CK3 shield goes into the largest square that shows there, centred.
 constexpr double shieldWidth = 107.0 / 192.0;
 constexpr double shieldHeight = shieldWidth * 1.5;
-const Fit shieldOfTheMask{(1.0 - shieldWidth) / 2.0, shieldWidth, (1.0 - shieldHeight) / 2.0, shieldHeight};
+const Fit shieldOfTheMask{(1.0 - shieldWidth) / 2.0, shieldWidth, (1.0 - shieldHeight) / 2.0, shieldHeight, true};
 
 void fitPoint(std::vector<double>& point, const Fit& fit)
 {
@@ -116,11 +120,18 @@ void outEmblem(std::ostream& output, const std::string& key, const CK3::Emblem& 
 			output << " " << mask;
 		output << " }\n";
 	}
-	const auto widthFactor = square ? squareToFlag : 1.0;
+	// A square CK3 texture keeps its shape on the flag when narrowed, an EU5 one on a square when widened.
+	auto widthFactor = 1.0;
+	if (square && !fit.square)
+		widthFactor = squareToFlag;
+	else if (!square && fit.square)
+		widthFactor = flagToSquare;
 	for (const auto& instance: emblem.getInstances())
 		outInstance(output, instance, indent + "\t", widthFactor, fit);
-	if ((widthFactor * fit.width != 1.0 || fit.height != 1.0) && emblem.getInstances().empty()) // Without an instance CK3 fills the whole shield with it.
-		output << indent << "\tinstance = { scale = { " << widthFactor * fit.width << " " << fit.height << " } }\n";
+	// Without an instance CK3 fills the whole shield with it. A CK3 texture keeps its shape on the flag; on a square everything fills.
+	const auto fillFactor = fit.square ? 1.0 : widthFactor;
+	if ((fillFactor * fit.width != 1.0 || fit.height != 1.0) && emblem.getInstances().empty())
+		output << indent << "\tinstance = { scale = { " << fillFactor * fit.width << " " << fit.height << " } }\n";
 	output << indent << "}\n";
 }
 
@@ -198,7 +209,7 @@ std::string writeCoatBody(const CK3::CoatOfArms& coat,
 		{
 			outFillers(output, indent, *sub, fit);
 			output << indent << "sub = {\n";
-			output << writeCoatBody(*sub, indent + "\t", squareTextures, wholeCanvas, fit);
+			output << writeCoatBody(*sub, indent + "\t", squareTextures, fit.square ? wholeSquare : wholeCanvas, fit);
 			output << indent << "}\n";
 		}
 	for (const auto& instance: emblemSource.getInstances())
@@ -215,9 +226,9 @@ std::string EU5::CoatOfArmsManager::writeCoat(const CK3::CoatOfArms& coat, const
 	return writeCoatBody(coat, indent, squareTextures, wholeCanvas, wholeCanvas);
 }
 
-std::string EU5::CoatOfArmsManager::writeDynastyCoat(const CK3::CoatOfArms& coat, const std::string& indent)
+std::string EU5::CoatOfArmsManager::writeDynastyCoat(const CK3::CoatOfArms& coat, const std::string& indent, const std::set<std::string>& squareTextures)
 {
-	return writeCoatBody(coat, indent, {}, shieldOfTheMask, wholeCanvas);
+	return writeCoatBody(coat, indent, squareTextures, shieldOfTheMask, wholeCanvas);
 }
 
 std::set<std::string> EU5::CoatOfArmsManager::getTextures(const CK3::CoatOfArms& coat)
@@ -327,7 +338,7 @@ void EU5::CoatOfArmsManager::importCoats(const std::map<std::string, std::shared
 		countries.at(tag)->getDetails().coatOfArms = writeCoat(*coat, "\t", squareTextures);
 	for (const auto& dynasty: dynasties)
 		if (dynasty.sourceCoat)
-			dynastyCoats.emplace(dynasty.key, writeDynastyCoat(*dynasty.sourceCoat, "\t"));
+			dynastyCoats.emplace(dynasty.key, writeDynastyCoat(*dynasty.sourceCoat, "\t", squareTextures));
 	Log(LogLevel::Info) << "<> " << coatsToWrite.size() << " country and " << dynastyCoats.size() << " dynasty coats of arms, " << texturesToCopy.size()
 							  << " CK3 textures to bring along, " << missing << " lost. " << vanilla << " countries keep EU5's own flag.";
 }

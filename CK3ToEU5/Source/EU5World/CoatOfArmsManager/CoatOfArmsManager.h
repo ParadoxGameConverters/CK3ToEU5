@@ -23,8 +23,9 @@
  * themselves. EU5 knows a dynasty's coat by the dynasty's key. It draws that coat on a 3:2 flag as well, and masks all but a
  * shield in the middle of it, a little over half the flag wide. So the whole CK3 shield goes into the largest square that shows
  * there: everything the coat draws, and every sub-coat it places, moves in and shrinks to fit. A sub-coat is then square again, so
- * what it draws within stays as CK3 has it. Above and below the square the flag would show its own colour; a quarter that reaches
- * the top or the bottom of the shield reaches on to the flag's edge instead.
+ * what it draws within stays as CK3 has it. On these squares it is EU5's own textures, drawn narrowed for the flag, that are
+ * widened back by half. Above and below the square the flag would show its own colour; a quarter that reaches the top or the
+ * bottom of the shield reaches on to the flag's edge instead.
  */
 
 namespace CK3
@@ -52,7 +53,7 @@ class CoatOfArmsManager
 	// squareTextures are those we bring from CK3, as getTextures names them; emblems drawn with them are narrowed to fit the flag.
 	[[nodiscard]] static std::string writeCoat(const CK3::CoatOfArms& coat, const std::string& indent, const std::set<std::string>& squareTextures = {});
 	// The same for a dynasty's coat: the CK3 shield goes in the middle of the flag, where EU5's shield mask lets it show.
-	[[nodiscard]] static std::string writeDynastyCoat(const CK3::CoatOfArms& coat, const std::string& indent);
+	[[nodiscard]] static std::string writeDynastyCoat(const CK3::CoatOfArms& coat, const std::string& indent, const std::set<std::string>& squareTextures = {});
 	// Every texture the coat draws with, as gfx/coat_of_arms/<folder>/<texture>.
 	[[nodiscard]] static std::set<std::string> getTextures(const CK3::CoatOfArms& coat);
 	// The textures of the emblems the coat itself lists, and of its sub-coats. Not its pattern, nor anything of its parent's.
