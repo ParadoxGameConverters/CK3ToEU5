@@ -9,6 +9,9 @@
 /* Historical houses in the save often carry only their key (key = house_jerome_karling) and no name at all. The name lives in
  * common/dynasty_houses: house_jerome_karling = { name = "dynn_Jerome-Karling" prefix = "dynnp_de" dynasty = 25061 }.
  * Both name and prefix are localization keys, and they must be localized before anyone gets to see them.
+ *
+ * common/dynasties names its dynasties the same way: japanese_fujiwara = { name = "dynn_Fujiwara" culture = "japanese" }. A dynasty's
+ * own house in the save may have been renamed since (the Fujiwara's is Hok-ke by 1326); the dynasty's name stays what it was.
  */
 
 namespace CK3
@@ -18,7 +21,7 @@ class HouseNameLoader: commonItems::parser
   public:
 	HouseNameLoader() = default;
 
-	void loadHouseNames(const commonItems::ModFilesystem& modFS);
+	void loadHouseNames(const commonItems::ModFilesystem& modFS, const std::string& folder = "common/dynasty_houses");
 	void loadHouseNames(std::istream& theStream);
 
 	[[nodiscard]] std::optional<std::string> getNameForKey(const std::string& houseKey) const;

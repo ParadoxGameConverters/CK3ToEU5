@@ -135,6 +135,18 @@ void CK3::DynastyManager::linkCoats(const CoatOfArmsManager& coatManager) const
 	Log(LogLevel::Info) << "<> " << counter << " dynasty and house coats linked.";
 }
 
+void CK3::DynastyManager::nameDynasties(const HouseNameLoader& dynastyNameLoader) const
+{
+	auto counter = 0;
+	for (const auto& dynasty: dynasties | std::views::values)
+		if (const auto& nameKey = dynastyNameLoader.getNameForKey(dynasty->getKey()))
+		{
+			dynasty->setNameKey(*nameKey);
+			++counter;
+		}
+	Log(LogLevel::Info) << "<> " << counter << " dynasties named.";
+}
+
 void CK3::DynastyManager::localizeHouses(const LocalizationLoader& localizationLoader, const HouseNameLoader& houseNameLoader) const
 {
 	auto counter = 0;

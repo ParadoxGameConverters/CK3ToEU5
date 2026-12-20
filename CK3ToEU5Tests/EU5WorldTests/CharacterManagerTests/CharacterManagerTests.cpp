@@ -2,9 +2,12 @@
 #include "CharacterManager/CK3Character.h"
 #include "CharacterManager/CK3CharacterManager.h"
 #include "CharacterManager/CharacterManager.h"
+#include "CoatOfArmsManager/CK3CoatOfArms.h"
 #include "Color.h"
 #include "CountryManager/EU5Country.h"
 #include "CultureManager/CK3Culture.h"
+#include "DynastyManager/CK3Dynasty.h"
+#include "DynastyManager/CK3House.h"
 #include "TitleManager/Title.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
@@ -577,7 +580,7 @@ TEST(EU5World_CharacterManagerTests, nicknamesAreEU5sOwnWhereItHasThemAndOursEls
 	EU5::CultureManager cultureManager;
 	const mappers::TraitMapper traitMapper;
 	EU5::CharacterManager characterManager;
-	characterManager.loadMappers(nicknameMapper);
+	characterManager.loadMappers(nicknameMapper, {});
 	characterManager.importRulers(countries, cultureManager, traitMapper, {}, eu5Localizations, date("1326.1.1"), date("1326.1.1"));
 
 	EXPECT_EQ("nick_the_great", findCharacter(characterManager.getCharacters(), "ck3_1")->getDetails().nicknameKey);
@@ -591,4 +594,75 @@ TEST(EU5World_CharacterManagerTests, nicknamesAreEU5sOwnWhereItHasThemAndOursEls
 		 testing::UnorderedElementsAre(testing::Pair("english", "the Honest"), testing::Pair("french", "le Franc")));
 	EXPECT_THAT(localizations.at("ck3_nickname_4"), testing::ElementsAre(testing::Pair("english", "the Lord of Banamba")));
 	EXPECT_FALSE(localizations.contains("the_old")); // EU5's own needs nothing from us.
+}
+
+TEST(EU5World_CharacterManagerTests, housesEU5HasBecomeItsDynastiesAndThePlayersKeepsItsCoat)
+{
+	// Five kings: a Habsburg (linked by house key), the player, of the Piasts' own house (linked by its dynasty's name), a Piast of a branch
+	// founded in play, a Bobson nobody knows, and a Fujiwara of the dynasty's own house, renamed Hok-ke in play.
+	std::stringstream input;
+	for (const auto id: {1, 2, 3, 4, 5})
+		input << id << "={ first_name=\"King\" }\n";
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+
+	std::stringstream dynastyInput("key=699");
+	const auto piastDynasty = std::make_shared<CK3::Dynasty>(dynastyInput, 1590);
+	std::stringstream fujiwaraDynastyInput("key=japanese_fujiwara");
+	const auto fujiwaraDynasty = std::make_shared<CK3::Dynasty>(fujiwaraDynastyInput, 5455);
+	fujiwaraDynasty->setNameKey("dynn_Fujiwara");
+	std::stringstream habsburgInput("key=house_habsburg");
+	std::stringstream piastInput("name=\"dynn_Piast\" dynasty=1590");
+	std::stringstream unijowInput("localized_name=\"Piast-Unijow\" dynasty=1590 parent_dynasty_house=1590");
+	std::stringstream bobsonsInput("localized_name=\"Bobsons\"");
+	const auto habsburg = std::make_shared<CK3::House>(habsburgInput, 10);
+	const auto piast = std::make_shared<CK3::House>(piastInput, 1590);
+	const auto unijow = std::make_shared<CK3::House>(unijowInput, 33571000);
+	const auto bobsons = std::make_shared<CK3::House>(bobsonsInput, 20);
+	std::stringstream hokkeInput("localized_name=\"Hok-ke\" dynasty=5455");
+	const auto hokke = std::make_shared<CK3::House>(hokkeInput, 5455);
+	hokke->setDynasty(fujiwaraDynasty);
+	std::stringstream coatInput("pattern=\"pattern_solid.dds\"");
+	piast->setCoat(std::make_shared<CK3::CoatOfArms>(coatInput, 5, commonItems::Color::Factory()));
+	for (const auto& house: {piast, unijow})
+		house->setDynasty(piastDynasty);
+	for (const auto& house: {habsburg, piast, unijow, bobsons, hokke})
+		house->setLocalizedNames({{"english", "Them"}});
+	ck3Characters.getCharacter(1)->setHouse(habsburg);
+	ck3Characters.getCharacter(2)->setHouse(piast);
+	ck3Characters.getCharacter(3)->setHouse(unijow);
+	ck3Characters.getCharacter(4)->setHouse(bobsons);
+	ck3Characters.getCharacter(5)->setHouse(hokke);
+	std::map<std::string, std::shared_ptr<EU5::Country>> countries;
+	for (const auto& [tag, id]: std::vector<std::pair<std::string, long long>>{{"HAB", 1}, {"POL", 2}, {"UNI", 3}, {"BOB", 4}, {"FUJ", 5}})
+		countries.emplace(tag, makeRealm(tag, ck3Characters.getCharacter(id)));
+
+	std::stringstream dynastyRules(
+		 "link = { eu5 = habsburg_dynasty ck3 = house_habsburg }\nlink = { eu5 = piast_dynasty ck3 = dynn_Piast }\nlink = { eu5 = fujiwara_dynasty ck3 = "
+		 "dynn_Fujiwara }");
+	mappers::DynastyMapper dynastyMapper;
+	dynastyMapper.loadMappingRules(dynastyRules);
+	EU5::CultureManager cultureManager;
+	const mappers::TraitMapper traitMapper;
+	EU5::CharacterManager characterManager;
+	characterManager.loadMappers({}, dynastyMapper, 1590);
+	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+
+	EXPECT_EQ("habsburg_dynasty", findCharacter(characterManager.getCharacters(), "ck3_1")->getDetails().dynasty);
+	EXPECT_EQ("piast_dynasty", findCharacter(characterManager.getCharacters(), "ck3_2")->getDetails().dynasty);
+	EXPECT_EQ("ck3_house_33571000", findCharacter(characterManager.getCharacters(), "ck3_3")->getDetails().dynasty);
+	EXPECT_EQ("ck3_house_20", findCharacter(characterManager.getCharacters(), "ck3_4")->getDetails().dynasty);
+	EXPECT_EQ("fujiwara_dynasty", findCharacter(characterManager.getCharacters(), "ck3_5")->getDetails().dynasty);
+
+	// EU5 has the Habsburgs and the Piasts already; only the player's coat comes along for them.
+	std::map<std::string, EU5::Dynasty> dynasties;
+	for (const auto& dynasty: characterManager.getDynasties())
+		dynasties.emplace(dynasty.key, dynasty);
+	EXPECT_FALSE(dynasties.contains("habsburg_dynasty"));
+	ASSERT_TRUE(dynasties.contains("piast_dynasty"));
+	EXPECT_TRUE(dynasties.at("piast_dynasty").vanilla);
+	ASSERT_TRUE(dynasties.at("piast_dynasty").sourceCoat);
+	EXPECT_EQ("pattern_solid.dds", dynasties.at("piast_dynasty").sourceCoat->getPattern());
+	EXPECT_FALSE(dynasties.at("ck3_house_33571000").vanilla);
+	EXPECT_FALSE(characterManager.getLocalizations().contains("piast_dynasty"));
 }

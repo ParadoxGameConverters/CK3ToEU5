@@ -215,6 +215,7 @@ void CK3::World::loadCK3Files(const Configuration& theConfiguration)
 	traitLoader.loadTraits(modFS);
 	Log(LogLevel::Info) << "-> Loading house names.";
 	houseNameLoader.loadHouseNames(modFS);
+	dynastyNameLoader.loadHouseNames(modFS, "common/dynasties");
 	Log(LogLevel::Info) << "-> Loading name lists.";
 	nameListLoader.loadNameLists(modFS);
 	Log(LogLevel::Info) << "-> Reading Words.";
@@ -395,6 +396,7 @@ void CK3::World::crosslinkDatabases(const Configuration& theConfiguration)
 	dynastyManager.linkHeads(characterManager);
 	Log(LogLevel::Info) << "-> Localizing Houses.";
 	dynastyManager.localizeHouses(localizationLoader, houseNameLoader);
+	dynastyManager.nameDynasties(dynastyNameLoader);
 	nameListLoader.localizeNames(localizationLoader);
 	Log(LogLevel::Info) << "-> Loading Houses into Characters.";
 	characterManager.linkHouses(dynastyManager);

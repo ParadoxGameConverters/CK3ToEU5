@@ -1,4 +1,8 @@
 #include "EU5World.h"
+#include "CharacterManager/CK3Character.h"
+#include "CharacterManager/CK3CharacterManager.h"
+#include "DynastyManager/CK3House.h"
+#include "EU5DynastyLoader/EU5DynastyLoader.h"
 #include "Log.h"
 #include <ranges>
 
@@ -124,7 +128,12 @@ void EU5::World::loadMappers(const CK3::World& sourceWorld, const Configuration:
 	regnalNameMapper.loadMappingRules("configurables/regnal_name_map.txt");
 	mappers::NicknameMapper nicknameMapper;
 	nicknameMapper.loadMappingRules("configurables/nickname_map.txt");
-	characterManager.loadMappers(nicknameMapper);
+	mappers::DynastyMapper dynastyMapper;
+	dynastyMapper.loadMappingRules("configurables/dynasty_map.txt");
+	DynastyLoader dynastyLoader;
+	dynastyLoader.loadDynasties(eu5FS);
+	dynastyMapper.dropUnknownDynasties(dynastyLoader.getDynasties());
+	characterManager.loadMappers(nicknameMapper, dynastyMapper, getPlayerHouseID(sourceWorld));
 
 	// New tags must not be anything EU5 already knows.
 	const auto& eu5Tags = countrySetupLoader.getCountrySetups() | std::views::keys;
@@ -300,6 +309,14 @@ void EU5::World::convertDiplomacy(const CK3::World& sourceWorld, const Configura
 	truces = diplomacyManager.getTruces();
 	opinions = diplomacyManager.getOpinions();
 	rivalries = diplomacyManager.getRivalries();
+}
+
+std::optional<long long> EU5::World::getPlayerHouseID(const CK3::World& sourceWorld)
+{
+	if (const auto& playerID = sourceWorld.getPlayerID())
+		if (const auto& player = sourceWorld.getCharacterManager().getCharacter(*playerID); player && player->getHouse())
+			return player->getHouse()->getID();
+	return std::nullopt;
 }
 
 void EU5::World::findPlayerTag(const CK3::World& sourceWorld)

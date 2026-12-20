@@ -33,6 +33,9 @@ class House: commonItems::parser
 	[[nodiscard]] const auto& getDynastyID() const { return dynastyID; }
 	[[nodiscard]] const auto& getHeadID() const { return headID; }
 	[[nodiscard]] const auto& getCoatID() const { return coatID; }
+	[[nodiscard]] const auto& getParentHouseID() const { return parentHouseID; }
+	// The house a dynasty started with: no key into common/dynasty_houses, and not branched off another house in play.
+	[[nodiscard]] bool isDynastysOwn() const { return key.empty() && !parentHouseID; }
 
 	// linked data
 	[[nodiscard]] const auto& getDynasty() const { return dynasty; }
@@ -61,6 +64,7 @@ class House: commonItems::parser
 	std::optional<long long> dynastyID;
 	std::optional<long long> headID;
 	std::optional<long long> coatID;
+	std::optional<long long> parentHouseID;
 
 	std::shared_ptr<Dynasty> dynasty;
 	std::shared_ptr<Character> head;

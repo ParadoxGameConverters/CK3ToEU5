@@ -42,6 +42,10 @@ void CK3::House::registerKeys()
 		if (const auto theID = commonItems::getLlong(theStream); theID != noneID)
 			coatID = theID;
 	});
+	registerKeyword("parent_dynasty_house", [this](std::istream& theStream) {
+		if (const auto theID = commonItems::getLlong(theStream); theID != noneID)
+			parentHouseID = theID;
+	});
 	registerRegex(commonItems::catchallRegex, commonItems::ignoreItem);
 }
 

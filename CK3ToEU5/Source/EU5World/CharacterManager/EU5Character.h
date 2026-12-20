@@ -27,7 +27,7 @@ struct CharacterDetails
 	date birthDate;
 	std::optional<date> deathDate;
 	bool female = false;
-	std::string dynasty; // dynasty key from our 04_dynasties
+	std::string dynasty; // dynasty key: EU5's own, or ours from 04_dynasties
 	std::string birthLocation;
 	int adm = 0;
 	int dip = 0;
@@ -66,6 +66,7 @@ struct Dynasty
 	std::string home;										// a location
 	std::optional<long long> sourceID;				// the CK3 house
 	std::shared_ptr<CK3::CoatOfArms> sourceCoat; // the CK3 house's, or its dynasty's
+	bool vanilla = false;								// one of EU5's own, defined there already; only its coat may be ours
 };
 } // namespace EU5
 

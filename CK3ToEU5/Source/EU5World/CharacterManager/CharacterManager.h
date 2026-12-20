@@ -2,6 +2,7 @@
 #define EU5_CHARACTER_MANAGER_H
 #include "CultureManager/EU5CultureManager.h"
 #include "Date.h"
+#include "DynastyMapper/DynastyMapper.h"
 #include "EU5Character.h"
 #include "EU5LocalizationLoader/EU5LocalizationLoader.h"
 #include "NicknameMapper/NicknameMapper.h"
@@ -38,7 +39,15 @@ class Country;
 class CharacterManager
 {
   public:
-	void loadMappers(const mappers::NicknameMapper& theNicknameMapper) { nicknameMapper = theNicknameMapper; }
+	// The player's house keeps the coat the save has for it, even where it becomes one of EU5's dynasties: players draw their own.
+	void loadMappers(const mappers::NicknameMapper& theNicknameMapper,
+		 const mappers::DynastyMapper& theDynastyMapper,
+		 const std::optional<long long>& thePlayerHouseID = std::nullopt)
+	{
+		nicknameMapper = theNicknameMapper;
+		dynastyMapper = theDynastyMapper;
+		playerHouseID = thePlayerHouseID;
+	}
 
 	void importRulers(const std::map<std::string, std::shared_ptr<Country>>& countries,
 		 CultureManager& cultureManager,
@@ -115,6 +124,7 @@ class CharacterManager
 		 const date& startDate,
 		 bool mayCreateCultures = true);
 	std::string importDynasty(const CK3::House& house, const std::string& home);
+	[[nodiscard]] std::optional<std::string> getEU5Dynasty(const CK3::House& house) const;
 	std::string getFirstNameKey(const CK3::Character& ck3Character, const EU5LocalizationLoader& eu5Localizations);
 	std::string getRegnalNameKey(const CK3::Character& ck3Character,
 		 const mappers::RegnalNameMapper& regnalNameMapper,
@@ -122,6 +132,8 @@ class CharacterManager
 	std::string getNicknameKey(const CK3::Character& ck3Character, const EU5LocalizationLoader& eu5Localizations);
 
 	mappers::NicknameMapper nicknameMapper;
+	mappers::DynastyMapper dynastyMapper;
+	std::optional<long long> playerHouseID;
 
 	std::vector<std::shared_ptr<Character>> characters;
 	std::map<long long, std::string> importedCharacters; // CK3 id -> our key

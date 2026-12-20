@@ -60,3 +60,14 @@ TEST(Output_CharactersTests, dynastiesAddToVanillas)
 	EXPECT_THAT(output.str(), testing::HasSubstr("include = \"setup/1337/04_dynasties\"\n"));
 	EXPECT_THAT(output.str(), testing::HasSubstr("\tck3_dynasty_7 = {\n\t\tname = { name = ck3_dynasty_7_name }\n\t\thome = stockholm\n\t}\n"));
 }
+
+TEST(Output_CharactersTests, eu5sOwnDynastiesAreNotDefinedAgain)
+{
+	EU5::Dynasty habsburg{"habsburg_dynasty", "", "", 12};
+	habsburg.vanilla = true;
+	std::stringstream output;
+	OUT::outDynasties(output, {habsburg, EU5::Dynasty{"ck3_house_7", "ck3_house_7", "stockholm", 7}});
+
+	EXPECT_THAT(output.str(), testing::Not(testing::HasSubstr("habsburg_dynasty")));
+	EXPECT_THAT(output.str(), testing::HasSubstr("\tck3_house_7 = {\n"));
+}

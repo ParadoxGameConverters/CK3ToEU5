@@ -3,6 +3,7 @@
 #include "CharacterManager/CK3CharacterManager.h"
 #include "CountryManager/EU5Country.h"
 #include "CultureManager/CK3Culture.h"
+#include "DynastyManager/CK3Dynasty.h"
 #include "DynastyManager/CK3House.h"
 #include "LocationManager/LocationManager.h"
 #include "Log.h"
@@ -329,6 +330,20 @@ std::string EU5::CharacterManager::importDynasty(const CK3::House& house, const 
 {
 	if (const auto& importedItr = importedHouses.find(house.getID()); importedItr != importedHouses.end())
 		return importedItr->second;
+	if (const auto& eu5Dynasty = getEU5Dynasty(house))
+	{
+		if (house.getID() == playerHouseID)
+		{
+			Dynasty dynasty;
+			dynasty.key = *eu5Dynasty;
+			dynasty.sourceID = house.getID();
+			dynasty.sourceCoat = house.getShownCoat();
+			dynasty.vanilla = true;
+			dynasties.emplace_back(dynasty);
+		}
+		importedHouses.emplace(house.getID(), *eu5Dynasty);
+		return *eu5Dynasty;
+	}
 	if (house.getLocalizedNames().empty())
 	{
 		Log(LogLevel::Warning) << "House " << house.getID() << " has no name we could read. Its members go without a dynasty.";
@@ -346,6 +361,16 @@ std::string EU5::CharacterManager::importDynasty(const CK3::House& house, const 
 	dynasties.emplace_back(dynasty);
 	importedHouses.emplace(house.getID(), dynasty.key);
 	return dynasty.key;
+}
+
+std::optional<std::string> EU5::CharacterManager::getEU5Dynasty(const CK3::House& house) const
+{
+	// The house a dynasty started with goes by the dynasty's name (dynn_Piast), even if renamed since. A house that branched off in
+	// play is nobody EU5 knows, whatever its dynasty.
+	std::string dynastyName;
+	if (house.isDynastysOwn())
+		dynastyName = house.getDynasty() && !house.getDynasty()->getNameKey().empty() ? house.getDynasty()->getNameKey() : house.getNameKey();
+	return dynastyMapper.getEU5Dynasty(house.getKey(), dynastyName);
 }
 
 std::string EU5::CharacterManager::getFirstNameKey(const CK3::Character& ck3Character, const EU5LocalizationLoader& eu5Localizations)

@@ -26,6 +26,7 @@ class DynastyManager: commonItems::parser
 	void linkHeads(const CharacterManager& characterManager) const;
 	void linkCoats(const CoatOfArmsManager& coatManager) const;
 	void localizeHouses(const LocalizationLoader& localizationLoader, const HouseNameLoader& houseNameLoader) const;
+	void nameDynasties(const HouseNameLoader& dynastyNameLoader) const; // dynastyNameLoader read common/dynasties.
 
 	[[nodiscard]] const auto& getDynasties() const { return dynasties; }
 	[[nodiscard]] const auto& getHouses() const { return houses; }

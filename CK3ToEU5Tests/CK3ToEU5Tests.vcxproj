@@ -80,6 +80,7 @@
     <ClCompile Include="EU5WorldTests\DiplomacyManagerTests\DiplomacyManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\DiscoveryManagerTests\DiscoveryManagerTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\AgeLoaderTests\AgeLoaderTests.cpp" />
+    <ClCompile Include="EU5WorldTests\LoaderTests\EU5DynastyLoaderTests\EU5DynastyLoaderTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\HeirSelectionLoaderTests\HeirSelectionLoaderTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\SetupTemplateLoaderTests\SetupTemplateLoaderTests.cpp" />
     <ClCompile Include="EU5WorldTests\LoaderTests\BuildingTypeLoaderTests\BuildingTypeLoaderTests.cpp" />
@@ -116,6 +117,7 @@
     <ClCompile Include="MapperTests\HeritageMapperTests\HeritageMapperTests.cpp" />
     <ClCompile Include="MapperTests\LanguageMapperTests\LanguageMapperTests.cpp" />
     <ClCompile Include="MapperTests\LocationRankMapperTests\LocationRankMapperTests.cpp" />
+    <ClCompile Include="MapperTests\DynastyMapperTests\DynastyMapperTests.cpp" />
     <ClCompile Include="MapperTests\NicknameMapperTests\NicknameMapperTests.cpp" />
     <ClCompile Include="MapperTests\ProvinceMapperTests\ProvinceMapperTests.cpp" />
     <ClCompile Include="MapperTests\RegnalNameMapperTests\RegnalNameMapperTests.cpp" />
