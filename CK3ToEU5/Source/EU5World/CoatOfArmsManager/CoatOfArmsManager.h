@@ -20,10 +20,11 @@
  * drawn with a texture we bring from CK3 is narrowed to two thirds, around the same centre: a lion stays a lion.
  *
  * Every CK3 house we bring along as a dynasty brings its coat too, as the save has it: a player's house often wears one they drew
- * themselves. EU5 knows a dynasty's coat by the dynasty's key. It draws that coat on a 3:2 flag as well, and shows the middle two
- * thirds of it, a square, as the shield. So the whole CK3 shield goes into that square: everything the coat draws, and every
- * sub-coat it places, moves in from the sides and is narrowed to two thirds. A sub-coat is then square again, so what it draws
- * within stays as CK3 has it.
+ * themselves. EU5 knows a dynasty's coat by the dynasty's key. It draws that coat on a 3:2 flag as well, and masks all but a
+ * shield in the middle of it, a little over half the flag wide. So the whole CK3 shield goes into the largest square that shows
+ * there: everything the coat draws, and every sub-coat it places, moves in and shrinks to fit. A sub-coat is then square again, so
+ * what it draws within stays as CK3 has it. Above and below the square the flag would show its own colour; a quarter that reaches
+ * the top or the bottom of the shield reaches on to the flag's edge instead.
  */
 
 namespace CK3
@@ -50,7 +51,7 @@ class CoatOfArmsManager
 	// The body of an EU5 coat_of_arms entry, everything between its braces.
 	// squareTextures are those we bring from CK3, as getTextures names them; emblems drawn with them are narrowed to fit the flag.
 	[[nodiscard]] static std::string writeCoat(const CK3::CoatOfArms& coat, const std::string& indent, const std::set<std::string>& squareTextures = {});
-	// The same for a dynasty's coat: the CK3 shield goes in the middle of the flag, where EU5 cuts its shield from.
+	// The same for a dynasty's coat: the CK3 shield goes in the middle of the flag, where EU5's shield mask lets it show.
 	[[nodiscard]] static std::string writeDynastyCoat(const CK3::CoatOfArms& coat, const std::string& indent);
 	// Every texture the coat draws with, as gfx/coat_of_arms/<folder>/<texture>.
 	[[nodiscard]] static std::set<std::string> getTextures(const CK3::CoatOfArms& coat);

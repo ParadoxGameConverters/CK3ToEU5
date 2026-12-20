@@ -40,15 +40,30 @@ void outNumbers(std::ostream& output, const std::string& key, const std::vector<
 	output << " }";
 }
 
-// Where a CK3 shield's width lands on EU5's canvas: x becomes left + width * x.
+// Where a CK3 shield lands on EU5's canvas: x becomes left + width * x, y becomes top + height * y.
 struct Fit
 {
 	double left = 0.0;
 	double width = 1.0;
+	double top = 0.0;
+	double height = 1.0;
+	[[nodiscard]] bool isWhole() const { return width == 1.0 && height == 1.0; }
 };
 const Fit wholeCanvas;
-// EU5 draws a dynasty's coat on a 3:2 flag too, and shows the middle of it, a square, as the shield.
-const Fit middleSquare{1.0 / 6.0, squareToFlag};
+// EU5 draws a dynasty's coat on a 3:2 flag too, and masks it to a shield 107 pixels wide in the middle of 192
+// (gfx/interface/component_masks/mask_coat_of_arms.dds). The CK3 shield goes into the largest square that shows there, centred.
+constexpr double shieldWidth = 107.0 / 192.0;
+constexpr double shieldHeight = shieldWidth * 1.5;
+const Fit shieldOfTheMask{(1.0 - shieldWidth) / 2.0, shieldWidth, (1.0 - shieldHeight) / 2.0, shieldHeight};
+
+void fitPoint(std::vector<double>& point, const Fit& fit)
+{
+	if (point.empty())
+		point = {0.0, 0.0};
+	point[0] = fit.left + fit.width * point[0];
+	if (point.size() > 1)
+		point[1] = fit.top + fit.height * point[1];
+}
 
 // An emblem's instances say where it is drawn (position); a sub-coat's instances where the sub-coat goes (offset).
 void outInstance(std::ostream& output,
@@ -61,23 +76,21 @@ void outInstance(std::ostream& output,
 	output << indent << "instance = {";
 	auto position = instance.getPosition();
 	if (!position.empty())
-		position[0] = fit.left + fit.width * position[0];
+		fitPoint(position, fit);
 	outNumbers(output, "position", position);
 	auto scale = instance.getScale();
-	if (widthFactor * fit.width != 1.0)
+	if (widthFactor * fit.width != 1.0 || fit.height != 1.0)
 	{
 		if (scale.empty())
 			scale = {1.0, 1.0};
 		scale[0] *= widthFactor * fit.width;
+		if (scale.size() > 1)
+			scale[1] *= fit.height;
 	}
 	outNumbers(output, "scale", scale);
 	auto offset = instance.getOffset();
-	if (placesSub && fit.width != 1.0)
-	{
-		if (offset.empty())
-			offset = {0.0, 0.0};
-		offset[0] = fit.left + fit.width * offset[0];
-	}
+	if (placesSub && !fit.isWhole())
+		fitPoint(offset, fit);
 	outNumbers(output, "offset", offset);
 	if (instance.getRotation() != 0.0)
 		output << " rotation = " << instance.getRotation();
@@ -106,14 +119,54 @@ void outEmblem(std::ostream& output, const std::string& key, const CK3::Emblem& 
 	const auto widthFactor = square ? squareToFlag : 1.0;
 	for (const auto& instance: emblem.getInstances())
 		outInstance(output, instance, indent + "\t", widthFactor, fit);
-	if (widthFactor * fit.width != 1.0 && emblem.getInstances().empty())
-		output << indent << "\tinstance = { scale = { " << widthFactor * fit.width << " 1 } }\n"; // Without an instance CK3 fills the whole shield with it.
+	if ((widthFactor * fit.width != 1.0 || fit.height != 1.0) && emblem.getInstances().empty()) // Without an instance CK3 fills the whole shield with it.
+		output << indent << "\tinstance = { scale = { " << widthFactor * fit.width << " " << fit.height << " } }\n";
 	output << indent << "}\n";
 }
 
 bool isSquare(const CK3::Emblem& emblem, const std::string& folder, const std::set<std::string>& squareTextures)
 {
 	return emblem.getTexture() && squareTextures.contains(coaFolder + folder + *emblem.getTexture());
+}
+
+void outFiller(std::ostream& output,
+	 const std::string& indent,
+	 const std::optional<commonItems::Color>& color,
+	 const double left,
+	 const double width,
+	 const double top,
+	 const double height)
+{
+	output << indent << "sub = {\n";
+	output << indent << "\tpattern = \"pattern_solid.dds\"\n";
+	output << indent << "\t";
+	outColor(output, "color1", color);
+	output << "\n";
+	output << indent << "\tinstance = { offset = { " << left << " " << top << " } scale = { " << width << " " << height << " } }\n";
+	output << indent << "}\n";
+}
+
+// Above and below the fitted shield the canvas shows on; a sub-coat that reaches the shield's top or bottom edge reaches on to the
+// canvas's, in its own colour, so a quartered shield isn't banded by its background.
+void outFillers(std::ostream& output, const std::string& indent, const CK3::CoatOfArms& sub, const Fit& fit)
+{
+	if (fit.top <= 0.0)
+		return;
+	const auto& color = sub.getColor1() ? sub.getColor1() : withPattern(sub).getColor1();
+	auto instances = sub.getInstances();
+	if (instances.empty())
+		instances.emplace_back();
+	for (const auto& instance: instances)
+	{
+		const auto& offset = instance.getOffset().size() > 1 ? instance.getOffset() : std::vector{0.0, 0.0};
+		const auto& scale = instance.getScale().size() > 1 ? instance.getScale() : std::vector{1.0, 1.0};
+		const auto left = fit.left + fit.width * offset[0];
+		const auto width = fit.width * scale[0];
+		if (offset[1] <= 0.0)
+			outFiller(output, indent, color, left, width, 0.0, fit.top);
+		if (offset[1] + scale[1] >= 1.0)
+			outFiller(output, indent, color, left, width, fit.top + fit.height, 1.0 - fit.top - fit.height);
+	}
 }
 
 // The coat's emblems and sub-coats go where fit puts the shield; the coat itself, when it is a sub-coat, where placement puts it.
@@ -143,14 +196,16 @@ std::string writeCoatBody(const CK3::CoatOfArms& coat,
 	for (const auto& sub: emblemSource.getSubs())
 		if (sub)
 		{
+			outFillers(output, indent, *sub, fit);
 			output << indent << "sub = {\n";
 			output << writeCoatBody(*sub, indent + "\t", squareTextures, wholeCanvas, fit);
 			output << indent << "}\n";
 		}
 	for (const auto& instance: emblemSource.getInstances())
 		outInstance(output, instance, indent, 1.0, placement, true);
-	if (placement.width != 1.0 && emblemSource.getInstances().empty())
-		output << indent << "instance = { offset = { " << placement.left << " 0 } scale = { " << placement.width << " 1 } }\n"; // the whole shield
+	if (!placement.isWhole() && emblemSource.getInstances().empty()) // the whole shield
+		output << indent << "instance = { offset = { " << placement.left << " " << placement.top << " } scale = { " << placement.width << " " << placement.height
+				 << " } }\n";
 	return output.str();
 }
 } // namespace
@@ -162,7 +217,7 @@ std::string EU5::CoatOfArmsManager::writeCoat(const CK3::CoatOfArms& coat, const
 
 std::string EU5::CoatOfArmsManager::writeDynastyCoat(const CK3::CoatOfArms& coat, const std::string& indent)
 {
-	return writeCoatBody(coat, indent, {}, middleSquare, wholeCanvas);
+	return writeCoatBody(coat, indent, {}, shieldOfTheMask, wholeCanvas);
 }
 
 std::set<std::string> EU5::CoatOfArmsManager::getTextures(const CK3::CoatOfArms& coat)

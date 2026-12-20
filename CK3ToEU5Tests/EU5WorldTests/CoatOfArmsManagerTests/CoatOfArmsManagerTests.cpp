@@ -148,24 +148,30 @@ TEST(EU5World_CoatOfArmsManagerTests, dynastiesBringTheirHousesCoats)
 		 testing::ElementsAre(testing::Pair(std::filesystem::path("main_menu/gfx/coat_of_arms/colored_emblems/ce_ck3_only.dds"), testing::_)));
 }
 
-TEST(EU5World_CoatOfArmsManagerTests, aDynastyCoatGoesInTheMiddleSquareOfTheFlag)
+TEST(EU5World_CoatOfArmsManagerTests, aDynastyCoatGoesInTheLargestSquareTheShieldMaskShows)
 {
-	// EU5 shows the middle two thirds of a 3:2 flag as a dynasty's shield. The CK3 shield is squeezed into it, whatever the textures;
-	// a quarter is square again there, so what it draws inside stays as it was.
+	// EU5 shows a dynasty's 3:2 flag through a shield mask 107 of 192 pixels wide. The CK3 shield goes into the largest square in
+	// it, whatever the textures; a quarter is square again there, so what it draws inside stays as it was. A quarter at the top or
+	// bottom of the shield reaches on to the flag's edge in its own colour.
 	const auto& coat = makeCoat(
 		 "pattern=\"pattern_solid.dds\" "
 		 "colored_emblem={ texture=\"ce_eagle.dds\" instance={ position={ 0.25 0.4 } scale={ 0.6 0.6 } } } "
 		 "colored_emblem={ texture=\"ce_bend.dds\" } "
-		 "sub={ pattern=\"pattern_solid.dds\" colored_emblem={ texture=\"ce_star.dds\" instance={ position={ 0.75 0.5 } scale={ 0.5 0.5 } } } "
+		 "sub={ pattern=\"pattern_solid.dds\" color1=rgb { 20 62 102 } "
+		 "colored_emblem={ texture=\"ce_star.dds\" instance={ position={ 0.75 0.5 } scale={ 0.5 0.5 } } } "
 		 "instance={ offset={ 0.5 0 } scale={ 0.5 0.5 } } } "
-		 "sub={ pattern=\"pattern_solid.dds\" }",
+		 "sub={ pattern=\"pattern_solid.dds\" color1=rgb { 114 33 22 } }",
 		 1);
 
 	const auto& body = EU5::CoatOfArmsManager::writeDynastyCoat(*coat, "");
 
-	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { position = { 0.333333 0.4 } scale = { 0.4 0.6 } }\n"));
-	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { scale = { 0.666667 1 } }\n")); // the bend filled the whole shield
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { position = { 0.360677 0.416406 } scale = { 0.334375 0.501563 } }\n"));
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { scale = { 0.557292 0.835938 } }\n")); // the bend filled the whole shield
 	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { position = { 0.75 0.5 } scale = { 0.5 0.5 } }\n"));
-	EXPECT_THAT(body, testing::HasSubstr("instance = { scale = { 0.333333 0.5 } offset = { 0.5 0 } }\n"));
-	EXPECT_THAT(body, testing::HasSubstr("instance = { offset = { 0.166667 0 } scale = { 0.666667 1 } }\n")); // the whole shield
+	EXPECT_THAT(body, testing::HasSubstr("instance = { scale = { 0.278646 0.417969 } offset = { 0.5 0.0820312 } }\n"));
+	EXPECT_THAT(body,
+		 testing::HasSubstr("sub = {\n\tpattern = \"pattern_solid.dds\"\n\t color1 = rgb { 20 62 102 }\n\tinstance = { offset = { 0.5 0 } scale = { 0.278646 "
+								  "0.0820312 } }\n}\n"));
+	EXPECT_THAT(body, testing::HasSubstr("instance = { offset = { 0.221354 0.0820312 } scale = { 0.557292 0.835938 } }\n"));	// the whole shield
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { offset = { 0.221354 0.917969 } scale = { 0.557292 0.0820312 } }\n")); // and below it
 }
