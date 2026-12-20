@@ -171,10 +171,12 @@ TEST(EU5World_CoatOfArmsManagerTests, aDynastyCoatGoesInTheLargestSquareTheShiel
 	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { scale = { 0.557292 0.835938 } }\n")); // the bend filled the whole shield
 	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { position = { 0.75 0.5 } scale = { 0.5 0.5 } }\n"));
 	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { position = { 0.25 0.5 } scale = { 0.75 0.5 } }\n"));
-	EXPECT_THAT(body, testing::HasSubstr("instance = { scale = { 0.278646 0.417969 } offset = { 0.5 0.0820312 } }\n"));
+	// The margin above and below is 0.08203125 exactly; runtimes round its last printed digit either way.
+	EXPECT_THAT(body, testing::HasSubstr("instance = { scale = { 0.278646 0.417969 } offset = { 0.5 0.082031"));
 	EXPECT_THAT(body,
 		 testing::HasSubstr("sub = {\n\tpattern = \"pattern_solid.dds\"\n\t color1 = rgb { 20 62 102 }\n\tinstance = { offset = { 0.5 0 } scale = { 0.278646 "
-								  "0.0820312 } }\n}\n"));
-	EXPECT_THAT(body, testing::HasSubstr("instance = { offset = { 0.221354 0.0820312 } scale = { 0.557292 0.835938 } }\n"));	// the whole shield
-	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { offset = { 0.221354 0.917969 } scale = { 0.557292 0.0820312 } }\n")); // and below it
+								  "0.082031"));
+	EXPECT_THAT(body, testing::HasSubstr("instance = { offset = { 0.221354 0.082031")); // the whole shield
+	EXPECT_THAT(body, testing::HasSubstr("} scale = { 0.557292 0.835938 } }\n"));
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { offset = { 0.221354 0.917969 } scale = { 0.557292 0.082031")); // and below it
 }
