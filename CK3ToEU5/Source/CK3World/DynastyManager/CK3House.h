@@ -38,6 +38,7 @@ class House: commonItems::parser
 	[[nodiscard]] const auto& getDynasty() const { return dynasty; }
 	[[nodiscard]] const auto& getHead() const { return head; }
 	[[nodiscard]] const auto& getCoat() const { return coat; }
+	[[nodiscard]] std::shared_ptr<CoatOfArms> getShownCoat() const;					 // its own, or else its dynasty's, as CK3 shows it.
 	[[nodiscard]] const auto& getLocalizedNames() const { return localizedNames; } // language -> "de Villeneuve"
 	[[nodiscard]] std::string getLocalizedName(const std::string& language) const; // falls back to english, then to nothing.
 

@@ -61,7 +61,7 @@ void OUT::exportWorld(const Configuration& configuration, const EU5::World& worl
 	Log(LogLevel::Progress) << "89 %";
 
 	Log(LogLevel::Info) << "<- Writing Coats of Arms";
-	exportCoatsOfArms(outputName, world.getCountries(), world.getCoatTexturesToCopy());
+	exportCoatsOfArms(outputName, world.getCountries(), world.getDynastyCoats(), world.getCoatTexturesToCopy());
 	Log(LogLevel::Info) << "<- Writing Cultures";
 	exportCultures(outputName, world.getNewCultures());
 	exportLanguages(outputName, world.getLanguageBlocks(), world.getLanguageFiles(), world.getNewDialects());

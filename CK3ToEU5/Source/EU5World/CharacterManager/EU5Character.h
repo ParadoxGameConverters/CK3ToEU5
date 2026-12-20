@@ -1,6 +1,7 @@
 #ifndef EU5_CHARACTER_H
 #define EU5_CHARACTER_H
 #include "Date.h"
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -8,6 +9,11 @@
 /* An EU5 character for 05_characters.txt. Names are localization keys; we write the localization for the ones EU5 doesn't have.
  * Keys are ours: ck3_<CK3 character id>, so they never clash with vanilla's swe_birger_jarl and friends.
  */
+
+namespace CK3
+{
+class CoatOfArms;
+}
 
 namespace EU5
 {
@@ -57,8 +63,9 @@ struct Dynasty
 {
 	std::string key;
 	std::string nameKey;
-	std::string home;						  // a location
-	std::optional<long long> sourceID; // the CK3 house
+	std::string home;										// a location
+	std::optional<long long> sourceID;				// the CK3 house
+	std::shared_ptr<CK3::CoatOfArms> sourceCoat; // the CK3 house's, or its dynasty's
 };
 } // namespace EU5
 

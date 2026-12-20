@@ -1,4 +1,5 @@
 #include "CoatOfArmsManager.h"
+#include "CharacterManager/EU5Character.h"
 #include "CoatKeys.h"
 #include "CoatOfArmsManager/CK3CoatOfArms.h"
 #include "CommonRegexes.h"
@@ -165,7 +166,36 @@ std::set<std::string> EU5::CoatOfArmsManager::getVanillaCoatKeys(const commonIte
 	return keys;
 }
 
+std::set<std::string> EU5::CoatOfArmsManager::bringTextures(const std::vector<std::shared_ptr<CK3::CoatOfArms>>& coats,
+	 const commonItems::ModFilesystem& ck3FS,
+	 const commonItems::ModFilesystem& eu5FS,
+	 int& missing)
+{
+	std::set<std::string> textures;
+	for (const auto& coat: coats)
+		textures.merge(getTextures(*coat));
+
+	std::set<std::string> broughtTextures;
+	for (const auto& texture: textures)
+	{
+		if (eu5FS.GetActualFileLocation("main_menu/" + texture))
+			continue; // EU5 has it already.
+		if (const auto& ck3File = ck3FS.GetActualFileLocation(texture))
+		{
+			texturesToCopy.emplace(std::filesystem::path("main_menu") / texture, *ck3File);
+			broughtTextures.emplace(texture);
+		}
+		else
+		{
+			Log(LogLevel::Warning) << "Neither EU5 nor CK3 has " << texture << ". Coats using it will miss a piece.";
+			++missing;
+		}
+	}
+	return broughtTextures;
+}
+
 void EU5::CoatOfArmsManager::importCoats(const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const std::vector<Dynasty>& dynasties,
 	 const commonItems::ModFilesystem& ck3FS,
 	 const commonItems::ModFilesystem& eu5FS)
 {
@@ -185,30 +215,20 @@ void EU5::CoatOfArmsManager::importCoats(const std::map<std::string, std::shared
 				coatsToWrite.emplace(tag, title->getCoat());
 		}
 
-	std::set<std::string> textures;
+	std::vector<std::shared_ptr<CK3::CoatOfArms>> coats;
 	for (const auto& coat: coatsToWrite | std::views::values)
-		textures.merge(getTextures(*coat));
-
-	std::set<std::string> squareTextures; // the ones we bring from CK3
+		coats.emplace_back(coat);
+	for (const auto& dynasty: dynasties)
+		if (dynasty.sourceCoat)
+			coats.emplace_back(dynasty.sourceCoat);
 	auto missing = 0;
-	for (const auto& texture: textures)
-	{
-		if (eu5FS.GetActualFileLocation("main_menu/" + texture))
-			continue; // EU5 has it already.
-		if (const auto& ck3File = ck3FS.GetActualFileLocation(texture))
-		{
-			texturesToCopy.emplace(std::filesystem::path("main_menu") / texture, *ck3File);
-			squareTextures.emplace(texture);
-		}
-		else
-		{
-			Log(LogLevel::Warning) << "Neither EU5 nor CK3 has " << texture << ". Coats using it will miss a piece.";
-			++missing;
-		}
-	}
+	const auto& squareTextures = bringTextures(coats, ck3FS, eu5FS, missing);
 
 	for (const auto& [tag, coat]: coatsToWrite)
 		countries.at(tag)->getDetails().coatOfArms = writeCoat(*coat, "\t", squareTextures);
-	Log(LogLevel::Info) << "<> " << coatsToWrite.size() << " coats of arms, " << texturesToCopy.size() << " CK3 textures to bring along, " << missing
-							  << " lost. " << vanilla << " countries keep EU5's own flag.";
+	for (const auto& dynasty: dynasties)
+		if (dynasty.sourceCoat)
+			dynastyCoats.emplace(dynasty.key, writeCoat(*dynasty.sourceCoat, "\t"));
+	Log(LogLevel::Info) << "<> " << coatsToWrite.size() << " country and " << dynastyCoats.size() << " dynasty coats of arms, " << texturesToCopy.size()
+							  << " CK3 textures to bring along, " << missing << " lost. " << vanilla << " countries keep EU5's own flag.";
 }

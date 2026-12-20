@@ -1,3 +1,4 @@
+#include "CharacterManager/EU5Character.h"
 #include "CoatOfArmsManager/CK3CoatOfArms.h"
 #include "CoatOfArmsManager/CoatOfArmsManager.h"
 #include "CountryManager/EU5Country.h"
@@ -121,10 +122,30 @@ TEST(EU5World_CoatOfArmsManagerTests, countriesWithAVanillaFlagKeepItOthersTakeT
 		 {"Z00", makeRealmWithCoat("Z00", "k_permia", "pattern=\"pattern_solid.dds\" colored_emblem={ texture=\"ce_lion.dds\" }")}};
 
 	EU5::CoatOfArmsManager coatOfArmsManager;
-	coatOfArmsManager.importCoats(countries, ck3FS, eu5FS);
+	coatOfArmsManager.importCoats(countries, {}, ck3FS, eu5FS);
 
 	EXPECT_FALSE(countries.at("BJA")->getDetails().coatOfArms);
 	ASSERT_TRUE(countries.at("Z00")->getDetails().coatOfArms);
 	EXPECT_THAT(*countries.at("Z00")->getDetails().coatOfArms, testing::HasSubstr("texture = \"ce_lion.dds\""));
 	EXPECT_TRUE(coatOfArmsManager.getTexturesToCopy().empty()); // EU5 has both textures.
+}
+
+TEST(EU5World_CoatOfArmsManagerTests, dynastiesBringTheirHousesCoatOnAShieldAsCK3DrewIt)
+{
+	// EU5 draws dynasty coats on a shield, as CK3 does, so a CK3 texture keeps its width there. A house without a coat brings none.
+	const auto eu5FS = commonItems::ModFilesystem("TestFiles/eu5installation/game", {});
+	const auto ck3FS = commonItems::ModFilesystem("TestFiles/ck3installation/game", {});
+	EU5::Dynasty piast{"ck3_house_7", "ck3_house_7", "gniezno", 7};
+	piast.sourceCoat = makeCoat("pattern=\"pattern_solid.dds\" colored_emblem={ texture=\"ce_ck3_only.dds\" instance={ scale={ 0.6 0.6 } } }", 7);
+	const EU5::Dynasty withoutCoat{"ck3_house_8", "ck3_house_8", "gniezno", 8};
+
+	EU5::CoatOfArmsManager coatOfArmsManager;
+	coatOfArmsManager.importCoats({}, {piast, withoutCoat}, ck3FS, eu5FS);
+
+	ASSERT_EQ(1, coatOfArmsManager.getDynastyCoats().size());
+	const auto& coat = coatOfArmsManager.getDynastyCoats().at("ck3_house_7");
+	EXPECT_THAT(coat, testing::HasSubstr("texture = \"ce_ck3_only.dds\""));
+	EXPECT_THAT(coat, testing::HasSubstr("scale = { 0.6 0.6 } }")); // not narrowed to 0.4
+	EXPECT_THAT(coatOfArmsManager.getTexturesToCopy(),
+		 testing::ElementsAre(testing::Pair(std::filesystem::path("main_menu/gfx/coat_of_arms/colored_emblems/ce_ck3_only.dds"), testing::_)));
 }

@@ -162,7 +162,7 @@ void EU5::World::convertCK3World(const CK3::World& sourceWorld, const Configurat
 	convertLocations(config);
 	convertCharacters(sourceWorld);
 
-	coatOfArmsManager.importCoats(countryManager.getCountries(), sourceWorld.getModFS(), eu5FS);
+	coatOfArmsManager.importCoats(countryManager.getCountries(), characterManager.getDynasties(), sourceWorld.getModFS(), eu5FS);
 	religionIcons = cultureManager.getReligionIcons(sourceWorld.getModFS(), eu5FS);
 	Log(LogLevel::Info) << "<> " << cultureManager.getNewReligions().size() << " CK3 faiths became EU5 religions of their own.";
 

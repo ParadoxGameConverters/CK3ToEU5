@@ -70,6 +70,7 @@ class World
 	[[nodiscard]] const auto& getLanguageFiles() const { return cultureLoader.getLanguageFiles(); }
 	[[nodiscard]] const auto& getCountryDefinitions() const { return countrySetupLoader.getCountrySetups(); }
 	[[nodiscard]] const auto& getCoatTexturesToCopy() const { return coatOfArmsManager.getTexturesToCopy(); }
+	[[nodiscard]] const auto& getDynastyCoats() const { return coatOfArmsManager.getDynastyCoats(); }
 
   private:
 	void loadEU5Installation(const Configuration& configuration);
