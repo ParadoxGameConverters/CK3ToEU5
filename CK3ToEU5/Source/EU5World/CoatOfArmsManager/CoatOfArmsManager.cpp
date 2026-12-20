@@ -40,19 +40,45 @@ void outNumbers(std::ostream& output, const std::string& key, const std::vector<
 	output << " }";
 }
 
-void outInstance(std::ostream& output, const CK3::EmblemInstance& instance, const std::string& indent, const double widthFactor = 1.0)
+// Where a CK3 shield's width lands on EU5's canvas: x becomes left + width * x.
+struct Fit
+{
+	double left = 0.0;
+	double width = 1.0;
+};
+const Fit wholeCanvas;
+// EU5 draws a dynasty's coat on a 3:2 flag too, and shows the middle of it, a square, as the shield.
+const Fit middleSquare{1.0 / 6.0, squareToFlag};
+
+// An emblem's instances say where it is drawn (position); a sub-coat's instances where the sub-coat goes (offset).
+void outInstance(std::ostream& output,
+	 const CK3::EmblemInstance& instance,
+	 const std::string& indent,
+	 const double widthFactor = 1.0,
+	 const Fit& fit = wholeCanvas,
+	 const bool placesSub = false)
 {
 	output << indent << "instance = {";
-	outNumbers(output, "position", instance.getPosition());
+	auto position = instance.getPosition();
+	if (!position.empty())
+		position[0] = fit.left + fit.width * position[0];
+	outNumbers(output, "position", position);
 	auto scale = instance.getScale();
-	if (widthFactor != 1.0)
+	if (widthFactor * fit.width != 1.0)
 	{
 		if (scale.empty())
 			scale = {1.0, 1.0};
-		scale[0] *= widthFactor;
+		scale[0] *= widthFactor * fit.width;
 	}
 	outNumbers(output, "scale", scale);
-	outNumbers(output, "offset", instance.getOffset());
+	auto offset = instance.getOffset();
+	if (placesSub && fit.width != 1.0)
+	{
+		if (offset.empty())
+			offset = {0.0, 0.0};
+		offset[0] = fit.left + fit.width * offset[0];
+	}
+	outNumbers(output, "offset", offset);
 	if (instance.getRotation() != 0.0)
 		output << " rotation = " << instance.getRotation();
 	if (instance.getDepth() != 0.0)
@@ -60,7 +86,7 @@ void outInstance(std::ostream& output, const CK3::EmblemInstance& instance, cons
 	output << " }\n";
 }
 
-void outEmblem(std::ostream& output, const std::string& key, const CK3::Emblem& emblem, const std::string& indent, const bool square)
+void outEmblem(std::ostream& output, const std::string& key, const CK3::Emblem& emblem, const std::string& indent, const bool square, const Fit& fit)
 {
 	output << indent << key << " = {\n";
 	if (emblem.getTexture())
@@ -79,9 +105,9 @@ void outEmblem(std::ostream& output, const std::string& key, const CK3::Emblem& 
 	}
 	const auto widthFactor = square ? squareToFlag : 1.0;
 	for (const auto& instance: emblem.getInstances())
-		outInstance(output, instance, indent + "\t", widthFactor);
-	if (square && emblem.getInstances().empty())
-		output << indent << "\tinstance = { scale = { " << squareToFlag << " 1 } }\n"; // Without an instance CK3 fills the whole shield with it.
+		outInstance(output, instance, indent + "\t", widthFactor, fit);
+	if (widthFactor * fit.width != 1.0 && emblem.getInstances().empty())
+		output << indent << "\tinstance = { scale = { " << widthFactor * fit.width << " 1 } }\n"; // Without an instance CK3 fills the whole shield with it.
 	output << indent << "}\n";
 }
 
@@ -89,9 +115,13 @@ bool isSquare(const CK3::Emblem& emblem, const std::string& folder, const std::s
 {
 	return emblem.getTexture() && squareTextures.contains(coaFolder + folder + *emblem.getTexture());
 }
-} // namespace
 
-std::string EU5::CoatOfArmsManager::writeCoat(const CK3::CoatOfArms& coat, const std::string& indent, const std::set<std::string>& squareTextures)
+// The coat's emblems and sub-coats go where fit puts the shield; the coat itself, when it is a sub-coat, where placement puts it.
+std::string writeCoatBody(const CK3::CoatOfArms& coat,
+	 const std::string& indent,
+	 const std::set<std::string>& squareTextures,
+	 const Fit& fit,
+	 const Fit& placement)
 {
 	std::stringstream output;
 	const auto& base = withPattern(coat);
@@ -106,19 +136,33 @@ std::string EU5::CoatOfArmsManager::writeCoat(const CK3::CoatOfArms& coat, const
 	// A coat with no emblems of its own shows its parent's.
 	const auto& emblemSource = coat.getColoredEmblems().empty() && coat.getTexturedEmblems().empty() && coat.getSubs().empty() ? base : coat;
 	for (const auto& emblem: emblemSource.getTexturedEmblems())
-		outEmblem(output, "textured_emblem", emblem, indent, isSquare(emblem, "textured_emblems/", squareTextures));
+		outEmblem(output, "textured_emblem", emblem, indent, isSquare(emblem, "textured_emblems/", squareTextures), fit);
 	for (const auto& emblem: emblemSource.getColoredEmblems())
-		outEmblem(output, "colored_emblem", emblem, indent, isSquare(emblem, "colored_emblems/", squareTextures));
+		outEmblem(output, "colored_emblem", emblem, indent, isSquare(emblem, "colored_emblems/", squareTextures), fit);
+	// A sub-coat is a canvas of its own: what it draws is placed within it, and it is placed where the shield went.
 	for (const auto& sub: emblemSource.getSubs())
 		if (sub)
 		{
 			output << indent << "sub = {\n";
-			output << writeCoat(*sub, indent + "\t", squareTextures);
+			output << writeCoatBody(*sub, indent + "\t", squareTextures, wholeCanvas, fit);
 			output << indent << "}\n";
 		}
 	for (const auto& instance: emblemSource.getInstances())
-		outInstance(output, instance, indent);
+		outInstance(output, instance, indent, 1.0, placement, true);
+	if (placement.width != 1.0 && emblemSource.getInstances().empty())
+		output << indent << "instance = { offset = { " << placement.left << " 0 } scale = { " << placement.width << " 1 } }\n"; // the whole shield
 	return output.str();
+}
+} // namespace
+
+std::string EU5::CoatOfArmsManager::writeCoat(const CK3::CoatOfArms& coat, const std::string& indent, const std::set<std::string>& squareTextures)
+{
+	return writeCoatBody(coat, indent, squareTextures, wholeCanvas, wholeCanvas);
+}
+
+std::string EU5::CoatOfArmsManager::writeDynastyCoat(const CK3::CoatOfArms& coat, const std::string& indent)
+{
+	return writeCoatBody(coat, indent, {}, middleSquare, wholeCanvas);
 }
 
 std::set<std::string> EU5::CoatOfArmsManager::getTextures(const CK3::CoatOfArms& coat)
@@ -228,7 +272,7 @@ void EU5::CoatOfArmsManager::importCoats(const std::map<std::string, std::shared
 		countries.at(tag)->getDetails().coatOfArms = writeCoat(*coat, "\t", squareTextures);
 	for (const auto& dynasty: dynasties)
 		if (dynasty.sourceCoat)
-			dynastyCoats.emplace(dynasty.key, writeCoat(*dynasty.sourceCoat, "\t"));
+			dynastyCoats.emplace(dynasty.key, writeDynastyCoat(*dynasty.sourceCoat, "\t"));
 	Log(LogLevel::Info) << "<> " << coatsToWrite.size() << " country and " << dynastyCoats.size() << " dynasty coats of arms, " << texturesToCopy.size()
 							  << " CK3 textures to bring along, " << missing << " lost. " << vanilla << " countries keep EU5's own flag.";
 }

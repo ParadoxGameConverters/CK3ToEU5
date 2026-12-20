@@ -130,22 +130,42 @@ TEST(EU5World_CoatOfArmsManagerTests, countriesWithAVanillaFlagKeepItOthersTakeT
 	EXPECT_TRUE(coatOfArmsManager.getTexturesToCopy().empty()); // EU5 has both textures.
 }
 
-TEST(EU5World_CoatOfArmsManagerTests, dynastiesBringTheirHousesCoatOnAShieldAsCK3DrewIt)
+TEST(EU5World_CoatOfArmsManagerTests, dynastiesBringTheirHousesCoats)
 {
-	// EU5 draws dynasty coats on a shield, as CK3 does, so a CK3 texture keeps its width there. A house without a coat brings none.
+	// A house without a coat brings none. CK3 textures come along for dynasty coats as for flags.
 	const auto eu5FS = commonItems::ModFilesystem("TestFiles/eu5installation/game", {});
 	const auto ck3FS = commonItems::ModFilesystem("TestFiles/ck3installation/game", {});
 	EU5::Dynasty piast{"ck3_house_7", "ck3_house_7", "gniezno", 7};
-	piast.sourceCoat = makeCoat("pattern=\"pattern_solid.dds\" colored_emblem={ texture=\"ce_ck3_only.dds\" instance={ scale={ 0.6 0.6 } } }", 7);
+	piast.sourceCoat = makeCoat("pattern=\"pattern_solid.dds\" colored_emblem={ texture=\"ce_ck3_only.dds\" }", 7);
 	const EU5::Dynasty withoutCoat{"ck3_house_8", "ck3_house_8", "gniezno", 8};
 
 	EU5::CoatOfArmsManager coatOfArmsManager;
 	coatOfArmsManager.importCoats({}, {piast, withoutCoat}, ck3FS, eu5FS);
 
 	ASSERT_EQ(1, coatOfArmsManager.getDynastyCoats().size());
-	const auto& coat = coatOfArmsManager.getDynastyCoats().at("ck3_house_7");
-	EXPECT_THAT(coat, testing::HasSubstr("texture = \"ce_ck3_only.dds\""));
-	EXPECT_THAT(coat, testing::HasSubstr("scale = { 0.6 0.6 } }")); // not narrowed to 0.4
+	EXPECT_THAT(coatOfArmsManager.getDynastyCoats().at("ck3_house_7"), testing::HasSubstr("texture = \"ce_ck3_only.dds\""));
 	EXPECT_THAT(coatOfArmsManager.getTexturesToCopy(),
 		 testing::ElementsAre(testing::Pair(std::filesystem::path("main_menu/gfx/coat_of_arms/colored_emblems/ce_ck3_only.dds"), testing::_)));
+}
+
+TEST(EU5World_CoatOfArmsManagerTests, aDynastyCoatGoesInTheMiddleSquareOfTheFlag)
+{
+	// EU5 shows the middle two thirds of a 3:2 flag as a dynasty's shield. The CK3 shield is squeezed into it, whatever the textures;
+	// a quarter is square again there, so what it draws inside stays as it was.
+	const auto& coat = makeCoat(
+		 "pattern=\"pattern_solid.dds\" "
+		 "colored_emblem={ texture=\"ce_eagle.dds\" instance={ position={ 0.25 0.4 } scale={ 0.6 0.6 } } } "
+		 "colored_emblem={ texture=\"ce_bend.dds\" } "
+		 "sub={ pattern=\"pattern_solid.dds\" colored_emblem={ texture=\"ce_star.dds\" instance={ position={ 0.75 0.5 } scale={ 0.5 0.5 } } } "
+		 "instance={ offset={ 0.5 0 } scale={ 0.5 0.5 } } } "
+		 "sub={ pattern=\"pattern_solid.dds\" }",
+		 1);
+
+	const auto& body = EU5::CoatOfArmsManager::writeDynastyCoat(*coat, "");
+
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { position = { 0.333333 0.4 } scale = { 0.4 0.6 } }\n"));
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { scale = { 0.666667 1 } }\n")); // the bend filled the whole shield
+	EXPECT_THAT(body, testing::HasSubstr("\tinstance = { position = { 0.75 0.5 } scale = { 0.5 0.5 } }\n"));
+	EXPECT_THAT(body, testing::HasSubstr("instance = { scale = { 0.333333 0.5 } offset = { 0.5 0 } }\n"));
+	EXPECT_THAT(body, testing::HasSubstr("instance = { offset = { 0.166667 0 } scale = { 0.666667 1 } }\n")); // the whole shield
 }
