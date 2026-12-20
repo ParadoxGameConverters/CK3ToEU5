@@ -1383,7 +1383,7 @@
 	link = { ck3 = 122 eu5 = labiau eu5 = wehlau } # LABIAU -> Labiau, Wehlau
 	link = { ck3 = 13412 eu5 = fischhausen } # FISCHHAUSEN -> Fischhausen
 	link = { ck3 = 3216 eu5 = konigsberg } # KONIGSBERG -> Konigsberg
-	link = { ck3 = 3217 eu5 = brandenburg_prussia } # BRAUNSBERG -> Brandenburg
+	link = { ck3 = 3218 eu5 = brandenburg_prussia } # LAUKITTEN -> Brandenburg
 	link = { ck3 = 2835 eu5 = elblag } # ELBLAG -> Elblag
 	link = { ck3 = 2834 ck3 = 2831 eu5 = malbork } # MARIENBURG, WISLANA -> Malbork
 	link = { ck3 = 2830 eu5 = gdansk } # GDANSK -> Gdansk
@@ -1396,10 +1396,11 @@
 	link = { ck3 = 3209 eu5 = wegorzewo } # ANGERBURG -> Wegorzewo
 	link = { ck3 = 3210 eu5 = elk } # LYCK -> Elk
 	link = { ck3 = 156 eu5 = panemune } # PANEMUNE -> Panemune
-	link = { ck3 = 157 eu5 = suwalki } # SUVALKAI -> Suwalki
+	link = { ck3 = 157 ck3 = 13417 eu5 = suwalki } # SUVALKAI, MERUNISKIAI -> Suwalki
 	link = { ck3 = 158 eu5 = vilkaviskis } # VILKAVISKIS -> Vilkaviskis
 	link = { ck3 = 13416 eu5 = lazdijai } # KIMENAVA -> Lazdijai
-	link = { ck3 = 13415 ck3 = 13414 eu5 = veisiejai } # KIRSNA, PUNIA -> Veisiejai
+	link = { ck3 = 13415 eu5 = lipsk } # KIRSNA -> Lipsk
+	link = { ck3 = 13414 eu5 = veisiejai } # PUNIA -> Veisiejai
 	link = { ck3 = 162 eu5 = alytus } # ALITEN -> Alytus
 	link = { ck3 = 132 eu5 = upyte } # UPYTE -> Upyte
 	link = { ck3 = 129 eu5 = tendziogala } # VELIUONA -> Tendziogala
@@ -1845,7 +1846,8 @@
 	link = { ck3 = 6483 eu5 = garoumale } # GARUMELE -> Garoumale
 	link = { ck3 = 6484 eu5 = nguigmi } # NGUIGMI -> N'Guigmi
 	link = { ck3 = 6485 ck3 = 6490 eu5 = manan } # MANAN, KAGUSTI -> Manan
-	link = { ck3 = 6496 ck3 = 6495 ck3 = 6494 ck3 = 6493 ck3 = 6665 ck3 = 6497 eu5 = ain_galaka } # AIN_GALAKKA, FAYA, BORKOU, KORO_TORO, BAHR_EL-GHAZZAL_ROUTE, TIBESTI-SOUTH -> Ain Galaka
+	link = { ck3 = 6497 eu5 = ounianga eu5 = tekro } # TIBESTI-SOUTH -> Ounianga, Tekro
+	link = { ck3 = 6496 ck3 = 6495 ck3 = 6494 ck3 = 6493 eu5 = ain_galaka } # AIN_GALAKKA, FAYA, BORKOU, KORO_TORO -> Ain Galaka
 	link = { ck3 = 6447 ck3 = 6446 eu5 = zawila } # ZAWILA, ZALHA -> Zawila
 	link = { ck3 = 6451 eu5 = murzuk } # MURZUK -> Murzuk
 	link = { ck3 = 6463 ck3 = 6464 ck3 = 6462 ck3 = 6662 eu5 = djanet } # DJANET, EFERI, AL-BARKAT, EAST_AHAGGAR -> Djanet
@@ -2053,7 +2055,7 @@
 	link = { ck3 = 3157 eu5 = potsdam } # POTSDAM -> Potsdam
 	link = { ck3 = 3168 eu5 = ruppin } # RUPPIN -> Ruppin
 	link = { ck3 = 2813 eu5 = parchim eu5 = malchow } # PARCHIM -> Parchim, Malchow
-	link = { ck3 = 3149 eu5 = lebus } # LEBUS -> Lebus
+	link = { ck3 = 3149 ck3 = 3142 eu5 = lebus } # LEBUS, ODERFRANKFURT -> Lebus
 	link = { ck3 = 3160 eu5 = prenzlau } # PRENZLAU -> Prenzlau
 	link = { ck3 = 2821 eu5 = strelitz } # NEUSTRELITZ -> Strelitz
 	link = { ck3 = 2812 eu5 = waren } # WERLE -> Waren
@@ -2133,7 +2135,7 @@
 	link = { ck3 = 530 eu5 = czersk eu5 = grojec } # CZERSK -> Czersk, Grojec
 	link = { ck3 = 4936 eu5 = warsaw eu5 = tarczyn } # WARSZAWA -> Warsaw, Tarczyn
 	link = { ck3 = 4946 eu5 = zakroczym } # ZAKROCZYM -> Zakroczym
-	link = { ck3 = 4935 eu5 = ciechanow } # CIECHANOW -> Ciechanow
+	link = { ck3 = 4935 eu5 = ciechanow eu5 = przasnysz } # CIECHANOW -> Ciechanow, Przasnysz
 	link = { ck3 = 4949 eu5 = rozan } # ROZAN -> Rozan
 	link = { ck3 = 4945 eu5 = kolno } # KOLNO -> Kolno
 	link = { ck3 = 4944 eu5 = wizna } # WIZNA -> Wizna
@@ -2164,14 +2166,14 @@
 	link = { ck3 = 5048 eu5 = liuboml eu5 = shatsk } # LUBOML -> Liuboml, Shatsk
 	link = { ck3 = 5075 eu5 = chelm } # KHOLM -> Chelm
 	link = { ck3 = 5079 eu5 = yaroslav_poland eu5 = rzeszow } # YAROSLAV_VOL -> Jaroslaw, Rzeszow
-	link = { ck3 = 5080 eu5 = sanok eu5 = krosno } # SANOK -> Sanok, Krosno
+	link = { ck3 = 5080 eu5 = sanok eu5 = krosno eu5 = lesko } # SANOK -> Sanok, Krosno, Lisko
 	link = { ck3 = 5078 eu5 = lubaczow } # LIUBACHEV -> Lubaczow
 	link = { ck3 = 5052 eu5 = rivne } # RIVNE -> Rivne
 	link = { ck3 = 535 eu5 = volodymyr } # VOLODYMYR -> Volodymyr
-	link = { ck3 = 5077 eu5 = belz eu5 = zhovkva } # BELZ -> Belz, Zhovkva
-	link = { ck3 = 5071 eu5 = dubno eu5 = kremenets } # DUBNO -> Dubno, Kremenets
+	link = { ck3 = 5077 eu5 = belz } # BELZ -> Belz
+	link = { ck3 = 5071 eu5 = dubno eu5 = kremenets eu5 = peremyl } # DUBNO -> Dubno, Kremenets, Peremyl
 	link = { ck3 = 5066 eu5 = buchach } # BUCHACH -> Buchach
-	link = { ck3 = 5065 eu5 = busk eu5 = peremyl } # BUSK -> Busk, Peremyl
+	link = { ck3 = 5065 eu5 = busk eu5 = zhovkva } # BUSK -> Busk, Zhovkva
 	link = { ck3 = 5064 eu5 = zvenyhorod eu5 = zhydachiv } # ZVENYHOROD -> Zvenyhorod, Zhydachiv
 	link = { ck3 = 5063 eu5 = lviv eu5 = yavoriv } # LVIV -> Lviv, Yavoriv
 	link = { ck3 = 534 eu5 = przemysl } # PEREMYSHL -> Przemysl
@@ -2261,7 +2263,7 @@
 	link = { ck3 = 3815 eu5 = bratislava } # POSZONY -> Presporok
 	link = { ck3 = 3934 eu5 = samorin } # SOMORJA -> Samorin
 	link = { ck3 = 4182 eu5 = prerov } # PREROV -> Prerov
-	link = { ck3 = 4184 eu5 = opava } # OPAVA -> Opava
+	link = { ck3 = 4184 eu5 = opava eu5 = hlucin } # OPAVA -> Opava, Hlucin
 	link = { ck3 = 4168 eu5 = brno } # BRNO -> Brno
 	link = { ck3 = 4165 eu5 = olomouc } # OLOMOUC -> Olomouc
 	link = { ck3 = 4166 eu5 = znojmo } # ZNOJMO -> Znojmo
@@ -3124,7 +3126,6 @@
 	link = { ck3 = 13419 eu5 = halshany eu5 = hieraniony } # ALSENAI -> Halshany, Hieraniony
 	link = { ck3 = 13325 ck3 = 13323 eu5 = ribnitz } # BARTH, WARNEMUNDE -> Ribnitz
 	link = { ck3 = 13375 eu5 = guise } # GUISE -> Guise
-	link = { ck3 = 13417 eu5 = goniadz } # MERUNISKIAI -> Goniadz
 	link = { ck3 = 13448 eu5 = nowogard } # NOWOGARD -> Nowogard
 	link = { ck3 = 13294 eu5 = goito } # MARMIROLO -> Goito
 	link = { ck3 = 13386 eu5 = saint_claude } # SAINT_CLAUDE -> Saint-Claude
@@ -4121,7 +4122,6 @@
 	link = { autogenerated = yes ck3 = 3339 eu5 = sipri } # NARWAR -> Sipri
 	link = { autogenerated = yes ck3 = 3247 eu5 = mouths_rhone } # river_rhone -> Mouths of the Rhone
 	link = { autogenerated = yes ck3 = 3226 eu5 = quiberon_bay } # river_loire -> Quiberon Bay
-	link = { autogenerated = yes ck3 = 3214 eu5 = szrensk } # EYLAU -> Szrensk
 	link = { autogenerated = yes ck3 = 3099 eu5 = villach eu5 = bled eu5 = hermagor } # VILLACH -> Villach, Bled, Hermagor
 	link = { autogenerated = yes ck3 = 3075 eu5 = zwettl } # WILD -> Zwettl
 	link = { autogenerated = yes ck3 = 3024 eu5 = bitterfeld } # DUBEN -> Bitterfeld
@@ -5850,7 +5850,7 @@
 	link = { autogenerated = yes ck3 = 3577 ck3 = 3578 eu5 = podgorica } # MORACA, DRIVAST -> Podgorica
 	link = { autogenerated = yes ck3 = 9923 eu5 = pocheon } # GORYEO_YANGGWAN_POJU -> Pocheon
 	link = { autogenerated = yes ck3 = 6948 eu5 = po } # PO -> Po
-	link = { autogenerated = yes ck3 = 4934 eu5 = plonsk eu5 = przasnysz eu5 = sierpc } # ZAWKRZE -> Plonsk, Przasnysz, Sierpc
+	link = { ck3 = 4934 eu5 = plonsk eu5 = sierpc eu5 = szrensk } # ZAWKRZE -> Plonsk, Sierpc, Szrensk
 	link = { autogenerated = yes ck3 = 3582 ck3 = 3583 eu5 = pljevlja } # GORAZDE, HOTCA -> Pljevlja
 	link = { autogenerated = yes ck3 = 4982 eu5 = plenita } # CUJMIR -> Pleni0a
 	link = { autogenerated = yes ck3 = 5744 eu5 = pitsunda } # BICHVINTA -> Pitsunda
@@ -6769,7 +6769,7 @@
 	link = { autogenerated = yes ck3 = 2048 eu5 = lucerne eu5 = wolhusen eu5 = interlaken } # LUCERNE -> Lucerne, Wolhusen, Interlaken
 	link = { autogenerated = yes ck3 = 2610 eu5 = lucera eu5 = sansevero } # LUCERA -> Lucera, San Severo
 	link = { autogenerated = yes ck3 = 3861 eu5 = lubica } # KESMARK -> Kezmarok
-	link = { autogenerated = yes ck3 = 3200 eu5 = lubawa eu5 = rypin } # BRODNICA -> Lubawa, Rypin
+	link = { ck3 = 3214 eu5 = lubawa } # EYLAU -> Lubawa
 	link = { autogenerated = yes ck3 = 11588 ck3 = 11587 ck3 = 11589 eu5 = lower_ulz } # FIC_MONG_URTOLGOD, FIC_MONG_NOGOONTOOS, FIC_MONG_GANTSAARDAL -> Lower Ulz
 	link = { ck3 = 11604 eu5 = silkari eu5 = lower_gazimur } # FIC_MONG_SHILKAGOL -> Sil'kari, Lower Gazimur
 	link = { ck3 = 11603 eu5 = uryum } # FIC_MONG_GASUNUR -> Uryum
@@ -6823,10 +6823,10 @@
 	link = { autogenerated = yes ck3 = 2208 eu5 = lisle_jourdain eu5 = verdun_sur_garonne } # BEAUMONT_SUR_LEZE -> L'Isle-Jourdain, Verdun-sur-Garonne
 	link = { autogenerated = yes ck3 = 169 eu5 = lisino eu5 = markovo eu5 = oreshek } # NYEN -> Lisino, Markovo, Oreshek
 	link = { autogenerated = yes ck3 = 10279 eu5 = lishan_pingle } # WULANG -> Lishan
-	link = { autogenerated = yes ck3 = 163 eu5 = lipsk } # SEJNY -> Lipsk
+	link = { ck3 = 163 eu5 = goniadz } # SEJNY -> Goniadz
 	link = { autogenerated = yes ck3 = 3906 ck3 = 3975 eu5 = lipova } # LIPPA, PANKOTA -> Lipova
 	link = { autogenerated = yes ck3 = 5154 eu5 = lipno_nov eu5 = mezhutka eu5 = soltsy_kirishi } # KIRISHI -> Lipno, Mezhutka, Soltsy-Kirishi
-	link = { autogenerated = yes ck3 = 4923 eu5 = lipno } # MICHALOWO -> Lipno
+	link = { ck3 = 4923 eu5 = lipno eu5 = rypin } # MICHALOWO -> Lipno, Rypin
 	link = { autogenerated = yes ck3 = 9317 eu5 = linxi } # BALUNG -> Linxi
 	link = { autogenerated = yes ck3 = 332 ck3 = 8734 eu5 = linkoping } # LIUNGA, GREBO2 -> Linkoping
 	link = { autogenerated = yes ck3 = 11836 ck3 = 11806 eu5 = linjiang_jurchen } # FIC_LIAO_CHANGBAISHAN, LIAO_XIJING -> Linjiang
@@ -6852,7 +6852,7 @@
 	link = { autogenerated = yes ck3 = 244 eu5 = lierne } # INNAN_NAMDAL -> Lierne
 	link = { autogenerated = yes ck3 = 8369 eu5 = lieka } # JIBAT -> Lieka
 	link = { autogenerated = yes ck3 = 3175 eu5 = liebenwerda eu5 = schweinitz } # BRENE -> Liebenwerda, Schweinitz
-	link = { autogenerated = yes ck3 = 13411 ck3 = 3204 eu5 = lidzbark } # BISCHOFSTEIN, LAUTENBURG -> Lidzbark
+	link = { ck3 = 13411 ck3 = 3204 eu5 = lidzbark } # BISCHOFSTEIN, LAUTENBURG -> Lidzbark
 	link = { autogenerated = yes ck3 = 8723 eu5 = lidkoping } # LACKO -> Lidkoping
 	link = { autogenerated = yes ck3 = 4998 eu5 = lichiresti } # RADOVANU -> Lichire0ti
 	link = { autogenerated = yes ck3 = 10286 eu5 = libo } # MAOLONG -> Libo
@@ -7779,8 +7779,7 @@
 	link = { autogenerated = yes ck3 = 2924 eu5 = hunfeld eu5 = meiningen } # FULDA -> Hunfeld, Meiningen
 	link = { autogenerated = yes ck3 = 3933 ck3 = 3904 ck3 = 3931 eu5 = hunedoara } # DEVA, NAGYHALMAGY, VAJDAHUNYAD -> Hunedoara
 	link = { autogenerated = yes ck3 = 11849 eu5 = huncun eu5 = tulazi } # LIAO_LUNGYUANFU -> Huncun, Tulazi
-	link = { autogenerated = yes ck3 = 3888 eu5 = lesko } # TOPORO -> Lisko
-	link = { autogenerated = yes ck3 = 3887 eu5 = humenne } # ZYNNA -> Humenne
+	link = { ck3 = 3887 ck3 = 3888 eu5 = humenne } # ZYNNA, TOPORO -> Humenne
 	link = { autogenerated = yes ck3 = 11621 eu5 = hulun } # FIC_MONG_OLANUUR -> Hulun
 	link = { autogenerated = yes ck3 = 11148 eu5 = hulu_telen eu5 = kelinjau } # BOR_MUARA_WEHEA -> Hulu Telen, Kelinjau
 	link = { autogenerated = yes ck3 = 11154 eu5 = hulu_sembakung eu5 = sebuku eu5 = sesayap } # BOR_SELAMBAN -> Hulu Sembakung, Sebuku, Sesayap
@@ -7848,7 +7847,7 @@
 	link = { autogenerated = yes ck3 = 12755 eu5 = hoc_mo_cape eu5 = south_china_sea19 eu5 = south_china_sea22 eu5 = south_china_sea30 eu5 = thi_nai_lagoon eu5 = van_phong_bay } # sea_south_china -> Hoc Mo Cape, South China Sea, South China Sea, South China Sea, Th0 N0i Lagoon, Van Phong Bay
 	link = { autogenerated = yes ck3 = 371 ck3 = 370 eu5 = hoborg } # BURSS, GARNA -> Hoborg
 	link = { autogenerated = yes ck3 = 5103 eu5 = hlynne eu5 = stolin eu5 = viry } # SELO -> Hlynne, Stolin, Viry
-	link = { autogenerated = yes ck3 = 4183 eu5 = hlucin eu5 = pribor } # HRADEC-NAD-MORAVICI -> Hlucin, Pribor
+	link = { ck3 = 4183 eu5 = pribor } # HRADEC-NAD-MORAVICI -> Pribor
 	link = { autogenerated = yes ck3 = 3832 eu5 = hlohovec } # PECSEN -> Hlohovec
 	link = { autogenerated = yes ck3 = 55 eu5 = hjorring eu5 = skagen eu5 = thisted } # LINDHOLM -> Hjorring, Skagen, Thisted
 	link = { autogenerated = yes ck3 = 320 eu5 = hjo eu5 = vartofta } # VARNHEM -> Hjo, Vartofta
@@ -9414,7 +9413,7 @@
 	link = { autogenerated = yes ck3 = 2879 eu5 = beilngries } # HIRSCHBERG -> Beilngries
 	link = { autogenerated = yes ck3 = 5132 eu5 = begoml eu5 = bocheikovo eu5 = dokshytsy eu5 = lyepyel eu5 = ulla eu5 = ushachy eu5 = zabore } # VETRINO -> Begoml, Bocheikovo, Dokshytsy, Lyepyel, Ulla, Ushachy, Zabor'e
 	link = { autogenerated = yes ck3 = 6963 ck3 = 8123 eu5 = begho } # SAMPA, BOHI -> Begho
-	link = { autogenerated = yes ck3 = 3159 ck3 = 3142 eu5 = beeskow } # STORKOW, ODERFRANKFURT -> Beeskow
+	link = { ck3 = 3159 eu5 = beeskow } # STORKOW -> Beeskow
 	link = { autogenerated = yes ck3 = 8254 eu5 = beer_dun } # YOFF -> Beer Dun
 	link = { autogenerated = yes ck3 = 7851 eu5 = bednur eu5 = ikkeri } # SHRINGERI -> Bednur, Ikkeri
 	link = { autogenerated = yes ck3 = 5747 eu5 = bedia } # GUDAKVA -> Bedia
@@ -9602,7 +9601,7 @@
 	link = { autogenerated = yes ck3 = 11387 eu5 = balibo } # IDO_INSANA -> Balibo
 	link = { autogenerated = yes ck3 = 8339 ck3 = 8337 eu5 = balho } # AFAR, SOUTH_DANAKIL -> Balho
 	link = { autogenerated = yes ck3 = 9471 ck3 = 9472 ck3 = 7997 ck3 = 9470 ck3 = 9480 eu5 = balgatai } # TUANJIE, GONGHE, NANHU_TARIM, TAKOERPASITAO, GANQUAN -> Balgatai
-	link = { autogenerated = yes ck3 = 3219 ck3 = 3218 eu5 = balga } # OSTLANDSBERG, LAUKITTEN -> Balga
+	link = { ck3 = 3219 ck3 = 3217 eu5 = balga } # OSTLANDSBERG, BRAUNSBERG -> Balga
 	link = { autogenerated = yes ck3 = 11016 eu5 = baler eu5 = pantabangan } # PHI_PALANA -> Baler, Pantabangan
 	link = { autogenerated = yes ck3 = 11107 eu5 = baleh eu5 = rejang } # BOR_RAJANG_ATAS -> Baleh, Rejang
 	link = { autogenerated = yes ck3 = 8417 ck3 = 8413 eu5 = bale } # SHABELLE, ARUSI -> Bale
@@ -10187,7 +10186,7 @@
 	link = { autogenerated = yes ck3 = 6236 eu5 = abil eu5 = tanomah } # JURASH -> 'Abil, Tanuma
 	link = { autogenerated = yes ck3 = 6237 eu5 = abha eu5 = al_harjah eu5 = al_maddah eu5 = khaybar_janoub eu5 = rijal_almaa eu5 = sabt_bani_bishr } # KUTHBA -> 'Abha, Al-0arja, Al-Maddah, 0aybar al-Janub, Rijal Alma', Sabt Bani Bishr
 	link = { autogenerated = yes ck3 = 6863 eu5 = djedaa } # WARA -> Djedaa
-	link = { autogenerated = yes ck3 = 6864 eu5 = ouara } # WADAI -> Ouara
+	link = { ck3 = 6665 ck3 = 6864 eu5 = ouara } # BAHR_EL-GHAZZAL_ROUTE, WADAI -> Ouara
 	link = { autogenerated = yes ck3 = 6862 eu5 = abesehir } # ABECHE -> Abesehir
 	link = { autogenerated = yes ck3 = 8025 ck3 = 8026 ck3 = 8027 eu5 = abengourou } # AOWIN, SEHWI, NDENYE -> Abengourou
 	link = { autogenerated = yes ck3 = 5427 eu5 = abdulino eu5 = grachevka eu5 = sadak } # BOL_URAN -> Abdulino, Grachevka, Sadak
@@ -10247,7 +10246,7 @@
 	link = { ck3 = 503 ck3 = 3586 eu5 = brskovo } # PLAV, BRSKOVO -> Brskovo
 	link = { ck3 = 1832 eu5 = brozas eu5 = valencia_de_alcantara } # ALCANTARA -> Brozas, Valencia de Alcantara
 	link = { ck3 = 5163 eu5 = bronnitsa eu5 = kresttsy eu5 = kulotino eu5 = lyakhovichy eu5 = lyubytino eu5 = nalyuchi eu5 = veliky_porog eu5 = yazhelbitsy eu5 = maryovo } # SELTSA_U_NISHI -> Bronnitsa, Kresttsy, Kulotino, Lyakhovichy, Lyubytino, Nalyuchi, Veliky Porog, Yazhelbitsy, Maryovo
-	link = { ck3 = 3202 eu5 = brodnica } # BRIESEN -> Brodnica
+	link = { ck3 = 3200 ck3 = 3202 eu5 = brodnica } # BRODNICA, BRIESEN -> Brodnica
 	link = { ck3 = 1813 eu5 = briviesca eu5 = villadiego eu5 = miranda_de_ebro } # MIRANDADEEBRO -> Briviesca, Villadiego, Miranda de Ebro
 	link = { ck3 = 5800 eu5 = vaymuga eu5 = yemetsk eu5 = brin_navolok } # BRIN_NAVOLOK -> Vaymuga, Yemetsk, Brin-Navolok
 	link = { ck3 = 1927 eu5 = brihuega eu5 = buitrago_de_lozoya eu5 = guadalajara } # GUDALAJARA -> Brihuega, Buitrago del Lozoya, Guadalajara
