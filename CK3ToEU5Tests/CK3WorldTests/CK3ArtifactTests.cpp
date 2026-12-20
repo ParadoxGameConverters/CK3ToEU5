@@ -25,12 +25,3 @@ TEST(CK3World_ArtifactTests, artifactsKnowWhatTheyAreWhoHasThemAndSinceWhen)
 	EXPECT_FALSE(pelt.getOwnerID());
 	EXPECT_FALSE(pelt.getCreationDate());
 }
-
-TEST(CK3World_ArtifactTests, textsKeepWhatThePlayerReads)
-{
-	EXPECT_EQ("A gift from Suldaanad Adey on the eve of coronation.",
-		 CK3::Artifact::cleanUpText("A gift from \x15ONCLICK:CHARACTER,1 \x15TOOLTIP:CHARACTER,1 \x15L \x15high Suldaanad\x15! \x15high "
-											 "Adey\x15!\x15!\x15!\x15! on the eve of coronation."));
-	EXPECT_EQ("The blade reads \"Victory\".", CK3::Artifact::cleanUpText("The blade reads \\\"Victory\\\"."));
-	EXPECT_EQ("Plain", CK3::Artifact::cleanUpText("Plain"));
-}

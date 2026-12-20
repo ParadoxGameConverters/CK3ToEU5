@@ -1,5 +1,6 @@
 #include "CK3House.h"
 #include "CK3Dynasty.h"
+#include "CK3Text.h"
 #include "CommonRegexes.h"
 #include "ParserHelpers.h"
 
@@ -24,7 +25,7 @@ void CK3::House::registerKeys()
 		nameKey = commonItems::getString(theStream);
 	});
 	registerKeyword("localized_name", [this](std::istream& theStream) {
-		typedName = commonItems::getString(theStream);
+		typedName = cleanUpText(commonItems::getString(theStream));
 	});
 	registerKeyword("prefix", [this](std::istream& theStream) {
 		prefixKey = commonItems::getString(theStream);

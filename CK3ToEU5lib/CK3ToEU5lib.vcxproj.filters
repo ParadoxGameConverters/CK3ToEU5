@@ -406,6 +406,9 @@
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3Variable.cpp">
       <Filter>CK3World\VariableManager</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\CK3World\CK3Text.cpp">
+      <Filter>CK3World</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\CK3World\World.cpp">
       <Filter>CK3World</Filter>
     </ClCompile>
@@ -858,6 +861,9 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\VariableManager\CK3Variable.h">
       <Filter>CK3World\VariableManager</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\CK3World\CK3Text.h">
+      <Filter>CK3World</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\CK3World\World.h">
       <Filter>CK3World</Filter>

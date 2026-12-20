@@ -1,5 +1,6 @@
 #include "CK3Rite.h"
 #include "CK3Faith.h"
+#include "CK3Text.h"
 #include "CommonRegexes.h"
 #include "Log.h"
 #include "ParserHelpers.h"
@@ -43,19 +44,19 @@ void CK3::Rite::registerKeys(const commonItems::Color::Factory& colorFactory)
 		tag = commonItems::getString(theStream);
 	});
 	registerKeyword("name", [this](std::istream& theStream) {
-		customName = commonItems::getString(theStream);
+		customName = cleanUpText(commonItems::getString(theStream));
 	});
 	registerKeyword("adjective", [this](std::istream& theStream) {
-		customAdjective = commonItems::getString(theStream);
+		customAdjective = cleanUpText(commonItems::getString(theStream));
 	});
 	registerKeyword("adherent", [this](std::istream& theStream) {
-		adherent = commonItems::getString(theStream);
+		adherent = cleanUpText(commonItems::getString(theStream));
 	});
 	registerKeyword("adherent_plural", [this](std::istream& theStream) {
-		adherentPlural = commonItems::getString(theStream);
+		adherentPlural = cleanUpText(commonItems::getString(theStream));
 	});
 	registerKeyword("desc", [this](std::istream& theStream) {
-		description = commonItems::getString(theStream);
+		description = cleanUpText(commonItems::getString(theStream));
 	});
 	registerKeyword("icon", [this](std::istream& theStream) {
 		icon = commonItems::getString(theStream);

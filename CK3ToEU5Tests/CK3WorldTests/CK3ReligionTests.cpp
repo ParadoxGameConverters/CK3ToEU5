@@ -1,3 +1,4 @@
+#include "ReligionManager/CK3Faith.h"
 #include "ReligionManager/CK3ReligionManager.h"
 #include "TitleManager/TitleManager.h"
 #include "gtest/gtest.h"
@@ -168,4 +169,15 @@ TEST(CK3World_ReligionTests, religiousHeadsAreLinkedByTitle)
 	ASSERT_TRUE(manager.getFaith(14)->getReligiousHead());
 	EXPECT_EQ("k_papal_state", manager.getFaith(14)->getReligiousHeadName());
 	EXPECT_FALSE(manager.getFaith(15)->getReligiousHead()); // title 600 doesn't exist.
+}
+
+TEST(CK3World_ReligionTests, aFoundedFaithsDescriptionLosesItsLinks)
+{
+	// A faith founded in play describes its founding with links to the founder and the place.
+	std::stringstream input(
+		 "desc=\"Sunism was founded by \x15ONCLICK:CHARACTER,164168 \x15TOOLTIP:CHARACTER,164168 \x15L Prince-Archbishop Suni of Graz\x15!\x15!\x15! in "
+		 "\x15ONCLICK:TITLE,1109 \x15TOOLTIP:LANDED_TITLE,1109 \x15L; Freistadt\x15!\x15!\x15!.\"");
+	const CK3::Faith faith(input, 116, commonItems::Color::Factory());
+
+	EXPECT_EQ("Sunism was founded by Prince-Archbishop Suni of Graz in Freistadt.", faith.getDescription());
 }

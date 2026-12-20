@@ -1,6 +1,7 @@
 #include "CK3LocalizationLoader/CK3LocalizationLoader.h"
 #include "CoatOfArmsManager/CK3CoatOfArmsManager.h"
 #include "DynastyManager/CK3DynastyManager.h"
+#include "DynastyManager/CK3House.h"
 #include "HouseNameLoader/HouseNameLoader.h"
 #include "gtest/gtest.h"
 
@@ -123,4 +124,13 @@ TEST(CK3World_DynastyTests, houseNamesAreAlwaysLocalized)
 	EXPECT_EQ("de Hauteville", manager.getHouse(2)->getLocalizedName("english")); // key -> common/dynasty_houses -> localization.
 	EXPECT_EQ("Bobsons", manager.getHouse(3)->getLocalizedName("english"));
 	EXPECT_EQ("Unknown Folk", manager.getHouse(4)->getLocalizedName("english")); // nobody localized it; we tidy up the key.
+}
+
+TEST(CK3World_DynastyTests, aComposedHouseNameLosesItsLinks)
+{
+	// CK3 names a Japanese cadet house after the house it branched from, wrapped in links to it.
+	std::stringstream input("localized_name=\"\x15ONCLICK:DYNASTY_HOUSE,5457 \x15TOOLTIP:DYNASTY_HOUSE,5457 \x15L; Takashina\x15!\x15!\x15!\" dynasty=5455");
+	const CK3::House house(input, 67125239);
+
+	EXPECT_EQ("Takashina", house.getTypedName());
 }
