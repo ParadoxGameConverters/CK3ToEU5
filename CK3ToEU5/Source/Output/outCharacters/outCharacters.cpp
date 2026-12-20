@@ -59,6 +59,8 @@ void OUT::outDynasties(std::ostream& output, const std::vector<EU5::Dynasty>& dy
 	output << "dynasty_manager = {\n";
 	for (const auto& dynasty: dynasties)
 	{
+		if (dynasty.vanilla)
+			continue; // EU5 defines it, in the file included above.
 		output << "\t" << dynasty.key << " = {\n";
 		output << "\t\tname = { name = " << dynasty.nameKey << " }\n";
 		if (!dynasty.home.empty())

@@ -178,6 +178,12 @@
     <Filter Include="Mappers\LocationRankMapper">
       <UniqueIdentifier>{b12a171e-1b77-75c5-cb0e-e602595a0f42}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Mappers\DynastyMapper">
+      <UniqueIdentifier>{40d0dbd3-a844-42a8-b63f-45d6dc0635e6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5World\Loaders\EU5DynastyLoader">
+      <UniqueIdentifier>{a7644769-2be3-49cf-9f95-a3e5d3f7016a}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Mappers\NicknameMapper">
       <UniqueIdentifier>{3c1f6a2e-8d4b-4e7a-9b15-6a2d8e4f0c71}</UniqueIdentifier>
     </Filter>
@@ -454,6 +460,9 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\Age.cpp">
       <Filter>EU5World\Loaders\AgeLoader</Filter>
     </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5DynastyLoader\EU5DynastyLoader.cpp">
+      <Filter>EU5World\Loaders\EU5DynastyLoader</Filter>
+    </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.cpp">
       <Filter>EU5World\Loaders\HeirSelectionLoader</Filter>
     </ClCompile>
@@ -606,6 +615,12 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapping.cpp">
       <Filter>Mappers\LocationRankMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\DynastyMapper\DynastyMapper.cpp">
+      <Filter>Mappers\DynastyMapper</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\DynastyMapper\DynastyMapping.cpp">
+      <Filter>Mappers\DynastyMapper</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\NicknameMapper\NicknameMapper.cpp">
       <Filter>Mappers\NicknameMapper</Filter>
@@ -922,6 +937,9 @@
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\Age.h">
       <Filter>EU5World\Loaders\AgeLoader</Filter>
     </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5DynastyLoader\EU5DynastyLoader.h">
+      <Filter>EU5World\Loaders\EU5DynastyLoader</Filter>
+    </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.h">
       <Filter>EU5World\Loaders\HeirSelectionLoader</Filter>
     </ClInclude>
@@ -1080,6 +1098,12 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapping.h">
       <Filter>Mappers\LocationRankMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\DynastyMapper\DynastyMapper.h">
+      <Filter>Mappers\DynastyMapper</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\DynastyMapper\DynastyMapping.h">
+      <Filter>Mappers\DynastyMapper</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\NicknameMapper\NicknameMapper.h">
       <Filter>Mappers\NicknameMapper</Filter>

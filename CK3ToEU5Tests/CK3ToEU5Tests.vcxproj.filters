@@ -118,6 +118,12 @@
     <Filter Include="MapperTests\LocationRankMapperTests">
       <UniqueIdentifier>{fcba2369-21ea-960e-eaa6-7337e590e8ad}</UniqueIdentifier>
     </Filter>
+    <Filter Include="MapperTests\DynastyMapperTests">
+      <UniqueIdentifier>{0ed91f6d-15df-434f-ba53-d5dcd46b0b46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\EU5DynastyLoaderTests">
+      <UniqueIdentifier>{cb06693d-b21d-4176-96d2-e139d7af9bc3}</UniqueIdentifier>
+    </Filter>
     <Filter Include="MapperTests\NicknameMapperTests">
       <UniqueIdentifier>{8e2b7d41-5a96-4c3f-b0e8-1d7f4a9c2e53}</UniqueIdentifier>
     </Filter>
@@ -234,6 +240,9 @@
     <ClCompile Include="EU5WorldTests\LoaderTests\AgeLoaderTests\AgeLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\AgeLoaderTests</Filter>
     </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\EU5DynastyLoaderTests\EU5DynastyLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\EU5DynastyLoaderTests</Filter>
+    </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\HeirSelectionLoaderTests\HeirSelectionLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\HeirSelectionLoaderTests</Filter>
     </ClCompile>
@@ -341,6 +350,9 @@
     </ClCompile>
     <ClCompile Include="MapperTests\LocationRankMapperTests\LocationRankMapperTests.cpp">
       <Filter>MapperTests\LocationRankMapperTests</Filter>
+    </ClCompile>
+    <ClCompile Include="MapperTests\DynastyMapperTests\DynastyMapperTests.cpp">
+      <Filter>MapperTests\DynastyMapperTests</Filter>
     </ClCompile>
     <ClCompile Include="MapperTests\NicknameMapperTests\NicknameMapperTests.cpp">
       <Filter>MapperTests\NicknameMapperTests</Filter>

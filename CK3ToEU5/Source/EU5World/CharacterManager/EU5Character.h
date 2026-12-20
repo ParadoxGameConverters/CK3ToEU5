@@ -66,6 +66,7 @@ struct Dynasty
 	std::string home;										// a location
 	std::optional<long long> sourceID;				// the CK3 house
 	std::shared_ptr<CK3::CoatOfArms> sourceCoat; // the CK3 house's, or its dynasty's
+	bool vanilla = false;								// one of EU5's own, defined there already; only its coat may be ours
 };
 } // namespace EU5
 

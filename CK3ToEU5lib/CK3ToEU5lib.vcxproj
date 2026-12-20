@@ -76,6 +76,7 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\EU5World.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\Age.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5DynastyLoader\EU5DynastyLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelection.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\SetupTemplateLoader\SetupTemplateLoader.cpp" />
@@ -127,6 +128,8 @@
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapping.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapper.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapping.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\DynastyMapper\DynastyMapper.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\Mappers\DynastyMapper\DynastyMapping.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\NicknameMapper\NicknameMapper.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\NicknameMapper\NicknameMapping.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapper.cpp" />
@@ -234,6 +237,7 @@
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\EU5World.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\Age.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5DynastyLoader\EU5DynastyLoader.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelection.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\SetupTemplateLoader\SetupTemplateLoader.h" />
@@ -287,6 +291,8 @@
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\LanguageMapper\LanguageMapping.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapper.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\LocationRankMapper\LocationRankMapping.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\DynastyMapper\DynastyMapper.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\Mappers\DynastyMapper\DynastyMapping.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\NicknameMapper\NicknameMapper.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\NicknameMapper\NicknameMapping.h" />
     <ClInclude Include="..\CK3ToEU5\Source\Mappers\ProvinceMapper\ProvinceMapper.h" />

@@ -84,6 +84,7 @@ class World
 	void convertArt(const CK3::World& sourceWorld);
 	void convertDiplomacy(const CK3::World& sourceWorld, const Configuration::ConfigBlock& config);
 	void findPlayerTag(const CK3::World& sourceWorld);
+	[[nodiscard]] static std::optional<long long> getPlayerHouseID(const CK3::World& sourceWorld);
 	void importVanillaWorld(const std::set<std::string>& convertedLocations, const std::set<std::string>& reservedTags);
 	void inheritVanillaRemnants(const std::set<std::string>& reservedTags);
 	void assignDiscovery(const std::set<std::string>& convertedLocations, Configuration::DISCOVEREDBY discoveredBy);

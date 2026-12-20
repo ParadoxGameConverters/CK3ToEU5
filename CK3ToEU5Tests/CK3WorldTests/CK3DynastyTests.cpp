@@ -134,3 +134,20 @@ TEST(CK3World_DynastyTests, aComposedHouseNameLosesItsLinks)
 
 	EXPECT_EQ("Takashina", house.getTypedName());
 }
+
+TEST(CK3World_DynastyTests, onlyTheHouseADynastyStartedWithIsTheDynastysOwn)
+{
+	// From an 1326 save: the Piasts' own house, Silesia from common/dynasty_houses, and a branch founded in play.
+	std::stringstream piastInput("name=\"dynn_Piast\" dynasty=1590");
+	std::stringstream silesiaInput("key=house_piast_silesia dynasty=1590");
+	std::stringstream unijowInput("localized_name=\"Piast-Unij\xC3\xB3w\" dynasty=1590 parent_dynasty_house=1590");
+	const CK3::House piast(piastInput, 1590);
+	const CK3::House silesia(silesiaInput, 12271);
+	const CK3::House unijow(unijowInput, 33571000);
+
+	EXPECT_TRUE(piast.isDynastysOwn());
+	EXPECT_FALSE(silesia.isDynastysOwn());
+	EXPECT_FALSE(unijow.isDynastysOwn());
+	EXPECT_EQ(1590, unijow.getParentHouseID());
+	EXPECT_FALSE(piast.getParentHouseID());
+}
