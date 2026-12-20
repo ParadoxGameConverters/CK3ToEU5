@@ -3,17 +3,17 @@
 #include "Log.h"
 #include "ParserHelpers.h"
 
-void CK3::HouseNameLoader::loadHouseNames(const commonItems::ModFilesystem& modFS)
+void CK3::HouseNameLoader::loadHouseNames(const commonItems::ModFilesystem& modFS, const std::string& folder)
 {
 	registerKeys();
-	for (const auto& file: modFS.GetAllFilesInFolder("common/dynasty_houses"))
+	for (const auto& file: modFS.GetAllFilesInFolder(folder))
 	{
 		if (file.extension() != ".txt")
 			continue;
 		parseFile(file);
 	}
 	clearRegisteredKeywords();
-	Log(LogLevel::Info) << "<> " << houseNames.size() << " house names loaded.";
+	Log(LogLevel::Info) << "<> " << houseNames.size() << " names loaded from " << folder << ".";
 }
 
 void CK3::HouseNameLoader::loadHouseNames(std::istream& theStream)

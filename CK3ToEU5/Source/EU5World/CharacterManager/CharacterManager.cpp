@@ -365,11 +365,12 @@ std::string EU5::CharacterManager::importDynasty(const CK3::House& house, const 
 
 std::optional<std::string> EU5::CharacterManager::getEU5Dynasty(const CK3::House& house) const
 {
-	// A house that branched off in play is nobody EU5 knows, whatever its dynasty.
-	std::string dynastyKey;
-	if (house.isDynastysOwn() && house.getDynasty())
-		dynastyKey = house.getDynasty()->getKey();
-	return dynastyMapper.getEU5Dynasty(house.getKey(), dynastyKey);
+	// The house a dynasty started with goes by the dynasty's name (dynn_Piast), even if renamed since. A house that branched off in
+	// play is nobody EU5 knows, whatever its dynasty.
+	std::string dynastyName;
+	if (house.isDynastysOwn())
+		dynastyName = house.getDynasty() && !house.getDynasty()->getNameKey().empty() ? house.getDynasty()->getNameKey() : house.getNameKey();
+	return dynastyMapper.getEU5Dynasty(house.getKey(), dynastyName);
 }
 
 std::string EU5::CharacterManager::getFirstNameKey(const CK3::Character& ck3Character, const EU5LocalizationLoader& eu5Localizations)

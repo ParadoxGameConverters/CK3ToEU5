@@ -151,3 +151,19 @@ TEST(CK3World_DynastyTests, onlyTheHouseADynastyStartedWithIsTheDynastysOwn)
 	EXPECT_EQ(1590, unijow.getParentHouseID());
 	EXPECT_FALSE(piast.getParentHouseID());
 }
+
+TEST(CK3World_DynastyTests, dynastiesTakeTheirNamesFromCommonDynasties)
+{
+	auto input = dynastyInput();
+	CK3::DynastyManager manager;
+	manager.loadDynasties(input);
+	std::stringstream dynastyNameInput;
+	dynastyNameInput << "2 = { name = \"dynn_Orsini\" culture = \"italian\" }\n";
+	CK3::HouseNameLoader dynastyNameLoader;
+	dynastyNameLoader.loadHouseNames(dynastyNameInput);
+
+	manager.nameDynasties(dynastyNameLoader);
+
+	EXPECT_EQ("dynn_Orsini", manager.getDynasty(0)->getNameKey()); // key 2
+	EXPECT_TRUE(manager.getDynasty(1)->getNameKey().empty());		// key 3 has no definition here
+}

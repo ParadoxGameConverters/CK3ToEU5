@@ -105,6 +105,7 @@ class World: commonItems::parser
 	LandedTitlesLoader landedTitlesLoader;
 	TraitLoader traitLoader;
 	HouseNameLoader houseNameLoader;
+	HouseNameLoader dynastyNameLoader;
 	NameListLoader nameListLoader;
 	LocalizationLoader localizationLoader;
 

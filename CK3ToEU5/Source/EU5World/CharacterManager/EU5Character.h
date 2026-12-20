@@ -27,7 +27,7 @@ struct CharacterDetails
 	date birthDate;
 	std::optional<date> deathDate;
 	bool female = false;
-	std::string dynasty; // dynasty key from our 04_dynasties
+	std::string dynasty; // dynasty key: EU5's own, or ours from 04_dynasties
 	std::string birthLocation;
 	int adm = 0;
 	int dip = 0;

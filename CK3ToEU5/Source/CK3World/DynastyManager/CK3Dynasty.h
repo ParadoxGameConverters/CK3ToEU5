@@ -21,6 +21,7 @@ class Dynasty: commonItems::parser
 
 	[[nodiscard]] auto getID() const { return ID; }
 	[[nodiscard]] const auto& getKey() const { return key; }
+	[[nodiscard]] const auto& getNameKey() const { return nameKey; } // from common/dynasties: dynn_Fujiwara
 	[[nodiscard]] const auto& getCoatID() const { return coatID; }
 	[[nodiscard]] const auto& getHeadID() const { return headID; }
 
@@ -28,12 +29,14 @@ class Dynasty: commonItems::parser
 	[[nodiscard]] const auto& getCoat() const { return coat; }
 
 	void setCoat(const std::shared_ptr<CoatOfArms>& theCoat) { coat = theCoat; }
+	void setNameKey(const std::string& theNameKey) { nameKey = theNameKey; }
 
   private:
 	void registerKeys();
 
 	long long ID = 0;
 	std::string key;
+	std::string nameKey;
 	std::optional<long long> coatID;
 	std::optional<long long> headID;
 

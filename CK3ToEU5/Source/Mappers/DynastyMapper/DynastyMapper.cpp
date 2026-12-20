@@ -45,9 +45,9 @@ void mappers::DynastyMapper::dropUnknownDynasties(const std::set<std::string>& e
 		Log(LogLevel::Warning) << "Dynasty map links to " << dynasty << ", which EU5 doesn't have. Those houses come along as they are.";
 }
 
-std::optional<std::string> mappers::DynastyMapper::getEU5Dynasty(const std::string& houseKey, const std::string& dynastyKey) const
+std::optional<std::string> mappers::DynastyMapper::getEU5Dynasty(const std::string& houseKey, const std::string& dynastyName) const
 {
-	for (const auto& key: {houseKey, dynastyKey})
+	for (const auto& key: {houseKey, dynastyName})
 		if (const auto& dynastyItr = ck3ToEU5DynastyMap.find(key); !key.empty() && dynastyItr != ck3ToEU5DynastyMap.end())
 			return dynastyItr->second;
 	return std::nullopt;
