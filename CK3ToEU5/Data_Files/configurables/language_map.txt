@@ -46,7 +46,7 @@ link = { eu5 = hungarian_language ck3 = language_magyar }
 # ---- Caucasus, steppe and Central Asia ----
 link = { eu5 = armenian_language ck3 = language_armenian }
 link = { eu5 = georgian_language ck3 = language_georgian }
-link = { eu5 = turkic_language ck3 = language_turkic } # CHECK: CK3 has one Turkic language for Oghuz, Kipchak and Karluk; EU5 splits them
+link = { eu5 = kipchak_language ck3 = language_turkic } # CHECK: CK3 has one Turkic language for Oghuz, Kipchak and Karluk; EU5 splits them, and its turkic_language is mostly spoken in Siberia
 link = { eu5 = oghuric_language ck3 = language_oghur }
 link = { eu5 = oghuric_language ck3 = language_hunnic } # CHECK: no Hunnic language in EU5; Oghuric is the usual guess
 link = { eu5 = mongolian_language ck3 = language_mongolic }
