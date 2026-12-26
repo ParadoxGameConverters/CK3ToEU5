@@ -47,6 +47,7 @@ class Location
 	void setTownSetup(const std::string& theSetup) { townSetup = theSetup; }
 	void setPops(const std::vector<Pop>& thePops) { pops = thePops; }
 	void addPop(const Pop& thePop) { pops.emplace_back(thePop); }
+	void multiplyPops(double factor);
 	void addBuilding(const Building& theBuilding) { buildings.emplace_back(theBuilding); }
 	void setDevelopment(double theDevelopment) { development = theDevelopment; }
 	void setSourceProvinces(const std::vector<long long>& theProvinces) { sourceProvinces = theProvinces; }

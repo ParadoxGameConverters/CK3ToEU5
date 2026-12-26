@@ -213,6 +213,22 @@ void Configuration::registerKeys()
 		}
 		Log(LogLevel::Info) << "Development: " << static_cast<int>(configBlock.development);
 	});
+	registerKeyword("pop_shaping", [this](std::istream& theStream) {
+		const auto popShapingString = commonItems::getString(theStream);
+		try
+		{
+			const auto popShaping = std::stoi(popShapingString);
+			if (popShaping >= static_cast<int>(POPSHAPES::Vanilla) && popShaping <= static_cast<int>(POPSHAPES::PopShaping))
+				configBlock.popShaping = static_cast<POPSHAPES>(popShaping);
+			else
+				Log(LogLevel::Warning) << "Pop shaping option " << popShapingString << " is unknown, defaulting to dev push.";
+		}
+		catch (const std::exception&)
+		{
+			Log(LogLevel::Warning) << "Pop shaping option " << popShapingString << " is garbage, defaulting to dev push.";
+		}
+		Log(LogLevel::Info) << "Pop Shaping: " << static_cast<int>(configBlock.popShaping);
+	});
 	registerKeyword("discoveredBy", [this](std::istream& theStream) {
 		const auto discoveredByString = commonItems::getString(theStream);
 		try

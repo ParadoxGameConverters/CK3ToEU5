@@ -222,6 +222,25 @@ option = {
 		}
 	}
 }
+option = {
+	name = pop_shaping
+	displayName = CENSUS
+	tooltip = CENSUSTIP
+	radioSelector = {
+		radioOption = {
+			name = 1
+			displayName = CENSUS1
+			tooltip = CENSUS1TIP
+			default = false
+		}
+		radioOption = {
+			name = 2
+			displayName = CENSUS2
+			tooltip = CENSUS2TIP
+			default = true
+		}
+	}
+}
 option = { #Who has discovered the lands CK3 knew
 	name = discoveredBy
 	displayName = DISCOVEREDBY

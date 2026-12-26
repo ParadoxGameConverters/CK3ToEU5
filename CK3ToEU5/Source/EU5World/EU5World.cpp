@@ -230,6 +230,10 @@ void EU5::World::convertLocations(const Configuration::ConfigBlock& config)
 	locationManager.importTowns(vanillaSetup.getLocationSetups(), locationRankMapper, countryManager.getCapitals());
 	locationManager.importBuildings(buildingMapper, buildingTypeLoader, locationTemplateLoader, defaultMapParser);
 	locationManager.fillEmptyTowns(vanillaSetup.getLocationSetups(), regionManager, defaultMapParser);
+	if (config.popShaping == Configuration::POPSHAPES::PopShaping)
+		locationManager.shapePops(devWeightsMapper, regionManager);
+	else
+		Log(LogLevel::Info) << "<> Population stays where EU5 has it, per configuration.";
 	if (config.development == Configuration::DEVELOPMENT::Import)
 		locationManager.importDevelopment(devWeightsMapper, developmentManager, regionManager);
 	else

@@ -287,3 +287,90 @@ TEST(EU5World_LocationManagerTests, anEmptyTownLooksLikeVanillasNearestTownOfIts
 	EXPECT_EQ("scandinavian_city", EU5::LocationManager::pickTownSetup("sala", "city", vanillaTowns, regions, ports));
 	EXPECT_FALSE(EU5::LocationManager::pickTownSetup("atlantis", "town", vanillaTowns, regions, ports));
 }
+
+namespace
+{
+// Paris and Rouen are in western Europe, Beijing and Nanjing in east Asia. Each has a barony, 1 to 4, and 10k people.
+EU5::LocationManager makeFourCities(const std::map<int, int>& buildingLevels, const EU5::RegionManager& regions)
+{
+	std::stringstream mappings;
+	mappings << "0.0.0 = {\n";
+	mappings << "	link = { ck3 = 1 eu5 = paris }\n";
+	mappings << "	link = { ck3 = 2 eu5 = rouen }\n";
+	mappings << "	link = { ck3 = 3 eu5 = beijing }\n";
+	mappings << "	link = { ck3 = 4 eu5 = nanjing }\n";
+	mappings << "}";
+	mappers::ProvinceMapper provinceMapper;
+	provinceMapper.loadProvinceMappings(mappings);
+
+	const auto county = makeCounty("c_everywhere", {1, 2, 3, 4});
+	for (const auto& [barony, level]: buildingLevels)
+		county->getDJVassals().at(barony)->getProvince()->addBuilding("castle_0" + std::to_string(level));
+	EU5::LocationManager manager;
+	manager.assignLocations({{"AAA", makeRealm("AAA", {county})}}, provinceMapper, regions, EU5::DefaultMapParser());
+
+	std::map<std::string, EU5::VanillaBlock> vanillaPops;
+	for (const auto& city: {"paris", "rouen", "beijing", "nanjing"})
+	{
+		std::stringstream popInput;
+		popInput << "define_pop = { type = burghers size = 1 culture = local religion = local_faith }\n";
+		popInput << "define_pop = { type = peasants size = 9 culture = local religion = local_faith }\n";
+		vanillaPops.emplace(city, EU5::VanillaBlock(popInput));
+	}
+	EU5::CultureManager cultures;
+	manager.importPops(vanillaPops, cultures, regions, true);
+	return manager;
+}
+
+EU5::RegionManager makeFourCityRegions()
+{
+	std::stringstream input;
+	input << "europe = { western_europe = { france_region = { france_area = { france_province = { paris rouen } } } } }\n";
+	input << "asia = { east_asia = { china_region = { china_area = { china_province = { beijing nanjing } } } } }\n";
+	EU5::RegionManager regions;
+	regions.loadRegions(input);
+	return regions;
+}
+} // namespace
+
+TEST(EU5World_LocationManagerTests, peopleMoveToWhereCK3BuiltButStayInTheirSuperRegion)
+{
+	// Paris is built up and Rouen is not. In China both cities are built up a lot more than Paris, and equally so.
+	const auto regions = makeFourCityRegions();
+	auto manager = makeFourCities({{1, 2}, {3, 8}, {4, 8}}, regions);
+
+	manager.shapePops(mappers::DevWeightsMapper(), regions);
+
+	const auto& locations = manager.getLocations();
+	// Paris has twice the average investment (+27%), Rouen none (-27%).
+	EXPECT_NEAR(12.685, locations.at("paris")->getPopulation(), 0.01);
+	EXPECT_NEAR(7.315, locations.at("rouen")->getPopulation(), 0.01);
+	EXPECT_NEAR(20.0, locations.at("paris")->getPopulation() + locations.at("rouen")->getPopulation(), 0.0001);
+	// For all that China built, nobody came from Europe.
+	EXPECT_NEAR(10.0, locations.at("beijing")->getPopulation(), 0.0001);
+	EXPECT_NEAR(10.0, locations.at("nanjing")->getPopulation(), 0.0001);
+}
+
+TEST(EU5World_LocationManagerTests, everyClassMovesAlike)
+{
+	const auto regions = makeFourCityRegions();
+	auto manager = makeFourCities({{1, 2}}, regions);
+
+	manager.shapePops(mappers::DevWeightsMapper(), regions);
+
+	const auto& pops = manager.getLocations().at("paris")->getPops();
+	ASSERT_EQ(2, pops.size());
+	EXPECT_NEAR(1.2685, pops[0].size, 0.001); // burghers, a tenth of Paris as before
+	EXPECT_NEAR(11.417, pops[1].size, 0.01);	// peasants
+}
+
+TEST(EU5World_LocationManagerTests, whereNobodyBuiltNobodyMoves)
+{
+	const auto regions = makeFourCityRegions();
+	auto manager = makeFourCities({}, regions);
+
+	manager.shapePops(mappers::DevWeightsMapper(), regions);
+
+	for (const auto& [name, location]: manager.getLocations())
+		EXPECT_NEAR(10.0, location->getPopulation(), 0.0001) << name;
+}
