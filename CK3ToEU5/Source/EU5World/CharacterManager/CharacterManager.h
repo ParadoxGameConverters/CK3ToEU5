@@ -35,6 +35,8 @@ class Title;
 namespace EU5
 {
 class Country;
+class HeirSelection;
+class HeirSelectionLoader;
 
 class CharacterManager
 {
@@ -66,6 +68,10 @@ class CharacterManager
 		 const EU5LocalizationLoader& eu5Localizations,
 		 const date& conversionDate,
 		 const date& startDate);
+
+	// After importFamilies. An heir we name is a designated heir in EU5, and stays one whoever is born later: a daughter would keep her
+	// place before a newborn son. So where EU5 comes to the same heir by itself, we leave it to EU5.
+	void undesignateHeirs(const std::map<std::string, std::shared_ptr<Country>>& countries, const HeirSelectionLoader& heirSelectionLoader) const;
 
 	// After importRulers. Who held the primary title before, each with a ruler_term, as vanilla has them; and the regnal numbers
 	// of monarchs and theocrats, counted from them. Popes and emperors who took a name on the throne are counted by it.
@@ -109,6 +115,8 @@ class CharacterManager
 
   private:
 	[[nodiscard]] std::shared_ptr<Character> getCharacter(const std::string& key) const;
+	// Is the heir a child of the ruler, and first in line among the ruler's living children? When in doubt, no.
+	[[nodiscard]] bool isNaturalHeir(const Character& heir, const Country& country, const HeirSelection& heirSelection) const;
 	// Places the character's father and mother, then the character. visited: everyone we came to already.
 	static void placeAfterParents(const std::shared_ptr<Character>& character,
 		 const std::map<std::string, std::shared_ptr<Character>>& byKey,

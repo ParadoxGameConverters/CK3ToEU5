@@ -256,6 +256,7 @@ void EU5::World::convertCharacters(const CK3::World& sourceWorld)
 		 localizationLoader,
 		 sourceWorld.getConversionDate(),
 		 startDate);
+	characterManager.undesignateHeirs(countryManager.getCountries(), heirSelectionLoader);
 }
 
 void EU5::World::convertArt(const CK3::World& sourceWorld)
