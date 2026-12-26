@@ -5,6 +5,7 @@
 #include "CultureManager/CK3Culture.h"
 #include "DynastyManager/CK3Dynasty.h"
 #include "DynastyManager/CK3House.h"
+#include "HeirSelectionLoader/HeirSelectionLoader.h"
 #include "LocationManager/LocationManager.h"
 #include "Log.h"
 #include "ReligionManager/CK3Faith.h"
@@ -121,6 +122,56 @@ void EU5::CharacterManager::importFamilies(const std::map<std::string, std::shar
 	}
 	characters = orderParentsFirst(characters);
 	Log(LogLevel::Info) << "<> " << characters.size() - before << " parents and children of rulers come along.";
+}
+
+void EU5::CharacterManager::undesignateHeirs(const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const HeirSelectionLoader& heirSelectionLoader) const
+{
+	auto designated = 0;
+	auto undesignated = 0;
+	for (const auto& country: countries | std::views::values)
+	{
+		auto& details = country->getDetails();
+		const auto& heir = getCharacter(details.heir);
+		if (!heir)
+			continue;
+		if (const auto& heirSelection = heirSelectionLoader.getHeirSelection(details.heirSelection);
+			 heirSelection && isNaturalHeir(*heir, *country, *heirSelection))
+		{
+			details.heir.clear();
+			++undesignated;
+		}
+		else
+			++designated;
+	}
+	Log(LogLevel::Info) << "<> " << undesignated << " heirs are first in line by law, " << designated << " are designated.";
+}
+
+bool EU5::CharacterManager::isNaturalHeir(const Character& heir, const Country& country, const HeirSelection& heirSelection) const
+{
+	const auto& ruler = country.getDetails().ruler;
+	const auto isRulersChild = [&ruler](const CharacterDetails& details) {
+		return details.father == ruler || details.mother == ruler;
+	};
+	const auto& heirDetails = heir.getDetails();
+	if (!heirSelection.isHereditary() || !isRulersChild(heirDetails) || !heirSelection.isAllowed(heirDetails.female))
+		return false;
+	// EU5 wants an heir of the country's religion. And one who belongs to another country may not be in the running at all.
+	if (heirDetails.religion != country.getDetails().religion || heirDetails.tag != country.getTag())
+		return false;
+
+	return std::ranges::none_of(characters, [&](const auto& sibling) {
+		const auto& siblingDetails = sibling->getDetails();
+		if (sibling->getKey() == heir.getKey() || siblingDetails.deathDate || !isRulersChild(siblingDetails))
+			return false;
+		if (!heirSelection.isAllowed(siblingDetails.female))
+			return false;
+		if (heirSelection.prefersMales() && siblingDetails.female != heirDetails.female)
+			return heirDetails.female;
+		if (siblingDetails.birthDate == heirDetails.birthDate) // Twins. Who knows which of them EU5 would take.
+			return true;
+		return heirSelection.prefersYounger() ? siblingDetails.birthDate > heirDetails.birthDate : siblingDetails.birthDate < heirDetails.birthDate;
+	});
 }
 
 void EU5::CharacterManager::importRulerHistory(const std::map<std::string, std::shared_ptr<Country>>& countries,

@@ -8,6 +8,9 @@
 #include "CultureManager/CK3Culture.h"
 #include "DynastyManager/CK3Dynasty.h"
 #include "DynastyManager/CK3House.h"
+#include "HeirSelectionLoader/HeirSelectionLoader.h"
+#include "ReligionManager/CK3Faith.h"
+#include "ReligionManager/CK3Rite.h"
 #include "TitleManager/Title.h"
 #include "gtest/gtest.h"
 #include <gmock/gmock-matchers.h>
@@ -98,6 +101,166 @@ TEST(EU5World_CharacterManagerTests, aRulersParentsAndLivingChildrenComeAlong)
 	const auto& pedro = findCharacter(characterManager.getCharacters(), "ck3_22");
 	EXPECT_EQ("ck3_10", pedro->getDetails().father);
 	EXPECT_EQ("POR", pedro->getDetails().tag); // he came as Portugal's king, not as Castile's prince.
+}
+
+namespace
+{
+EU5::HeirSelectionLoader prepareHeirSelections()
+{
+	const std::string older = "add = { desc = \"HEIR_SELECTION_OLDER_HEIR_DESC\" value = character_age } ";
+	const std::string younger = "add = { desc = \"HEIR_SELECTION_YOUNGER_HEIR_DESC\" value = 100 subtract = character_age } ";
+	const std::string male = "add = { desc = \"HEIR_SELECTION_MALE_DESC\" if = { limit = { is_female = no } value = 100 } } ";
+	const std::string family = "allow_children = yes traverse_family_tree = yes ";
+	std::stringstream input;
+	input << "cognatic_primogeniture = { allow_female = yes " << family << "sibling_score = { " << male << older << "} }\n";
+	input << "absolute_cognatic_primogeniture = { allow_female = yes " << family << "sibling_score = { " << older << "} }\n";
+	input << "salic_law = { allow_female = no " << family << "sibling_score = { " << male << older << "} }\n";
+	input << "youngest_son_of_ruler = { allow_female = no " << family << "sibling_score = { " << male << younger << "} }\n";
+	input << "elective_succession = { use_election = yes allow_female = yes calc = { " << older << "} }\n";
+	EU5::HeirSelectionLoader loader;
+	loader.loadHeirSelections(input);
+	return loader;
+}
+
+// King Alfonso (10) of Castile with the children, or the rest of the family, a test gives him. His father is Sancho (1).
+class Castile
+{
+  public:
+	Castile(const std::string& heirSelection, const std::string& childrenIDs, const std::string& family, const long long heirID)
+	{
+		std::stringstream input;
+		input << "1={ first_name=\"Sancho\" birth=1250.1.1 family_data={ child={ 10 11 } } dead_data={ date=1295.4.25 } }\n";
+		input << "10={ first_name=\"Alfonso\" birth=1285.1.1 family_data={ child={ " << childrenIDs << " } } }\n";
+		input << family;
+		ck3Characters.loadCharacters(input);
+		castile = makeRealm("CAS", ck3Characters.getCharacter(10));
+		castile->getSourceTitle()->setHeirs({ck3Characters.getCharacter(heirID)});
+		castile->getDetails().heirSelection = heirSelection;
+		countries.emplace("CAS", castile);
+	}
+
+	void addPortugal(const long long rulerID)
+	{
+		const auto& ruler = ck3Characters.getCharacter(rulerID);
+		const auto portugal = makeRealm("POR", ruler);
+		ruler->getDomain()->setDomain({portugal->getSourceTitle()});
+		countries.emplace("POR", portugal);
+	}
+
+	// The heir we write into the country's setup, or nothing where EU5 is to find it.
+	std::string getDesignatedHeir()
+	{
+		EU5::CultureManager cultureManager;
+		const mappers::TraitMapper traitMapper;
+		characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+		characterManager.importFamilies(countries, ck3Characters, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+		characterManager.undesignateHeirs(countries, prepareHeirSelections());
+		return castile->getDetails().heir;
+	}
+
+	[[nodiscard]] bool hasCharacter(const std::string& key) const { return findCharacter(characterManager.getCharacters(), key) != nullptr; }
+
+  private:
+	CK3::CharacterManager ck3Characters;
+	EU5::CharacterManager characterManager;
+	std::shared_ptr<EU5::Country> castile;
+	std::map<std::string, std::shared_ptr<EU5::Country>> countries;
+};
+
+const std::string isabel = "20={ first_name=\"Isabel\" birth=1308.1.1 female=yes }\n";
+const std::string fernando = "21={ first_name=\"Fernando\" birth=1310.1.1 }\n";
+const std::string pedro = "22={ first_name=\"Pedro\" birth=1312.1.1 }\n";
+} // namespace
+
+TEST(EU5World_CharacterManagerTests, anOnlyDaughterInheritsUntilASonIsBorn)
+{
+	// Were she designated, she would inherit before any brother born later.
+	Castile castile("cognatic_primogeniture", "20", isabel, 20);
+
+	EXPECT_EQ("", castile.getDesignatedHeir());
+	EXPECT_TRUE(castile.hasCharacter("ck3_20")); // She comes along all the same.
+}
+
+TEST(EU5World_CharacterManagerTests, heirsPutBeforeTheRightfulOneAreDesignated)
+{
+	// A daughter before her brother, and a younger son before the elder.
+	EXPECT_EQ("ck3_20", Castile("cognatic_primogeniture", "20 21", isabel + fernando, 20).getDesignatedHeir());
+	EXPECT_EQ("ck3_22", Castile("cognatic_primogeniture", "21 22", fernando + pedro, 22).getDesignatedHeir());
+}
+
+TEST(EU5World_CharacterManagerTests, aDeadBrotherIsNoRival)
+{
+	const std::string enrique = "23={ first_name=\"Enrique\" birth=1306.1.1 dead_data={ date=1315.1.1 } }\n";
+
+	EXPECT_EQ("", Castile("cognatic_primogeniture", "23 21", enrique + fernando, 21).getDesignatedHeir());
+}
+
+TEST(EU5World_CharacterManagerTests, theLawDecidesBetweenAnElderSisterAndHerBrother)
+{
+	EXPECT_EQ("", Castile("cognatic_primogeniture", "20 21", isabel + fernando, 21).getDesignatedHeir());
+	EXPECT_EQ("ck3_21", Castile("absolute_cognatic_primogeniture", "20 21", isabel + fernando, 21).getDesignatedHeir());
+	EXPECT_EQ("", Castile("absolute_cognatic_primogeniture", "20 21", isabel + fernando, 20).getDesignatedHeir());
+	EXPECT_EQ("ck3_20", Castile("salic_law", "20", isabel, 20).getDesignatedHeir()); // EU5 would never pick her.
+}
+
+TEST(EU5World_CharacterManagerTests, theYoungestSonInheritsWhereTheLawSaysSo)
+{
+	EXPECT_EQ("", Castile("youngest_son_of_ruler", "21 22", fernando + pedro, 22).getDesignatedHeir());
+	EXPECT_EQ("ck3_21", Castile("youngest_son_of_ruler", "21 22", fernando + pedro, 21).getDesignatedHeir());
+}
+
+TEST(EU5World_CharacterManagerTests, heirsEU5MightNotPickAreDesignated)
+{
+	const std::string juan = "11={ first_name=\"Juan\" birth=1288.1.1 }\n";
+	const std::string twin = "24={ first_name=\"Felipe\" birth=1310.1.1 }\n";
+
+	EXPECT_EQ("ck3_11", Castile("cognatic_primogeniture", "", juan, 11).getDesignatedHeir());						 // the ruler's brother
+	EXPECT_EQ("ck3_21", Castile("elective_succession", "21", fernando, 21).getDesignatedHeir());					 // elected
+	EXPECT_EQ("ck3_21", Castile("", "21", fernando, 21).getDesignatedHeir());											 // who knows how they inherit
+	EXPECT_EQ("ck3_21", Castile("some_mods_law", "21", fernando, 21).getDesignatedHeir());							 // same
+	EXPECT_EQ("ck3_21", Castile("cognatic_primogeniture", "21 24", fernando + twin, 21).getDesignatedHeir()); // one of twins
+}
+
+TEST(EU5World_CharacterManagerTests, anHeirWhoRulesAbroadIsDesignated)
+{
+	const std::string pedroOfPortugal = "22={ first_name=\"Pedro\" birth=1305.1.1 landed_data={ government=feudal_government } }\n";
+	Castile castile("cognatic_primogeniture", "22", pedroOfPortugal, 22);
+	castile.addPortugal(22);
+
+	EXPECT_EQ("ck3_22", castile.getDesignatedHeir());
+}
+
+TEST(EU5World_CharacterManagerTests, anHeirOfAnotherReligionIsDesignated)
+{
+	std::stringstream faithInput("tag=\"catholic\"");
+	const auto faith = std::make_shared<CK3::Faith>(faithInput, 1, commonItems::Color::Factory());
+	std::stringstream riteInput("rite_type=roman_rite");
+	const auto rite = std::make_shared<CK3::Rite>(riteInput, 0, commonItems::Color::Factory());
+	rite->setFaith(faith);
+	std::stringstream religionRules("link = { eu5 = catholic ck3 = catholic }");
+	mappers::ReligionMapper religionMapper;
+	religionMapper.loadMappingRules(religionRules);
+	EU5::CultureManager cultureManager;
+	cultureManager.loadMappers({}, religionMapper, {}, {});
+
+	std::stringstream input;
+	input << "10={ first_name=\"Alfonso\" birth=1285.1.1 family_data={ child={ 21 } } }\n" << fernando;
+	CK3::CharacterManager ck3Characters;
+	ck3Characters.loadCharacters(input);
+	ck3Characters.getCharacter(21)->setRite(rite); // Fernando is Catholic, his father's Granada is not.
+	const auto granada = makeRealm("GRA", ck3Characters.getCharacter(10));
+	granada->getSourceTitle()->setHeirs({ck3Characters.getCharacter(21)});
+	granada->getDetails().heirSelection = "cognatic_primogeniture";
+	granada->getDetails().religion = "sunni";
+	const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"GRA", granada}};
+
+	const mappers::TraitMapper traitMapper;
+	EU5::CharacterManager characterManager;
+	characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+	characterManager.importFamilies(countries, ck3Characters, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+	characterManager.undesignateHeirs(countries, prepareHeirSelections());
+
+	EXPECT_EQ("ck3_21", granada->getDetails().heir);
 }
 
 TEST(EU5World_CharacterManagerTests, parentsAreWrittenBeforeTheirChildren)
