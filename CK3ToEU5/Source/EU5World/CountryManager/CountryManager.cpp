@@ -120,14 +120,23 @@ std::string EU5::CountryManager::pickCapital(const std::string& wantedCapital, c
 	return *ownedLocations.begin();
 }
 
-std::optional<std::string> EU5::CountryManager::pickHeirSelection(const std::set<std::string>& laws, const mappers::SuccessionMapper& successionMapper)
+std::string EU5::CountryManager::getGenderLaw(const std::set<std::string>& laws)
 {
-	std::string genderLaw;
 	for (const auto& law: laws)
 		if (genderLaws.contains(law))
-			genderLaw = law;
-	for (const auto& law: laws)
-		if (!genderLaws.contains(law))
+			return law;
+	return {};
+}
+
+std::optional<std::string> EU5::CountryManager::pickHeirSelection(const std::set<std::string>& titleLaws,
+	 const std::set<std::string>& realmLaws,
+	 const mappers::SuccessionMapper& successionMapper)
+{
+	auto genderLaw = getGenderLaw(titleLaws);
+	if (genderLaw.empty())
+		genderLaw = getGenderLaw(realmLaws);
+	for (const auto& laws: {titleLaws, realmLaws})
+		for (const auto& law: laws)
 			if (const auto& match = successionMapper.getHeirSelection(law, genderLaw))
 				return match;
 	return std::nullopt;
@@ -157,7 +166,8 @@ void EU5::CountryManager::convertGovernment(const std::string& tag,
 	 const CK3::Title& title,
 	 CountryDetails& details,
 	 const mappers::GovernmentMapper& governmentMapper,
-	 const mappers::SuccessionMapper& successionMapper)
+	 const mappers::SuccessionMapper& successionMapper,
+	 const GovernmentTypeLoader& governmentTypeLoader)
 {
 	const auto& government = governmentMapper.matchGovernment(title.getHolderGovernment(), title.getName());
 	if (government)
@@ -169,11 +179,16 @@ void EU5::CountryManager::convertGovernment(const std::string& tag,
 	}
 	else
 		Log(LogLevel::Warning) << tag << ": no government for " << title.getName() << "'s " << title.getHolderGovernment() << ". EU5 will pick one.";
-	// The title's CK3 succession law overrides the government link's default heir selection. Not for a link written for this one
-	// title (the Papacy): that link knows the title better than its law does.
-	if (!government || !government->getCK3Title())
-		if (const auto& heirSelection = pickHeirSelection(title.getLaws(), successionMapper))
-			details.heirSelection = *heirSelection;
+	// The CK3 succession law overrides the government link's default heir selection, unless EU5 has no such succession for the government.
+	// Not for a link written for this one title (the Papacy): that link knows the title better than its law does.
+	if (government && government->getCK3Title())
+		return;
+	std::set<std::string> realmLaws;
+	if (const auto& holder = title.getHolder(); holder && holder->getDomain())
+		realmLaws = holder->getDomain()->getLaws();
+	if (const auto& heirSelection = pickHeirSelection(title.getLaws(), realmLaws, successionMapper);
+		 heirSelection && governmentTypeLoader.mayHaveHeirSelection(details.governmentType, *heirSelection))
+		details.heirSelection = *heirSelection;
 }
 
 void EU5::CountryManager::convertCultureAndReligion(const std::string& tag,
@@ -212,6 +227,7 @@ void EU5::CountryManager::convertCountries(const LocationManager& locationManage
 	 const mappers::CountryRankMapper& countryRankMapper,
 	 const mappers::GovernmentMapper& governmentMapper,
 	 const mappers::SuccessionMapper& successionMapper,
+	 const GovernmentTypeLoader& governmentTypeLoader,
 	 CultureManager& cultureManager,
 	 const RegionManager& regionManager)
 {
@@ -224,7 +240,7 @@ void EU5::CountryManager::convertCountries(const LocationManager& locationManage
 		details.rank = countryRankMapper.getEU5CountryRank(getTier(*title)).value_or("rank_county");
 		details.color = title->getColor();
 
-		convertGovernment(tag, *title, details, governmentMapper, successionMapper);
+		convertGovernment(tag, *title, details, governmentMapper, successionMapper, governmentTypeLoader);
 		convertCultureAndReligion(tag, *title, details, locationManager, cultureManager, regionManager);
 		// The court language is always written out, as the culture's own. Left unsaid, a setup template may bring another
 		// (lithuanian_monarchy sets Belarusian).

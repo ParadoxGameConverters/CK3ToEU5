@@ -46,6 +46,9 @@
     <Filter Include="EU5WorldTests\LoaderTests\AgeLoaderTests">
       <UniqueIdentifier>{20588583-c83b-df59-9820-0975135961c0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5WorldTests\LoaderTests\GovernmentTypeLoaderTests">
+      <UniqueIdentifier>{178a5acd-63f9-544a-b8c3-44392eb48919}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5WorldTests\LoaderTests\HeirSelectionLoaderTests">
       <UniqueIdentifier>{2c6763b1-f7bd-437b-94d3-d4d809b0f9be}</UniqueIdentifier>
     </Filter>
@@ -242,6 +245,9 @@
     </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\EU5DynastyLoaderTests\EU5DynastyLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\EU5DynastyLoaderTests</Filter>
+    </ClCompile>
+    <ClCompile Include="EU5WorldTests\LoaderTests\GovernmentTypeLoaderTests\GovernmentTypeLoaderTests.cpp">
+      <Filter>EU5WorldTests\LoaderTests\GovernmentTypeLoaderTests</Filter>
     </ClCompile>
     <ClCompile Include="EU5WorldTests\LoaderTests\HeirSelectionLoaderTests\HeirSelectionLoaderTests.cpp">
       <Filter>EU5WorldTests\LoaderTests\HeirSelectionLoaderTests</Filter>

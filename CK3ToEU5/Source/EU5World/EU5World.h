@@ -23,6 +23,7 @@
 #include "EU5LocalizationLoader/EU5LocalizationLoader.h"
 #include "EU5NamedColorLoader/NamedColorLoader.h"
 #include "EU5ReligionLoader/ReligionLoader.h"
+#include "GovernmentTypeLoader/GovernmentTypeLoader.h"
 #include "HeirSelectionLoader/HeirSelectionLoader.h"
 #include "LocationManager/EU5Location.h"
 #include "LocationManager/LocationManager.h"
@@ -101,6 +102,7 @@ class World
 	BuildingTypeLoader buildingTypeLoader;
 	LocationTemplateLoader locationTemplateLoader;
 	SetupTemplateLoader setupTemplateLoader;
+	GovernmentTypeLoader governmentTypeLoader;
 	HeirSelectionLoader heirSelectionLoader;
 	VanillaSetupLoader vanillaSetup;
 	DevelopmentManager developmentManager;
