@@ -6,6 +6,7 @@
 #include "DefaultMapParser/DefaultMapParser.h"
 #include "EU5Country.h"
 #include "GovernmentMapper/GovernmentMapper.h"
+#include "GovernmentTypeLoader/GovernmentTypeLoader.h"
 #include "HeirSelectionLoader/HeirSelectionLoader.h"
 #include "LocationManager/LocationManager.h"
 #include "ProvinceMapper/ProvinceMapper.h"
@@ -66,6 +67,7 @@ class CountryManager
 		 const mappers::CountryRankMapper& countryRankMapper,
 		 const mappers::GovernmentMapper& governmentMapper,
 		 const mappers::SuccessionMapper& successionMapper,
+		 const GovernmentTypeLoader& governmentTypeLoader,
 		 CultureManager& cultureManager,
 		 const RegionManager& regionManager);
 
@@ -76,8 +78,11 @@ class CountryManager
 
 	// The capital we had in mind, if the realm still owns it; otherwise its best guess among what it does own.
 	[[nodiscard]] static std::string pickCapital(const std::string& wantedCapital, const std::set<std::string>& ownedLocations);
-	// CK3 keeps the gender law next to the succession law. We need both to tell salic from cognatic.
-	[[nodiscard]] static std::optional<std::string> pickHeirSelection(const std::set<std::string>& laws, const mappers::SuccessionMapper& successionMapper);
+	// We need both the succession and the gender law to tell salic from cognatic. A title has laws of its own only where they differ from
+	// its ruler's, as elective kingdoms do. The rest go by the ruler's realm laws.
+	[[nodiscard]] static std::optional<std::string> pickHeirSelection(const std::set<std::string>& titleLaws,
+		 const std::set<std::string>& realmLaws,
+		 const mappers::SuccessionMapper& successionMapper);
 	[[nodiscard]] static std::string getTier(const CK3::Title& title);
 	// CK3's gold, scaled to EU5's: vanilla sets a treasury only for the notably rich or indebted (Venice 500, Mali 2500, Denmark -500)
 	// and leaves the rest to EU5. So do we.
@@ -112,13 +117,16 @@ class CountryManager
 		 const DefaultMapParser& defaultMapParser);
 
   private:
+	[[nodiscard]] static std::string getGenderLaw(const std::set<std::string>& laws); // or nothing, if there is none.
 	[[nodiscard]] static std::optional<std::string> getCapitalLocation(const CK3::Title& title, const mappers::ProvinceMapper& provinceMapper);
 	// Government type, reforms, laws and heir selection, from the title's government and succession law.
+	// The heir selection has to be one EU5 lets that government type have.
 	static void convertGovernment(const std::string& tag,
 		 const CK3::Title& title,
 		 CountryDetails& details,
 		 const mappers::GovernmentMapper& governmentMapper,
-		 const mappers::SuccessionMapper& successionMapper);
+		 const mappers::SuccessionMapper& successionMapper,
+		 const GovernmentTypeLoader& governmentTypeLoader);
 	// The ruler's faith and culture are the country's. Failing that, those of most people in its capital.
 	static void convertCultureAndReligion(const std::string& tag,
 		 const CK3::Title& title,

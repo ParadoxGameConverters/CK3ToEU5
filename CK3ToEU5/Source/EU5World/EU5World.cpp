@@ -50,6 +50,7 @@ void EU5::World::loadEU5Installation(const Configuration& configuration)
 	buildingTypeLoader.loadBuildingTypes(eu5FS);
 	locationTemplateLoader.loadLocationTemplates(eu5FS);
 	setupTemplateLoader.loadSetupTemplates(eu5FS);
+	governmentTypeLoader.loadGovernmentTypes(eu5FS);
 	heirSelectionLoader.loadHeirSelections(eu5FS);
 	vanillaSetup.loadVanillaSetup(eu5FS);
 	developmentManager.loadVanillaFormula(vanillaSetup.getDevelopment());
@@ -201,7 +202,7 @@ void EU5::World::convertCountries(const CK3::World& sourceWorld, const Configura
 	locationManager.assignLocations(countryManager.getCountries(), provinceMapper, regionManager, defaultMapParser);
 	countryManager.dropLandless();
 	locationManager.importPops(vanillaSetup.getPops(), cultureManager, regionManager, config.cultures == Configuration::CULTURES::Vanilla);
-	countryManager.convertCountries(locationManager, countryRankMapper, governmentMapper, successionMapper, cultureManager, regionManager);
+	countryManager.convertCountries(locationManager, countryRankMapper, governmentMapper, successionMapper, governmentTypeLoader, cultureManager, regionManager);
 
 	mappers::CountryTemplateMapper templateMapper;
 	templateMapper.loadMappingRules("configurables/country_template_map.txt");

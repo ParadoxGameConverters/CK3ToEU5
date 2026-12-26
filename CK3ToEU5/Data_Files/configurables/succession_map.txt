@@ -3,20 +3,24 @@
 # Usage:
 # link = { eu5 = <EU5 heir_selection> ck3 = <CK3 succession law> [ck3 = ...] [gender = <CK3 gender law>] [gender = ...] }
 #
-# - ck3: the succession law of the ruler's primary title (common/laws, partition_succession_law, feudal_elective_succession_law ...).
-# - gender: the ruler's realm gender law (male_only_law, male_preference_law, equal_law, female_preference_law, female_only_law).
+# - ck3: the succession law of the title, or else of its ruler's realm (common/laws, partition_succession_law,
+#   feudal_elective_succession_law ...).
+# - gender: the gender law, likewise of the title or its ruler's realm (male_only_law, male_preference_law, equal_law,
+#   female_preference_law, female_only_law).
 #   A link with gender only matches those; a link without gender matches any.
 # - First match wins. No match means the government's default from government_map.txt.
-# - EU5 heir selections have their own potentials (government type, religion). The converter should check the chosen one fits the
-#   EU5 government, and otherwise fall back to the government default.
+# - EU5's government types list the heir selections they may have (in_game/common/government_types). One that isn't on the list of the
+#   country's government is dropped for the government's default. Other potentials (reform, culture, religion) are not checked.
 #
-# Example: link = { eu5 = semi_salic_law ck3 = single_heir_succession_law gender = male_preference_law }
+# Example: link = { eu5 = salic_law ck3 = single_heir_succession_law gender = male_only_law }
 #
 # Lines marked "# CHECK:" are guesses Ivo should look at.
 
 # Primogeniture, by gender law
+# Under male_preference_law daughters inherit where there are no sons. In EU5 that's cognatic_primogeniture: semi_salic_law bars women from
+# the throne, and only lets their sons have it.
 link = { eu5 = salic_law ck3 = single_heir_succession_law ck3 = single_heir_dynasty_house gender = male_only_law }
-link = { eu5 = semi_salic_law ck3 = single_heir_succession_law ck3 = single_heir_dynasty_house gender = male_preference_law }
+link = { eu5 = cognatic_primogeniture ck3 = single_heir_succession_law ck3 = single_heir_dynasty_house gender = male_preference_law }
 link = { eu5 = absolute_cognatic_primogeniture ck3 = single_heir_succession_law ck3 = single_heir_dynasty_house gender = equal_law }
 link = { eu5 = matrilineal_salic_law ck3 = single_heir_succession_law ck3 = single_heir_dynasty_house gender = female_only_law } # CHECK
 link = { eu5 = cognatic_primogeniture ck3 = single_heir_succession_law ck3 = single_heir_dynasty_house }
@@ -24,8 +28,11 @@ link = { eu5 = cognatic_primogeniture ck3 = landless_adventurer_succession_law }
 link = { eu5 = youngest_son_of_ruler ck3 = single_heir_succession_law_youngest }
 link = { eu5 = tribal_oldest_male ck3 = single_heir_succession_kurultai_law } # CHECK: kurultai picks among the dynasty
 
-# Partition
-link = { eu5 = partition_inheritance ck3 = partition_succession_law ck3 = high_partition_succession_law ck3 = clan_antagonistic_partition_succession_law ck3 = clan_competitive_partition_succession_law ck3 = clan_impassive_partition_succession_law ck3 = clan_friendly_partition_succession_law ck3 = clan_harmonious_partition_succession_law ck3 = confederate_partition_succession_law }
+# Partition, by gender law
+# EU5's partition_inheritance is salic_law with a price, no women allowed. Where CK3 lets them inherit, that matters more than the partition.
+link = { eu5 = partition_inheritance ck3 = partition_succession_law ck3 = high_partition_succession_law ck3 = clan_antagonistic_partition_succession_law ck3 = clan_competitive_partition_succession_law ck3 = clan_impassive_partition_succession_law ck3 = clan_friendly_partition_succession_law ck3 = clan_harmonious_partition_succession_law ck3 = confederate_partition_succession_law gender = male_only_law }
+link = { eu5 = absolute_cognatic_primogeniture ck3 = partition_succession_law ck3 = high_partition_succession_law ck3 = clan_antagonistic_partition_succession_law ck3 = clan_competitive_partition_succession_law ck3 = clan_impassive_partition_succession_law ck3 = clan_friendly_partition_succession_law ck3 = clan_harmonious_partition_succession_law ck3 = confederate_partition_succession_law gender = equal_law }
+link = { eu5 = cognatic_primogeniture ck3 = partition_succession_law ck3 = high_partition_succession_law ck3 = clan_antagonistic_partition_succession_law ck3 = clan_competitive_partition_succession_law ck3 = clan_impassive_partition_succession_law ck3 = clan_friendly_partition_succession_law ck3 = clan_harmonious_partition_succession_law ck3 = confederate_partition_succession_law }
 
 # Elective
 link = { eu5 = tanistry_elective ck3 = gaelic_elective_succession_law }

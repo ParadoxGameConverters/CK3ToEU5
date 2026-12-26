@@ -100,6 +100,9 @@
     <Filter Include="EU5World\Loaders\AgeLoader">
       <UniqueIdentifier>{4c69fdf6-2540-014d-4e64-a3ecf294b15f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="EU5World\Loaders\GovernmentTypeLoader">
+      <UniqueIdentifier>{dfebb3bf-4f7c-52e8-b36a-e7e55c5e013b}</UniqueIdentifier>
+    </Filter>
     <Filter Include="EU5World\Loaders\HeirSelectionLoader">
       <UniqueIdentifier>{329ca74f-32e6-4923-b9d2-447dd5bfc22f}</UniqueIdentifier>
     </Filter>
@@ -462,6 +465,12 @@
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5DynastyLoader\EU5DynastyLoader.cpp">
       <Filter>EU5World\Loaders\EU5DynastyLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\GovernmentTypeLoader\GovernmentTypeLoader.cpp">
+      <Filter>EU5World\Loaders\GovernmentTypeLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\GovernmentTypeLoader\GovernmentType.cpp">
+      <Filter>EU5World\Loaders\GovernmentTypeLoader</Filter>
     </ClCompile>
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.cpp">
       <Filter>EU5World\Loaders\HeirSelectionLoader</Filter>
@@ -939,6 +948,12 @@
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5DynastyLoader\EU5DynastyLoader.h">
       <Filter>EU5World\Loaders\EU5DynastyLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\GovernmentTypeLoader\GovernmentTypeLoader.h">
+      <Filter>EU5World\Loaders\GovernmentTypeLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\GovernmentTypeLoader\GovernmentType.h">
+      <Filter>EU5World\Loaders\GovernmentTypeLoader</Filter>
     </ClInclude>
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.h">
       <Filter>EU5World\Loaders\HeirSelectionLoader</Filter>

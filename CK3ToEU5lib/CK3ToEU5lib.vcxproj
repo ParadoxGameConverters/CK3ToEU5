@@ -77,6 +77,8 @@
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\Age.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5DynastyLoader\EU5DynastyLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\GovernmentTypeLoader\GovernmentTypeLoader.cpp" />
+    <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\GovernmentTypeLoader\GovernmentType.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelection.cpp" />
     <ClCompile Include="..\CK3ToEU5\Source\EU5World\Loaders\SetupTemplateLoader\SetupTemplateLoader.cpp" />
@@ -238,6 +240,8 @@
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\AgeLoader.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\AgeLoader\Age.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\EU5DynastyLoader\EU5DynastyLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\GovernmentTypeLoader\GovernmentTypeLoader.h" />
+    <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\GovernmentTypeLoader\GovernmentType.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelectionLoader.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\HeirSelectionLoader\HeirSelection.h" />
     <ClInclude Include="..\CK3ToEU5\Source\EU5World\Loaders\SetupTemplateLoader\SetupTemplateLoader.h" />

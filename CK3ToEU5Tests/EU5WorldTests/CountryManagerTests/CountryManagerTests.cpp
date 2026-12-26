@@ -37,10 +37,29 @@ TEST(EU5World_CountryManagerTests, genderLawDecidesTheHeirSelection)
 	mappers::SuccessionMapper mapper;
 	mapper.loadMappingRules(input);
 
-	EXPECT_EQ("salic_law", EU5::CountryManager::pickHeirSelection({"male_only_law", "single_heir_succession_law", "crown_authority_2"}, mapper));
-	EXPECT_EQ("cognatic_primogeniture", EU5::CountryManager::pickHeirSelection({"equal_law", "single_heir_succession_law"}, mapper));
-	EXPECT_EQ("partition_inheritance", EU5::CountryManager::pickHeirSelection({"male_preference_law", "partition_succession_law"}, mapper));
-	EXPECT_FALSE(EU5::CountryManager::pickHeirSelection({"crown_authority_2"}, mapper));
+	EXPECT_EQ("salic_law", EU5::CountryManager::pickHeirSelection({"male_only_law", "single_heir_succession_law", "crown_authority_2"}, {}, mapper));
+	EXPECT_EQ("cognatic_primogeniture", EU5::CountryManager::pickHeirSelection({"equal_law", "single_heir_succession_law"}, {}, mapper));
+	EXPECT_EQ("partition_inheritance", EU5::CountryManager::pickHeirSelection({"male_preference_law", "partition_succession_law"}, {}, mapper));
+	EXPECT_FALSE(EU5::CountryManager::pickHeirSelection({"crown_authority_2"}, {}, mapper));
+}
+
+TEST(EU5World_CountryManagerTests, aTitlesOwnLawsComeBeforeItsRulers)
+{
+	std::stringstream input;
+	input << "link = { eu5 = salic_law ck3 = single_heir_succession_law gender = male_only_law }\n";
+	input << "link = { eu5 = cognatic_primogeniture ck3 = single_heir_succession_law }\n";
+	input << "link = { eu5 = tanistry_elective ck3 = gaelic_elective_succession_law }\n";
+	mappers::SuccessionMapper mapper;
+	mapper.loadMappingRules(input);
+	const std::set<std::string> realmLaws{"crown_authority_2", "male_only_law", "single_heir_succession_law"};
+
+	// Most titles have no laws, their rulers do.
+	EXPECT_EQ("salic_law", EU5::CountryManager::pickHeirSelection({}, realmLaws, mapper));
+	// Scotland elects its king, whatever he does with the rest of his titles.
+	EXPECT_EQ("tanistry_elective", EU5::CountryManager::pickHeirSelection({"gaelic_elective_succession_law"}, realmLaws, mapper));
+	// Each of the two laws is looked for on its own.
+	EXPECT_EQ("cognatic_primogeniture", EU5::CountryManager::pickHeirSelection({"equal_law"}, realmLaws, mapper));
+	EXPECT_EQ("salic_law", EU5::CountryManager::pickHeirSelection({"single_heir_succession_law"}, {"male_only_law"}, mapper));
 }
 
 namespace
@@ -309,7 +328,13 @@ EU5::CountryManager prepareDressedFrance(const std::shared_ptr<CK3::Title>& fran
 	EU5::CountryManager manager;
 	manager.importCK3Realms({{"k_france", france}}, titleTagMapper, mappers::ProvinceMapper());
 	manager.getCountries().at("FRA")->setLocations({"paris", "orleans"});
-	manager.convertCountries(EU5::LocationManager(), countryRankMapper, governmentMapper, successionMapper, cultureManager, EU5::RegionManager());
+	manager.convertCountries(EU5::LocationManager(),
+		 countryRankMapper,
+		 governmentMapper,
+		 successionMapper,
+		 EU5::GovernmentTypeLoader(),
+		 cultureManager,
+		 EU5::RegionManager());
 	return manager;
 }
 } // namespace
@@ -395,6 +420,7 @@ TEST(EU5World_CountryManagerTests, aCountryWithNoGovernmentLinkIsWarnedAboutAndS
 		 mappers::CountryRankMapper(),
 		 mappers::GovernmentMapper(),
 		 successionMapper,
+		 EU5::GovernmentTypeLoader(),
 		 cultureManager,
 		 EU5::RegionManager());
 	std::cout.rdbuf(stdOutBuf);
@@ -405,6 +431,44 @@ TEST(EU5World_CountryManagerTests, aCountryWithNoGovernmentLinkIsWarnedAboutAndS
 	EXPECT_EQ("rank_county", details.rank); // no rank link either: the least a country can be
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Z00: no government for d_venice's republic_government. EU5 will pick one."));
 	EXPECT_THAT(log.str(), testing::HasSubstr("[WARNING] Z00 (d_venice) has no culture or no religion. EU5 will be upset."));
+}
+
+TEST(EU5World_CountryManagerTests, aTribeInPartitionKeepsTheHeirSelectionTribesHave)
+{
+	// Finland and Estonia both split their land among the sons, by their rulers' law. EU5 has that for monarchies, but not for tribes.
+	const std::string laws = "laws={ male_only_law partition_succession_law }";
+	const auto finland = makeRealm("key=k_finland", "landed_data={ government=tribal_government " + laws + " }", 1);
+	const auto estonia = makeRealm("key=k_estonia", "landed_data={ government=feudal_government " + laws + " }", 2);
+	std::stringstream tagRules("link = { eu5 = FIN ck3 = k_finland } link = { eu5 = EST ck3 = k_estonia }");
+	mappers::TitleTagMapper titleTagMapper;
+	titleTagMapper.loadMappingRules(tagRules);
+	std::stringstream governmentRules;
+	governmentRules << "link = { eu5 = tribe ck3 = tribal_government heir_selection = tribal_oldest_male }\n";
+	governmentRules << "link = { eu5 = monarchy ck3 = feudal_government heir_selection = cognatic_primogeniture }\n";
+	mappers::GovernmentMapper governmentMapper;
+	governmentMapper.loadMappingRules(governmentRules);
+	std::stringstream successionRules("link = { eu5 = partition_inheritance ck3 = partition_succession_law gender = male_only_law }");
+	mappers::SuccessionMapper successionMapper;
+	successionMapper.loadMappingRules(successionRules);
+	std::stringstream governmentTypes;
+	governmentTypes << "tribe = { heir_selection = tribal_oldest_male heir_selection = tanistry_elective }\n";
+	governmentTypes << "monarchy = { heir_selection = cognatic_primogeniture heir_selection = partition_inheritance }\n";
+	EU5::GovernmentTypeLoader governmentTypeLoader;
+	governmentTypeLoader.loadGovernmentTypes(governmentTypes);
+	auto cultureManager = prepareCultures();
+
+	EU5::CountryManager manager;
+	manager.importCK3Realms({{"k_finland", finland}, {"k_estonia", estonia}}, titleTagMapper, mappers::ProvinceMapper());
+	manager.convertCountries(EU5::LocationManager(),
+		 mappers::CountryRankMapper(),
+		 governmentMapper,
+		 successionMapper,
+		 governmentTypeLoader,
+		 cultureManager,
+		 EU5::RegionManager());
+
+	EXPECT_EQ("tribal_oldest_male", manager.getCountries().at("FIN")->getDetails().heirSelection);
+	EXPECT_EQ("partition_inheritance", manager.getCountries().at("EST")->getDetails().heirSelection);
 }
 
 TEST(EU5World_CountryManagerTests, aCountryTakesItsTemplateAndBendsTheTemplatesLawsToItsRealm)
