@@ -143,6 +143,7 @@ TEST(ConfigurationTests, OptionsDefaultToFronterDefaults)
 	EXPECT_EQ(Configuration::CELESTIAL::Beijing, configuration.configBlock.celestial);
 	EXPECT_EQ(Configuration::SPLITVASSALS::Mapper, configuration.configBlock.splitVassals);
 	EXPECT_EQ(Configuration::DEVELOPMENT::Import, configuration.configBlock.development);
+	EXPECT_EQ(Configuration::POPSHAPES::PopShaping, configuration.configBlock.popShaping);
 	EXPECT_EQ(Configuration::DISCOVEREDBY::Vanilla, configuration.configBlock.discoveredBy);
 	EXPECT_EQ(Configuration::TRIBALCONFEDERATIONS::Keep, configuration.configBlock.tribalConfederations);
 	EXPECT_EQ(Configuration::CULTURES::OneToOne, configuration.configBlock.cultures);
@@ -163,6 +164,7 @@ TEST(ConfigurationTests, OptionsCanBeSet)
 	configurationInput << "celestial_emperor = \"4\"\n";
 	configurationInput << "split_vassals = \"2\"\n";
 	configurationInput << "development = \"2\"\n";
+	configurationInput << "pop_shaping = \"1\"\n";
 	configurationInput << "discoveredBy = \"2\"\n";
 	configurationInput << "tribalConfederations = \"2\"\n";
 	configurationInput << "cultures = \"3\"\n";
@@ -179,6 +181,7 @@ TEST(ConfigurationTests, OptionsCanBeSet)
 	EXPECT_EQ(Configuration::CELESTIAL::Destroy, configuration.configBlock.celestial);
 	EXPECT_EQ(Configuration::SPLITVASSALS::No, configuration.configBlock.splitVassals);
 	EXPECT_EQ(Configuration::DEVELOPMENT::Vanilla, configuration.configBlock.development);
+	EXPECT_EQ(Configuration::POPSHAPES::Vanilla, configuration.configBlock.popShaping);
 	EXPECT_EQ(Configuration::DISCOVEREDBY::Dynamic, configuration.configBlock.discoveredBy);
 	EXPECT_EQ(Configuration::TRIBALCONFEDERATIONS::Leave, configuration.configBlock.tribalConfederations);
 	EXPECT_EQ(Configuration::CULTURES::Vanilla, configuration.configBlock.cultures);
@@ -193,6 +196,7 @@ TEST(ConfigurationTests, BrokenOptionsWarnAndKeepDefaults)
 	configurationInput << "start_date = \"7\"\n";		// out of range
 	configurationInput << "i_am_hre = \"rome\"\n";		// not a number
 	configurationInput << "shatter_empires = \"0\"\n"; // out of range
+	configurationInput << "pop_shaping = \"3\"\n";		// out of range
 	const commonItems::ConverterVersion converterVersion;
 
 	std::stringstream log;
@@ -204,9 +208,11 @@ TEST(ConfigurationTests, BrokenOptionsWarnAndKeepDefaults)
 	EXPECT_EQ(Configuration::STARTDATE::EU, configuration.configBlock.startDate);
 	EXPECT_EQ(Configuration::I_AM_HRE::HRE, configuration.configBlock.iAmHRE);
 	EXPECT_EQ(Configuration::SHATTER_EMPIRES::None, configuration.configBlock.shatterEmpires);
+	EXPECT_EQ(Configuration::POPSHAPES::PopShaping, configuration.configBlock.popShaping);
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Start date option 7 is unknown, defaulting to EU5 start date.)"));
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] HRE option rome is garbage, defaulting to e_hre.)"));
 	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Shatter empires option 0 is unknown, defaulting to none.)"));
+	EXPECT_THAT(log.str(), testing::HasSubstr(R"([WARNING] Pop shaping option 3 is unknown, defaulting to dev push.)"));
 }
 
 TEST(ConfigurationTests, VassalsCanBeSplitDukesAndUpAndUnknownSplitsFallBackToTheMapper)

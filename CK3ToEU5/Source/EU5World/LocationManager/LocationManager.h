@@ -75,6 +75,9 @@ class LocationManager
 	void fillEmptyTowns(const std::map<std::string, VanillaBlock>& vanillaLocationSetups,
 		 const RegionManager& regionManager,
 		 const DefaultMapParser& defaultMap);
+	// Dev push: people move to the locations CK3 invested in, from the others in the same superregion. No superregion gains or loses
+	// anyone, and vanilla's locations stay out of it.
+	void shapePops(const mappers::DevWeightsMapper& devWeightsMapper, const RegionManager& regionManager);
 	void importDevelopment(const mappers::DevWeightsMapper& devWeightsMapper, DevelopmentManager& developmentManager, const RegionManager& regionManager);
 
 	[[nodiscard]] const auto& getLocations() const { return locations; }
@@ -114,6 +117,14 @@ class LocationManager
 	[[nodiscard]] static std::optional<int> getDistance(const std::string& location, const std::string& town, const RegionManager& regionManager);
 
   private:
+	void shapeSuperRegionPops(const std::string& superRegion,
+		 const std::vector<std::shared_ptr<Location>>& peopledLocations,
+		 const mappers::DevWeightsMapper& devWeightsMapper) const;
+	// The development CK3's people put in: buildings and prosperity. Holdings and land size were there anyway.
+	[[nodiscard]] double getInvestedDevelopment(const std::string& location, const mappers::DevWeightsMapper& devWeightsMapper) const;
+	// How many more (or fewer) people the location draws, for its investment compared to the superregion's average.
+	[[nodiscard]] static double getInvestmentFactor(double relativeInvestment);
+
 	std::map<std::string, std::shared_ptr<Location>> locations;
 	std::map<std::string, std::shared_ptr<CK3::Title>> sourceCounties;						// location -> the county that took it
 	std::map<std::string, std::vector<std::shared_ptr<CK3::Province>>> sourceProvinces; // location -> baronies of its owner there

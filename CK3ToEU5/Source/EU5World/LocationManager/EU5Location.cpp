@@ -7,3 +7,9 @@ double EU5::Location::getPopulation() const
 		return sum + pop.size;
 	});
 }
+
+void EU5::Location::multiplyPops(const double factor)
+{
+	for (auto& pop: pops)
+		pop.size *= factor;
+}

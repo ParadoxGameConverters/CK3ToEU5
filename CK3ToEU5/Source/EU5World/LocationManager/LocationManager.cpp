@@ -9,6 +9,7 @@
 #include "ReligionManager/CK3Rite.h"
 #include "TitleManager/Title.h"
 #include <algorithm>
+#include <cmath>
 #include <numeric>
 #include <ranges>
 #include <tuple>
@@ -451,6 +452,76 @@ std::vector<std::string> EU5::LocationManager::pickBuildings(const std::map<std:
 		picked.emplace_back(building);
 	}
 	return picked;
+}
+
+double EU5::LocationManager::getInvestedDevelopment(const std::string& location, const mappers::DevWeightsMapper& devWeightsMapper) const
+{
+	const auto& provinces = sourceProvinces.at(location);
+	if (provinces.empty())
+		return 0.0;
+	const auto buildings = std::accumulate(provinces.begin(), provinces.end(), 0, [](const int sum, const auto& province) {
+		return sum + province->countBuildings();
+	});
+	// Averaged over the baronies, with the county's prosperity on top, same as development.
+	return buildings * devWeightsMapper.getDevFromBuilding() / static_cast<double>(provinces.size()) +
+			 getProsperity(location) * devWeightsMapper.getDevFromProsperity();
+}
+
+double EU5::LocationManager::getInvestmentFactor(const double relativeInvestment)
+{
+	// This formula gives +0.5 for 5x over average investment, nothing for the average, and -0.27 max penalty for no investment.
+	return 1 / (1 + 3.32 * std::exp(-1.2 * relativeInvestment)) - 0.5;
+}
+
+void EU5::LocationManager::shapePops(const mappers::DevWeightsMapper& devWeightsMapper, const RegionManager& regionManager)
+{
+	Log(LogLevel::Info) << "-> Pushing people to where CK3 built.";
+	std::map<std::string, std::vector<std::shared_ptr<Location>>> superRegionLocations;
+	for (const auto& [name, location]: locations)
+	{
+		if (location->getPops().empty())
+			continue; // Vanilla left it empty; so do we.
+		if (const auto& superRegion = regionManager.getParentSuperRegionName(name))
+			superRegionLocations[*superRegion].emplace_back(location);
+	}
+
+	for (const auto& [superRegion, peopledLocations]: superRegionLocations)
+		shapeSuperRegionPops(superRegion, peopledLocations, devWeightsMapper);
+}
+
+void EU5::LocationManager::shapeSuperRegionPops(const std::string& superRegion,
+	 const std::vector<std::shared_ptr<Location>>& peopledLocations,
+	 const mappers::DevWeightsMapper& devWeightsMapper) const
+{
+	auto totalInvestment = 0.0;
+	for (const auto& location: peopledLocations)
+		totalInvestment += getInvestedDevelopment(location->getName(), devWeightsMapper);
+	if (totalInvestment <= 0.0)
+		return; // Nobody built anything here, so nobody has a reason to move.
+	const auto averageInvestment = totalInvestment / static_cast<double>(peopledLocations.size());
+
+	auto vanillaPopulation = 0.0;
+	auto projectedPopulation = 0.0;
+	std::map<std::string, double> growth; // location -> what its population is multiplied by, before normalization
+	for (const auto& location: peopledLocations)
+	{
+		const auto relativeInvestment = getInvestedDevelopment(location->getName(), devWeightsMapper) / averageInvestment;
+		const auto locationGrowth = 1.0 + getInvestmentFactor(relativeInvestment);
+		growth.emplace(location->getName(), locationGrowth);
+		vanillaPopulation += location->getPopulation();
+		projectedPopulation += location->getPopulation() * locationGrowth;
+	}
+
+	// Whatever we projected, the superregion has only as many people as vanilla gave it.
+	const auto normalizationFactor = vanillaPopulation / projectedPopulation;
+	auto movedPopulation = 0.0;
+	for (const auto& location: peopledLocations)
+	{
+		const auto factor = growth.at(location->getName()) * normalizationFactor;
+		movedPopulation += std::max(factor - 1.0, 0.0) * location->getPopulation();
+		location->multiplyPops(factor);
+	}
+	Log(LogLevel::Info) << "<> " << superRegion << ": " << std::lround(movedPopulation) << "k of " << std::lround(vanillaPopulation) << "k people moved.";
 }
 
 void EU5::LocationManager::importDevelopment(const mappers::DevWeightsMapper& devWeightsMapper,

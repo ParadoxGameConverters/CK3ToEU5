@@ -72,6 +72,12 @@ class Configuration: commonItems::parser
 		Vanilla = 2 // EU5 says it.
 	};
 
+	enum class POPSHAPES
+	{
+		Vanilla = 1,	// Every location keeps vanilla's population.
+		PopShaping = 2 // People move to where CK3 built, but never out of their superregion.
+	};
+
 	enum class DISCOVEREDBY
 	{
 		Vanilla = 1, // What vanilla knew, inherited by whoever took the capital.
@@ -108,6 +114,7 @@ class Configuration: commonItems::parser
 		CELESTIAL celestial = CELESTIAL::Beijing;
 		SPLITVASSALS splitVassals = SPLITVASSALS::Mapper;
 		DEVELOPMENT development = DEVELOPMENT::Import;
+		POPSHAPES popShaping = POPSHAPES::PopShaping;
 		DISCOVEREDBY discoveredBy = DISCOVEREDBY::Vanilla;
 		TRIBALCONFEDERATIONS tribalConfederations = TRIBALCONFEDERATIONS::Keep;
 		CULTURES cultures = CULTURES::OneToOne;
