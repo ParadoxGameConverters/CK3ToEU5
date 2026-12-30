@@ -102,7 +102,7 @@ link = { eu5 = ethiopic_language ck3 = language_ethiopic }
 link = { eu5 = east_cushitic_language ck3 = language_cushitic }
 link = { eu5 = omotic_language ck3 = language_omotic }
 link = { eu5 = nubian_language ck3 = language_sudanic } # CHECK: also holds daju (daju_language)
-link = { eu5 = saharan_language ck3 = language_tubu ck3 = language_fur }
+link = { eu5 = saharan_language ck3 = language_tubu ck3 = language_fur ck3 = language_maban }
 link = { eu5 = hausa_language ck3 = language_chadic }
 link = { eu5 = songhai_language ck3 = language_ayneha }
 link = { eu5 = mande_language ck3 = language_manding ck3 = language_soninke }
@@ -169,7 +169,7 @@ link = { eu5 = nicobarese_language ck3 = language_nicobar }
 link = { eu5 = belauan_language ck3 = language_palauan }
 link = { eu5 = rufiji_ruvuma_language ck3 = language_rufiji_ruvuma }
 link = { eu5 = shona_dialect ck3 = language_shona }
-link = { eu5 = south_arabic_language ck3 = language_south_arabian }
+link = { eu5 = south_arabic_language ck3 = language_south_arabian ck3 = language_sayhadic }
 link = { eu5 = timoric_language ck3 = language_timor }
 link = { eu5 = celebic_language ck3 = language_tomini }
 link = { eu5 = yukaghir_language ck3 = language_yukaghir }
@@ -196,6 +196,21 @@ link = { eu5 = pijao_language ck3 = language_pijao }
 link = { eu5 = quechuan_language ck3 = language_quechua }
 link = { eu5 = sepik_language ck3 = language_sepik }
 link = { eu5 = yam_language ck3 = language_yam }
-link = { eu5 = pama_nyungan_language ck3 = language_yolngu }
+link = { eu5 = pama_nyungan_language ck3 = language_yolngu ck3 = language_kaurareg }
 link = { eu5 = sinu_language ck3 = language_yab }
 link = { eu5 = choco_language ck3 = language_zenu }
+link = { eu5 = palaungic_language ck3 = language_palaungic }
+link = { eu5 = west_himalayic_language ck3 = language_west_himalayan }
+link = { eu5 = dinka_language ck3 = language_dinka } # CHECK: RICE has one Nilotic language; EU5 splits it (luo, lotuko, kalenjin ...)
+link = { eu5 = kordofan_language ck3 = language_kordofanian }
+link = { eu5 = mapudungun_language ck3 = language_mapunzungun }
+link = { eu5 = muchik_language ck3 = language_mochica }
+link = { eu5 = pukina_language ck3 = language_puquina }
+link = { eu5 = uru_language ck3 = language_uru }
+link = { eu5 = ckunsa_language ck3 = language_kunza }
+link = { eu5 = mantion_language ck3 = language_mairasi } # CHECK: RICE puts mantion here too; EU5 has no Mairasi language
+link = { eu5 = vosa_vaka_viti_language ck3 = language_micronesian } # CHECK: RICE has one Oceanic language (fijian, kanak, manus, motu ...); Fijian is a guess
+link = { eu5 = khmer_language ck3 = language_chong } # CHECK: no Pearic language in EU5; Khmer is its neighbour among the Mon-Khmer languages
+link = { eu5 = malay_language ck3 = language_moklen } # CHECK: no Moklen language in EU5; Malay is an Austronesian relative
+link = { eu5 = burmese_language ck3 = language_pyu } # CHECK: extinct by 1337; the Pyu became Burmese
+#link = { ck3 = language_elamite ck3 = language_mpur ck3 = language_nasa ck3 = language_pauwasi ck3 = language_tiwi } # no EU5 language of their own and no clear relative
