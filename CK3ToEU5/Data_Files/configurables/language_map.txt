@@ -26,7 +26,7 @@ link = { eu5 = occitan_language ck3 = language_occitano_romance }
 link = { eu5 = spanish_language ck3 = language_iberian }
 link = { eu5 = basque_language ck3 = language_basque }
 link = { eu5 = tuscan_dialect ck3 = language_italian }
-link = { eu5 = sardinian_dialect ck3 = language_sardinian }
+link = { eu5 = sardinian_dialect ck3 = language_sardinian ck3 = language_afariqa ck3 = language_african_romance }
 link = { eu5 = latin_language ck3 = language_latin }
 link = { eu5 = romanian_language ck3 = language_wallachian }
 link = { eu5 = greek_language ck3 = language_greek }
@@ -116,10 +116,11 @@ link = { eu5 = swahili_language ck3 = language_sabaki }
 # ---- ImperatorToCK3 (Invictus) ----
 # Its other antique languages (Etruscan, Gothic, Punic ...) speak what most of their culture group speaks.
 link = { eu5 = albanian_language ck3 = language_illyrian ck3 = language_messapic } # CHECK: Albanian is held to descend from a Paleo-Balkan language of their kin.
+
 # ---- Culture Expanded (CE) and RICE ----
 link = { eu5 = western_baltic_dialect ck3 = language_pruthenic_baltic ck3 = language_pruthenian ck3 = language_dniepr_baltic }
-link = { eu5 = welsh_dialect ck3 = language_kymraeg ck3 = language_brythonek ck3 = language_cumbrian ck3 = language_cymraeg }
-link = { eu5 = breton_dialect ck3 = language_cornish ck3 = language_breton }
+link = { eu5 = welsh_dialect ck3 = language_kymraeg ck3 = language_cumbrian ck3 = language_cymraeg }
+link = { eu5 = breton_dialect ck3 = language_cornish ck3 = language_breton ck3 = language_brythonek }
 link = { eu5 = mon_language ck3 = language_mon }
 link = { eu5 = meitei_language ck3 = language_meitei }
 link = { eu5 = circassian_language ck3 = language_circassian ck3 = language_abazgi }
@@ -140,12 +141,11 @@ link = { eu5 = permic_language ck3 = language_komi ck3 = language_udmurt }
 link = { eu5 = finnish_dialect ck3 = language_finnish ck3 = language_ingrian ck3 = language_karelian ck3 = language_vepsian }
 link = { eu5 = estonian_dialect ck3 = language_estonian ck3 = language_livonian }
 link = { eu5 = czech_dialect ck3 = language_czecho_slovak }
-link = { eu5 = turkish_dialect ck3 = language_oghuz }
+link = { eu5 = turkish_language ck3 = language_oghuz }
 link = { eu5 = kipchak_language ck3 = language_kipchak }
 link = { eu5 = karluk_language ck3 = language_karluk }
 link = { eu5 = turkic_language ck3 = language_siberian_turkic }
 link = { eu5 = yeniseian_language ck3 = language_yeniseian }
-link = { eu5 = maltese_dialect ck3 = language_afariqa ck3 = language_african_romance }
 link = { eu5 = sorbian_dialect ck3 = language_sorbi ck3 = language_sorbian }
 link = { eu5 = formosan_language ck3 = language_amis }
 link = { eu5 = bahnaric_language ck3 = language_bahnaric }
@@ -197,4 +197,5 @@ link = { eu5 = quechuan_language ck3 = language_quechua }
 link = { eu5 = sepik_language ck3 = language_sepik }
 link = { eu5 = yam_language ck3 = language_yam }
 link = { eu5 = pama_nyungan_language ck3 = language_yolngu }
-link = { eu5 = sinu_language ck3 = language_zenu ck3 = language_yab }
+link = { eu5 = sinu_language ck3 = language_yab }
+link = { eu5 = choco_language ck3 = language_zenu }
