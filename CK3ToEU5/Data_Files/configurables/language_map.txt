@@ -11,14 +11,14 @@
 # - "# CHECK: <why>" marks a guess that should be looked at.
 
 # ---- Europe ----
-link = { eu5 = english_dialect ck3 = language_anglic }
+link = { eu5 = english_dialect ck3 = language_anglic ck3 = language_middle_english }
 link = { eu5 = dutch_dialect ck3 = language_dutch }
 link = { eu5 = low_german_dialect ck3 = language_saxon ck3 = language_low_german }
 link = { eu5 = german_language ck3 = language_high_german }
 link = { eu5 = central_german_dialect ck3 = language_frankish } # CHECK: Old Frankish; CK3 frankish culture mostly converts to Rhineland/Franconian German cultures
 link = { eu5 = gothic_language ck3 = language_central_germanic ck3 = language_gothic ck3 = language_crimeangothic } # CHECK: CK3 puts gothic, suebi and langobard here; only Gothic survives in EU5 (Crimea)
 link = { eu5 = scandinavian_language ck3 = language_norse }
-link = { eu5 = brythonic_language ck3 = language_brythonic }
+link = { eu5 = brythonic_language ck3 = language_brythonic ck3 = language_pictish }
 link = { eu5 = gaelic_language ck3 = language_goidelic }
 link = { eu5 = french_language ck3 = language_french }
 link = { eu5 = arpitan_dialect ck3 = language_arpitan }
@@ -63,7 +63,7 @@ link = { eu5 = hebrew_language ck3 = language_israelite }
 link = { eu5 = hebrew_language ck3 = language_carthaginian ck3 = language_punic } # CHECK: Punic is Canaanite, Hebrew is its nearest EU5 relative
 link = { eu5 = coptic_language ck3 = language_egyptian ck3 = language_egpytian_coptic }
 link = { eu5 = tamazight_language ck3 = language_berber ck3 = language_guanche }
-link = { eu5 = persian_language ck3 = language_iranian }
+link = { eu5 = persian_language ck3 = language_iranian ck3 = language_parthian }
 link = { eu5 = alanic_language ck3 = language_scythian } # CHECK: CK3 scythian = afghan, saka, sogdian, khwarezmian, alan; Alanic is the surviving Scythian language
 
 # ---- South Asia ----
@@ -86,7 +86,7 @@ link = { eu5 = qiangic_language ck3 = language_qiangic }
 link = { eu5 = burmese_language ck3 = language_burmese }
 link = { eu5 = mandarin_language ck3 = language_chinese } # CHECK: CK3 has one Chinese language; EU5 splits it (yue, min, wu ...)
 link = { eu5 = korean_language ck3 = language_korean }
-link = { eu5 = japanese_language ck3 = language_japonic }
+link = { eu5 = japanese_language ck3 = language_japonic ck3 = language_kyushuan ck3 = language_peninsular_japonic }
 link = { eu5 = ainu_language ck3 = language_ainu }
 link = { eu5 = tai_language ck3 = language_tai }
 link = { eu5 = hmong_language ck3 = language_hmongic }
@@ -125,15 +125,15 @@ link = { eu5 = mon_language ck3 = language_mon }
 link = { eu5 = meitei_language ck3 = language_meitei }
 link = { eu5 = circassian_language ck3 = language_circassian ck3 = language_abazgi }
 link = { eu5 = frisian_language ck3 = language_frisian }
-link = { eu5 = afghani_language ck3 = language_pashto }
-link = { eu5 = tabaristani_language ck3 = language_mazandarani ck3 = language_caspian_iranian }
+link = { eu5 = afghani_language ck3 = language_pashto ck3 = language_pamiri }
+link = { eu5 = tabaristani_language ck3 = language_mazandarani ck3 = language_caspian_iranian ck3 = language_daylamite ck3 = language_semnani }
 link = { eu5 = adharic_language ck3 = language_adhari }
 link = { eu5 = kurdish_language ck3 = language_kurdish }
-link = { eu5 = alanic_language ck3 = language_alani }
+link = { eu5 = alanic_language ck3 = language_alani ck3 = language_sarmatian }
 link = { eu5 = balochi_language ck3 = language_balochi }
 link = { eu5 = venetian_dialect ck3 = language_venetian }
 link = { eu5 = dalmatian_dialect ck3 = language_dalmatian }
-link = { eu5 = dagestanian_language ck3 = language_avaric ck3 = language_lezgic ck3 = language_cauc_avar }
+link = { eu5 = dagestanian_language ck3 = language_avaric ck3 = language_lezgic ck3 = language_cauc_avar ck3 = language_udi }
 link = { eu5 = ugrian_language ck3 = language_khanty ck3 = language_mansi }
 link = { eu5 = mordvinic_language ck3 = language_mordvin ck3 = language_muroma ck3 = language_meshchera }
 link = { eu5 = mari_language ck3 = language_mari ck3 = language_merya }
@@ -169,7 +169,7 @@ link = { eu5 = nicobarese_language ck3 = language_nicobar }
 link = { eu5 = belauan_language ck3 = language_palauan }
 link = { eu5 = rufiji_ruvuma_language ck3 = language_rufiji_ruvuma }
 link = { eu5 = shona_dialect ck3 = language_shona }
-link = { eu5 = south_arabic_language ck3 = language_south_arabian ck3 = language_sayhadic }
+link = { eu5 = south_arabic_language ck3 = language_south_arabian ck3 = language_sayhadic ck3 = language_himyarite }
 link = { eu5 = timoric_language ck3 = language_timor }
 link = { eu5 = celebic_language ck3 = language_tomini }
 link = { eu5 = yukaghir_language ck3 = language_yukaghir }
@@ -197,7 +197,7 @@ link = { eu5 = quechuan_language ck3 = language_quechua }
 link = { eu5 = sepik_language ck3 = language_sepik }
 link = { eu5 = yam_language ck3 = language_yam }
 link = { eu5 = pama_nyungan_language ck3 = language_yolngu ck3 = language_kaurareg }
-link = { eu5 = yelmek_language ck3 = language_yab }
+link = { eu5 = yelmek_language ck3 = language_yab ck3 = language_bukala_river }
 link = { eu5 = choco_language ck3 = language_zenu }
 link = { eu5 = palaungic_language ck3 = language_palaungic }
 link = { eu5 = west_himalayic_language ck3 = language_west_himalayan }
@@ -213,4 +213,13 @@ link = { eu5 = vosa_vaka_viti_language ck3 = language_micronesian } # CHECK: RIC
 link = { eu5 = khmer_language ck3 = language_chong } # CHECK: no Pearic language in EU5; Khmer is its neighbour among the Mon-Khmer languages
 link = { eu5 = malay_language ck3 = language_moklen } # CHECK: no Moklen language in EU5; Malay is an Austronesian relative
 link = { eu5 = burmese_language ck3 = language_pyu } # CHECK: extinct by 1337; the Pyu became Burmese
+link = { eu5 = rhaetian_dialect ck3 = language_rhaeto_romance }
+link = { eu5 = nenets_language ck3 = language_samoyed }
+link = { eu5 = north_italian_language ck3 = language_gallo_italic_vulgar }
+link = { eu5 = gothic_language ck3 = language_vandalic ck3 = language_burgundian } # CHECK: East Germanic and extinct by 1337; Gothic is the only one in EU5. EU5's burgundian_dialect is French
+link = { eu5 = dalmatian_dialect ck3 = language_pannonian_romance } # CHECK: extinct by 1337; Dalmatian is its neighbour
+link = { eu5 = alanic_language ck3 = language_sogdian ck3 = language_khwarezmian ck3 = language_chorasmian } # CHECK: same choice as for vanilla's language_scythian, which holds them there
+link = { eu5 = afghani_language ck3 = language_bactrian } # CHECK: extinct by 1337; Pashto is an Eastern Iranian relative in the same lands
+link = { eu5 = maghrebi_dialect ck3 = language_haratine } # CHECK: the original language is unknown; the Haratin came to speak Arabic and Berber
+link = { eu5 = ainu_language ck3 = language_emishi } # CHECK: what the Emishi spoke is disputed; Ainu is the usual guess
 #link = { ck3 = language_elamite ck3 = language_mpur ck3 = language_nasa ck3 = language_pauwasi ck3 = language_tiwi } # no EU5 language of their own and no clear relative
