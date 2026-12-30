@@ -197,7 +197,7 @@ link = { eu5 = quechuan_language ck3 = language_quechua }
 link = { eu5 = sepik_language ck3 = language_sepik }
 link = { eu5 = yam_language ck3 = language_yam }
 link = { eu5 = pama_nyungan_language ck3 = language_yolngu ck3 = language_kaurareg }
-link = { eu5 = sinu_language ck3 = language_yab }
+link = { eu5 = yelmek_language ck3 = language_yab }
 link = { eu5 = choco_language ck3 = language_zenu }
 link = { eu5 = palaungic_language ck3 = language_palaungic }
 link = { eu5 = west_himalayic_language ck3 = language_west_himalayan }
