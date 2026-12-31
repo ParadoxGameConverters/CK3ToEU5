@@ -112,9 +112,35 @@ void EU5::CharacterManager::importFamilies(const std::map<std::string, std::shar
 			if (const auto& parentsItr = parents.find(character->getID()); parentsItr != parents.end())
 				for (const auto& parent: parentsItr->second)
 					importCharacter(*parent, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
-			for (const auto childID: character->getChildrenIDs())
-				if (const auto& child = ck3Characters.getCharacter(childID); child && !child->isDead())
-					importCharacter(*child, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
+		}
+
+	// Those of the ruler's own house go before the rest: the children of a princess who married abroad belong with their father's
+	// family, if that one comes along too.
+	const auto& branches = collectBranches(countries, ck3Characters, parents);
+	for (const auto ownHouse: {true, false})
+		for (const auto& [tag, branch]: branches)
+		{
+			const auto& country = countries.at(tag);
+			const auto& rulerHouseID = country->getSourceTitle()->getHolder()->getHouseID();
+			for (const auto& relative: branch)
+				if ((rulerHouseID && relative->getHouseID() == rulerHouseID) == ownHouse)
+					importCharacter(*relative, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
+		}
+
+	// With all the relatives in their places, those they married join them. A second wife's husband is left to his first.
+	for (const auto& branch: branches | std::views::values)
+		for (const auto& relative: branch)
+		{
+			const auto& spouse = relative->getSpouse();
+			if (relative->isDead() || !spouse || spouse->isDead() || !spouse->getSpouse() || spouse->getSpouse()->getID() != relative->getID())
+				continue;
+			const auto& character = getCharacter(importedCharacters.at(relative->getID()));
+			const auto& countryItr = countries.find(character->getDetails().tag);
+			if (countryItr == countries.end())
+				continue;
+			const auto& spouseKey =
+				 importCharacter(*spouse, *countryItr->second, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
+			marry(*character, *getCharacter(spouseKey));
 		}
 
 	// Fathers and mothers are set for everyone who came along, not only for the families above: a king's son who rules a realm of his
@@ -132,6 +158,68 @@ void EU5::CharacterManager::importFamilies(const std::map<std::string, std::shar
 	}
 	characters = orderParentsFirst(characters);
 	Log(LogLevel::Info) << "<> " << characters.size() - before << " relatives of rulers and heirs come along.";
+}
+
+std::map<std::string, std::vector<std::shared_ptr<CK3::Character>>> EU5::CharacterManager::collectBranches(
+	 const std::map<std::string, std::shared_ptr<Country>>& countries,
+	 const CK3::CharacterManager& ck3Characters,
+	 const std::map<long long, std::vector<std::shared_ptr<CK3::Character>>>& parents) const
+{
+	std::set<long long> headIDs;
+	for (const auto& country: countries | std::views::values)
+		for (const auto& key: {country->getDetails().ruler, country->getDetails().heir})
+			if (const auto& head = getSourceCharacter(key, ck3Characters); head)
+				headIDs.emplace(head->getID());
+
+	std::map<std::string, std::vector<std::shared_ptr<CK3::Character>>> branches;
+	for (const auto& [tag, country]: countries)
+	{
+		std::map<long long, bool> visited;
+		for (const auto& key: {country->getDetails().ruler, country->getDetails().heir})
+		{
+			const auto& head = getSourceCharacter(key, ck3Characters);
+			if (!head)
+				continue;
+			collectDescendants(*head, ck3Characters, headIDs, visited, branches[tag]);
+			// Brothers and sisters are the parents' other descendants.
+			if (const auto& parentsItr = parents.find(head->getID()); parentsItr != parents.end())
+				for (const auto& parent: parentsItr->second)
+					collectDescendants(*parent, ck3Characters, headIDs, visited, branches[tag]);
+		}
+	}
+	return branches;
+}
+
+bool EU5::CharacterManager::collectDescendants(const CK3::Character& ancestor,
+	 const CK3::CharacterManager& ck3Characters,
+	 const std::set<long long>& headIDs,
+	 std::map<long long, bool>& visited,
+	 std::vector<std::shared_ptr<CK3::Character>>& descendants)
+{
+	auto anyoneLives = false;
+	for (const auto childID: ancestor.getChildrenIDs())
+	{
+		const auto& child = ck3Characters.getCharacter(childID);
+		if (!child)
+			continue;
+		if (headIDs.contains(childID))
+		{
+			anyoneLives = true;
+			continue;
+		}
+		// Marking the child before looking at its children also stops us on a broken save, where someone may be their own ancestor.
+		if (const auto& [visitedItr, isNew] = visited.emplace(childID, !child->isDead()); !isNew)
+		{
+			anyoneLives = anyoneLives || visitedItr->second;
+			continue;
+		}
+		const auto lineLives = collectDescendants(*child, ck3Characters, headIDs, visited, descendants) || !child->isDead();
+		visited[childID] = lineLives;
+		if (lineLives)
+			descendants.emplace_back(child);
+		anyoneLives = anyoneLives || lineLives;
+	}
+	return anyoneLives;
 }
 
 void EU5::CharacterManager::marry(Character& character, Character& spouse)

@@ -59,7 +59,8 @@ class CharacterManager
 		 const date& conversionDate,
 		 const date& startDate);
 
-	// After importRulers. The parents and living children of rulers and their heirs, and the heirs' spouses. The rulers' own came with them.
+	// After importRulers. The parents of rulers and their heirs, their living descendants, their brothers and sisters with theirs, and
+	// everyone's spouses. Of the dead, only those the living descend from.
 	void importFamilies(const std::map<std::string, std::shared_ptr<Country>>& countries,
 		 const CK3::CharacterManager& ck3Characters,
 		 CultureManager& cultureManager,
@@ -117,6 +118,19 @@ class CharacterManager
 	[[nodiscard]] std::shared_ptr<Character> getCharacter(const std::string& key) const;
 	// The CK3 character ours was made from.
 	[[nodiscard]] std::shared_ptr<CK3::Character> getSourceCharacter(const std::string& key, const CK3::CharacterManager& ck3Characters) const;
+	// Tag -> the descendants and siblings of the country's ruler and heir. Someone who rules or inherits another country is left out
+	// with all of theirs: they are that country's own family.
+	[[nodiscard]] std::map<std::string, std::vector<std::shared_ptr<CK3::Character>>> collectBranches(
+		 const std::map<std::string, std::shared_ptr<Country>>& countries,
+		 const CK3::CharacterManager& ck3Characters,
+		 const std::map<long long, std::vector<std::shared_ptr<CK3::Character>>>& parents) const;
+	// Everyone alive, and the dead who have someone alive after them. Returns whether there is anyone alive. headIDs: rulers and heirs,
+	// where we stop. visited: everyone we came to already, and whether their line lives.
+	static bool collectDescendants(const CK3::Character& ancestor,
+		 const CK3::CharacterManager& ck3Characters,
+		 const std::set<long long>& headIDs,
+		 std::map<long long, bool>& visited,
+		 std::vector<std::shared_ptr<CK3::Character>>& descendants);
 	// EU5 wants the marriage on both characters.
 	static void marry(Character& character, Character& spouse);
 	// Is the heir a child of the ruler, and first in line among the ruler's living children? When in doubt, no.
