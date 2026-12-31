@@ -93,19 +93,29 @@ void EU5::CharacterManager::importFamilies(const std::map<std::string, std::shar
 			for (const auto childID: character->getChildrenIDs())
 				parents[childID].emplace_back(character);
 
+	// The heirs' spouses go first: a princess married to the heir of another realm belongs there, not with her father.
 	for (const auto& country: countries | std::views::values)
 	{
-		const auto& title = country->getSourceTitle();
-		if (!title || !title->getHolder() || title->getHolder()->isDead())
+		const auto& heir = getSourceCharacter(country->getDetails().heir, ck3Characters);
+		if (!heir || !heir->getSpouse() || heir->getSpouse()->isDead())
 			continue;
-		const auto& ruler = title->getHolder();
-		if (const auto& parentsItr = parents.find(ruler->getID()); parentsItr != parents.end())
-			for (const auto& parent: parentsItr->second)
-				importCharacter(*parent, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
-		for (const auto childID: ruler->getChildrenIDs())
-			if (const auto& child = ck3Characters.getCharacter(childID); child && !child->isDead())
-				importCharacter(*child, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
+		const auto& spouseKey = importCharacter(*heir->getSpouse(), *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
+		marry(*getCharacter(country->getDetails().heir), *getCharacter(spouseKey));
 	}
+
+	for (const auto& country: countries | std::views::values)
+		for (const auto& key: {country->getDetails().ruler, country->getDetails().heir})
+		{
+			const auto& character = getSourceCharacter(key, ck3Characters);
+			if (!character)
+				continue;
+			if (const auto& parentsItr = parents.find(character->getID()); parentsItr != parents.end())
+				for (const auto& parent: parentsItr->second)
+					importCharacter(*parent, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
+			for (const auto childID: character->getChildrenIDs())
+				if (const auto& child = ck3Characters.getCharacter(childID); child && !child->isDead())
+					importCharacter(*child, *country, cultureManager, traitMapper, regionManager, eu5Localizations, yearShift, startDate);
+		}
 
 	// Fathers and mothers are set for everyone who came along, not only for the families above: a king's son who rules a realm of his
 	// own is still his son.
@@ -121,7 +131,24 @@ void EU5::CharacterManager::importFamilies(const std::map<std::string, std::shar
 				(parent->isFemale() ? character->getDetails().mother : character->getDetails().father) = keyItr->second;
 	}
 	characters = orderParentsFirst(characters);
-	Log(LogLevel::Info) << "<> " << characters.size() - before << " parents and children of rulers come along.";
+	Log(LogLevel::Info) << "<> " << characters.size() - before << " relatives of rulers and heirs come along.";
+}
+
+void EU5::CharacterManager::marry(Character& character, Character& spouse)
+{
+	// CK3 rulers may have several wives, each of whom calls him her primary spouse. EU5 knows one, and whoever has one keeps them.
+	if (!character.getDetails().spouse.empty() || !spouse.getDetails().spouse.empty())
+		return;
+	character.getDetails().spouse = spouse.getKey();
+	spouse.getDetails().spouse = character.getKey();
+}
+
+std::shared_ptr<CK3::Character> EU5::CharacterManager::getSourceCharacter(const std::string& key, const CK3::CharacterManager& ck3Characters) const
+{
+	const auto& character = getCharacter(key);
+	if (!character || !character->getSourceID())
+		return nullptr;
+	return ck3Characters.getCharacter(*character->getSourceID());
 }
 
 void EU5::CharacterManager::undesignateHeirs(const std::map<std::string, std::shared_ptr<Country>>& countries,

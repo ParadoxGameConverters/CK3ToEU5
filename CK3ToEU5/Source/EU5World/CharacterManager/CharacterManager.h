@@ -59,7 +59,7 @@ class CharacterManager
 		 const date& conversionDate,
 		 const date& startDate);
 
-	// After importRulers.
+	// After importRulers. The parents and living children of rulers and their heirs, and the heirs' spouses. The rulers' own came with them.
 	void importFamilies(const std::map<std::string, std::shared_ptr<Country>>& countries,
 		 const CK3::CharacterManager& ck3Characters,
 		 CultureManager& cultureManager,
@@ -115,6 +115,10 @@ class CharacterManager
 
   private:
 	[[nodiscard]] std::shared_ptr<Character> getCharacter(const std::string& key) const;
+	// The CK3 character ours was made from.
+	[[nodiscard]] std::shared_ptr<CK3::Character> getSourceCharacter(const std::string& key, const CK3::CharacterManager& ck3Characters) const;
+	// EU5 wants the marriage on both characters.
+	static void marry(Character& character, Character& spouse);
 	// Is the heir a child of the ruler, and first in line among the ruler's living children? When in doubt, no.
 	[[nodiscard]] bool isNaturalHeir(const Character& heir, const Country& country, const HeirSelection& heirSelection) const;
 	// Places the character's father and mother, then the character. visited: everyone we came to already.
