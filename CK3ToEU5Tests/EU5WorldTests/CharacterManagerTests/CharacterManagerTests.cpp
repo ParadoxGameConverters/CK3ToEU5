@@ -105,6 +105,165 @@ TEST(EU5World_CharacterManagerTests, aRulersParentsAndLivingChildrenComeAlong)
 
 namespace
 {
+// Castile and Aragon, each with a king, and Castile with an heir. The save's marriages are linked as the converter links them.
+class CastileAndAragon
+{
+  public:
+	CastileAndAragon(const std::string& family, const long long heirID)
+	{
+		std::stringstream input(family);
+		ck3Characters.loadCharacters(input);
+		ck3Characters.linkCharacters();
+		const auto castile = makeRealm("CAS", ck3Characters.getCharacter(10));
+		castile->getSourceTitle()->setHeirs({ck3Characters.getCharacter(heirID)});
+		const std::map<std::string, std::shared_ptr<EU5::Country>> countries{{"ARA", makeRealm("ARA", ck3Characters.getCharacter(50))}, {"CAS", castile}};
+
+		EU5::CultureManager cultureManager;
+		const mappers::TraitMapper traitMapper;
+		characterManager.importRulers(countries, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+		characterManager.importFamilies(countries, ck3Characters, cultureManager, traitMapper, {}, {}, date("1326.1.1"), date("1326.1.1"));
+	}
+
+	[[nodiscard]] bool hasCharacter(const std::string& key) const { return findCharacter(characterManager.getCharacters(), key) != nullptr; }
+	[[nodiscard]] const EU5::CharacterDetails& getDetails(const std::string& key) const
+	{
+		return findCharacter(characterManager.getCharacters(), key)->getDetails();
+	}
+
+  private:
+	CK3::CharacterManager ck3Characters;
+	EU5::CharacterManager characterManager;
+};
+} // namespace
+
+TEST(EU5World_CharacterManagerTests, anHeirsWifeAndLivingChildrenComeAlong)
+{
+	// Fernando, heir of Castile, is married to Leonor, a daughter of the king of Aragon. Their son Juan lives, their daughter Blanca
+	// died young.
+	std::string family = "10={ first_name=\"Alfonso\" birth=1265.1.1 family_data={ child={ 20 } } }\n";
+	family += "20={ first_name=\"Fernando\" birth=1285.1.1 family_data={ primary_spouse=51 child={ 30 31 } } }\n";
+	family += "30={ first_name=\"Juan\" birth=1310.1.1 }\n";
+	family += "31={ first_name=\"Blanca\" birth=1312.1.1 female=yes dead_data={ date=1315.1.1 } }\n";
+	family += "50={ first_name=\"Jaime\" birth=1267.1.1 family_data={ child={ 51 } } }\n";
+	family += "51={ first_name=\"Leonor\" birth=1287.1.1 female=yes family_data={ primary_spouse=20 child={ 30 31 } } }\n";
+	const CastileAndAragon realms(family, 20);
+
+	ASSERT_TRUE(realms.hasCharacter("ck3_51"));
+	EXPECT_EQ("ck3_51", realms.getDetails("ck3_20").spouse);
+	EXPECT_EQ("ck3_20", realms.getDetails("ck3_51").spouse);
+	EXPECT_EQ("CAS", realms.getDetails("ck3_51").tag);			// she lives with her husband,
+	EXPECT_EQ("ck3_50", realms.getDetails("ck3_51").father); // but her father is still her father.
+
+	ASSERT_TRUE(realms.hasCharacter("ck3_30"));
+	EXPECT_EQ("ck3_20", realms.getDetails("ck3_30").father);
+	EXPECT_EQ("ck3_51", realms.getDetails("ck3_30").mother);
+	EXPECT_FALSE(realms.hasCharacter("ck3_31"));
+}
+
+TEST(EU5World_CharacterManagerTests, aGrandsonWhoInheritsIsTiedToTheRulerByHisLateFather)
+{
+	std::string family = "10={ first_name=\"Alfonso\" birth=1265.1.1 family_data={ child={ 20 } } }\n";
+	family += "20={ first_name=\"Fernando\" birth=1285.1.1 family_data={ child={ 30 } } dead_data={ date=1320.1.1 } }\n";
+	family += "30={ first_name=\"Juan\" birth=1310.1.1 }\n";
+	family += "50={ first_name=\"Jaime\" birth=1267.1.1 }\n";
+	const CastileAndAragon realms(family, 30);
+
+	EXPECT_EQ("ck3_20", realms.getDetails("ck3_30").father);
+	ASSERT_TRUE(realms.hasCharacter("ck3_20"));
+	EXPECT_EQ(date("1320.1.1"), realms.getDetails("ck3_20").deathDate);
+	EXPECT_EQ("ck3_10", realms.getDetails("ck3_20").father);
+}
+
+TEST(EU5World_CharacterManagerTests, anHeiressDoesNotTakeAHusbandFromHisFirstWife)
+{
+	// Isabel, heiress of Castile, is the second wife of the king of Aragon. EU5 has room for one wife, and that is Constanza.
+	std::string family = "10={ first_name=\"Alfonso\" birth=1265.1.1 family_data={ child={ 20 } } }\n";
+	family += "20={ first_name=\"Isabel\" birth=1290.1.1 female=yes family_data={ primary_spouse=50 } }\n";
+	family += "50={ first_name=\"Jaime\" birth=1267.1.1 family_data={ primary_spouse=51 } }\n";
+	family += "51={ first_name=\"Constanza\" birth=1270.1.1 female=yes family_data={ primary_spouse=50 } }\n";
+	const CastileAndAragon realms(family, 20);
+
+	EXPECT_EQ("", realms.getDetails("ck3_20").spouse);
+	EXPECT_EQ("ck3_51", realms.getDetails("ck3_50").spouse);
+	EXPECT_EQ("ck3_50", realms.getDetails("ck3_51").spouse);
+}
+
+TEST(EU5World_CharacterManagerTests, familyBranchesComeAlongWhole)
+{
+	// Alfonso of Castile has a brother Felipe, whose late son Sancho left a daughter, Teresa. Sancho's brother Enrique died childless.
+	// Alfonso's younger son Pedro is married to Maria, and has a son, Diego. A cousin of Alfonso's is too far off.
+	std::string family = "1={ first_name=\"Fernando\" birth=1240.1.1 family_data={ child={ 10 11 } } dead_data={ date=1295.1.1 } }\n";
+	family += "2={ first_name=\"Cousin\" birth=1265.1.1 }\n";
+	family += "10={ first_name=\"Alfonso\" birth=1265.1.1 family_data={ child={ 20 21 } } }\n";
+	family += "11={ first_name=\"Felipe\" birth=1267.1.1 family_data={ child={ 24 25 } } }\n";
+	family += "20={ first_name=\"Juan\" birth=1285.1.1 }\n";
+	family += "21={ first_name=\"Pedro\" birth=1287.1.1 family_data={ primary_spouse=22 child={ 30 } } }\n";
+	family += "22={ first_name=\"Maria\" birth=1289.1.1 female=yes family_data={ primary_spouse=21 child={ 30 } } }\n";
+	family += "24={ first_name=\"Sancho\" birth=1287.1.1 family_data={ child={ 31 } } dead_data={ date=1320.1.1 } }\n";
+	family += "25={ first_name=\"Enrique\" birth=1289.1.1 dead_data={ date=1320.1.1 } }\n";
+	family += "30={ first_name=\"Diego\" birth=1310.1.1 }\n";
+	family += "31={ first_name=\"Teresa\" birth=1312.1.1 female=yes }\n";
+	family += "50={ first_name=\"Jaime\" birth=1267.1.1 }\n";
+	const CastileAndAragon realms(family, 20);
+
+	for (const auto& key: {"ck3_11", "ck3_21", "ck3_22", "ck3_24", "ck3_30", "ck3_31"})
+	{
+		ASSERT_TRUE(realms.hasCharacter(key)) << key;
+		EXPECT_EQ("CAS", realms.getDetails(key).tag) << key;
+	}
+	EXPECT_EQ("ck3_22", realms.getDetails("ck3_21").spouse);
+	EXPECT_EQ("ck3_21", realms.getDetails("ck3_22").spouse);
+	EXPECT_EQ("ck3_24", realms.getDetails("ck3_31").father);
+	EXPECT_EQ("ck3_11", realms.getDetails("ck3_24").father);
+	EXPECT_FALSE(realms.hasCharacter("ck3_2"));
+	EXPECT_FALSE(realms.hasCharacter("ck3_25"));
+}
+
+TEST(EU5World_CharacterManagerTests, familiesMarriedIntoEachOtherKeepTheirOwn)
+{
+	// Leonor of Aragon is married to Pedro of Castile. Their son Diego is of Castile's house (1), so he is Castile's, though Aragon's
+	// king is his grandfather as well.
+	std::string family = "10={ first_name=\"Alfonso\" birth=1265.1.1 dynasty_house=1 family_data={ child={ 20 21 } } }\n";
+	family += "20={ first_name=\"Juan\" birth=1285.1.1 dynasty_house=1 }\n";
+	family += "21={ first_name=\"Pedro\" birth=1287.1.1 dynasty_house=1 family_data={ primary_spouse=51 child={ 30 } } }\n";
+	family += "30={ first_name=\"Diego\" birth=1310.1.1 dynasty_house=1 }\n";
+	family += "50={ first_name=\"Jaime\" birth=1267.1.1 dynasty_house=2 family_data={ child={ 51 } } }\n";
+	family += "51={ first_name=\"Leonor\" birth=1289.1.1 female=yes dynasty_house=2 family_data={ primary_spouse=21 child={ 30 } } }\n";
+	const CastileAndAragon realms(family, 20);
+
+	EXPECT_EQ("CAS", realms.getDetails("ck3_30").tag);
+	EXPECT_EQ("ARA", realms.getDetails("ck3_51").tag);
+	EXPECT_EQ("ck3_51", realms.getDetails("ck3_21").spouse);
+	EXPECT_EQ("ck3_21", realms.getDetails("ck3_51").spouse);
+}
+
+TEST(EU5World_CharacterManagerTests, aKingsGrandchildrenBelongToTheSonWhoRulesAbroad)
+{
+	// Jaime of Aragon is Alfonso of Castile's father; Alfonso's daughter Isabel is Castile's.
+	std::string family = "50={ first_name=\"Jaime\" birth=1245.1.1 dynasty_house=2 family_data={ child={ 10 } } }\n";
+	family += "10={ first_name=\"Alfonso\" birth=1265.1.1 dynasty_house=2 family_data={ child={ 20 21 } } }\n";
+	family += "20={ first_name=\"Juan\" birth=1285.1.1 dynasty_house=2 }\n";
+	family += "21={ first_name=\"Isabel\" birth=1287.1.1 female=yes dynasty_house=2 }\n";
+	const CastileAndAragon realms(family, 20);
+
+	EXPECT_EQ("CAS", realms.getDetails("ck3_21").tag);
+}
+
+TEST(EU5World_CharacterManagerTests, ownAncestorsDoNotLoopForever)
+{
+	std::string family = "10={ first_name=\"Alfonso\" birth=1265.1.1 family_data={ child={ 20 21 } } }\n";
+	family += "20={ first_name=\"Juan\" birth=1285.1.1 }\n";
+	family += "21={ first_name=\"Pedro\" birth=1287.1.1 family_data={ child={ 22 } } }\n";
+	family += "22={ first_name=\"Diego\" birth=1288.1.1 family_data={ child={ 21 } } }\n";
+	family += "50={ first_name=\"Jaime\" birth=1267.1.1 }\n";
+	const CastileAndAragon realms(family, 20);
+
+	EXPECT_TRUE(realms.hasCharacter("ck3_21"));
+	EXPECT_TRUE(realms.hasCharacter("ck3_22"));
+}
+
+namespace
+{
 EU5::HeirSelectionLoader prepareHeirSelections()
 {
 	const std::string older = "add = { desc = \"HEIR_SELECTION_OLDER_HEIR_DESC\" value = character_age } ";
